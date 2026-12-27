@@ -342,7 +342,7 @@ any `@layer`. The defaults win over a rule in a layer.
 | `--sg-font`         | The kit's own text.                                                                          |
 | `--sg-font-heading` | Headings, the groups in the sidebar and the toolbar's buttons. `--sg-font` by default.       |
 | `--sg-font-code`    | Badges, hex values and panel labels.                                                         |
-| `--sg-band`         | The background of a group's banner. It can be a gradient.                                    |
+| `--sg-band`         | The background of a group's banner. It fades out to the end by default.                      |
 | `--sg-band-text`    | The title on it.                                                                             |
 | `--sg-band-edge`    | The line under it, as a gradient.                                                            |
 | `--sg-band-handle`  | `block` draws a small square on that line, like a node in a diagram. It's `none` by default. |

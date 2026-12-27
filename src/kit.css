@@ -15,10 +15,16 @@
   --sg-font-heading: var(--sg-font);
   /* By name too, because only Safari knows ui-monospace, and monospace alone is often Courier. */
   --sg-font-code: ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace;
-  /* A group's banner: its background, its title, and the line under it, which is an image. */
-  --sg-band: color-mix(in srgb, var(--sg-mark) 10%, transparent);
+  /* A group's banner: its background, its title, and the line under it, which is an image. Both are
+     strongest where the title starts, and fade out to the end. */
+  --sg-band: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--sg-mark) 18%, transparent) 1.25rem,
+    transparent
+  );
   --sg-band-text: var(--sg-heading);
-  --sg-band-edge: linear-gradient(var(--sg-mark), var(--sg-mark));
+  --sg-band-edge: linear-gradient(90deg, transparent, var(--sg-mark) 1.25rem, transparent);
   --sg-band-handle: none; /* `block` draws a square on the line */
 }
 
