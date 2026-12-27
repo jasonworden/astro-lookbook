@@ -1,0 +1,17 @@
+# Spell check for code, comments and docs: https://github.com/crate-ci/typos
+# Files in .gitignore are skipped. Add false positives under [default.extend-words].
+[files]
+extend-exclude = ["pnpm-lock.yaml", "THIRD-PARTY-LICENSES"]
+
+[default]
+# American spelling: color, center, license.
+locale = "en-us"
+
+[default.extend-words]
+# axe, the accessibility checker. American spelling would make it "ax".
+axe = "axe"
+Axe = "Axe"
+# The dictionary allows both of these.
+grey = "gray"
+greys = "grays"
+greyed = "grayed"

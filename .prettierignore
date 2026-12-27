@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.astro/
+.worktrees/
+test-results/
+playwright-report/
+pnpm-lock.yaml

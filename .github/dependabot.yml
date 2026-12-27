@@ -1,0 +1,38 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    # Let a new release age a week before proposing it, so a bad or compromised one is usually
+    # pulled first.
+    cooldown:
+      default-days: 7
+    groups:
+      astro:
+        patterns:
+          - astro
+          - '@astrojs/*'
+      lint:
+        patterns:
+          - '*eslint*'
+          - globals
+          - knip
+          - 'prettier*'
+      test:
+        patterns:
+          - vitest
+          - happy-dom
+          - '@playwright/test'
+          - '@axe-core/playwright'
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns:
+          - '*'

@@ -1,0 +1,56 @@
+---
+// A component with a script, in one kind of sample at a time.
+import { Group, Story, StyleGuide } from '../index';
+import Rendered from './Rendered.astro';
+import Scripted from './Scripted.astro';
+
+interface Props {
+  sample:
+    | 'alone'
+    | 'in markup'
+    | 'beside a component'
+    | 'in a component that draws its slot'
+    | 'from a function';
+}
+
+const { sample } = Astro.props;
+---
+
+<StyleGuide title="Scripts">
+  <Group title="Group">
+    {
+      sample === 'alone' && (
+        <Story title="Story">
+          <Scripted />
+        </Story>
+      )
+    }
+    {
+      sample === 'in markup' && (
+        <Story title="Story">
+          <div>
+            <Scripted />
+          </div>
+        </Story>
+      )
+    }
+    {
+      sample === 'beside a component' && (
+        <Story title="Story">
+          <Scripted />
+          <Scripted />
+        </Story>
+      )
+    }
+    {
+      sample === 'in a component that draws its slot' && (
+        <Story title="Story">
+          <Rendered>
+            <Scripted />
+          </Rendered>
+        </Story>
+      )
+    }
+    {sample === 'from a function' && <Story title="Story">{() => <Scripted />}</Story>}
+  </Group>
+</StyleGuide>

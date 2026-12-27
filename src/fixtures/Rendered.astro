@@ -1,0 +1,6 @@
+---
+// A component that draws its slot itself, as tabs do to read what's in them.
+const html = await Astro.slots.render('default');
+---
+
+<div class="rendered"><Fragment set:html={html} /></div>

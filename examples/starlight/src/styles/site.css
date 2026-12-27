@@ -1,0 +1,16 @@
+/* A Starlight site's own colors, set the way Starlight's docs say to: on :root, dark first. */
+:root {
+  --sl-color-accent: #a3195b;
+  --sl-color-accent-high: #ffb3d1;
+  --fish: #ffd479;
+}
+
+:root[data-theme='light'] {
+  --sl-color-accent-high: #7a0f42;
+  --fish: #7a4b00;
+  --only-light: #123456;
+}
+
+.dish {
+  color: var(--fish);
+}

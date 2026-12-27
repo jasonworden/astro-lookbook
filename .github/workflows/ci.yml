@@ -1,0 +1,130 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Every job only checks out the repository and runs builds and tests.
+permissions:
+  contents: read
+
+# A new push to a pull request cancels its older run. Runs on main are grouped by commit, so each
+# one finishes.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+# Actions are pinned to commit SHAs, with the version in a comment.
+
+jobs:
+  # Checks that do not depend on the Node version, run once on .nvmrc's Node.
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - id: setup
+        uses: ./.github/actions/setup
+
+      # These are not on npm, so Dependabot doesn't see them: bump their versions here by hand.
+      # Locally, `brew bundle` installs them (see Brewfile).
+      - name: Install typos and zizmor
+        id: tools
+        uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2.91.1
+        with:
+          tool: typos@1.53.0,zizmor@1.33.1
+
+      - name: Install actionlint
+        id: actionlint
+        env:
+          ACTIONLINT_VERSION: 1.7.12
+          ACTIONLINT_SHA256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+        run: |
+          curl -sSfL -o actionlint.tar.gz \
+            "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+          echo "${ACTIONLINT_SHA256}  actionlint.tar.gz" | sha256sum --check
+          mkdir -p "$RUNNER_TEMP/actionlint"
+          tar -xzf actionlint.tar.gz -C "$RUNNER_TEMP/actionlint" actionlint
+          rm actionlint.tar.gz
+          echo "$RUNNER_TEMP/actionlint" >> "$GITHUB_PATH"
+
+      # One step per check, each run even if an earlier one failed, so one run reports every
+      # failure. Nothing runs after a failed install.
+      - name: Format (Prettier)
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: pnpm format:check
+
+      - name: Code (ESLint)
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: pnpm lint:code
+
+      - name: Spelling (typos)
+        if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
+        run: pnpm lint:spelling
+
+      - name: Unused files, dependencies and exports (knip)
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: pnpm lint:unused
+
+      - name: Workflows (actionlint, zizmor)
+        if: >-
+          ${{ !cancelled() && steps.tools.outcome == 'success'
+          && steps.actionlint.outcome == 'success' }}
+        run: pnpm lint:workflows
+
+      - name: Types (astro check)
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: pnpm check
+
+  # The Node versions the package supports (engines: >=22.12.0).
+  test:
+    name: test (node-${{ matrix.node-version }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: ['22', '24', '26']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - name: Unit tests
+        run: pnpm test
+
+      # Installs from the npm registry.
+      - name: Packed install
+        run: pnpm test:packed
+
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup
+
+      - name: Install Chromium
+        run: pnpm exec playwright install --with-deps --only-shell chromium
+
+      - name: Browser tests
+        run: pnpm test:e2e
+
+      - name: Upload traces
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-traces
+          path: test-results/
+          retention-days: 7

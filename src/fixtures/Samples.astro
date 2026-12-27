@@ -1,0 +1,31 @@
+---
+// One story for each way of writing a sample.
+import { Group, Story, StyleGuide, type Theme } from '../index';
+import Card from './Card.astro';
+
+interface Props {
+  /** Told each time the sample that is a function is drawn. */
+  onDraw?: (theme: Theme) => void;
+}
+
+const { onDraw } = Astro.props;
+const label = 'Hi';
+---
+
+<StyleGuide title="Samples">
+  <Group title="Samples">
+    <Story title="Button"><button class="button">{label}</button></Story>
+    <Story title="Paragraph"><p>Hello {label} there</p></Story>
+    <Story title="Markup"><p>Plain <b>markup</b></p></Story>
+    <Story title="Function">
+      <p slot="note">A note.</p>
+      {
+        (theme: Theme) => {
+          onDraw?.(theme);
+          return <p id={`sample-${theme}`}>{theme}</p>;
+        }
+      }
+    </Story>
+    <Story title="Component"><Card title="Card">Inside</Card></Story>
+  </Group>
+</StyleGuide>

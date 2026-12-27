@@ -1,0 +1,839 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, type Page, test } from '@playwright/test';
+
+// The kit on a site whose stylesheet (src/styles/site.css) styles bare elements as heavily as
+// it can. The kit's own parts have to ignore it, and the samples have to keep it.
+
+const WIDE = { width: 1280, height: 800 };
+const PHONE = { width: 375, height: 800 };
+
+test.use({ viewport: WIDE });
+
+/** Opens a page of the example and waits until the kit's scripts are done. */
+async function open(page: Page, path = '/'): Promise<void> {
+  await page.goto(path);
+  await expect(page.locator('[data-contrast]:not([data-pass])')).toHaveCount(0);
+  await expect(page.locator('.sg-app')).toHaveAttribute('data-sg-smooth', '');
+}
+
+/** Sets the browser's default font size, as a reader who needs large text does. */
+async function setTextSize(page: Page, percent: number): Promise<void> {
+  const session = await page.context().newCDPSession(page);
+  await session.send('Page.setFontSizes', { fontSizes: { standard: 16 * (percent / 100) } });
+}
+
+/** Takes out every rule of the site's, which are the ones that don't name an `sg-` class. */
+async function removeSiteStyles(page: Page): Promise<void> {
+  const removed = await page.evaluate(() => {
+    let count = 0;
+    for (const sheet of document.styleSheets) {
+      for (let i = sheet.cssRules.length - 1; i >= 0; i--) {
+        if (sheet.cssRules[i]!.cssText.includes('sg-')) continue;
+        sheet.deleteRule(i);
+        count++;
+      }
+    }
+    return count;
+  });
+  expect(removed, 'rules of the site taken out').toBeGreaterThan(15);
+}
+
+const NAV_LINK = '.sg-nav-link[href="#writing"]';
+/** The kit's own text and controls. */
+const PARTS = [
+  '.sg-skip',
+  '.sg-brand-title',
+  '.sg-brand-subtitle',
+  '.sg-nav-group',
+  '.sg-nav-group-link',
+  '.sg-nav-list',
+  '.sg-nav-item',
+  NAV_LINK,
+  '.sg-menu',
+  '.sg-menu-icon',
+  '.sg-crumb-title',
+  '.sg-samples-name',
+  '.sg-choice[aria-pressed="true"]',
+  '.sg-choice[aria-pressed="false"]',
+  '.sg-switch',
+  '.sg-switch .sg-choice:first-child',
+  '.sg-switch .sg-choice:last-child',
+  '.sg-choice-icon',
+  '.sg-choice-name',
+  '.sg-group-title',
+  '.sg-title',
+  '.sg-title-link',
+  '.sg-panel-label',
+  '.sg-badge[data-pass="true"]',
+  '.sg-badge[data-pass="false"]',
+  '.sg-hex',
+  '.sg-tip',
+  '.sg-tip-chip',
+  '.sg-tip-title',
+  '.sg-tip-body',
+  '.sg-tip-ratio',
+  '.sg-tip-note',
+  '.sg-search-field',
+  '.sg-search-field-name',
+  '.sg-search-button',
+  '.sg-key',
+  '.sg-search',
+  '.sg-search-bar',
+  '.sg-search-input',
+  '.sg-search-close',
+  '.sg-search-esc',
+  '.sg-search-x',
+  '.sg-search-list',
+  '.sg-search-option',
+  '.sg-search-title',
+  '.sg-search-in',
+  '.sg-search-text',
+  '.sg-search-mark',
+  '.sg-search-hint',
+];
+/** Parts where only some styles count. */
+const SOME_STYLES: Record<string, RegExp> = Object.fromEntries([
+  // Boxes around what the site puts in, whose text and size are the site's.
+  ...[
+    '.sg-sidebar',
+    '.sg-brand',
+    '.sg-nav',
+    '.sg-links',
+    '.sg-toolbar',
+    '.sg-toolbar-content',
+    '.sg-samples',
+    '.sg-choices',
+    '.sg-widths',
+    '.sg-main',
+    '.sg-footer',
+    '.sg-footer-content',
+    '.sg-note',
+  ].map((box) => [box, /^(background|border|display|margin|padding|position)/]),
+  // The lines of the icons: they have no box, so the rest does nothing to them.
+  ...['.sg-menu-line', '.sg-search-line', '.sg-choice-line'].map((line) => [
+    line,
+    /^(animation|clip-path|color$|cx|cy|d$|display|fill|filter|mask|mix-blend|opacity|paint|r$|rotate|scale|stroke|transform$|transition|translate|visibility)/,
+  ]),
+]);
+
+/** These do nothing outside an icon, whose own lines are compared on them. */
+const ICONS_ONLY = /^(fill|paint-order|stroke)/;
+
+/** Each computed style of the first element that matches, and of its pseudo-elements. */
+async function styles(page: Page, selector: string, state = ''): Promise<string[]> {
+  const all = await page
+    .locator(selector)
+    .first()
+    .evaluate((element) =>
+      ['', '::before', '::after', '::first-letter'].flatMap((pseudo) => {
+        const computed = getComputedStyle(element, pseudo || null);
+        return [...computed]
+          .filter((name) => !name.startsWith('--'))
+          .map((name) => [name, computed.getPropertyValue(name), pseudo] as const);
+      }),
+    );
+  return all
+    .filter(([name]) => SOME_STYLES[selector]?.test(name) ?? !ICONS_ONLY.test(name))
+    .map(([name, value, pseudo]) => `${selector}${pseudo}${state} { ${name}: ${value} }`);
+}
+
+for (const [name, viewport] of Object.entries({ 'wide window': WIDE, phone: PHONE })) {
+  test(`the site's styles don't reach the kit's parts, on a ${name}`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await open(page);
+    // Leaves what it found in the dialog, whose parts are compared too.
+    await page.keyboard.press('ControlOrMeta+k');
+    await page.keyboard.type('tartare');
+    // Closing can move focus to the menu button, in an event that comes after the key press.
+    const closed = await page.locator('.sg-search').evaluateHandle((dialog) => {
+      const event = new Promise((done) => dialog.addEventListener('close', done, { once: true }));
+      return { event };
+    });
+    await page.keyboard.press('Escape');
+    await closed.evaluate(async ({ event }) => void (await event));
+    await page.locator('.sg-skip').evaluate(() => (document.activeElement as HTMLElement).blur());
+
+    const look = async () => {
+      const seen: string[] = [];
+      for (const part of [...PARTS, ...Object.keys(SOME_STYLES)])
+        seen.push(...(await styles(page, part)));
+      for (const part of viewport === WIDE
+        ? [NAV_LINK, '.sg-choice']
+        : ['.sg-menu', '.sg-switch']) {
+        const target = page.locator(part).first();
+        await target.hover();
+        seen.push(...(await styles(page, part, ':hover')));
+        await target.focus();
+        seen.push(...(await styles(page, part, ':hover:focus')));
+        await target.blur();
+      }
+      await page.mouse.move(0, 0);
+      return seen;
+    };
+
+    const withSite = await look();
+    await removeSiteStyles(page);
+    const without = new Set(await look());
+    expect(withSite.filter((style) => !without.has(style))).toEqual([]);
+    // The icons' shapes come from attributes, which a reset can drop with or without the site.
+    await expect(page.locator('.sg-choice-line').first()).not.toHaveCSS('d', 'none');
+  });
+}
+
+/** What sites do to `<html>` and `<body>` that would move, shrink or stretch the app. */
+const PAGE_RULES = [
+  'body { display: flex; align-items: center }',
+  'body { display: grid; place-items: center }',
+  'html { display: flex }',
+  'html { display: grid; place-items: center }',
+  'html, body { justify-items: center }',
+  'html { max-width: 40rem; margin: 2rem auto; padding: 1rem }',
+  'body { width: min(100% - 2rem, 60rem); margin-inline: auto }',
+  'html { width: 60rem }',
+  'html { min-width: 1400px }',
+  'body { min-width: 1400px }',
+  'html { height: 120vh }',
+  'body { height: 120vh }',
+  'html { min-height: 120vh }',
+  'body { min-height: 120vh }',
+  'html { border-top: 6px solid }',
+  'body { border-top: 6px solid }',
+  "body::before { content: ''; display: block; height: 6px }",
+  "body::after { content: ''; display: block; height: 6px }",
+  "html::before { content: ''; display: block; height: 6px }",
+  "html::after { content: ''; display: block; height: 6px }",
+  'body { float: left }',
+  'body { columns: 2 }',
+  'body { position: relative; top: 10px }',
+  'body { transform: translateY(10px) }',
+  'body { translate: 0 10px }',
+  'body { rotate: 5deg }',
+  'body { scale: 0.9 }',
+];
+
+for (const path of ['/', '/minimal/']) {
+  for (const [name, viewport] of Object.entries({ 'wide window': WIDE, phone: PHONE })) {
+    test(`the app on ${path} fills a ${name}, whatever the site does to the page`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(viewport);
+      await open(page, path);
+      const seen = await page.evaluate(
+        (rules) => {
+          const style = document.head.appendChild(document.createElement('style'));
+          return rules.map((rule) => {
+            style.textContent = rule;
+            const { x, y, width, height } = document
+              .querySelector('.sg-app')!
+              .getBoundingClientRect();
+            const { scrollWidth, scrollHeight } = document.documentElement;
+            const scrolls = scrollWidth > innerWidth || scrollHeight > innerHeight;
+            return { rule, x, y, width, height, scrolls };
+          });
+        },
+        ['', ...PAGE_RULES],
+      );
+      expect(seen).toEqual(
+        ['', ...PAGE_RULES].map((rule) => ({ rule, x: 0, y: 0, ...viewport, scrolls: false })),
+      );
+    });
+  }
+}
+
+// A sample's hidden label once made the page taller than the window, so a link moved the whole app.
+test('a link in the sidebar scrolls the content, and the toolbar stays', async ({ page }) => {
+  await open(page);
+  for (const id of ['order-button', 'writing', 'menu-item']) {
+    await page.locator(`.sg-nav-link[href="#${id}"]`).click();
+    await expect(page.locator(`#${id}`)).toBeInViewport();
+    expect((await page.locator('.sg-toolbar').boundingBox())?.y, id).toBe(0);
+  }
+  expect(await page.evaluate(() => scrollY)).toBe(0);
+});
+
+test('the whole guide prints, not just a window of it', async ({ page }) => {
+  await open(page);
+  await page.emulateMedia({ media: 'print' });
+  const { body, content } = await page.evaluate(() => ({
+    body: document.body.getBoundingClientRect().height,
+    content: document.querySelector('.sg-content')!.getBoundingClientRect().height,
+  }));
+  expect(content).toBeGreaterThan(WIDE.height * 2);
+  expect(body).toBeGreaterThanOrEqual(content);
+});
+
+test("the kit's own cursors and line breaks win over the site's", async ({ page }) => {
+  await open(page);
+  for (const part of [
+    '.sg-skip',
+    '.sg-brand-title',
+    NAV_LINK,
+    '.sg-title-link',
+    '.sg-choice',
+    '.sg-switch',
+  ])
+    await expect(page.locator(part).first()).toHaveCSS('cursor', 'pointer');
+  await expect(page.locator('.sg-hex').first()).toHaveCSS('cursor', 'copy');
+  for (const part of ['.sg-crumb-title', '.sg-tip-chip'])
+    await expect(page.locator(part).first()).toHaveCSS('white-space', 'nowrap');
+});
+
+test('there is room between parts that touch', async ({ page }) => {
+  await open(page);
+  const box = async (selector: string) => (await page.locator(selector).first().boundingBox())!;
+  // A story with no note.
+  const title = await box('#menu-item');
+  const panels = await box('[aria-labelledby="menu-item"] .sg-panels');
+  expect(panels.y - (title.y + title.height)).toBe(24);
+  // Written on two lines, which Astro joins.
+  const badge = await box('.sg-badge');
+  const hex = await box('.sg-hex');
+  expect(hex.x - (badge.x + badge.width)).toBeGreaterThanOrEqual(4);
+});
+
+test("samples keep the site's styles", async ({ page }) => {
+  await open(page);
+  const sample = page.locator('.sg-sample', { hasText: 'Cod, peas' }).first();
+  const paragraph = sample.locator('p');
+  await expect(paragraph).toHaveCSS('font-style', 'italic');
+  await expect(paragraph).toHaveCSS('letter-spacing', '1.44px');
+  await expect(sample.locator('a')).toHaveCSS('border-top', '3px dashed rgb(156, 15, 95)');
+  const dropCap = await paragraph.evaluate((el) => getComputedStyle(el, '::first-letter').fontSize);
+  expect(dropCap).toBe('54px');
+});
+
+test('each panel has its theme', async ({ page }) => {
+  await open(page);
+  for (const [theme, background, link] of [
+    ['light', 'rgb(255, 255, 255)', 'rgb(156, 15, 95)'],
+    ['dark', 'rgb(21, 23, 27)', 'rgb(255, 159, 208)'],
+  ] as const) {
+    const panel = page.locator(`.sg-panel.${theme}`, { hasText: 'Cod, peas' });
+    await expect(panel).toHaveCSS('color-scheme', theme);
+    await expect(panel).toHaveCSS('background-color', background);
+    await expect(panel.locator('a')).toHaveCSS('color', link);
+    await expect(page.locator(`#order-${theme}`)).toHaveCount(1);
+  }
+});
+
+test.describe('the control for which samples show', () => {
+  const NARROW = { width: 1119, height: 800 };
+  const JUST_WIDE = { width: 1120, height: 800 };
+  const getSwitch = (page: Page) => page.getByRole('switch', { name: 'Samples Dark', exact: true });
+  const choice = (page: Page, name: string) =>
+    page.getByRole('group', { name: 'Samples', exact: true }).getByRole('button', { name });
+  const shown = (page: Page) => page.locator('.sg-panel:visible .sg-panel-label');
+
+  for (const [name, viewport] of Object.entries({ 'narrow window': NARROW, phone: PHONE })) {
+    test(`is one switch on a ${name}, and a press anywhere on it changes the theme`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(viewport);
+      await open(page);
+      await expect(page.locator('.sg-samples').getByRole('button')).toHaveCount(0);
+      const control = getSwitch(page);
+      // The page is dark.
+      await expect(control).toBeChecked();
+      const { width, height } = (await control.boundingBox())!;
+      expect(height).toBeGreaterThanOrEqual(32);
+
+      // Both sides, the middle and the padding at each edge, whichever side is chosen.
+      let dark = true;
+      for (const x of [
+        width * 0.25,
+        width * 0.25,
+        width * 0.75,
+        width * 0.75,
+        width / 2,
+        2,
+        width - 2,
+      ]) {
+        await control.click({ position: { x, y: height / 2 } });
+        dark = !dark;
+        await expect(control).toBeChecked({ checked: dark });
+        await expect(page.locator('.sg-app')).toHaveAttribute(
+          'data-sg-show',
+          dark ? 'dark' : 'light',
+        );
+      }
+      expect(new Set(await shown(page).allTextContents())).toEqual(new Set(['light']));
+    });
+  }
+
+  test('fills the chosen side, in forced colors too', async ({ page }) => {
+    await page.setViewportSize(NARROW);
+    await open(page);
+    const fills = () =>
+      page
+        .locator('.sg-switch .sg-choice')
+        .evaluateAll((sides) => sides.map((side) => getComputedStyle(side).backgroundColor));
+    for (const forcedColors of ['none', 'active'] as const) {
+      await page.emulateMedia({ forcedColors });
+      const dark = await fills();
+      expect(dark[0], forcedColors).not.toBe(dark[1]);
+      await getSwitch(page).click();
+      expect(await fills(), forcedColors).toEqual(dark.toReversed());
+      await getSwitch(page).click();
+    }
+    await page.setViewportSize(JUST_WIDE);
+    await choice(page, 'Dark').click();
+    const [light, dark] = await page
+      .locator('.sg-choices .sg-choice')
+      .evaluateAll((sides) => sides.map((side) => getComputedStyle(side).backgroundColor));
+    expect(light).not.toBe(dark);
+  });
+
+  test('is one tab stop when narrow, which Space and Enter change', async ({ page }) => {
+    await page.setViewportSize(PHONE);
+    await open(page);
+    await page.locator('.sg-search-button').focus();
+    await page.keyboard.press('Tab');
+    const control = getSwitch(page);
+    await expect(control).toBeFocused();
+    await page.keyboard.press('Space');
+    await expect(control).not.toBeChecked();
+    await page.keyboard.press('Enter');
+    await expect(control).toBeChecked();
+    await page.keyboard.press('Tab');
+    await expect(page.locator('.sg-samples :focus')).toHaveCount(0);
+  });
+
+  test('is three buttons when wide, each a tab stop', async ({ page }) => {
+    await page.setViewportSize(JUST_WIDE);
+    await open(page);
+    await expect(page.locator('.sg-samples-name')).toBeVisible();
+    await expect(page.getByRole('switch')).toHaveCount(0);
+    await expect(choice(page, 'Both')).toHaveAttribute('aria-pressed', 'true');
+    await choice(page, 'Light').focus();
+    for (const name of ['Dark', 'Both']) {
+      await page.keyboard.press('Tab');
+      await expect(choice(page, name)).toBeFocused();
+    }
+    await page.keyboard.press('Tab');
+    await expect(page.locator('.sg-samples :focus')).toHaveCount(0);
+  });
+
+  test('keeps the choice as the window crosses the width that fits both', async ({ page }) => {
+    await page.setViewportSize(JUST_WIDE);
+    await open(page);
+    const app = page.locator('.sg-app');
+    await expect(app).toHaveAttribute('data-sg-show', 'both');
+
+    // Both is only put aside.
+    await page.setViewportSize(NARROW);
+    await expect(getSwitch(page)).toBeChecked();
+    await expect(choice(page, 'Both')).toHaveCount(0);
+    await page.setViewportSize(JUST_WIDE);
+    await expect(app).toHaveAttribute('data-sg-show', 'both');
+
+    // A picked theme stays, both ways.
+    await page.setViewportSize(NARROW);
+    await getSwitch(page).click();
+    await page.setViewportSize(JUST_WIDE);
+    await expect(choice(page, 'Light')).toHaveAttribute('aria-pressed', 'true');
+    await choice(page, 'Dark').click();
+    await page.setViewportSize(NARROW);
+    await expect(getSwitch(page)).toBeChecked();
+  });
+
+  test('keeps keyboard focus as the window crosses that width', async ({ page }) => {
+    await page.setViewportSize(JUST_WIDE);
+    await open(page);
+    await choice(page, 'Dark').focus();
+    await page.setViewportSize(NARROW);
+    await expect(getSwitch(page)).toBeFocused();
+    await page.setViewportSize(JUST_WIDE);
+    await expect(choice(page, 'Both')).toBeFocused();
+
+    // To the chosen button, whichever it is.
+    await page.setViewportSize(NARROW);
+    await expect(getSwitch(page)).toBeFocused();
+    await page.keyboard.press('Space');
+    await page.setViewportSize(JUST_WIDE);
+    await expect(choice(page, 'Light')).toBeFocused();
+
+    // Focus anywhere else stays there.
+    await page.locator(NAV_LINK).focus();
+    await page.setViewportSize(NARROW);
+    await expect(page.locator(NAV_LINK)).toBeFocused();
+    await page.setViewportSize(JUST_WIDE);
+    await expect(page.locator(NAV_LINK)).toBeFocused();
+  });
+
+  test('is hidden without JavaScript, as the hex values are', async ({ browser, baseURL }) => {
+    const context = await browser.newContext({ baseURL: baseURL!, javaScriptEnabled: false });
+    const page = await context.newPage();
+    for (const viewport of [WIDE, PHONE]) {
+      await page.setViewportSize(viewport);
+      await page.goto('/');
+      await expect(page.locator('.sg-samples')).toBeHidden();
+      await expect(page.locator('.sg-widths')).toBeHidden();
+      await expect(page.locator('[data-sg-search-open]:visible')).toHaveCount(0);
+      await expect(page.locator('.sg-hex').first()).toBeHidden();
+    }
+    await context.close();
+  });
+});
+
+test.describe("a sample's Desktop and Mobile buttons", () => {
+  const story = (page: Page) => page.locator('[data-sg-id="order-button"]');
+  const button = (page: Page, name: string) =>
+    page.getByRole('group', { name: 'Order button width' }).getByRole('button', { name });
+  const boxes = async (page: Page, part: string) =>
+    story(page)
+      .locator(part)
+      .evaluateAll((all) => all.map((el) => el.getBoundingClientRect().toJSON() as DOMRect));
+
+  test('draw it at either width, with room for the wide one', async ({ page }) => {
+    await open(page);
+    await expect(button(page, 'Mobile')).toHaveAttribute('aria-pressed', 'true');
+    const [light, dark] = await boxes(page, '.sg-panel');
+    expect(light!.y).toBe(dark!.y);
+    expect((await boxes(page, '.sg-canvas'))[0]!.width).toBeLessThan(420);
+
+    await button(page, 'Desktop').click();
+    await expect(button(page, 'Desktop')).toHaveAttribute('aria-pressed', 'true');
+    await expect(button(page, 'Mobile')).toHaveAttribute('aria-pressed', 'false');
+    const wide = await boxes(page, '.sg-panel');
+    expect(wide[1]!.y).toBeGreaterThan(wide[0]!.y);
+    for (const canvas of await boxes(page, '.sg-canvas')) expect(canvas.width).toBeGreaterThan(700);
+  });
+
+  test("scroll a desktop's width where it doesn't fit, from the keyboard too", async ({ page }) => {
+    await page.setViewportSize(PHONE);
+    await open(page);
+    const sample = story(page).locator('.sg-sample:visible');
+    await expect(sample).not.toHaveAttribute('tabindex');
+
+    await button(page, 'Desktop').click();
+    await expect(sample).toHaveAttribute('tabindex', '0');
+    await sample.focus();
+    await page.keyboard.press('ArrowRight');
+    await expect.poll(() => sample.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+    const { violations } = await new AxeBuilder({ page })
+      .include('[data-sg-id="order-button"]')
+      .exclude('.sg-canvas')
+      .analyze();
+    expect(violations.map((v) => v.id)).toEqual([]);
+
+    await button(page, 'Mobile').click();
+    await expect(sample).not.toHaveAttribute('tabindex');
+  });
+
+  test("don't count as the section's text in the search", async ({ page }) => {
+    await open(page);
+    await page.keyboard.press('ControlOrMeta+k');
+    await page.keyboard.type('desktop');
+    await expect(page.locator('.sg-search-option')).toHaveCount(0);
+  });
+});
+
+for (const percent of [100, 125, 150, 200]) {
+  for (const width of [375, 320]) {
+    test(`with ${percent}% text at ${width}px, the title and the actions fit the drawer and the control names itself`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await open(page);
+      await setTextSize(page, percent);
+      await expect(page.locator('html')).toHaveCSS('font-size', `${16 * (percent / 100)}px`);
+      // Read out, not seen, so that the section's name has room.
+      const word = (await page.locator('.sg-samples-name').boundingBox())!;
+      expect(word.width).toBeLessThanOrEqual(1);
+      await expect(page.getByRole('switch', { name: 'Samples Dark', exact: true })).toBeVisible();
+
+      await page.locator('.sg-menu').click();
+      // As wide as a word and an icon.
+      await page
+        .locator('.sg-actions button')
+        .evaluate((el) => (el.style.cssText = 'width: 4rem; box-sizing: border-box'));
+      const { brand, parts, overlap } = await page.evaluate(() => {
+        const rect = (selector: string) =>
+          document.querySelector(selector)!.getBoundingClientRect();
+        const text = document.createRange();
+        text.selectNodeContents(document.querySelector('.sg-brand-text')!);
+        const [title, actions] = [text.getBoundingClientRect(), rect('.sg-actions button')];
+        return {
+          brand: rect('.sg-brand').toJSON(),
+          parts: [title.toJSON(), actions.toJSON()],
+          overlap: title.right > actions.left && title.bottom > actions.top,
+        };
+      });
+      expect(overlap).toBe(false);
+      for (const part of parts) {
+        expect(part.left).toBeGreaterThanOrEqual(brand.left);
+        expect(part.right).toBeLessThanOrEqual(brand.right);
+        expect(part.top).toBeGreaterThanOrEqual(brand.top);
+        expect(part.bottom).toBeLessThanOrEqual(brand.bottom);
+      }
+      if (percent === 100) expect(brand.height).toBe(64);
+    });
+  }
+}
+
+test('the sidebar is dark without JavaScript', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({
+    baseURL: baseURL!,
+    colorScheme: 'light',
+    javaScriptEnabled: false,
+    viewport: WIDE,
+  });
+  const page = await context.newPage();
+  await page.goto('/');
+  // Mostly the default page color, with a little of the text's.
+  await expect(page.locator('.sg-sidebar')).toHaveCSS(
+    'background-color',
+    /^color\(srgb 0\.1\d* 0\.1\d* 0\.1\d*\)$/,
+  );
+  await context.close();
+});
+
+test.describe('the search', () => {
+  const dialogOn = (page: Page) => page.getByRole('dialog', { name: 'Search' });
+  const inputOn = (page: Page) => dialogOn(page).getByRole('combobox', { name: 'Search sections' });
+  const optionsOn = (page: Page) => dialogOn(page).getByRole('option');
+  const activeOn = (page: Page) => dialogOn(page).getByRole('option', { selected: true });
+
+  test('opens and closes with the keys, and lists every section by group', async ({ page }) => {
+    await open(page);
+    await page.keyboard.press('ControlOrMeta+k');
+    await expect(inputOn(page)).toBeFocused();
+    await expect(optionsOn(page)).toHaveText([
+      'Introduction',
+      'Colors',
+      'Writing',
+      'Fish & chips > "salad"',
+      'Order button',
+    ]);
+    await expect(
+      dialogOn(page).getByRole('group', { name: 'Components' }).getByRole('option'),
+    ).toHaveCount(2);
+    await page.keyboard.press('ControlOrMeta+k');
+    await expect(dialogOn(page)).toBeHidden();
+  });
+
+  test('arrow keys go round the list, and Enter goes to the section', async ({ page }) => {
+    await open(page);
+    await page.keyboard.press('ControlOrMeta+k');
+    await expect(activeOn(page)).toHaveText('Introduction');
+    await page.keyboard.press('ArrowUp');
+    await expect(activeOn(page)).toHaveText('Order button');
+    await page.keyboard.press('ArrowDown');
+    await expect(activeOn(page)).toHaveText('Introduction');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    const id = await activeOn(page).getAttribute('id');
+    await expect(inputOn(page)).toHaveAttribute('aria-activedescendant', id!);
+    await page.keyboard.press('Enter');
+
+    await expect(dialogOn(page)).toBeHidden();
+    await expect(page).toHaveURL(/#writing$/);
+    await expect(page.locator('.sg-nav [aria-current]')).toHaveText('Writing');
+    await expect(page.locator('#writing')).toBeInViewport();
+    // Scrolling keys work from there.
+    await expect(page.locator('.sg-main')).toBeFocused();
+  });
+
+  test("finds what's in a section, and shows where", async ({ page }) => {
+    await open(page);
+    await page.keyboard.press('ControlOrMeta+k');
+    await page.keyboard.type('TARTARE');
+    await expect(optionsOn(page)).toHaveCount(1);
+    await expect(optionsOn(page).locator('.sg-search-mark').first()).toHaveText('Tartare', {
+      ignoreCase: true,
+    });
+    await expect(dialogOn(page).getByRole('status')).toHaveText('1 section');
+    await optionsOn(page).click();
+    await expect(page).toHaveURL(/#menu-item$/);
+  });
+
+  test('says so when nothing matches, and Enter then does nothing', async ({ page }) => {
+    await open(page);
+    await page.keyboard.press('ControlOrMeta+k');
+    await page.keyboard.type('<b>pizza');
+    await expect(dialogOn(page).getByRole('status')).toHaveText('No sections match “<b>pizza”.');
+    await expect(inputOn(page)).toHaveAttribute('aria-expanded', 'false');
+    await page.keyboard.press('Enter');
+    await expect(dialogOn(page)).toBeVisible();
+    // It starts afresh the next time.
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('ControlOrMeta+k');
+    await expect(inputOn(page)).toHaveValue('');
+    await expect(optionsOn(page)).toHaveCount(5);
+  });
+
+  test('a click outside or on the cross closes it, and focus goes back', async ({ page }) => {
+    await open(page);
+    const button = page.getByRole('button', { name: 'Search', exact: true });
+    await button.click();
+    await page.mouse.click(5, 5);
+    await expect(dialogOn(page)).toBeHidden();
+    await expect(button).toBeFocused();
+    await button.click();
+    await dialogOn(page).getByRole('button', { name: 'Close search' }).click();
+    await expect(dialogOn(page)).toBeHidden();
+  });
+
+  test('leaves the keys alone while another dialog is open', async ({ page }) => {
+    await open(page);
+    await page.evaluate(() => {
+      const other = document.body.appendChild(document.createElement('dialog'));
+      other.showModal();
+    });
+    await page.keyboard.press('ControlOrMeta+k');
+    await expect(dialogOn(page)).toBeHidden();
+  });
+
+  test('one button opens it at every width, and it fits the window', async ({ page }) => {
+    await open(page);
+    for (const [width, height] of [
+      [320, 568],
+      [375, 800],
+      [639, 800],
+      [640, 800],
+      [812, 375],
+      [959, 800],
+      [960, 800],
+      [1920, 1080],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      const button = page.getByRole('button', { name: 'Search', exact: true });
+      await expect(button).toHaveCount(1);
+      await button.click();
+      await expect(inputOn(page)).toBeFocused();
+      const box = (await dialogOn(page).boundingBox())!;
+      if (width < 640) expect(box).toEqual({ x: 0, y: 0, width, height });
+      expect(box.y, `${width}px`).toBeGreaterThanOrEqual(0);
+      expect(box.y + box.height, `${width}px`).toBeLessThanOrEqual(height);
+      expect(box.x * 2 + box.width, `centered at ${width}px`).toBeCloseTo(width, 0);
+      const spill = await dialogOn(page).evaluate((el) => el.scrollWidth - el.clientWidth);
+      expect(spill, `${width}px`).toBeLessThanOrEqual(0);
+      // The last one can be reached.
+      await page.keyboard.press('ArrowUp');
+      await expect(activeOn(page)).toBeInViewport({ ratio: 1 });
+      await page.keyboard.press('Escape');
+    }
+  });
+
+  test("the end of the list can be reached above a phone's keyboard", async ({ page }) => {
+    await page.setViewportSize(PHONE);
+    await open(page);
+    await page.getByRole('button', { name: 'Search', exact: true }).click();
+    // What search-dialog.ts sets when a keyboard covers the rest.
+    await dialogOn(page).evaluate((el) => el.style.setProperty('--sg-search-room', '260px'));
+    await page.keyboard.press('ArrowUp');
+    const last = (await activeOn(page).boundingBox())!;
+    expect(last.y + last.height).toBeLessThanOrEqual(260);
+    // The dialog goes on behind it, so the page doesn't show around it.
+    expect((await dialogOn(page).boundingBox())!.height).toBe(PHONE.height);
+  });
+
+  test('with large text on a phone it opens from the drawer', async ({ page }) => {
+    await page.setViewportSize(PHONE);
+    await open(page);
+    await setTextSize(page, 200);
+    await expect(page.locator('.sg-search-button')).toBeHidden();
+    await page.locator('.sg-menu').click();
+    await page.getByRole('button', { name: 'Search', exact: true }).click();
+    await expect(page.locator('.sg-sidebar')).toBeHidden();
+    await expect(inputOn(page)).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.sg-menu')).toBeFocused();
+  });
+
+  for (const theme of ['light', 'dark'] as const) {
+    test(`axe finds nothing in it, ${theme} page`, async ({ page }) => {
+      await open(page);
+      await page.evaluate((theme) => (document.documentElement.className = theme), theme);
+      await page.keyboard.press('ControlOrMeta+k');
+      for (const query of ['', 'o', 'tartare', 'pizza']) {
+        await inputOn(page).fill(query);
+        const { violations } = await new AxeBuilder({ page }).include('.sg-search').analyze();
+        expect(
+          violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`),
+          query,
+        ).toEqual([]);
+      }
+    });
+  }
+});
+
+test("the kit's elements all have an sg- class first", async ({ page }) => {
+  await open(page);
+  const { count, others } = await page.evaluate(() => {
+    // What the page puts in: its slots, its samples and the text of its plain story.
+    const slots =
+      '.sg-logo, .sg-actions, .sg-links, .sg-intro, .sg-footer-content, .sg-note, .sg-sample, .writing';
+    const elements = [...document.querySelectorAll('.sg-app *')].filter(
+      (element) =>
+        element.closest('.sg-tip') ||
+        (!element.parentElement!.closest(slots) && !element.matches('.writing')),
+    );
+    return {
+      count: elements.length,
+      others: elements
+        .filter((element) => !element.classList[0]?.startsWith('sg-'))
+        .map((element) => element.outerHTML),
+    };
+  });
+  expect(count).toBeGreaterThan(80);
+  expect(others).toEqual([]);
+});
+
+test('titles show as written', async ({ page }) => {
+  await open(page);
+  const entry = page.locator('.sg-nav-link[href="#menu-item"]');
+  await expect(entry).toHaveText('Fish & chips > "salad"');
+  await entry.click();
+  await expect(entry).toHaveAttribute('aria-current', 'true');
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          document.getElementById('menu-item')!.getBoundingClientRect().top -
+          document.querySelector('.sg-main')!.getBoundingClientRect().top,
+      ),
+    )
+    // With its group's banner above it.
+    .toBeLessThan(165);
+});
+
+test('a minimal style guide', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await open(page, '/minimal/');
+  await expect(page.locator('.sg-nav-link')).toHaveText(['Button']);
+  await expect(page.locator('nav')).toHaveCount(1);
+  await expect(page.locator('.sg-logo, .sg-actions, .sg-links, .sg-intro, .sg-footer')).toHaveCount(
+    0,
+  );
+  await expect(page.locator('.sg-brand-link')).toHaveAttribute('href', '#button');
+  // Nothing on the page says it has a dark theme, so it's light in a dark system.
+  await expect(page.locator('.sg-app')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+});
+
+for (const theme of ['light', 'dark'] as const) {
+  for (const [path, viewport] of [
+    ['/', WIDE],
+    ['/', PHONE],
+    ['/minimal/', WIDE],
+  ] as const) {
+    test(`axe finds nothing on ${path}, ${theme} page, ${viewport.width}px`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await open(page, path);
+      await page.evaluate((theme) => {
+        document.documentElement.className = theme;
+        document.documentElement.dataset.theme = theme;
+      }, theme);
+      // The site's own samples are ugly on purpose. The kit's badges and hex values in them count.
+      const { violations } = await new AxeBuilder({ page })
+        .exclude('.sg-sample > :not([class^="sg-"])')
+        .analyze();
+      expect(
+        violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`),
+      ).toEqual([]);
+      if (path === '/') {
+        await expect(page.locator('.sg-badge[data-pass="false"]')).toHaveText(['1.8:1', '2.3:1']);
+      }
+    });
+  }
+}

@@ -1,0 +1,17 @@
+---
+// A site's layout, which passes every slot on whether or not the page filled it.
+import { Group, Story, StyleGuide } from '../index';
+
+const { logoHref } = Astro.props;
+---
+
+<StyleGuide title="Forwarded" logoHref={logoHref}>
+  <slot name="logo" slot="logo" />
+  <slot name="actions" slot="actions" />
+  <slot name="links" slot="links" />
+  <slot name="intro" slot="intro" />
+  <slot name="footer" slot="footer" />
+  <Group title="Group">
+    <Story title="Only story"><p>Sample</p></Story>
+  </Group>
+</StyleGuide>

@@ -1,0 +1,13 @@
+---
+import Layout from './Layout.astro';
+
+const { logoHref } = Astro.props;
+---
+
+<Layout logoHref={logoHref}>
+  <b slot="logo">Logo</b>
+  <button slot="actions" type="button">Act</button>
+  <a slot="links" href="/">Home</a>
+  <h1 slot="intro">Welcome</h1>
+  <p slot="footer">The end</p>
+</Layout>

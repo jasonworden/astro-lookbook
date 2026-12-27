@@ -1,0 +1,14 @@
+/* The kit's tokens from Starlight's. `:not(sg-none)` matches everything and weighs as much as one
+   element: enough to win over the kit's defaults, and less than a site's own `.sg-theme` rule. */
+:where(.sg-theme):not(sg-none) {
+  --sg-page: var(--sl-color-bg);
+  --sg-text: var(--sl-color-text);
+  --sg-muted: var(--sl-color-gray-3);
+  --sg-heading: var(--sl-color-white);
+  --sg-accent: var(--sl-color-text-accent);
+  --sg-on-accent: var(--sl-color-text-invert);
+  --sg-mark: var(--sl-color-text-accent);
+  --sg-fail: var(--sl-color-red-high);
+  --sg-font: var(--__sl-font);
+  --sg-font-code: var(--__sl-font-mono);
+}

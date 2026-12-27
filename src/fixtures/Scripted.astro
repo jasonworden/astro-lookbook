@@ -1,0 +1,13 @@
+---
+// A component with a script, which Astro writes into the page once, and a stylesheet that it writes
+// once itself, as code blocks do.
+const locals = Astro.locals as { styled?: boolean };
+const isFirst = !locals.styled;
+locals.styled = true;
+---
+
+{isFirst && <link rel="stylesheet" href="/scripted.css" />}
+<p class="scripted">Scripted</p>
+<script>
+  import './scripted';
+</script>

@@ -1,0 +1,10 @@
+// knip config: https://knip.dev/reference/configuration
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "workspaces": {
+    ".": {},
+    "examples/*": {},
+  },
+  // Installed with Homebrew (Brewfile) and in CI, not from npm.
+  "ignoreBinaries": ["typos", "actionlint", "zizmor"],
+}
