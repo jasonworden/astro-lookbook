@@ -3,8 +3,8 @@
 import { ContrastBadge, Group, HexValue, Story, StyleGuide, type Theme } from 'astro-lookbook';
 import Button from '../components/Button.astro';
 import Logo from '../components/Logo.astro';
+import PageTheme from '../components/PageTheme.astro';
 import ProductCard from '../components/ProductCard.astro';
-import ThemeToggle from '../components/ThemeToggle.astro';
 import UvWarning from '../components/UvWarning.astro';
 import Head from '../layouts/Head.astro';
 import { links, products } from '../site';
@@ -25,11 +25,7 @@ const colors = [
   <body>
     <StyleGuide title="Nocturne" subtitle="Style guide" logoHref="/">
       <Logo slot="logo" />
-      {/* The word tells it from the kit's own control, which is for the samples. */}
-      <div class="page-theme" slot="actions">
-        <span aria-hidden="true">Page</span>
-        <ThemeToggle />
-      </div>
+      <PageTheme slot="actions" />
       {
         links.map(([name, href]) => (
           <a slot="links" href={href}>

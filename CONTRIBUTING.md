@@ -29,8 +29,8 @@ To see a change, run `pnpm dev` in `examples/basic` or `examples/starlight`.
   `astro.config`, and it doesn't strip types from packages in `node_modules`.
 - `examples/`: two sites that use the package. Their `e2e/` folders hold the browser tests.
   In `examples/basic`, `/stress/` styles bare elements as heavily as it can, to check that the kit
-  ignores it, and `/minimal/` has the least a style guide can have. Neither is for show, and nothing
-  links to them.
+  ignores it, and `/minimal/` has the least a style guide can have, plus a theme toggle. Neither is for
+  show, and nothing links to them.
 
 Pull request titles follow [Conventional Commits](https://www.conventionalcommits.org).
 

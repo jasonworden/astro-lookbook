@@ -813,12 +813,17 @@ test('a minimal style guide', async ({ page }) => {
   await open(page, '/minimal/');
   await expect(page.locator('.sg-nav-link')).toHaveText(['Button']);
   await expect(page.locator('nav')).toHaveCount(1);
-  await expect(page.locator('.sg-logo, .sg-actions, .sg-links, .sg-intro, .sg-footer')).toHaveCount(
-    0,
-  );
+  await expect(page.locator('.sg-logo, .sg-links, .sg-intro, .sg-footer')).toHaveCount(0);
   await expect(page.locator('.sg-brand-link')).toHaveAttribute('href', '#button');
-  // Nothing on the page says it has a dark theme, so it's light in a dark system.
-  await expect(page.locator('.sg-app')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  const app = page.locator('.sg-app');
+  await expect(app).toHaveCSS('background-color', 'rgb(21, 23, 27)');
+  await page.getByRole('switch', { name: 'Page dark theme' }).click();
+  await expect(app).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await page.getByRole('switch', { name: 'Page dark theme' }).click();
+  await expect(app).toHaveCSS('background-color', 'rgb(21, 23, 27)');
+  // When nothing on the page says it has a dark theme, it's light, in a dark system too.
+  await page.evaluate(() => document.documentElement.removeAttribute('data-theme'));
+  await expect(app).toHaveCSS('background-color', 'rgb(255, 255, 255)');
 });
 
 for (const theme of ['light', 'dark'] as const) {

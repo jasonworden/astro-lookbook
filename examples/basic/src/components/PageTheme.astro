@@ -1,0 +1,28 @@
+---
+// The theme toggle for a style guide's `actions` slot. The word tells it from the kit's own control,
+// which is for the samples, and is under it as the kit has "Samples".
+import ThemeToggle from './ThemeToggle.astro';
+---
+
+<div class="page-theme">
+  <span aria-hidden="true">Page</span>
+  <ThemeToggle />
+</div>
+
+<style>
+  .page-theme {
+    /* The toggle's colors, from the kit's, so that it also suits a page without the site's styles. */
+    --card: var(--sg-page);
+    --ink: var(--sg-text);
+    --dust: var(--sg-muted);
+    --blood: var(--sg-accent);
+    --on-blood: var(--sg-on-accent);
+
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 0.1875rem;
+    align-items: center;
+    color: var(--sg-muted);
+    font: 0.6875rem / 0.75rem var(--sg-font);
+  }
+</style>

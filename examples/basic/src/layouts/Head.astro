@@ -1,5 +1,6 @@
 ---
 // What every page has in its <head>, the style guide too.
+import ThemeScript from '../components/ThemeScript.astro';
 import '../styles/site.css';
 
 interface Props {
@@ -12,9 +13,4 @@ const { title } = Astro.props;
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width" />
 <title>{title}</title>
-{/* Before the first paint, so that a reader of the dark theme doesn't get a flash of sun. */}
-<script is:inline>
-  document.documentElement.dataset.theme =
-    localStorage.getItem('theme') ??
-    (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-</script>
+<ThemeScript />
