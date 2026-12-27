@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, test } from '@playwright/test';
 
-// The kit on a site whose stylesheet (src/styles/site.css) styles bare elements as heavily as
+// The kit on a page (src/pages/stress.astro) whose stylesheet styles bare elements as heavily as
 // it can. The kit's own parts have to ignore it, and the samples have to keep it.
 
 const WIDE = { width: 1280, height: 800 };
@@ -10,7 +10,7 @@ const PHONE = { width: 375, height: 800 };
 test.use({ viewport: WIDE });
 
 /** Opens a page of the example and waits until the kit's scripts are done. */
-async function open(page: Page, path = '/'): Promise<void> {
+async function open(page: Page, path = '/stress/'): Promise<void> {
   await page.goto(path);
   await expect(page.locator('[data-contrast]:not([data-pass])')).toHaveCount(0);
   await expect(page.locator('.sg-app')).toHaveAttribute('data-sg-smooth', '');
@@ -143,7 +143,7 @@ for (const [name, viewport] of Object.entries({ 'wide window': WIDE, phone: PHON
     await open(page);
     // Leaves what it found in the dialog, whose parts are compared too.
     await page.keyboard.press('ControlOrMeta+k');
-    await page.keyboard.type('tartare');
+    await page.keyboard.type('wolfsbane');
     // Closing can move focus to the menu button, in an event that comes after the key press.
     const closed = await page.locator('.sg-search').evaluateHandle((dialog) => {
       const event = new Promise((done) => dialog.addEventListener('close', done, { once: true }));
@@ -211,7 +211,7 @@ const PAGE_RULES = [
   'body { scale: 0.9 }',
 ];
 
-for (const path of ['/', '/minimal/']) {
+for (const path of ['/stress/', '/minimal/']) {
   for (const [name, viewport] of Object.entries({ 'wide window': WIDE, phone: PHONE })) {
     test(`the app on ${path} fills a ${name}, whatever the site does to the page`, async ({
       page,
@@ -243,7 +243,7 @@ for (const path of ['/', '/minimal/']) {
 // A sample's hidden label once made the page taller than the window, so a link moved the whole app.
 test('a link in the sidebar scrolls the content, and the toolbar stays', async ({ page }) => {
   await open(page);
-  for (const id of ['order-button', 'writing', 'menu-item']) {
+  for (const id of ['order-button', 'writing', 'hazards']) {
     await page.locator(`.sg-nav-link[href="#${id}"]`).click();
     await expect(page.locator(`#${id}`)).toBeInViewport();
     expect((await page.locator('.sg-toolbar').boundingBox())?.y, id).toBe(0);
@@ -282,8 +282,8 @@ test('there is room between parts that touch', async ({ page }) => {
   await open(page);
   const box = async (selector: string) => (await page.locator(selector).first().boundingBox())!;
   // A story with no note.
-  const title = await box('#menu-item');
-  const panels = await box('[aria-labelledby="menu-item"] .sg-panels');
+  const title = await box('#hazards');
+  const panels = await box('[aria-labelledby="hazards"] .sg-panels');
   expect(panels.y - (title.y + title.height)).toBe(24);
   // Written on two lines, which Astro joins.
   const badge = await box('.sg-badge');
@@ -293,7 +293,7 @@ test('there is room between parts that touch', async ({ page }) => {
 
 test("samples keep the site's styles", async ({ page }) => {
   await open(page);
-  const sample = page.locator('.sg-sample', { hasText: 'Cod, peas' }).first();
+  const sample = page.locator('.sg-sample', { hasText: 'Mirrors, crosses' }).first();
   const paragraph = sample.locator('p');
   await expect(paragraph).toHaveCSS('font-style', 'italic');
   await expect(paragraph).toHaveCSS('letter-spacing', '1.44px');
@@ -308,7 +308,7 @@ test('each panel has its theme', async ({ page }) => {
     ['light', 'rgb(255, 255, 255)', 'rgb(156, 15, 95)'],
     ['dark', 'rgb(21, 23, 27)', 'rgb(255, 159, 208)'],
   ] as const) {
-    const panel = page.locator(`.sg-panel.${theme}`, { hasText: 'Cod, peas' });
+    const panel = page.locator(`.sg-panel.${theme}`, { hasText: 'Mirrors, crosses' });
     await expect(panel).toHaveCSS('color-scheme', theme);
     await expect(panel).toHaveCSS('background-color', background);
     await expect(panel.locator('a')).toHaveCSS('color', link);
@@ -465,7 +465,7 @@ test.describe('the control for which samples show', () => {
     const page = await context.newPage();
     for (const viewport of [WIDE, PHONE]) {
       await page.setViewportSize(viewport);
-      await page.goto('/');
+      await page.goto('/stress/');
       await expect(page.locator('.sg-samples')).toBeHidden();
       await expect(page.locator('.sg-widths')).toBeHidden();
       await expect(page.locator('[data-sg-search-open]:visible')).toHaveCount(0);
@@ -579,7 +579,7 @@ test('the sidebar is dark without JavaScript', async ({ browser, baseURL }) => {
     viewport: WIDE,
   });
   const page = await context.newPage();
-  await page.goto('/');
+  await page.goto('/stress/');
   // Mostly the default page color, with a little of the text's.
   await expect(page.locator('.sg-sidebar')).toHaveCSS(
     'background-color',
@@ -602,7 +602,7 @@ test.describe('the search', () => {
       'Introduction',
       'Colors',
       'Writing',
-      'Fish & chips > "salad"',
+      'Garlic & stakes > "holy water"',
       'Order button',
     ]);
     await expect(
@@ -637,14 +637,14 @@ test.describe('the search', () => {
   test("finds what's in a section, and shows where", async ({ page }) => {
     await open(page);
     await page.keyboard.press('ControlOrMeta+k');
-    await page.keyboard.type('TARTARE');
+    await page.keyboard.type('WOLFSBANE');
     await expect(optionsOn(page)).toHaveCount(1);
-    await expect(optionsOn(page).locator('.sg-search-mark').first()).toHaveText('Tartare', {
+    await expect(optionsOn(page).locator('.sg-search-mark').first()).toHaveText('Wolfsbane', {
       ignoreCase: true,
     });
     await expect(dialogOn(page).getByRole('status')).toHaveText('1 section');
     await optionsOn(page).click();
-    await expect(page).toHaveURL(/#menu-item$/);
+    await expect(page).toHaveURL(/#hazards$/);
   });
 
   test('says so when nothing matches, and Enter then does nothing', async ({ page }) => {
@@ -746,7 +746,7 @@ test.describe('the search', () => {
       await open(page);
       await page.evaluate((theme) => (document.documentElement.className = theme), theme);
       await page.keyboard.press('ControlOrMeta+k');
-      for (const query of ['', 'o', 'tartare', 'pizza']) {
+      for (const query of ['', 'o', 'wolfsbane', 'pizza']) {
         await inputOn(page).fill(query);
         const { violations } = await new AxeBuilder({ page }).include('.sg-search').analyze();
         expect(
@@ -782,15 +782,15 @@ test("the kit's elements all have an sg- class first", async ({ page }) => {
 
 test('titles show as written', async ({ page }) => {
   await open(page);
-  const entry = page.locator('.sg-nav-link[href="#menu-item"]');
-  await expect(entry).toHaveText('Fish & chips > "salad"');
+  const entry = page.locator('.sg-nav-link[href="#hazards"]');
+  await expect(entry).toHaveText('Garlic & stakes > "holy water"');
   await entry.click();
   await expect(entry).toHaveAttribute('aria-current', 'true');
   await expect
     .poll(() =>
       page.evaluate(
         () =>
-          document.getElementById('menu-item')!.getBoundingClientRect().top -
+          document.getElementById('hazards')!.getBoundingClientRect().top -
           document.querySelector('.sg-main')!.getBoundingClientRect().top,
       ),
     )
@@ -813,8 +813,8 @@ test('a minimal style guide', async ({ page }) => {
 
 for (const theme of ['light', 'dark'] as const) {
   for (const [path, viewport] of [
-    ['/', WIDE],
-    ['/', PHONE],
+    ['/stress/', WIDE],
+    ['/stress/', PHONE],
     ['/minimal/', WIDE],
   ] as const) {
     test(`axe finds nothing on ${path}, ${theme} page, ${viewport.width}px`, async ({ page }) => {
@@ -824,14 +824,16 @@ for (const theme of ['light', 'dark'] as const) {
         document.documentElement.className = theme;
         document.documentElement.dataset.theme = theme;
       }, theme);
-      // The site's own samples are ugly on purpose. The kit's badges and hex values in them count.
+      // The site's own samples and links are ugly on purpose. The kit's badges and hex values in the
+      // samples count.
       const { violations } = await new AxeBuilder({ page })
         .exclude('.sg-sample > :not([class^="sg-"])')
+        .exclude('.sg-links > a')
         .analyze();
       expect(
         violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`),
       ).toEqual([]);
-      if (path === '/') {
+      if (path === '/stress/') {
         await expect(page.locator('.sg-badge[data-pass="false"]')).toHaveText(['1.8:1', '2.3:1']);
       }
     });

@@ -1,0 +1,71 @@
+---
+// Not a demo: a test page, on a site whose styles get in the way as much as they can. The demo is
+// style-guide.astro.
+import {
+  ContrastBadge,
+  Group,
+  HexValue,
+  Story,
+  StyleGuide,
+  type Theme,
+  type Themes,
+} from 'astro-lookbook';
+import '../styles/stress.css';
+
+const themes: Themes = { light: { class: 'light' }, dark: { class: 'dark' } };
+---
+
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Stress test</title>
+  </head>
+  <body>
+    <StyleGuide title="Stress test" subtitle="example.com" themes={themes}>
+      <svg class="logo" slot="logo" viewBox="0 0 24 24" aria-hidden="true"
+        ><circle cx="12" cy="12" r="9"></circle></svg
+      >
+      <button class="compact" slot="actions" type="button">Act</button>
+      <a slot="links" href="/">Home</a>
+      <Fragment slot="intro">
+        <h1>Stress test</h1>
+        <p>Everything the site is made of.</p>
+      </Fragment>
+      <span slot="footer">Not for sale.</span>
+
+      <Group title="Foundations">
+        <Story title="Colors">
+          <p slot="note">The link color is for text. The faint one is for decoration.</p>
+          Link <ContrastBadge fg="--site-link" />
+          <HexValue token="--site-link" /><br />
+          Faint <ContrastBadge fg="--site-faint" />
+          <HexValue token="--site-faint" />
+        </Story>
+        <Story title="Writing" plain>
+          <div class="writing">
+            <p>Say what it does. Leave out the adjectives.</p>
+          </div>
+        </Story>
+      </Group>
+
+      <Group title="Components">
+        <Story title={'Garlic & stakes > "holy water"'} id="hazards">
+          <p>Mirrors, crosses and <a href="#hazards">wolfsbane</a>.</p>
+        </Story>
+        <Story title="Order button" widths>
+          <p slot="note">Each copy has its own id, so the sample is a function.</p>
+          {
+            (theme: Theme) => (
+              <button type="button" id={`order-${theme}`}>
+                Order
+                <span class="hidden-label">for the crypt</span>
+              </button>
+            )
+          }
+        </Story>
+      </Group>
+    </StyleGuide>
+  </body>
+</html>

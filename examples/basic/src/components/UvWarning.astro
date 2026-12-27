@@ -1,0 +1,11 @@
+---
+interface Props {
+  index: number;
+}
+
+const { index } = Astro.props;
+---
+
+<p class:list={['uv', { 'uv-danger': index > 0 }]}>
+  <strong>UV {index}.</strong>{index > 0 ? ' Stay in the crypt.' : ' Go on out.'}
+</p>

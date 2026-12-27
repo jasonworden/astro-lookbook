@@ -8,7 +8,7 @@ for (const scrollbar of [0, 15]) {
   test(`the toolbar lines up with the content beside a ${scrollbar}px scrollbar`, async ({
     page,
   }) => {
-    await page.goto('/');
+    await page.goto('/stress/');
     await expect(page.locator('.sg-app')).toHaveAttribute('data-sg-smooth', '');
     await page.addStyleTag({ content: `::-webkit-scrollbar { width: ${scrollbar}px }` });
 

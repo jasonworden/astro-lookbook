@@ -19,6 +19,19 @@
   --sg-band: color-mix(in srgb, var(--sg-mark) 10%, transparent);
   --sg-band-text: var(--sg-heading);
   --sg-band-edge: linear-gradient(var(--sg-mark), var(--sg-mark));
+  --sg-band-handle: none; /* `block` draws a square on the line */
+}
+
+/* A look for plain links in the sidebar's `links` slot, so that they fit in with nothing set. No
+   specificity here either, so any rule of the site's wins. Links in a list or a box are left alone. */
+:where(.sg-links > a) {
+  color: var(--sg-text);
+  font: 600 0.875rem / 1.5rem var(--sg-font);
+  text-decoration: none;
+}
+
+:where(.sg-links > a:hover) {
+  color: var(--sg-accent);
 }
 
 /* The app fills the window, whatever the page's own margins, and the page itself never scrolls, so
@@ -401,7 +414,8 @@ html:has(.sg-app):not(#sg-raise) {
   .sg-links {
     display: flex;
     flex: none;
-    gap: 1.25rem;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
     padding: 0.875rem 1.5rem;
     border-top: 1px solid var(--sg-line);
   }
@@ -789,10 +803,11 @@ html:has(.sg-app):not(#sg-raise) {
     line-height: 1.2;
   }
 
-  /* A square handle on its line, centered under the title's left edge, as on a selected object in a design
-     tool. */
+  /* Off unless a site asks for it: a square handle on the line, centered under the title's left edge, as
+     on a selected object in a design tool or a node in a diagram. */
   .sg-group-title::before {
     content: '';
+    display: var(--sg-band-handle);
     position: absolute;
     bottom: -9px;
     inset-inline-start: calc(1.25rem - 7px);

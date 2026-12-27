@@ -1,0 +1,25 @@
+---
+// Picture beside the words where there's room, and over them where there isn't.
+import Button from './Button.astro';
+import Logo from './Logo.astro';
+
+interface Props {
+  name: string;
+  price: string;
+  text: string;
+}
+
+const { name, price, text } = Astro.props;
+---
+
+<article class="product">
+  <div class="product-body">
+    <div class="product-picture"><Logo /></div>
+    <div class="product-words">
+      <p class="product-name">{name}</p>
+      <p>{text}</p>
+      <p class="product-price">{price}</p>
+      <Button>Add to coffin</Button>
+    </div>
+  </div>
+</article>

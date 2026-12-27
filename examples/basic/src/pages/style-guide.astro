@@ -1,0 +1,114 @@
+---
+// The site's style guide, which uses all of the kit. The samples are the components that its pages use.
+import { ContrastBadge, Group, HexValue, Story, StyleGuide, type Theme } from 'astro-lookbook';
+import Button from '../components/Button.astro';
+import Logo from '../components/Logo.astro';
+import ProductCard from '../components/ProductCard.astro';
+import ThemeToggle from '../components/ThemeToggle.astro';
+import UvWarning from '../components/UvWarning.astro';
+import Head from '../layouts/Head.astro';
+import { links, products } from '../site';
+
+const colors = [
+  ['Ink', '--ink'],
+  ['Blood', '--blood'],
+  ['Moon', '--moon'],
+  ['Dust', '--dust'],
+] as const;
+---
+
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <Head title="Style guide | Nocturne" />
+  </head>
+  <body>
+    <StyleGuide title="Nocturne" subtitle="Style guide" logoHref="/">
+      <Logo slot="logo" />
+      {/* The word tells it from the kit's own control, which is for the samples. */}
+      <div class="page-theme" slot="actions">
+        <span aria-hidden="true">Page</span>
+        <ThemeToggle />
+      </div>
+      {
+        links.map(([name, href]) => (
+          <a slot="links" href={href}>
+            {name}
+          </a>
+        ))
+      }
+
+      <Fragment slot="intro">
+        <h1>Style guide</h1>
+        <p class="lede">
+          Everything on a site that sells sunscreen to vampires, drawn twice: once in the light,
+          which could kill you, and once in the dark, which is home.
+        </p>
+      </Fragment>
+
+      <p class="small" slot="footer">Nocturne. Not tested on humans.</p>
+
+      <Group title="Foundations">
+        <Story title="Colors">
+          <p slot="note">
+            Each ratio is against the page. Dust is for small print, which nobody reads.
+          </p>
+          <ul class="swatches">
+            {
+              colors.map(([name, token]) => (
+                <li>
+                  <span class="swatch" style={`background: var(${token})`} />
+                  <span class="swatch-name">{name}</span>
+                  <ContrastBadge fg={token} />
+                  <HexValue token={token} />
+                </li>
+              ))
+            }
+          </ul>
+        </Story>
+        <Story title="Type">
+          <h2 class="sample-heading">Outlive the summer</h2>
+          <p>Body text is the system's own font, because we've seen typefaces come and go.</p>
+          <p class="small">Small print, for side effects such as sparkling.</p>
+        </Story>
+        <Story title="Writing" plain>
+          <ul class="rules">
+            <li>Say "daytime", not "the enemy".</li>
+            <li>Never promise a tan.</li>
+            <li>Don't invite yourself in. Ask first.</li>
+          </ul>
+        </Story>
+      </Group>
+
+      <Group title="Components">
+        <Story title="Buttons">
+          <p slot="note">One filled button in a view. The other one can wait. So can they.</p>
+          <div class="row">
+            <Button>Add to coffin</Button>
+            <Button quiet>Sleep on it</Button>
+          </div>
+        </Story>
+        <Story title="UV warning">
+          <p slot="note">The sample is a function here, so each theme gets its own weather.</p>
+          {(theme: Theme) => <UvWarning index={theme === 'light' ? 11 : 0} />}
+        </Story>
+        <Story title="Product card" widths>
+          <p slot="note">
+            The picture is beside the words where there's room, and over them on a phone.
+          </p>
+          <ProductCard {...products[0]!} />
+        </Story>
+        <Story title="Text field">
+          {
+            (theme: Theme) => (
+              <div class="field">
+                <label for={`crypt-${theme}`}>Crypt or suite number</label>
+                <input id={`crypt-${theme}`} placeholder="Lower level, past the bats" />
+              </div>
+            )
+          }
+        </Story>
+      </Group>
+    </StyleGuide>
+  </body>
+</html>
