@@ -127,12 +127,13 @@ panels.
 
 The whole app. It fills the window, so give it a page of its own, with one `StyleGuide` in it.
 
-| Prop       | Type     | What it does                                                                                              |
-| ---------- | -------- | --------------------------------------------------------------------------------------------------------- |
-| `title`    | `string` | The name at the top of the sidebar.                                                                       |
-| `subtitle` | `string` | Optional. A small line under the title, such as your site's address.                                      |
-| `logoHref` | `string` | Optional. Where the logo links, such as `/`. Without it, the logo is part of the title's link to the top. |
-| `themes`   | `Themes` | Optional. How your site turns each theme on. See [Themes](#themes).                                       |
+| Prop       | Type      | What it does                                                                                          |
+| ---------- | --------- | ----------------------------------------------------------------------------------------------------- |
+| `title`    | `string`  | The name at the top of the sidebar.                                                                   |
+| `subtitle` | `string`  | Optional. A small line under the title, such as your site's address.                                  |
+| `logoHref` | `string`  | Optional. Where the logo links, such as `/`. Without it, the logo goes to the top, as the title does. |
+| `themes`   | `Themes`  | Optional. How your site turns each theme on. See [Themes](#themes).                                   |
+| `credit`   | `boolean` | Optional. `false` takes out the credit. See [The credit](#the-credit).                                |
 
 | Slot      | What goes in it                                                                                        |
 | --------- | ------------------------------------------------------------------------------------------------------ |
@@ -177,6 +178,15 @@ The style guide has no header or footer of your site's, so put its main links in
 
 Links put there directly get the kit's font and colors. Any rule of yours for `a` wins over those. To
 draw them your own way, wrap them in an element, and the kit leaves them alone.
+
+#### The credit
+
+A small menu by the title has this package's version, its docs and what's new. The footer ends with "Made
+with Astro Lookbook". Both take your colors and fonts. To leave them out:
+
+```astro
+<StyleGuide title="Style guide" credit={false} />
+```
 
 #### The search
 

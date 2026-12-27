@@ -44,6 +44,17 @@ const PARTS = [
   '.sg-skip',
   '.sg-brand-title',
   '.sg-brand-subtitle',
+  '.sg-about-button',
+  '.sg-about-icon',
+  '.sg-about',
+  '.sg-about-tile',
+  '.sg-about-mark',
+  '.sg-about-text',
+  '.sg-about-name',
+  '.sg-about-version',
+  '.sg-about-link',
+  '.sg-credit',
+  '.sg-credit-link',
   '.sg-nav-group',
   '.sg-nav-group-link',
   '.sg-nav-list',
@@ -107,10 +118,11 @@ const SOME_STYLES: Record<string, RegExp> = Object.fromEntries([
     '.sg-main',
     '.sg-footer',
     '.sg-footer-content',
+    '.sg-footer-site',
     '.sg-note',
   ].map((box) => [box, /^(background|border|display|margin|padding|position)/]),
   // The lines of the icons: they have no box, so the rest does nothing to them.
-  ...['.sg-menu-line', '.sg-search-line', '.sg-choice-line'].map((line) => [
+  ...['.sg-menu-line', '.sg-search-line', '.sg-choice-line', '.sg-about-line'].map((line) => [
     line,
     /^(animation|clip-path|color$|cx|cy|d$|display|fill|filter|mask|mix-blend|opacity|paint|r$|rotate|scale|stroke|transform$|transition|translate|visibility)/,
   ]),
@@ -561,12 +573,13 @@ for (const percent of [100, 125, 150, 200]) {
         const rect = (selector: string) =>
           document.querySelector(selector)!.getBoundingClientRect();
         const text = document.createRange();
-        text.selectNodeContents(document.querySelector('.sg-brand-text')!);
-        const [title, actions] = [text.getBoundingClientRect(), rect('.sg-actions button')];
+        text.selectNodeContents(document.querySelector('.sg-brand-title')!);
+        const actions = rect('.sg-actions button');
+        const names = [text.getBoundingClientRect(), rect('.sg-about-button')];
         return {
           brand: rect('.sg-brand').toJSON(),
-          parts: [title.toJSON(), actions.toJSON()],
-          overlap: title.right > actions.left && title.bottom > actions.top,
+          parts: [...names, actions].map((part) => part.toJSON()),
+          overlap: names.some((name) => name.right > actions.left && name.bottom > actions.top),
         };
       });
       expect(overlap).toBe(false);
@@ -773,7 +786,7 @@ test("the kit's elements all have an sg- class first", async ({ page }) => {
   const { count, others } = await page.evaluate(() => {
     // What the page puts in: its slots, its samples and the text of its plain story.
     const slots =
-      '.sg-logo, .sg-actions, .sg-links, .sg-intro, .sg-footer-content, .sg-note, .sg-sample, .writing';
+      '.sg-logo, .sg-actions, .sg-links, .sg-intro, .sg-footer-site, .sg-note, .sg-sample, .writing';
     const elements = [...document.querySelectorAll('.sg-app *')].filter(
       (element) =>
         element.closest('.sg-tip') ||
@@ -788,6 +801,108 @@ test("the kit's elements all have an sg- class first", async ({ page }) => {
   });
   expect(count).toBeGreaterThan(80);
   expect(others).toEqual([]);
+});
+
+test.describe('the menu by the title', () => {
+  const button = (page: Page) => page.getByRole('button', { name: /About Astro Lookbook$/ });
+  const menu = (page: Page) => page.getByRole('group', { name: 'About Astro Lookbook' });
+
+  test('opens under its button with the keyboard, and Escape closes it', async ({ page }) => {
+    await open(page);
+    await expect(menu(page)).toBeHidden();
+    await button(page).focus();
+    await page.keyboard.press('Enter');
+    await expect(menu(page)).toBeVisible();
+    const [above, below] = [(await button(page).boundingBox())!, (await menu(page).boundingBox())!];
+    expect(below.y).toBeGreaterThanOrEqual(above.y + above.height);
+    expect(below.y - (above.y + above.height)).toBeLessThan(16);
+    for (const name of ['Docs', "What's new"]) {
+      await page.keyboard.press('Tab');
+      await expect(menu(page).getByRole('link', { name })).toBeFocused();
+    }
+    await page.keyboard.press('Escape');
+    await expect(menu(page)).toBeHidden();
+    await expect(button(page)).toBeFocused();
+  });
+
+  test('covers nothing in the header, and stays in the sidebar, with no subtitle', async ({
+    page,
+  }) => {
+    await open(page, '/minimal/');
+    await button(page).click();
+    const box = (await menu(page).boundingBox())!;
+    const actions = (await page.locator('.sg-actions').boundingBox())!;
+    const sidebar = (await page.locator('.sg-sidebar').boundingBox())!;
+    expect(box.y).toBeGreaterThanOrEqual(actions.y + actions.height);
+    expect(box.x + box.width).toBeLessThanOrEqual(sidebar.x + sidebar.width);
+  });
+
+  test("leaves the title's link and the drawer alone", async ({ page }) => {
+    await page.setViewportSize(PHONE);
+    await open(page);
+    await page.locator('.sg-menu').click();
+    await button(page).click();
+    await expect(menu(page)).toBeVisible();
+    await expect(page.locator('.sg-sidebar')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(menu(page)).toBeHidden();
+    await expect(page.locator('.sg-sidebar')).toBeVisible();
+    await page.locator('.sg-brand-link').click();
+    await expect(page.locator('.sg-sidebar')).toBeHidden();
+  });
+
+  for (const path of ['/stress/', '/minimal/']) {
+    for (const theme of ['light', 'dark'] as const) {
+      test(`has nothing for axe to find on ${path}, ${theme} page`, async ({ page }) => {
+        await open(page, path);
+        await page.evaluate((theme) => {
+          document.documentElement.className = theme;
+          document.documentElement.dataset.theme = theme;
+        }, theme);
+        await button(page).click();
+        await menu(page).getByRole('link', { name: 'Docs' }).hover();
+        const { violations } = await new AxeBuilder({ page })
+          .include('.sg-about')
+          .include('.sg-brand-text')
+          .include('.sg-credit')
+          .analyze();
+        expect(violations.map((v) => v.id)).toEqual([]);
+      });
+    }
+  }
+
+  for (const width of [375, 320]) {
+    test(`fits a ${width}px phone with 200% text`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await open(page);
+      await setTextSize(page, 200);
+      await page.locator('.sg-menu').click();
+      await button(page).click();
+      const box = (await menu(page).boundingBox())!;
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(width);
+    });
+  }
+});
+
+test('the credit is at the end of the footer, and under it on a phone', async ({ page }) => {
+  await open(page);
+  // Both at once, because the content's height can still be changing.
+  const measure = () =>
+    page.locator('.sg-footer-content').evaluate((el) => {
+      const [site, credit] = [...el.children].map((part) => part.getBoundingClientRect());
+      const end = el.getBoundingClientRect().right - parseFloat(getComputedStyle(el).paddingRight);
+      return { site: site!.toJSON(), credit: credit!.toJSON(), end };
+    });
+  const wide = await measure();
+  expect(wide.credit.left).toBeGreaterThanOrEqual(wide.site.right);
+  expect(wide.credit.right).toBeCloseTo(wide.end, 0);
+
+  await page.locator('.sg-footer-site').evaluate((el) => el.append(' and more'.repeat(9)));
+  await page.setViewportSize(PHONE);
+  const phone = await measure();
+  expect(phone.credit.top).toBeGreaterThanOrEqual(phone.site.bottom);
+  expect(phone.credit.left).toBeCloseTo(phone.site.left, 0);
 });
 
 test('titles show as written', async ({ page }) => {
@@ -813,7 +928,7 @@ test('a minimal style guide', async ({ page }) => {
   await open(page, '/minimal/');
   await expect(page.locator('.sg-nav-link')).toHaveText(['Button']);
   await expect(page.locator('nav')).toHaveCount(1);
-  await expect(page.locator('.sg-logo, .sg-links, .sg-intro, .sg-footer')).toHaveCount(0);
+  await expect(page.locator('.sg-logo, .sg-links, .sg-intro, .sg-footer-site')).toHaveCount(0);
   await expect(page.locator('.sg-brand-link')).toHaveAttribute('href', '#button');
   const app = page.locator('.sg-app');
   await expect(app).toHaveCSS('background-color', 'rgb(21, 23, 27)');
