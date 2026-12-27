@@ -1,0 +1,9 @@
+---
+import ProductCard from '../components/ProductCard.astro';
+import Site from '../layouts/Site.astro';
+import { products } from '../site';
+---
+
+<Site title="Shop">
+  {products.map((product) => <ProductCard {...product} />)}
+</Site>

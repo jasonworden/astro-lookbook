@@ -3,6 +3,7 @@
 import { Card, LinkButton } from '@astrojs/starlight/components';
 import { ContrastBadge, Group, HexValue, Story, StyleGuide } from 'astro-lookbook';
 import { StarlightHead } from 'astro-lookbook/starlight/components';
+import ThemeToggle from '../components/ThemeToggle.astro';
 ---
 
 <!doctype html>
@@ -10,25 +11,30 @@ import { StarlightHead } from 'astro-lookbook/starlight/components';
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
-    <title>Fish bar style guide</title>
+    <title>Style guide | Nocturne manual</title>
     <StarlightHead />
   </head>
   <body>
-    <StyleGuide title="Fish bar" subtitle="docs">
-      <a slot="links" href="/">Docs</a>
+    <StyleGuide title="Nocturne" subtitle="Style guide">
+      <ThemeToggle slot="actions" />
+      <a slot="links" href="/">Manual</a>
+      <a slot="links" href="/applying/">Applying</a>
+      <a slot="links" href="/sos/">SOS</a>
+
       <Group title="Colors">
-        <Story title="Dish">
-          <p class="dish">Cod and chips</p>
-          <ContrastBadge fg="--fish" />
-          <HexValue token="--fish" />
+        <Story title="Blood">
+          <p slot="note">For warnings, and for lunch.</p>
+          <p class="blood">Type O, room temperature</p>
+          <ContrastBadge fg="--blood" />
+          <HexValue token="--blood" />
         </Story>
       </Group>
       <Group title="Components">
         <Story title="Button">
-          <LinkButton href="/">Order</LinkButton>
+          <LinkButton href="/applying/">Cover up</LinkButton>
         </Story>
         <Story title="Card">
-          <Card title="Today">Cod, peas and tartare sauce.</Card>
+          <Card title="Tonight">Clear skies, a full moon and no garlic.</Card>
         </Story>
       </Group>
     </StyleGuide>

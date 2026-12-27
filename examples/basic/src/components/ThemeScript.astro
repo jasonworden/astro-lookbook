@@ -1,0 +1,10 @@
+---
+// For the <head>: sets the page's theme before the first paint, so that a reader of the dark theme
+// doesn't get a flash of sun.
+---
+
+<script is:inline>
+  document.documentElement.dataset.theme =
+    localStorage.getItem('theme') ??
+    (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+</script>

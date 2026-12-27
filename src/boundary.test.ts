@@ -5,6 +5,8 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 const sourceDir = dirname(fileURLToPath(import.meta.url));
+/** The package's own, for its version. npm always packs it, so it's there on every site. */
+const manifest = join(sourceDir, '../package.json');
 
 function sourceFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -30,7 +32,7 @@ function leaks(file: string): string[] {
     if (path.startsWith('@/')) return true;
     if (!path.startsWith('.') && !path.startsWith('/')) return false;
     const target = resolve(dirname(file), path);
-    return target !== sourceDir && !target.startsWith(sourceDir + sep);
+    return target !== sourceDir && target !== manifest && !target.startsWith(sourceDir + sep);
   });
   return [...imports, ...(source.match(banned) ?? [])];
 }

@@ -1,6 +1,9 @@
 ---
-// The least a style guide can have.
+// Not a demo: a test page, with the least a style guide can have, and a theme toggle to see it both
+// ways. It has no styles of its own, so it shows the kit's default look.
 import { Group, Story, StyleGuide } from 'astro-lookbook';
+import PageTheme from '../components/PageTheme.astro';
+import ThemeScript from '../components/ThemeScript.astro';
 ---
 
 <!doctype html>
@@ -9,9 +12,11 @@ import { Group, Story, StyleGuide } from 'astro-lookbook';
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
     <title>Minimal style guide</title>
+    <ThemeScript />
   </head>
   <body>
     <StyleGuide title="Minimal">
+      <PageTheme slot="actions" />
       <Group title="Components">
         <Story title="Button">
           <button type="button">Order</button>

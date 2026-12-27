@@ -11,7 +11,7 @@ const run = promisify(execFile);
 const root = fileURLToPath(new URL('..', import.meta.url));
 const dir = await mkdtemp(join(tmpdir(), 'astro-lookbook-'));
 
-const pages = { basic: 'index.html', starlight: 'style-guide/index.html' };
+const pages = { basic: 'style-guide/index.html', starlight: 'style-guide/index.html' };
 
 async function build([name, page]) {
   const site = join(dir, name);

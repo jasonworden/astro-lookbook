@@ -1,0 +1,16 @@
+---
+// What every page has in its <head>, the style guide too.
+import ThemeScript from '../components/ThemeScript.astro';
+import '../styles/site.css';
+
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width" />
+<title>{title}</title>
+<ThemeScript />

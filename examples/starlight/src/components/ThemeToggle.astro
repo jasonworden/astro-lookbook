@@ -1,0 +1,31 @@
+---
+// Starlight's own theme picker needs one of its pages around it. This one keeps the choice where
+// Starlight does, so the two agree.
+---
+
+<theme-toggle class="page-theme">
+  <span aria-hidden="true">Page</span>
+  <button
+    class="toggle"
+    type="button"
+    role="switch"
+    aria-checked="false"
+    aria-label="Page dark theme"></button>
+</theme-toggle>
+
+<script>
+  class ThemeToggle extends HTMLElement {
+    connectedCallback() {
+      const button = this.querySelector('button')!;
+      const root = document.documentElement;
+      const show = () => button.setAttribute('aria-checked', String(root.dataset.theme === 'dark'));
+      button.addEventListener('click', () => {
+        root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        localStorage.setItem('starlight-theme', root.dataset.theme);
+        show();
+      });
+      show();
+    }
+  }
+  customElements.define('theme-toggle', ThemeToggle);
+</script>

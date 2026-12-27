@@ -1,0 +1,229 @@
+/* A site whose own styles are as heavy as they get, to show that none of them reach the kit. It's
+   meant to be ugly. The kit's colors and fonts aren't set, so the page shows the defaults. */
+
+.light {
+  --site-text: #3b2417;
+  --site-link: #9c0f5f;
+  --site-faint: #d9b8a6;
+  --site-surface: #fff3d6;
+}
+
+.dark {
+  --site-text: #f3dfd3;
+  --site-link: #ff9fd0;
+  --site-faint: #6b4a3b;
+  --site-surface: #3a2a12;
+}
+
+* {
+  margin: 3px;
+  border-radius: 7px;
+  line-height: 2.2;
+}
+
+body {
+  max-width: 40rem;
+  padding: 3rem;
+  font-family: Georgia, serif;
+  font-size: 1.125rem;
+  font-style: italic;
+  text-align: center;
+  letter-spacing: 0.08em;
+  text-indent: 1.5em;
+  text-transform: capitalize;
+  word-spacing: 0.4em;
+  text-shadow: 1px 1px 2px gold;
+  text-wrap: balance;
+  white-space: pre-line;
+  word-break: break-all;
+  overflow-wrap: anywhere;
+  line-break: anywhere;
+  hyphens: auto;
+  hyphenate-character: '=';
+  text-align-last: center;
+  text-emphasis: dot orangered;
+  text-underline-offset: 0.5em;
+  text-underline-position: under;
+  text-decoration-skip-ink: none;
+  text-autospace: normal;
+  font-palette: dark;
+  font-synthesis: none;
+  tab-size: 2;
+  cursor: crosshair;
+  -webkit-text-fill-color: color-mix(in srgb, currentcolor 97%, orangered);
+  -webkit-text-stroke: 0.5px orangered;
+  /* Icons take these from here. */
+  fill-opacity: 0.4;
+  paint-order: stroke;
+  stroke-dasharray: 1 5;
+  stroke-dashoffset: 3;
+  stroke-linecap: square;
+  stroke-linejoin: bevel;
+  stroke-miterlimit: 1;
+  stroke-opacity: 0.4;
+}
+
+h1,
+h2 {
+  padding: 1rem;
+  border-bottom: 6px double currentColor;
+  font-size: 3rem;
+  text-transform: uppercase;
+}
+
+p {
+  margin: 2rem;
+  color: var(--site-text);
+  font-weight: 700;
+}
+
+p::first-letter,
+h2::first-letter {
+  color: orangered;
+  font-size: 3em;
+}
+
+a {
+  padding: 0.25rem 0.5rem;
+  border: 3px dashed var(--site-link);
+  color: var(--site-link);
+  font-weight: 900;
+  text-decoration: underline wavy;
+}
+
+a::after {
+  content: '!!';
+}
+
+nav ul li a:hover:focus {
+  padding: 2rem;
+  background: orangered;
+  color: yellow;
+  letter-spacing: 0.5em;
+}
+
+button {
+  padding: 1.5rem;
+  border: 5px outset var(--site-link);
+  background: var(--site-surface);
+  color: var(--site-text);
+  font:
+    italic 900 1.5rem Georgia,
+    serif;
+  text-transform: uppercase;
+}
+
+button:hover {
+  background: orangered;
+  transform: rotate(-5deg);
+}
+
+input,
+kbd,
+mark,
+dialog {
+  padding: 1.5rem;
+  border: 5px outset var(--site-link);
+  background: orangered;
+  color: yellow;
+  font:
+    italic 900 1.5rem Georgia,
+    serif;
+}
+
+input::placeholder {
+  color: orangered;
+}
+
+circle {
+  r: 3px;
+}
+
+ul {
+  padding: 2rem;
+  list-style: square inside;
+}
+
+li {
+  margin: 1rem;
+  border-left: 8px solid var(--site-link);
+}
+
+nav,
+header,
+main {
+  display: block;
+  margin: 2rem;
+  padding: 2rem;
+  border: 4px solid var(--site-link);
+  background: var(--site-surface);
+}
+
+svg {
+  width: 4rem;
+  padding: 0.5rem;
+  border: 2px solid var(--site-link);
+  fill: var(--site-link);
+}
+
+svg * {
+  color: orangered;
+}
+
+path {
+  display: none;
+  visibility: hidden;
+  clip-path: circle(3px);
+  fill: orangered;
+  mask: linear-gradient(transparent, black);
+  mix-blend-mode: difference;
+  stroke: orangered;
+  stroke-width: 9;
+  stroke-dasharray: 2 6;
+  stroke-dashoffset: 4;
+  opacity: 0.3;
+  transform: translate(6px, 6px) rotate(20deg);
+  filter: blur(1px);
+  animation: wobble 5s infinite;
+  transition: stroke 5s;
+}
+
+/* Apart from the transform above, which the minifier would fold these into. */
+svg path {
+  translate: 2px 2px;
+  rotate: 5deg;
+  scale: 0.8;
+}
+
+@keyframes wobble {
+  to {
+    stroke-width: 12;
+  }
+}
+
+/* Two pieces made to fit the slots they go in, as any site would. */
+.logo {
+  width: 2rem;
+  height: 2rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.compact {
+  margin: 0;
+  padding: 0.25rem;
+  border-width: 2px;
+  font-size: 0.75rem;
+  text-indent: 0;
+  -webkit-text-stroke: 0;
+}
+
+/* Text for screen readers only, which nothing around it holds in place. */
+.hidden-label {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}

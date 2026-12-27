@@ -1,6 +1,7 @@
 // Draws the kit's real components, as a page does. The pages are in fixtures/.
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { version } from '../package.json';
 import Blank from './fixtures/Blank.astro';
 import Filled from './fixtures/Filled.astro';
 import Layout from './fixtures/Layout.astro';
@@ -76,29 +77,30 @@ describe('a sample', () => {
 });
 
 describe('the logo', () => {
-  it("is part of the title's link to the top without an address of its own", async () => {
+  it('goes to the top without an address of its own, for a pointer only', async () => {
     const html = await draw(Filled);
 
-    expect(html).toMatch(/<a class="sg-brand-link"[^>]*>\s*<span class="sg-logo">/);
-    expect(html).not.toContain('sg-logo-link');
+    expect(html).toMatch(
+      /<a class="sg-logo sg-logo-link" href="#introduction" tabindex="-1" aria-hidden="true">\s*<b>Logo<\/b>/,
+    );
   });
 
   it("links to its own address, beside the title's link", async () => {
     const html = await draw(Filled, { logoHref: '/' });
 
     expect(html).toMatch(
-      /<a class="sg-logo sg-logo-link" href="\/" aria-label="Home">\s*<b>Logo<\/b>\s*<\/a>\s*<a class="sg-brand-link" href="#introduction"/,
+      /<a class="sg-logo sg-logo-link" href="\/" aria-label="Home">\s*<b>Logo<\/b>\s*<\/a>\s*<div class="sg-brand-text">\s*<a class="sg-brand-link sg-brand-title" href="#introduction"/,
     );
   });
 });
 
 describe('the slots around the stories', () => {
   const parts = [
-    'class="sg-logo"',
+    'class="sg-logo sg-logo-link"',
     'class="sg-actions"',
     'class="sg-links"',
     'id="introduction"',
-    'class="sg-footer"',
+    'class="sg-footer-site"',
   ];
   const shown = (html: string) => parts.filter((part) => html.includes(part));
 
@@ -118,7 +120,29 @@ describe('the slots around the stories', () => {
 
     expect(shown(html)).toEqual([]);
     expect(html).not.toContain('#introduction');
-    expect(html).toContain('class="sg-brand-link" href="#only-story"');
+    expect(html).toContain('class="sg-brand-link sg-brand-title" href="#only-story"');
     expect(html).toContain('<h1 class="sg-sr">Forwarded</h1>');
+  });
+});
+
+describe('the credit', () => {
+  it("has this version, the docs and what's new", async () => {
+    const html = await draw(Filled);
+
+    expect(html).toContain(`<span class="sg-about-version">${version}</span>`);
+    expect(html.match(/class="sg-about-link" href="[^"]*"/g)).toEqual([
+      'class="sg-about-link" href="https://github.com/jasonworden/astro-lookbook#readme"',
+      'class="sg-about-link" href="https://github.com/jasonworden/astro-lookbook/releases"',
+    ]);
+    expect(html).toContain('class="sg-credit"');
+  });
+
+  it('is left out, and the footer with it when a site has none, with `credit` off', async () => {
+    const filled = await draw(Filled, { credit: false });
+    const empty = await draw(Layout, { credit: false });
+
+    for (const html of [filled, empty]) expect(html).not.toMatch(/sg-about|sg-credit/);
+    expect(filled).toContain('class="sg-footer-site"');
+    expect(empty).not.toContain('sg-footer');
   });
 });

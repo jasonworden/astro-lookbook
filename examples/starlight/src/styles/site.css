@@ -1,16 +1,54 @@
 /* A Starlight site's own colors, set the way Starlight's docs say to: on :root, dark first. */
 :root {
-  --sl-color-accent: #a3195b;
-  --sl-color-accent-high: #ffb3d1;
-  --fish: #ffd479;
+  --sl-color-accent: #a3122a;
+  --sl-color-accent-high: #ffb3be;
+  --blood: #ff7389;
 }
 
 :root[data-theme='light'] {
-  --sl-color-accent-high: #7a0f42;
-  --fish: #7a4b00;
+  --sl-color-accent-high: #7a0d20;
+  --blood: #a3122a;
   --only-light: #123456;
 }
 
-.dish {
-  color: var(--fish);
+.blood {
+  color: var(--blood);
+}
+
+/* The style guide's theme toggle: a track and a knob, with a word under it, as the kit has "Samples". */
+.page-theme {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.1875rem;
+  align-items: center;
+  color: var(--sl-color-gray-3);
+  font-size: 0.6875rem;
+  line-height: 0.75rem;
+}
+
+.toggle {
+  position: relative;
+  box-sizing: border-box;
+  width: 3.125rem;
+  height: 1.875rem;
+  padding: 0;
+  border: 1px solid var(--sl-color-gray-3);
+  border-radius: 1rem;
+  background: var(--sl-color-bg);
+  cursor: pointer;
+}
+
+.toggle::before {
+  content: '';
+  position: absolute;
+  top: 0.125rem;
+  left: 0.125rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: var(--sl-color-text-accent);
+}
+
+.toggle[aria-checked='true']::before {
+  translate: 1.25rem 0;
 }
