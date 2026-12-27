@@ -12,8 +12,6 @@ components in it. The kit draws everything around them:
 It needs Astro 7, and nothing else. There's no integration to add and no settings file. A
 [Starlight](https://starlight.astro.build) site adds [one plugin](#on-a-starlight-site).
 
-**It isn't on npm yet.** Once it is, this will install it:
-
 ```bash
 npm install astro-lookbook
 ```
