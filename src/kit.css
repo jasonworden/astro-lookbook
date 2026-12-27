@@ -414,8 +414,9 @@ html:has(.sg-app):not(#sg-raise) {
 
   .sg-about-head {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 0.625rem;
+    gap: 0.5rem 0.625rem;
     padding: 0.75rem 0.875rem;
     border-bottom: 1px solid var(--sg-line);
   }
@@ -456,6 +457,15 @@ html:has(.sg-app):not(#sg-raise) {
     color: var(--sg-muted);
     font-family: var(--sg-font-code);
     font-size: 0.75rem;
+  }
+
+  /* On a line of its own, under the mark and the name. */
+  .sg-about-what {
+    flex: 0 0 100%;
+    margin: 0;
+    color: var(--sg-muted);
+    font-size: 0.8125rem;
+    line-height: 1.4;
   }
 
   .sg-about-links {

@@ -181,8 +181,8 @@ draw them your own way, wrap them in an element, and the kit leaves them alone.
 
 #### The credit
 
-A small menu by the title has this package's version, its docs and what's new. The footer ends with "Made
-with Astro Lookbook". Both take your colors and fonts. To leave them out:
+A small menu by the title says what this package is, with its version, its docs and what's new. The
+footer ends with "Made with Astro Lookbook". Both take your colors and fonts. To leave them out:
 
 ```astro
 <StyleGuide title="Style guide" credit={false} />

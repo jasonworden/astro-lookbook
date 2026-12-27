@@ -52,6 +52,7 @@ const PARTS = [
   '.sg-about-text',
   '.sg-about-name',
   '.sg-about-version',
+  '.sg-about-what',
   '.sg-about-link',
   '.sg-credit',
   '.sg-credit-link',
