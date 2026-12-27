@@ -497,7 +497,9 @@ html:has(.sg-app):not(#sg-raise) {
     line-height: 1.5rem;
   }
 
+  /* As tall as its line, so that it's big enough to tap. */
   .sg-credit-link {
+    display: inline-block;
     text-decoration: underline;
     text-underline-offset: 0.2em;
     cursor: pointer;

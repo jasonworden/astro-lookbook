@@ -42,6 +42,8 @@ const about = [
   ['Docs', homepage],
   ["What's new", 'https://github.com/jasonworden/astro-lookbook/releases'],
 ];
+// So that readers keep their place in the style guide.
+const newTab = { target: '_blank', rel: 'noreferrer noopener' };
 const first = intro ? INTRODUCTION : groups.flatMap((group) => group.stories)[0];
 const top = `#${first?.id ?? ''}`;
 ---
@@ -174,8 +176,9 @@ const top = `#${first?.id ?? ''}`;
         </div>
         <div class="sg-about-links">
           {about.map(([name, href]) => (
-            <a class="sg-about-link" href={href}>
+            <a class="sg-about-link" href={href} {...newTab}>
               {name}
+              <span class="sg-sr">(opens in a new tab)</span>
               <svg class="sg-about-icon" aria-hidden="true" viewBox="0 0 24 24">
                 <line class="sg-about-line" x1="7" y1="17" x2="17" y2="7" />
                 <polyline class="sg-about-line" points="9 7 17 7 17 15" />
@@ -289,8 +292,9 @@ const top = `#${first?.id ?? ''}`;
             {credit && (
               <p class="sg-credit">
                 Made with{' '}
-                <a class="sg-credit-link" href={homepage}>
+                <a class="sg-credit-link" href={homepage} {...newTab}>
                   Astro Lookbook
+                  <span class="sg-sr">(opens in a new tab)</span>
                 </a>
               </p>
             )}

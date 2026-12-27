@@ -137,6 +137,17 @@ describe('the credit', () => {
     expect(html).toContain('class="sg-credit"');
   });
 
+  it('opens its links in a new tab, and says so', async () => {
+    const html = await draw(Filled);
+    const links = html.match(/<a class="sg-(about|credit)-link".*?<\/a>/gs) ?? [];
+
+    expect(links).toHaveLength(3);
+    for (const link of links) {
+      expect(link).toContain('target="_blank" rel="noreferrer noopener"');
+      expect(link).toContain('(opens in a new tab)');
+    }
+  });
+
   it('is left out, and the footer with it when a site has none, with `credit` off', async () => {
     const filled = await draw(Filled, { credit: false });
     const empty = await draw(Layout, { credit: false });

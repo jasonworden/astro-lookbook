@@ -888,6 +888,8 @@ test.describe('the menu by the title', () => {
 
 test('the credit is at the end of the footer, and under it on a phone', async ({ page }) => {
   await open(page);
+  const link = (await page.locator('.sg-credit-link').boundingBox())!;
+  expect(link.height).toBeGreaterThanOrEqual(24);
   // Both at once, because the content's height can still be changing.
   const measure = () =>
     page.locator('.sg-footer-content').evaluate((el) => {
