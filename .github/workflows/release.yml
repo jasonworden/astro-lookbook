@@ -1,9 +1,8 @@
 name: release
 
 # Publishes the version in package.json when it is not on npm yet. Off until the repository variable
-# NPM_RELEASE_ENABLED is `true` and package.json has no `"private": true`; see "Releases" in
-# CONTRIBUTING.md. Runs only after the ci workflow passed on a push to main, and publishes the commit
-# ci tested. Never runs on pull requests.
+# NPM_RELEASE_ENABLED is `true`; see "Releases" in CONTRIBUTING.md. Runs only after the ci workflow
+# passed on a push to main, and publishes the commit ci tested. Never runs on pull requests.
 #
 # Three jobs, so the one that can publish runs no code from the repository or its dependencies:
 # - build: checks npm, then packs the tarball. Read-only. The package ships as source, so nothing is

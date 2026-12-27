@@ -40,5 +40,4 @@ Pull request titles follow [Conventional Commits](https://www.conventionalcommit
 1. Publish the first version by hand, because npm sets up a trusted publisher on a package that exists.
 2. On npmjs.com, add a trusted publisher: this repository, `release.yml`, and the environment `npm`.
 3. In the repository's settings, create the environment `npm` and let only `main` deploy to it.
-4. Remove `"private": true` from `package.json`.
-5. Set the repository variable `NPM_RELEASE_ENABLED` to `true`.
+4. Set the repository variable `NPM_RELEASE_ENABLED` to `true`.

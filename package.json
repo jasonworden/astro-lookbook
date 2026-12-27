@@ -1,7 +1,6 @@
 {
   "name": "astro-lookbook",
   "version": "0.1.0",
-  "private": true,
   "description": "A style guide page for Astro and Starlight sites: your real components, in your light and dark themes side by side.",
   "keywords": [
     "astro",
