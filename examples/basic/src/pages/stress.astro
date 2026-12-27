@@ -27,7 +27,13 @@ const themes: Themes = { light: { class: 'light' }, dark: { class: 'dark' } };
       <svg class="logo" slot="logo" viewBox="0 0 24 24" aria-hidden="true"
         ><circle cx="12" cy="12" r="9"></circle></svg
       >
-      <button class="compact" slot="actions" type="button">Act</button>
+      <button
+        class="compact"
+        slot="actions"
+        type="button"
+        title="A stand-in for whatever a site puts in the actions slot, such as a theme toggle. It does nothing."
+        >Act</button
+      >
       <a slot="links" href="/">Home</a>
       <Fragment slot="intro">
         <h1>Stress test</h1>
