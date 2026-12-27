@@ -597,16 +597,20 @@ html:has(.sg-app):not(#sg-raise) {
     }
   }
 
+  /* Its name is under it, so that it takes no width from the section's name. The name still comes first
+     when it's read out. */
   .sg-samples {
     display: flex;
     flex: none;
+    flex-direction: column-reverse;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.1875rem;
   }
 
   .sg-samples-name {
     color: var(--sg-muted);
-    font-size: 0.8125rem;
+    font-size: 0.6875rem;
+    line-height: 0.75rem;
   }
 
   /* Buttons in a row, or one switch that looks like two of them. */
@@ -621,6 +625,10 @@ html:has(.sg-app):not(#sg-raise) {
     cursor: pointer;
   }
 
+  .sg-choices {
+    padding: 0.125rem;
+  }
+
   .sg-choice {
     padding: 0.25rem 0.8125rem;
     border-radius: 999px;
@@ -629,6 +637,11 @@ html:has(.sg-app):not(#sg-raise) {
     font-size: 0.8125rem;
     font-weight: 700;
     cursor: pointer;
+  }
+
+  .sg-choices .sg-choice {
+    padding-block: 0;
+    line-height: 1.5rem;
   }
 
   .sg-choice[aria-pressed='true'],
@@ -666,18 +679,6 @@ html:has(.sg-app):not(#sg-raise) {
     }
 
     .sg-choice-name {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-    }
-  }
-
-  /* Phones: only read out, so that the section's name has the room. The sun and moon say what the
-     switch is for. */
-  @media (width < 28rem) {
-    .sg-samples-name {
       position: absolute;
       width: 1px;
       height: 1px;

@@ -155,13 +155,13 @@ the page alone.
 - In a narrower one there's no room for both, so it's a switch between light and dark. A press anywhere
   on it changes the theme. It starts on the page's own theme.
 
-On a phone the word "Samples" is only read out, so that the section's name has room. With large text
-there, whatever you put in `actions` goes under the title when it doesn't fit beside it.
+On a phone with large text, whatever you put in `actions` goes under the title when it doesn't fit beside
+it.
 
 It needs JavaScript. Without it, the control stays hidden and every sample shows in both themes.
 
-If you put your own theme toggle in `actions`, the page has two. Put a word such as "Page" beside yours,
-to say what it changes.
+If you put your own theme toggle in `actions`, the page has two. Put a word such as "Page" under yours,
+to say what it changes. To match "Samples", center it `0.1875rem` below, at `0.6875rem / 0.75rem`.
 
 #### The site's links
 

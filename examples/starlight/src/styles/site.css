@@ -15,20 +15,22 @@
   color: var(--blood);
 }
 
-/* The style guide's theme toggle: a track and a knob. */
+/* The style guide's theme toggle: a track and a knob, with a word under it, as the kit has "Samples". */
 .page-theme {
   display: flex;
-  gap: 0.5rem;
+  flex-direction: column-reverse;
+  gap: 0.1875rem;
   align-items: center;
   color: var(--sl-color-gray-3);
-  font-size: var(--sl-text-xs);
+  font-size: 0.6875rem;
+  line-height: 0.75rem;
 }
 
 .toggle {
   position: relative;
   box-sizing: border-box;
-  width: 2.75rem;
-  height: 1.5rem;
+  width: 3.125rem;
+  height: 1.875rem;
   padding: 0;
   border: 1px solid var(--sl-color-gray-3);
   border-radius: 1rem;
@@ -41,8 +43,8 @@
   position: absolute;
   top: 0.125rem;
   left: 0.125rem;
-  width: 1.125rem;
-  height: 1.125rem;
+  width: 1.5rem;
+  height: 1.5rem;
   border-radius: 50%;
   background: var(--sl-color-text-accent);
 }

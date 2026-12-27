@@ -38,6 +38,18 @@ test("the page's toggle changes the page, not the samples, and is kept", async (
   await expect(toggle).toBeChecked();
 });
 
+test('each theme control has its name under it, and the two line up', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await open(page);
+  const box = async (selector: string) => (await page.locator(selector).boundingBox())!;
+  const [pageName, samplesName] = [await box('.page-theme > span'), await box('.sg-samples-name')];
+  const [toggle, choices] = [await box('.page-theme button'), await box('.sg-choices')];
+  expect(pageName.y).toBeGreaterThanOrEqual(toggle.y + toggle.height);
+  expect(pageName.x + pageName.width / 2).toBeCloseTo(toggle.x + toggle.width / 2, 0);
+  expect(pageName.y).toBeCloseTo(samplesName.y, 0);
+  expect(toggle.y).toBeCloseTo(choices.y, 0);
+});
+
 test('a sample that is a function has something else to say in each theme', async ({ page }) => {
   await open(page);
   const samples = page.locator('[data-sg-id="uv-warning"] .uv');

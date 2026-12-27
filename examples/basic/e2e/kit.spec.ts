@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Locator, type Page, test } from '@playwright/test';
 
 // The kit on a page (src/pages/stress.astro) whose stylesheet styles bare elements as heavily as
 // it can. The kit's own parts have to ignore it, and the samples have to keep it.
@@ -401,7 +401,7 @@ test.describe('the control for which samples show', () => {
   test('is three buttons when wide, each a tab stop', async ({ page }) => {
     await page.setViewportSize(JUST_WIDE);
     await open(page);
-    await expect(page.locator('.sg-samples-name')).toBeVisible();
+    await expectNameUnder(page, page.locator('.sg-choices'));
     await expect(page.getByRole('switch')).toHaveCount(0);
     await expect(choice(page, 'Both')).toHaveAttribute('aria-pressed', 'true');
     await choice(page, 'Light').focus();
@@ -528,6 +528,17 @@ test.describe("a sample's Desktop and Mobile buttons", () => {
   });
 });
 
+/** The Samples control's name is under it, centered, and inside the toolbar. */
+async function expectNameUnder(page: Page, control: Locator): Promise<void> {
+  const above = (await control.boundingBox())!;
+  const name = (await page.locator('.sg-samples-name').boundingBox())!;
+  const toolbar = (await page.locator('.sg-toolbar').boundingBox())!;
+  expect(name.y).toBeGreaterThanOrEqual(above.y + above.height);
+  expect(name.x + name.width / 2).toBeCloseTo(above.x + above.width / 2, 0);
+  expect(above.y).toBeGreaterThanOrEqual(toolbar.y);
+  expect(name.y + name.height).toBeLessThanOrEqual(toolbar.y + toolbar.height);
+}
+
 for (const percent of [100, 125, 150, 200]) {
   for (const width of [375, 320]) {
     test(`with ${percent}% text at ${width}px, the title and the actions fit the drawer and the control names itself`, async ({
@@ -537,10 +548,9 @@ for (const percent of [100, 125, 150, 200]) {
       await open(page);
       await setTextSize(page, percent);
       await expect(page.locator('html')).toHaveCSS('font-size', `${16 * (percent / 100)}px`);
-      // Read out, not seen, so that the section's name has room.
-      const word = (await page.locator('.sg-samples-name').boundingBox())!;
-      expect(word.width).toBeLessThanOrEqual(1);
-      await expect(page.getByRole('switch', { name: 'Samples Dark', exact: true })).toBeVisible();
+      const control = page.getByRole('switch', { name: 'Samples Dark', exact: true });
+      await expect(control).toBeVisible();
+      await expectNameUnder(page, control);
 
       await page.locator('.sg-menu').click();
       // As wide as a word and an icon.
