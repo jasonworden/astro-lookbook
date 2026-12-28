@@ -103,6 +103,29 @@ prose: the unit tests and the packed install build its "A complete page" sample,
 `core/` is in both kits through a link, and `e2e/parity.spec.ts` compares the two kits, so a change
 to either kit runs all of the browser tests.
 
+## Vite versions
+
+There are two Vites in this repository, and they don't have to match.
+
+- **The root's `vite`** is the one that Vitest and Astro run on. It follows what they need.
+- **`vite` in `packages/vitepress/package.json`** is the one that VitePress runs on here, so the
+  plugin's unit tests and its types are checked against it. An override in `pnpm-workspace.yaml`,
+  `vitepress>vite`, makes VitePress use it. Keep those two ranges the same. A unit test,
+  `scripts/vite-versions.test.ts`, fails when they differ.
+
+VitePress 1 asks for Vite 5, which gets no more security fixes, and its development server has known
+holes. So VitePress runs on Vite 6 here, which it doesn't ask for but works on: every test passes.
+People's own sites still get Vite 5 with VitePress 1. `pnpm test:packed` is the check for that: it
+installs from npm, outside this workspace, where the override doesn't apply, and builds the
+VitePress example and the README's page on Vite 5.
+
+When the kit moves to VitePress 2, which asks for a current Vite, delete the override, and give
+`packages/vitepress` the Vite that VitePress 2 asks for.
+
+Dependabot treats `vite` as one dependency, and puts one version in both `package.json` files. That
+is wrong here: it once lowered the root's from 8 to 6 to raise the other from 5 to 6. Put the
+root's back by hand, change the override to match `packages/vitepress`, and run `pnpm install`.
+
 ## Releases
 
 To release, change `version` in every `packages/*/package.json` in a pull request and merge it. The
