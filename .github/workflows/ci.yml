@@ -114,9 +114,9 @@ jobs:
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: pnpm check
 
-  # The Node versions the package supports (engines: >=22.12.0).
+  # The Node versions the package supports (engines: >=22.12.0). No `name`: one with the matrix in
+  # it shows unfilled, as `${{ … }}`, when the job is skipped.
   test:
-    name: test (node-${{ matrix.node-version }})
     needs: changes
     if: ${{ needs.changes.outputs.test == 'true' }}
     runs-on: ubuntu-latest
