@@ -1,43 +1,94 @@
-// Installs the packed package into a copy of each example, outside this workspace, and builds it.
-// A workspace link would hide a file missing from `files`, or a dependency that isn't declared.
+// Installs each packed package into a copy of its examples, outside this workspace, and builds them.
+// A workspace link would hide a file missing from `files`, or a dependency that isn't declared. The
+// "complete page" of the VitePress README is built here too, so that it stays true.
 import { execFile } from 'node:child_process';
-import { cp, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
+import { completePage } from './readme-page.mjs';
 
 const run = promisify(execFile);
 const root = fileURLToPath(new URL('..', import.meta.url));
-const dir = await mkdtemp(join(tmpdir(), 'astro-lookbook-'));
+const dir = await mkdtemp(join(tmpdir(), 'lookbook-packed-'));
 
-const pages = { basic: 'style-guide/index.html', starlight: 'style-guide/index.html' };
+/** Each example: the package that it uses, and its built style guide. */
+const examples = {
+  basic: { uses: 'astro-lookbook', page: 'dist/style-guide/index.html' },
+  starlight: { uses: 'astro-lookbook', page: 'dist/style-guide/index.html' },
+  vitepress: { uses: 'vitepress-lookbooklet', page: '.vitepress/dist/style-guide.html' },
+};
 
-async function build([name, page]) {
-  const site = join(dir, name);
-  await cp(join(root, 'examples', name), site, {
-    recursive: true,
-    filter: (path) => !/[\\/](node_modules|dist|\.astro|e2e)$/.test(path),
-  });
-  const manifest = JSON.parse(await readFile(join(site, 'package.json'), 'utf-8'));
-  manifest.dependencies['astro-lookbook'] = `file:${tarball}`;
-  await writeFile(join(site, 'package.json'), JSON.stringify(manifest));
+/** Each package's folder. */
+const packages = {
+  'astro-lookbook': 'packages/astro',
+  'vitepress-lookbooklet': 'packages/vitepress',
+};
 
+async function pack(folder) {
+  const into = join(dir, 'tarballs', folder);
+  await run('pnpm', ['pack', '--pack-destination', into], { cwd: join(root, folder) });
+  return join(
+    into,
+    (await readdir(into)).find((file) => file.endsWith('.tgz')),
+  );
+}
+
+/** Installs a site's dependencies, builds it, and checks that its style guide is in `page`. */
+async function install(name, site, page) {
   await run('npm', ['install', '--no-audit', '--no-fund'], { cwd: site });
-  await run('npx', ['--no-install', 'astro', 'build'], { cwd: site });
-  const html = await readFile(join(site, 'dist', page), 'utf-8');
+  await run('npm', ['run', 'build'], { cwd: site });
+  const html = await readFile(join(site, page), 'utf-8');
   if (!html.includes('class="sg-app')) throw new Error(`${name}: no style guide in ${page}`);
   console.log(`${name}: installs from the tarball and builds`);
 }
 
-let tarball;
+async function example(tarballs, [name, { uses, page }]) {
+  const site = join(dir, name);
+  await cp(join(root, 'examples', name), site, {
+    recursive: true,
+    filter: (path) => !/[\\/](node_modules|dist|cache|\.temp|\.astro|e2e)$/.test(path),
+  });
+  const manifest = JSON.parse(await readFile(join(site, 'package.json'), 'utf-8'));
+  const field = manifest.devDependencies?.[uses] ? 'devDependencies' : 'dependencies';
+  manifest[field] = { ...manifest[field], [uses]: `file:${tarballs[uses]}` };
+  await writeFile(join(site, 'package.json'), JSON.stringify(manifest));
+  await install(name, site, page);
+}
+
+/** A new site with the README's files, and the versions of VitePress and Vue that the package asks for. */
+async function readmePage(tarballs) {
+  const site = join(dir, 'readme');
+  const folder = join(root, packages['vitepress-lookbooklet']);
+  const files = completePage(await readFile(join(folder, 'README.md'), 'utf-8'));
+  const { peerDependencies } = JSON.parse(await readFile(join(folder, 'package.json'), 'utf-8'));
+  files['package.json'] = JSON.stringify({
+    private: true,
+    type: 'module',
+    scripts: { build: 'vitepress build' },
+    dependencies: {
+      ...peerDependencies,
+      'vitepress-lookbooklet': `file:${tarballs['vitepress-lookbooklet']}`,
+    },
+  });
+  for (const [path, content] of Object.entries(files)) {
+    await mkdir(dirname(join(site, path)), { recursive: true });
+    await writeFile(join(site, path), content);
+  }
+  await install('the README’s page', site, '.vitepress/dist/style-guide.html');
+}
+
 try {
-  await run('pnpm', ['pack', '--pack-destination', dir], { cwd: join(root, 'packages/astro') });
-  tarball = join(
-    dir,
-    (await readdir(dir)).find((file) => file.endsWith('.tgz')),
+  const tarballs = Object.fromEntries(
+    await Promise.all(
+      Object.entries(packages).map(async ([name, folder]) => [name, await pack(folder)]),
+    ),
   );
-  const results = await Promise.allSettled(Object.entries(pages).map(build));
+  const results = await Promise.allSettled([
+    ...Object.entries(examples).map((entry) => example(tarballs, entry)),
+    readmePage(tarballs),
+  ]);
   for (const { reason } of results) {
     if (!reason) continue;
     console.error(reason.message, reason.stdout ?? '', reason.stderr ?? '');

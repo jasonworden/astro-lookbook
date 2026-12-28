@@ -1,5 +1,7 @@
 {
   "extends": "astro/tsconfigs/strictest",
+  // For a theme's imports of CSS files.
+  "compilerOptions": { "types": ["node", "vite/client"] },
   // Vue's own checker reads this one, because `astro check` doesn't know .vue files. A folder that starts
   // with a dot has to be named.
   "include": [

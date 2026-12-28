@@ -10,16 +10,20 @@ brew bundle # typos, actionlint and zizmor, which aren't on npm
 
 `pnpm verify` runs every check that CI does.
 
-| Script             | What it does                                                                          |
-| ------------------ | ------------------------------------------------------------------------------------- |
-| `pnpm test`        | Unit tests, and tests that draw the components (Vitest).                              |
-| `pnpm test:e2e`    | Builds the examples and tests them in Chromium (Playwright and axe).                  |
-| `pnpm test:packed` | Installs the packed package into copies of the examples, outside this repo, with npm. |
-| `pnpm check`       | Types, in TypeScript and Astro files.                                                 |
-| `pnpm lint`        | ESLint (with the Baseline target), spelling, unused code and the workflows.           |
-| `pnpm format`      | Prettier. `pnpm format:check` only reports.                                           |
+| Script             | What it does                                                                           |
+| ------------------ | -------------------------------------------------------------------------------------- |
+| `pnpm test`        | Unit tests, and tests that draw the components (Vitest).                               |
+| `pnpm test:e2e`    | Builds the examples and tests them in Chromium (Playwright and axe).                   |
+| `pnpm test:packed` | Installs the packed packages into copies of the examples, outside this repo, with npm. |
+| `pnpm test:fail`   | Builds VitePress sites whose style guides have a mistake, and checks each one stops.   |
+| `pnpm check`       | Types, in TypeScript, Astro and Vue files.                                             |
+| `pnpm lint`        | ESLint (with the Baseline target), spelling, unused code and the workflows.            |
+| `pnpm format`      | Prettier. `pnpm format:check` only reports.                                            |
 
-To see a change, run `pnpm dev` in `examples/basic` or `examples/starlight`.
+`test:packed` also builds the "A complete page" sample of `packages/vitepress/README.md`, from the
+files that it names there.
+
+To see a change, run `pnpm dev` in `examples/basic`, `examples/starlight` or `examples/vitepress`.
 
 The browser tests serve the examples on ports 4331 and up. If something else is using one, give the
 first port in `E2E_PORT`, such as `E2E_PORT=4431 pnpm verify`.
@@ -29,14 +33,21 @@ first port in `E2E_PORT`, such as `E2E_PORT=4431 pnpm verify`.
 - `core/`: the styles and browser code that don't depend on a framework, with their unit tests. It
   imports only from itself.
 - `packages/astro/`: the `astro-lookbook` package, which ships as source. Its `src/starlight/` is the
-  part for Starlight sites, and the only part that may use Starlight or PostCSS.
+  part for Starlight sites, and the only part of it that may use Starlight or PostCSS.
 - `src/starlight/index.js` and `panel-tokens.js` there are JavaScript because Node loads them from a
   site's `astro.config`, and it doesn't strip types from packages in `node_modules`.
-- `examples/`: two sites that use the package. Their `e2e/` folders hold their own browser tests.
-  In `examples/basic`, `/stress/` styles bare elements as heavily as it can, to check that the kit
-  ignores it, and `/minimal/` has the least a style guide can have, plus a theme toggle. Neither is for
-  show, and nothing links to them.
+- `packages/vitepress/`: the `vitepress-lookbooklet` package, which ships as source too. Its
+  `src/plugin/` is the Vite plugin. It's JavaScript for the same reason, because Node loads it from a
+  site's config. It's marked `private`.
+- `examples/`: three sites that use the packages. Their `e2e/` folders hold their own browser tests.
+  In `examples/basic` and `examples/vitepress`, `/stress/` styles bare elements as heavily as it can, to
+  check that the kit ignores it, and `/minimal/` has the least a style guide can have, plus a theme
+  toggle. Neither is for show, and nothing links to them.
 - `e2e/`: browser tests of the kit itself. `playwright.config.ts` lists the examples they run against.
+- `scripts/`: what packing and the tests above need.
+
+The two packages have the same features and the same look. A change to one usually needs the same change
+in the other, and in its README.
 
 Each package's `src/core` is a symlink to `core/`, so an edit there shows at once in every example. npm
 and pnpm leave symlinks out of a tarball, so `scripts/core-link.mjs` puts a real copy there while a
