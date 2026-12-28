@@ -205,10 +205,15 @@ export function initSearch<T extends Section>(
     const target = (event.target as Element).closest('.sg-search-option');
     return options.findIndex((option) => option.element === target);
   };
-  // Only when the pointer moves, not when the list moves under it.
-  list.addEventListener('pointermove', (event) => {
+  // Only when the mouse moves. WebKit also sends this when the list scrolls under one that's still, so
+  // its place on the screen has to change. Followed all over the page, to know it before the dialog opens.
+  let place = '';
+  document.addEventListener('pointermove', (event) => {
+    const last = place;
+    place = `${event.screenX},${event.screenY}`;
+    if (!dialog.open || event.pointerType !== 'mouse' || place === last) return;
     const index = optionAt(event);
-    if (event.pointerType === 'mouse' && index >= 0 && index !== active) activate(index, false);
+    if (index >= 0 && index !== active) activate(index, false);
   });
   // Keeps focus in the text box.
   list.addEventListener('mousedown', (event) => event.preventDefault());

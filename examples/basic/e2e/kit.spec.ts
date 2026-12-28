@@ -765,6 +765,24 @@ test.describe('the search', () => {
     await expect(optionsOn(page)).toHaveCount(5);
   });
 
+  test('a mouse at rest leaves the highlight where the keys put it', async ({ page }) => {
+    await open(page);
+    // Before the search opens, so it's there already when the list comes up under it.
+    const [x, y] = [640, 130];
+    await page.mouse.move(x, y);
+    await page.keyboard.press('ControlOrMeta+k');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    await expect(activeOn(page)).toHaveText('Writing');
+    // What WebKit sends when the list scrolls under a mouse that's still.
+    const [left, top] = await page.evaluate(() => [window.screenX, window.screenY] as const);
+    const at = { bubbles: true, pointerType: 'mouse', screenX: left + x, screenY: top + y };
+    await optionsOn(page).first().dispatchEvent('pointermove', at);
+    await expect(activeOn(page)).toHaveText('Writing');
+    await optionsOn(page).first().hover();
+    await expect(activeOn(page)).toHaveText('Introduction');
+  });
+
   test('a click outside or on Esc closes it, and focus goes back', async ({ page }) => {
     await open(page);
     const button = page.getByRole('button', { name: 'Search', exact: true });
