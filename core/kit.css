@@ -2372,3 +2372,5 @@ html:has(.sg-app):not(#sg-raise) {
     }
   }
 }
+
+/* A comment that only a test needs. */
