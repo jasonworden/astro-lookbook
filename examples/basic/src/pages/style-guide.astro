@@ -1,6 +1,13 @@
 ---
 // The site's style guide, which uses all of the kit. The samples are the components that its pages use.
-import { ContrastBadge, Group, HexValue, Story, StyleGuide, type Theme } from 'astro-lookbooklet';
+import {
+  Group,
+  Palette,
+  Story,
+  StyleGuide,
+  type PaletteGroup,
+  type Theme,
+} from 'astro-lookbooklet';
 import Button from '../components/Button.astro';
 import Logo from '../components/Logo.astro';
 import PageTheme from '../components/PageTheme.astro';
@@ -9,12 +16,30 @@ import UvWarning from '../components/UvWarning.astro';
 import Head from '../layouts/Head.astro';
 import { products } from '../site';
 
-const colors = [
-  ['Ink', '--ink'],
-  ['Blood', '--blood'],
-  ['Moon', '--moon'],
-  ['Dust', '--dust'],
-] as const;
+const colors: PaletteGroup[] = [
+  {
+    title: 'Brand',
+    colors: [
+      { name: 'Blood', token: '--blood', on: '--on-blood', level: 'AA', use: 'Buttons and links.' },
+      { name: 'Moon', token: '--moon', as: 'text', level: 'AA', use: 'Marks and highlights.' },
+    ],
+  },
+  {
+    title: 'Text',
+    colors: [
+      { name: 'Ink', token: '--ink', as: 'text', level: 'AA' },
+      { name: 'Dust', token: '--dust', as: 'text', level: 'AA', use: 'Small print.' },
+    ],
+  },
+  {
+    title: 'Surfaces',
+    colors: [
+      { name: 'Paper', token: '--paper' },
+      { name: 'Card', token: '--card' },
+      { name: 'Line', token: '--line', as: 'text', level: 'Decorative' },
+    ],
+  },
+];
 ---
 
 <!doctype html>
@@ -39,22 +64,12 @@ const colors = [
       <p class="small" slot="footer">Nocturne. Not tested on humans.</p>
 
       <Group title="Foundations">
-        <Story title="Colors">
+        <Story title="Colors" plain>
           <p slot="note">
-            Each ratio is against the page. Dust is for small print, which nobody reads.
+            Blood sells, Moon marks, and the rest stays out of the way. Dust is for small print,
+            which nobody reads.
           </p>
-          <ul class="swatches">
-            {
-              colors.map(([name, token]) => (
-                <li>
-                  <span class="swatch" style={`background: var(${token})`} />
-                  <span class="swatch-name">{name}</span>
-                  <ContrastBadge fg={token} />
-                  <HexValue token={token} />
-                </li>
-              ))
-            }
-          </ul>
+          <Palette groups={colors} />
         </Story>
         <Story title="Type">
           <h2 class="sample-heading">Outlive the summer</h2>

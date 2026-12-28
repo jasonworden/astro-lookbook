@@ -68,6 +68,18 @@ describe('fillContrastBadges', () => {
     expect(badge.dataset.pass).toBe('true');
   });
 
+  it('writes only the number when it is short, as in a palette', () => {
+    document.body.innerHTML = `
+      <div class="sg-theme" style="background-color: #ffffff; --fg: #000000; --faint: #cccccc">
+        <button data-contrast data-short data-fg="--fg" data-bg="panel" data-min="4.5"></button>
+        <button data-contrast data-short data-fg="--faint" data-bg="panel" data-min="4.5"></button>
+      </div>`;
+    fillContrastBadges(document, run);
+    const badges = [...document.querySelectorAll<HTMLElement>('[data-contrast]')];
+    expect(badges.map((badge) => badge.textContent)).toEqual(['21.0', '1.6']);
+    expect(badges.map((badge) => badge.dataset.pass)).toEqual(['true', 'false']);
+  });
+
   it('explains the badge in the tip beside it', () => {
     document.body.innerHTML = `
       <div class="sg-theme" style="background-color: #ffffff; --fg: #000000">

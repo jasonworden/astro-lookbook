@@ -1,6 +1,25 @@
 <script setup lang="ts">
 // Not a demo: a test page, with the props and combinations of them that no other page has.
-import { ContrastBadge, Group, HexValue, Story, StyleGuide } from 'vitepress-lookbooklet';
+import {
+  ContrastBadge,
+  Group,
+  HexValue,
+  Palette,
+  Story,
+  StyleGuide,
+  type PaletteGroup,
+} from 'vitepress-lookbooklet';
+
+const onAccent: PaletteGroup[] = [
+  {
+    colors: [
+      { name: 'Accent', token: '--sg-accent', on: '--sg-on-accent' },
+      { name: 'Mark', token: '--sg-mark', as: 'text', level: 'Graphics', min: 2 },
+      { name: 'Muted', token: '--sg-muted', as: 'text', level: 'AA large', ground: '--sg-page' },
+      { name: 'Unmeasured', token: '--sg-text', as: 'text', on: '--sg-page' },
+    ],
+  },
+];
 </script>
 
 <template>
@@ -23,6 +42,9 @@ import { ContrastBadge, Group, HexValue, Story, StyleGuide } from 'vitepress-loo
       </Story>
       <Story title="Decorative badge">
         <ContrastBadge fg="--sg-muted" level="Decorative" /> <HexValue token="--sg-muted" />
+      </Story>
+      <Story title="Palette on a ground" plain>
+        <Palette :groups="onAccent" label="On the accent" ground="--sg-accent" />
       </Story>
     </Group>
   </StyleGuide>

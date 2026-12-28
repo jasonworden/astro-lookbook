@@ -9,7 +9,7 @@ import Deep from './fixtures/Deep.vue';
 import Filled from './fixtures/Filled.vue';
 import Layout from './fixtures/Layout.vue';
 import Samples from './fixtures/Samples.vue';
-import { ContrastBadge, Group, Story, StyleGuide } from './index';
+import { ContrastBadge, Group, Palette, type PaletteGroup, Story, StyleGuide } from './index';
 
 const address = vi.hoisted(() => ({ default: '/kit.css' as string | undefined }));
 vi.mock('./stylesheet', () => address);
@@ -301,4 +301,64 @@ describe('a page that the sidebar could not link to stops the build', () => {
 
 it('draws a badge outside a style guide, as astro-lookbooklet does', async () => {
   expect(await draw(ContrastBadge, { fg: '--link' })).toContain('class="sg-badge"');
+});
+
+describe('a palette', () => {
+  const groups: PaletteGroup[] = [
+    { title: 'Brand', colors: [{ name: 'Pink', token: '--pink', on: '--white', level: 'AA' }] },
+    { colors: [{ name: 'Icon', token: '--icon', as: 'text', level: 'Graphics', use: 'Icons.' }] },
+  ];
+  const palette = (props = {}) =>
+    guide(() =>
+      h(Group, { title: 'Foundations' }, () =>
+        h(Story, { title: 'Colors', plain: true }, () => h(Palette, { groups, ...props })),
+      ),
+    );
+
+  it('is a table with a row for each group title and each color', async () => {
+    const html = await draw(palette());
+    const rows = html.split('<div class="sg-palette-row" role="row">').slice(1);
+
+    expect(html).toContain('<div class="sg-palette" role="table" aria-label="Colors">');
+    expect(html).toMatch(/<p class="sg-palette-intro"> ?Every color is measured against the WCAG/);
+    expect(rows).toHaveLength(4);
+    expect(rows[0]).toBe(
+      '<span role="columnheader"><span class="sg-sr">Color</span></span>' +
+        '<span class="sg-panel sg-palette-cell sg-palette-label sg-theme" role="columnheader" data-sg-panel="light">light</span>' +
+        '<span class="sg-panel sg-palette-cell sg-palette-label sg-theme dark" role="columnheader" data-sg-panel="dark">dark</span></div>',
+    );
+    expect(rows[1]).toMatch(/^<span class="sg-palette-title" role="rowheader">Brand<\/span>/);
+    expect(rows[3]).toContain(
+      '<div class="sg-palette-head" role="rowheader"><span class="sg-palette-name">Icon</span>' +
+        '<code class="sg-palette-token">--icon</code><span class="sg-palette-use">Icons.</span></div>',
+    );
+  });
+
+  it('draws each check on a sample of its own, in each theme', async () => {
+    const html = await draw(palette({ label: 'Site colors', ground: '--card' }));
+    const style =
+      '--sg-swatch:var(--pink);--sg-swatch-on:var(--white);--sg-swatch-ground:var(--card)';
+
+    expect(html).toContain('aria-label="Site colors"');
+    expect(
+      html.split(
+        `<div class="sg-palette-swatch"><div class="sg-swatch" style="${style}">` +
+          '<span class="sg-swatch-aa" aria-hidden="true">Aa</span><span class="sg-sr">Text on it</span>' +
+          '<button type="button" class="sg-ratio" data-contrast data-short data-fg="--white" data-bg="--pink" data-level="AA" data-min="4.5"> – </button>' +
+          '<span class="sg-tip" role="tooltip" popover="manual"></span></div>' +
+          `<div class="sg-swatch" data-as="text" data-ground="" style="${style}">` +
+          '<span class="sg-swatch-aa" aria-hidden="true">Aa</span><span class="sg-sr">As text</span>' +
+          '<button type="button" class="sg-ratio" data-contrast data-short data-fg="--pink" data-bg="--card" data-level="AA" data-min="4.5"> – </button>' +
+          '<span class="sg-tip" role="tooltip" popover="manual"></span></div>' +
+          '<span class="sg-swatch-hex" data-hex-text="--pink" hidden></span></div>',
+      ),
+    ).toHaveLength(3);
+    expect(html).toContain('<svg class="sg-swatch-glyph"');
+    expect(html).toContain('data-fg="--icon" data-bg="--card" data-level="Graphics" data-min="3"');
+  });
+
+  it('has to be in a style guide, for its themes', async () => {
+    const app = createSSRApp(defineComponent({ render: () => h(Palette, { groups }) }));
+    await expect(renderToString(app)).rejects.toThrow('A Palette is not inside a StyleGuide.');
+  });
 });

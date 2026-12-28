@@ -1,0 +1,35 @@
+---
+// One color in one theme, in a Palette: a sample for each check, so each number sits on what it
+// measures, and then the color's value. A fill is a block of the color, with the text that goes on it.
+// A color that's drawn, as text, an icon or a line, is that on the page.
+import { checksOf, swatchStyle, type PaletteColor } from './core/palette';
+import Ratio from './Ratio.astro';
+import SwatchMark from './SwatchMark.astro';
+
+interface Props {
+  color: PaletteColor;
+}
+
+const { color } = Astro.props;
+const { onIt, own } = checksOf(color);
+const isText = color.as === 'text';
+const style = swatchStyle(color);
+---
+
+{
+  !isText && (
+    <div class="sg-swatch" style={style}>
+      {color.on && <SwatchMark />}
+      {onIt && <Ratio {...onIt} />}
+    </div>
+  )
+}
+{
+  (own || isText) && (
+    <div class="sg-swatch" data-as="text" data-ground={color.ground ? '' : undefined} style={style}>
+      <SwatchMark level={color.level} />
+      {own && <Ratio {...own} />}
+    </div>
+  )
+}
+<span class="sg-swatch-hex" data-hex-text={color.token} hidden></span>

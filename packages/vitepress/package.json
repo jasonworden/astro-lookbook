@@ -1,6 +1,6 @@
 {
   "name": "vitepress-lookbooklet",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Style guides for VitePress sites: your real components, in your light and dark themes side by side.",
   "keywords": [
     "vitepress",

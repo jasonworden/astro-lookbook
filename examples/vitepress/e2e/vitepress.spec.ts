@@ -274,8 +274,8 @@ test.describe('coming and going', () => {
       await expect(navLinks(page)).toHaveText(SECTIONS);
       await expect(current(page)).toHaveText('Introduction');
       expect(await scrolled(page), `visit ${visit}`).toBe(0);
-      await expect(page.locator('.sg-badge').first()).toHaveText(/\d:1$/);
-      await expect(page.locator('.sg-hex').first()).toHaveText(/^#35210f$/i);
+      await expect(page.locator('.sg-ratio').first()).toHaveText(/^\d+\.\d$/);
+      await expect(page.locator('.sg-swatch-hex').first()).toHaveText(/^#a3122a$/i);
 
       await navLinks(page).filter({ hasText: 'UV warning' }).click();
       await expect(page).toHaveURL(/#uv-warning$/);
