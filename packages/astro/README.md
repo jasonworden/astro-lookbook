@@ -1,3 +1,5 @@
+<img src="https://raw.githubusercontent.com/jasonworden/lookbooklet/main/logo/mark.svg" alt="" width="64" height="64">
+
 # astro-lookbooklet
 
 Components that draw a style guide page for an Astro site. You write the page, with your site's real

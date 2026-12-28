@@ -1,4 +1,4 @@
-# lookbooklet
+# <img src="logo/lockup.svg" alt="lookbooklet" height="48">
 
 Components that draw a style guide page from your site's real components, with each example in your
 light theme and your dark theme. There are two packages, with the same features and the same look.
