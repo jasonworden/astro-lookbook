@@ -46,7 +46,7 @@ const footer = await drawSlot(Astro.slots, 'footer');
 
 const about = [
   ['Docs', homepage],
-  ["What's new", 'https://github.com/jasonworden/astro-lookbook/releases'],
+  ["What's new", 'https://github.com/jasonworden/lookbooklet/releases'],
 ];
 // So that readers keep their place in the style guide.
 const newTab = { target: '_blank', rel: 'noreferrer noopener' };
@@ -89,7 +89,7 @@ const top = `#${first?.id ?? ''}`;
               <span class="sg-brand-title">{title}</span>
               <span class="sg-about-row">
                 {subtitle && <span class="sg-brand-subtitle">{subtitle}</span>}
-                <span class="sg-sr">About Astro Lookbook</span>
+                <span class="sg-sr">About Astro Lookbooklet</span>
                 <svg class="sg-about-icon" aria-hidden="true" viewBox="0 0 24 24">
                   <polyline class="sg-about-line" points="7 10 12 15 17 10" />
                 </svg>
@@ -178,13 +178,13 @@ const top = `#${first?.id ?? ''}`;
     /* Not in the sidebar, whose links are taken for its sections'. It's still the drawer's own popover,
       because its button is in there, so opening it leaves the drawer open. */
     credit && (
-      <div class="sg-about" id="sg-about" role="group" aria-label="About Astro Lookbook" popover>
+      <div class="sg-about" id="sg-about" role="group" aria-label="About Astro Lookbooklet" popover>
         <div class="sg-about-head">
           <span class="sg-about-tile">
             <span class="sg-about-mark" />
           </span>
           <p class="sg-about-text">
-            <span class="sg-about-name">Astro Lookbook</span>
+            <span class="sg-about-name">Astro Lookbooklet</span>
             <span class="sg-about-version">{version}</span>
           </p>
           <p class="sg-about-what">Style guides for Astro sites</p>
@@ -321,7 +321,7 @@ const top = `#${first?.id ?? ''}`;
               <p class="sg-credit">
                 Made with{' '}
                 <a class="sg-credit-link" href={homepage} {...newTab}>
-                  Astro Lookbook
+                  Astro Lookbooklet
                   <span class="sg-sr">(opens in a new tab)</span>
                 </a>
               </p>

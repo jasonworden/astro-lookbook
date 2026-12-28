@@ -1,7 +1,6 @@
 {
   "name": "vitepress-lookbooklet",
-  "version": "0.3.0",
-  "private": true,
+  "version": "0.4.0",
   "description": "Style guides for VitePress sites: your real components, in your light and dark themes side by side.",
   "keywords": [
     "vitepress",
@@ -19,11 +18,11 @@
     "name": "Jason Worden",
     "url": "https://github.com/jasonworden"
   },
-  "homepage": "https://github.com/jasonworden/astro-lookbook/tree/main/packages/vitepress#readme",
-  "bugs": "https://github.com/jasonworden/astro-lookbook/issues",
+  "homepage": "https://github.com/jasonworden/lookbooklet/tree/main/packages/vitepress#readme",
+  "bugs": "https://github.com/jasonworden/lookbooklet/issues",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/jasonworden/astro-lookbook.git",
+    "url": "git+https://github.com/jasonworden/lookbooklet.git",
     "directory": "packages/vitepress"
   },
   "engines": {

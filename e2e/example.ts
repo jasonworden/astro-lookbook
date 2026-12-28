@@ -14,7 +14,7 @@ interface Example {
 /** What the tests in this folder need to know of each example, by the project that runs them on it. */
 const EXAMPLES: Record<string, Example> = {
   'basic-shared': {
-    kit: 'Astro Lookbook',
+    kit: 'Astro Lookbooklet',
     // /stress/ goes by the class, and the other pages by the attribute.
     setTheme: (theme) => {
       document.documentElement.className = theme;

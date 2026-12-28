@@ -32,13 +32,13 @@ first port in `E2E_PORT`, such as `E2E_PORT=4431 pnpm verify`.
 
 - `core/`: the styles and browser code that don't depend on a framework, with their unit tests. It
   imports only from itself.
-- `packages/astro/`: the `astro-lookbook` package, which ships as source. Its `src/starlight/` is the
+- `packages/astro/`: the `astro-lookbooklet` package, which ships as source. Its `src/starlight/` is the
   part for Starlight sites, and the only part of it that may use Starlight or PostCSS.
 - `src/starlight/index.js` and `panel-tokens.js` there are JavaScript because Node loads them from a
   site's `astro.config`, and it doesn't strip types from packages in `node_modules`.
 - `packages/vitepress/`: the `vitepress-lookbooklet` package, which ships as source too. Its
   `src/plugin/` is the Vite plugin. It's JavaScript for the same reason, because Node loads it from a
-  site's config. It's marked `private`.
+  site's config.
 - `examples/`: three sites that use the packages. Their `e2e/` folders hold their own browser tests.
   In `examples/basic` and `examples/vitepress`, `/stress/` styles bare elements as heavily as it can, to
   check that the kit ignores it, `/minimal/` has the least a style guide can have, plus a theme toggle,
@@ -74,8 +74,14 @@ There is no npm token. npm trusts this repository's `release.yml` instead
    just before a release. It can't be edited, only replaced.
 
    ```bash
-   npm trust github astro-lookbook --file release.yml --repo jasonworden/astro-lookbook --env npm --allow-publish
+   npm trust github astro-lookbooklet --file release.yml --repo jasonworden/lookbooklet --env npm --allow-publish
    ```
+
+   ```bash
+   npm trust github vitepress-lookbooklet --file release.yml --repo jasonworden/lookbooklet --env npm --allow-publish
+   ```
+
+   npm can't trust a package that doesn't exist yet, so publish a new one's first version by hand.
 
 3. The repository variable `NPM_RELEASE_ENABLED` set to `true`. Any other value turns releases off.
 4. On npmjs.com, for each package, _Publishing access_ set to "Require two-factor authentication and disallow bypass 2fa

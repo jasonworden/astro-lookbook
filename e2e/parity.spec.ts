@@ -26,7 +26,7 @@ const ALLOWED = {
   /** Names, tagline, links and version. The longest first, because one can hold another. */
   words: [
     ['Style guides for Astro sites', 'Style guides for VitePress sites', '{tagline}'],
-    ['Astro Lookbook', 'VitePress Lookbooklet', '{name}'],
+    ['Astro Lookbooklet', 'VitePress Lookbooklet', '{name}'],
     [astro.homepage, vitepress.homepage, '{homepage}'],
     [astro.version, vitepress.version, '{version}'],
   ] as const,

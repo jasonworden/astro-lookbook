@@ -1,4 +1,4 @@
-# astro-lookbook
+# astro-lookbooklet
 
 Components that draw a style guide page for an Astro site. You write the page, with your site's real
 components in it. The kit draws everything around them:
@@ -14,15 +14,15 @@ It needs Astro 7, and nothing else. There's no integration to add and no setting
 [Starlight](https://starlight.astro.build) site adds [one plugin](#on-a-starlight-site).
 
 ```bash
-npm install astro-lookbook
+npm install astro-lookbooklet
 ```
 
 See one on [mermaidlint.com](https://mermaidlint.com/style-guide/), a Starlight site, and on
 [jasonworden.com](https://jasonworden.com/style-guide/).
 
 Two demo sites sell sunscreen to vampires, who care more than most about light and dark.
-[`examples/basic/`](https://github.com/jasonworden/astro-lookbook/tree/main/examples/basic) is a small shop that uses all of the kit, and
-[`examples/starlight/`](https://github.com/jasonworden/astro-lookbook/tree/main/examples/starlight) is its manual, on Starlight.
+[`examples/basic/`](https://github.com/jasonworden/lookbooklet/tree/main/examples/basic) is a small shop that uses all of the kit, and
+[`examples/starlight/`](https://github.com/jasonworden/lookbooklet/tree/main/examples/starlight) is its manual, on Starlight.
 
 ## A complete page
 
@@ -30,7 +30,7 @@ Save this as `src/pages/style-guide.astro`, and open `/style-guide/`.
 
 ```astro
 ---
-import { ContrastBadge, Group, HexValue, Story, StyleGuide, type Theme } from "astro-lookbook";
+import { ContrastBadge, Group, HexValue, Story, StyleGuide, type Theme } from "astro-lookbooklet";
 ---
 
 <!doctype html>
@@ -218,7 +218,7 @@ draw them your own way, wrap them in an element, and the kit leaves them alone.
 #### The credit
 
 The title and the subtitle open a small menu that says what this package is, with its version, its docs
-and what's new. The footer ends with "Made with Astro Lookbook". Both take your colors and fonts. To
+and what's new. The footer ends with "Made with Astro Lookbooklet". Both take your colors and fonts. To
 leave them out:
 
 ```astro
@@ -334,14 +334,14 @@ only. Add the plugin, last in Starlight's list:
 // astro.config.mjs
 import starlight from "@astrojs/starlight";
 import { defineConfig } from "astro/config";
-import starlightLookbook from "astro-lookbook/starlight";
+import starlightLookbooklet from "astro-lookbooklet/starlight";
 
 export default defineConfig({
   integrations: [
     starlight({
       title: "Docs",
       customCss: ["./src/styles/site.css"],
-      plugins: [starlightLookbook()],
+      plugins: [starlightLookbooklet()],
     }),
   ],
 });
@@ -351,8 +351,8 @@ Then put `StarlightHead` in the page's `<head>`:
 
 ```astro
 ---
-import { Group, Story, StyleGuide } from "astro-lookbook";
-import { StarlightHead } from "astro-lookbook/starlight/components";
+import { Group, Story, StyleGuide } from "astro-lookbooklet";
+import { StarlightHead } from "astro-lookbooklet/starlight/components";
 ---
 
 <head>
@@ -467,7 +467,25 @@ The page is written for browsers that have
 [Baseline 2026](https://web.dev/baseline) features, and lint checks that. An older browser may draw it
 with parts missing. That goes for the style guide page only: the kit adds nothing to your other pages.
 
+## Moving from astro-lookbook
+
+Until 0.4.0, this package was called `astro-lookbook`. The components, their props and slots,
+the `--sg-*` tokens and the `sg-` classes have the same names as before. To move a site:
+
+1. Swap the packages:
+
+   ```bash
+   npm uninstall astro-lookbook
+   ```
+
+   ```bash
+   npm install astro-lookbooklet
+   ```
+
+2. Change the name in your imports. On a Starlight site that includes `astro-lookbook/starlight` in
+   `astro.config.mjs` and `astro-lookbook/starlight/components` in the page.
+
 ## Contributing
 
-See [CONTRIBUTING.md](https://github.com/jasonworden/astro-lookbook/blob/main/CONTRIBUTING.md). MIT license. The icons' licenses are in
+See [CONTRIBUTING.md](https://github.com/jasonworden/lookbooklet/blob/main/CONTRIBUTING.md). MIT license. The icons' licenses are in
 [THIRD-PARTY-LICENSES](THIRD-PARTY-LICENSES).

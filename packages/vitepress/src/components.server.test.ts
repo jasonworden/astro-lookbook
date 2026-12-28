@@ -299,6 +299,6 @@ describe('a page that the sidebar could not link to stops the build', () => {
   });
 });
 
-it('draws a badge outside a style guide, as astro-lookbook does', async () => {
+it('draws a badge outside a style guide, as astro-lookbooklet does', async () => {
   expect(await draw(ContrastBadge, { fg: '--link' })).toContain('class="sg-badge"');
 });

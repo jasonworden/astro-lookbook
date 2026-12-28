@@ -9,6 +9,6 @@
   },
   "dependencies": {
     "astro": "7.5.0",
-    "astro-lookbook": "workspace:*"
+    "astro-lookbooklet": "workspace:*"
   }
 }

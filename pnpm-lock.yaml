@@ -83,7 +83,7 @@ importers:
       astro:
         specifier: 7.5.0
         version: 7.5.0(@types/node@26.6.12)(@typescript-eslint/types@8.77.0)(jiti@2.7.0)(yaml@2.9.1)
-      astro-lookbook:
+      astro-lookbooklet:
         specifier: workspace:*
         version: link:../../packages/astro
 
@@ -95,7 +95,7 @@ importers:
       astro:
         specifier: 7.5.0
         version: 7.5.0(@types/node@26.6.12)(@typescript-eslint/types@8.77.0)(jiti@2.7.0)(yaml@2.9.1)
-      astro-lookbook:
+      astro-lookbooklet:
         specifier: workspace:*
         version: link:../../packages/astro
 

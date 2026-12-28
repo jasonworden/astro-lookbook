@@ -2,8 +2,8 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { panelTokens } from './panel-tokens.js';
 
-const STYLES = 'virtual:astro-lookbook/starlight-styles';
-const TOKENS = 'virtual:astro-lookbook/starlight-tokens';
+const STYLES = 'virtual:astro-lookbooklet/starlight-styles';
+const TOKENS = 'virtual:astro-lookbooklet/starlight-tokens';
 
 /**
  * Lets a style guide page use a Starlight site's look, in both themes at once. Starlight loads its
@@ -12,13 +12,13 @@ const TOKENS = 'virtual:astro-lookbook/starlight-tokens';
  *
  * @returns {import('@astrojs/starlight/types').StarlightPlugin}
  */
-export default function starlightLookbook() {
+export default function starlightLookbooklet() {
   return {
-    name: 'astro-lookbook',
+    name: 'astro-lookbooklet',
     hooks: {
       'config:setup'({ config, addIntegration }) {
         addIntegration({
-          name: 'astro-lookbook/starlight',
+          name: 'astro-lookbooklet/starlight',
           hooks: {
             'astro:config:setup'({ config: astro, updateConfig }) {
               updateConfig({
@@ -44,7 +44,7 @@ function styles(customCss, root) {
   );
 
   return {
-    name: 'astro-lookbook/starlight',
+    name: 'astro-lookbooklet/starlight',
     resolveId(id) {
       return id === STYLES || id === TOKENS ? `\0${id}` : undefined;
     },
@@ -54,7 +54,7 @@ function styles(customCss, root) {
       /** @param {string} source */
       const locate = async (source) => {
         const found = await this.resolve(source, `${root}astro.config.mjs`);
-        if (!found) throw new Error(`astro-lookbook: can't find the stylesheet "${source}"`);
+        if (!found) throw new Error(`astro-lookbooklet: can't find the stylesheet "${source}"`);
         return found.id;
       };
       // The one that is exported says where the others are.
