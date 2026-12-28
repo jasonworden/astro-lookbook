@@ -40,16 +40,22 @@
   color: var(--sg-accent);
 }
 
-/* The app fills the window, whatever the page's own margins, and the page itself never scrolls, so
-   it needs no room for a scrollbar. The id matches nothing. It lifts these rules above the site's. */
+/* The app fills the window, whatever the margins of the page or of a box around the app, such as the ones
+   that VitePress draws. The page itself never scrolls, so it needs no room for a scrollbar. The id
+   matches nothing. It lifts these rules above the site's. */
 html:has(.sg-app):not(#sg-raise) {
   scrollbar-gutter: auto;
 }
 
-:is(html, body):has(.sg-app):not(#sg-raise) {
-  /* A flex or grid parent would shrink the app to fit. Centered items would too, even in a block. */
-  display: block;
-  justify-items: normal;
+:has(.sg-app):not(#sg-raise) {
+  /* One full column, whatever the site lays out here. Not a block, where white space between elements
+     takes up lines when the site keeps it, as with `white-space: pre-line`. */
+  display: grid;
+  grid: none / minmax(0, 1fr);
+  gap: 0;
+  place-content: normal;
+  place-items: normal;
+  place-self: auto;
   position: static;
   float: none;
   columns: auto;
@@ -68,8 +74,8 @@ html:has(.sg-app):not(#sg-raise) {
   scale: none;
 }
 
-:is(html, body):has(.sg-app):not(#sg-raise)::before,
-:is(html, body):has(.sg-app):not(#sg-raise)::after {
+:has(.sg-app):not(#sg-raise)::before,
+:has(.sg-app):not(#sg-raise)::after {
   display: none;
 }
 
@@ -83,6 +89,10 @@ html:has(.sg-app):not(#sg-raise) {
   &,
   [class^='sg-']:where(:not(path)) {
     all: revert;
+  }
+
+  &,
+  [class^='sg-'] {
     box-sizing: border-box;
   }
 
@@ -166,7 +176,8 @@ html:has(.sg-app):not(#sg-raise) {
     .sg-search,
     .sg-search-input,
     .sg-search-close,
-    .sg-top
+    .sg-top,
+    .sg-sr
   ) {
     font: 400 1rem / 1.6 var(--sg-font);
     letter-spacing: normal;
@@ -191,6 +202,10 @@ html:has(.sg-app):not(#sg-raise) {
     text-decoration-skip-ink: auto;
     font-palette: normal;
     font-synthesis: weight style small-caps;
+    text-rendering: auto;
+    -webkit-font-smoothing: auto;
+    -moz-osx-font-smoothing: auto;
+    -webkit-text-size-adjust: 100%;
     -webkit-text-fill-color: currentcolor;
     -webkit-text-stroke: 0 currentcolor;
     cursor: auto;
