@@ -161,7 +161,7 @@ async function look(
   await page.goto(urlOf(name, path));
   await expect(page.locator('.sg-app')).toHaveAttribute('data-sg-smooth', '');
   await expect(page.locator('[data-contrast]:not([data-pass])')).toHaveCount(0);
-  await expect(page.locator('.sg-hex[hidden]')).toHaveCount(0);
+  await expect(page.locator(':is(.sg-hex, .sg-swatch-hex)[hidden]')).toHaveCount(0);
   return page.evaluate(
     async ({ words, side, text: ofText }) => {
       const app = document.querySelector('.sg-app')!;

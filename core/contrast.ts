@@ -107,7 +107,8 @@ export function fillContrastBadges(root: ParentNode, run: Run): void {
     const hint = contrastHint(ratio, min, badge.dataset.level ?? 'AA');
     run.keepContent(badge);
     run.keepAttributes(badge, 'data-pass', 'aria-describedby');
-    badge.textContent = hint.badge;
+    // With `data-short` it's the bare number, as in a Palette.
+    badge.textContent = 'short' in badge.dataset ? hint.ratio.replace(/:1$/, '') : hint.badge;
     badge.dataset.pass = String(hint.pass);
     const tip = badge.nextElementSibling;
     if (!(tip instanceof HTMLElement) || !tip.matches('.sg-tip')) continue;
@@ -241,10 +242,13 @@ export function toHex([r, g, b]: Rgb, alpha = 255): string {
   return `#${parts.map((n) => Math.round(n).toString(16).padStart(2, '0')).join('')}`;
 }
 
-/** Shows each token's computed value as hex next to its name, and copies it on click. */
+/**
+ * Shows each token's computed value as hex next to its name, and copies it on click. A `data-hex-text`
+ * is only the value, as text.
+ */
 export function fillHexValues(root: ParentNode, run: Run): void {
-  for (const button of root.querySelectorAll<HTMLButtonElement>('[data-hex]')) {
-    const color = colorOf(button, button.dataset.hex ?? '');
+  for (const button of root.querySelectorAll<HTMLElement>('[data-hex], [data-hex-text]')) {
+    const color = colorOf(button, button.dataset.hex ?? button.dataset.hexText ?? '');
     canvasContext ??= document.createElement('canvas').getContext?.('2d', {
       willReadFrequently: true,
     });
@@ -264,6 +268,10 @@ export function fillHexValues(root: ParentNode, run: Run): void {
     run.keepContent(button);
     run.keepAttributes(button, 'title', 'aria-label', 'hidden', 'aria-live', 'data-copied');
     button.textContent = hex;
+    if ('hexText' in button.dataset) {
+      button.hidden = false;
+      continue;
+    }
     button.title = `Copy ${hex}`;
     button.setAttribute('aria-label', `Copy ${hex}`);
     button.hidden = false;

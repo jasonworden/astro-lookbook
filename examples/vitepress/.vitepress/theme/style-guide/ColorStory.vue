@@ -1,26 +1,40 @@
 <script setup lang="ts">
-import { ContrastBadge, HexValue, Story } from 'vitepress-lookbooklet';
+import { Palette, Story, type PaletteGroup } from 'vitepress-lookbooklet';
 
-const colors = [
-  ['Ink', '--ink'],
-  ['Blood', '--blood'],
-  ['Moon', '--moon'],
-  ['Dust', '--dust'],
-] as const;
+const colors: PaletteGroup[] = [
+  {
+    title: 'Brand',
+    colors: [
+      { name: 'Blood', token: '--blood', on: '--on-blood', level: 'AA', use: 'Buttons and links.' },
+      { name: 'Moon', token: '--moon', as: 'text', level: 'AA', use: 'Marks and highlights.' },
+    ],
+  },
+  {
+    title: 'Text',
+    colors: [
+      { name: 'Ink', token: '--ink', as: 'text', level: 'AA' },
+      { name: 'Dust', token: '--dust', as: 'text', level: 'AA', use: 'Small print.' },
+    ],
+  },
+  {
+    title: 'Surfaces',
+    colors: [
+      { name: 'Paper', token: '--paper' },
+      { name: 'Card', token: '--card' },
+      { name: 'Line', token: '--line', as: 'text', level: 'Decorative' },
+    ],
+  },
+];
 </script>
 
 <template>
-  <Story title="Colors">
+  <Story title="Colors" plain>
     <template #note>
-      <p>Each ratio is against the page. Dust is for small print, which nobody reads.</p>
+      <p>
+        Blood sells, Moon marks, and the rest stays out of the way. Dust is for small print, which
+        nobody reads.
+      </p>
     </template>
-    <ul class="swatches">
-      <li v-for="[name, token] in colors" :key="token">
-        <span class="swatch" :style="`background: var(${token})`"></span>
-        <span class="swatch-name">{{ name }}</span>
-        <ContrastBadge :fg="token" />
-        <HexValue :token="token" />
-      </li>
-    </ul>
+    <Palette :groups="colors" />
   </Story>
 </template>

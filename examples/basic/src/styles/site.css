@@ -275,32 +275,6 @@ p {
 
 /* ── Only in the style guide ────────────────────────────────────────────── */
 
-.swatches {
-  display: grid;
-  gap: 0.75rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.swatches li {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 0.75rem;
-  align-items: center;
-}
-
-.swatch {
-  width: 2rem;
-  height: 2rem;
-  border-radius: 50%;
-}
-
-.swatch-name {
-  min-width: 3.5rem;
-  font-weight: 600;
-}
-
 .sample-heading {
   font-size: 2rem;
 }

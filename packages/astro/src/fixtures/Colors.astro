@@ -1,0 +1,27 @@
+---
+// A palette with each kind of color.
+import { Group, Palette, Story, StyleGuide, type PaletteGroup } from '../index';
+
+const groups: PaletteGroup[] = [
+  {
+    title: 'Brand',
+    colors: [{ name: 'Pink', token: '--pink', on: '--white', level: 'AA', use: 'Buttons.' }],
+  },
+  {
+    colors: [
+      { name: 'Ink', token: '--ink', as: 'text', level: 'AA large' },
+      { name: 'Icon', token: '--icon', as: 'text', level: 'Graphics', ground: '--banner' },
+      { name: 'Line', token: '--line', as: 'text', level: 'Decorative', min: 1.5 },
+      { name: 'Page', token: '--page' },
+    ],
+  },
+];
+---
+
+<StyleGuide title="Colors">
+  <Group title="Foundations">
+    <Story title="Colors" plain>
+      <Palette groups={groups} label="Site colors" ground="--card" />
+    </Story>
+  </Group>
+</StyleGuide>

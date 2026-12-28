@@ -376,6 +376,76 @@ The ratio needs JavaScript. Without it, a badge shows only "–". It works only 
 A color's value as hex. Click it to copy. Its only prop is `token`, the custom property that holds the
 color. It needs JavaScript, and stays hidden without it, or outside a `StyleGuide`.
 
+### `Palette`
+
+A site's colors as a table. Each color has one row, with its name and custom property once, and its
+light and dark values side by side. A value is the color at work, with the contrast it was measured at:
+
+- A color with `on` is a block of the color with that text on it, and the ratio of the two.
+- A color with `level` is drawn on the page as what it's for (letters, big letters, an icon or a line),
+  with its ratio against the page.
+- A color with both has both samples, joined like a group of buttons. One with neither is a bare block.
+- A color with `as: "text"` has a small block of the color joined to its letters, because thin letters
+  show little of a color.
+
+After the samples comes the value as hex. A ratio that passes is a quiet number, and one that fails is a
+solid mark. Hover over a number, focus it or tap it for the same explanation as a `ContrastBadge` gives.
+A line above the table says so.
+
+```vue
+<script setup lang="ts">
+import { Palette, Story, type PaletteGroup } from "vitepress-lookbooklet";
+
+const colors: PaletteGroup[] = [
+  {
+    title: "Brand",
+    colors: [
+      { name: "Pink", token: "--pink", on: "--on-pink", level: "AA", use: "Buttons and links." },
+    ],
+  },
+  {
+    title: "Text",
+    colors: [
+      { name: "Body", token: "--text", as: "text", level: "AA" },
+      { name: "Icons", token: "--icon", as: "text", level: "Graphics" },
+    ],
+  },
+  { title: "Surfaces", colors: [{ name: "Page", token: "--page" }] },
+];
+</script>
+
+<template>
+  <Story title="Colors" plain>
+    <Palette :groups="colors" />
+  </Story>
+</template>
+```
+
+It draws both themes itself, so put it in a `plain` story. At widths where one panel fits, it shows the
+theme that the reader picked.
+
+| Prop     | Type             | What it does                                                                                  |
+| -------- | ---------------- | --------------------------------------------------------------------------------------------- |
+| `groups` | `PaletteGroup[]` | The colors, in groups. A group has `colors` and an optional `title`.                          |
+| `label`  | `string`         | Optional. The table's name for a screen reader. It's "Colors" if you leave it out.            |
+| `ground` | `string`         | Optional. The custom property of what every color here is drawn on, when that isn't the page. |
+
+Each color has these:
+
+| Field    | Type     | What it does                                                                                            |
+| -------- | -------- | ------------------------------------------------------------------------------------------------------- |
+| `name`   | `string` | What you call the color.                                                                                |
+| `token`  | `string` | The custom property that holds it, such as `--pink`.                                                    |
+| `as`     | `"text"` | Optional. For a color that's only ever text, an icon or a line. It gets no block of its own.            |
+| `on`     | `string` | Optional. The custom property of the text that goes on this color.                                      |
+| `level`  | `string` | Optional. What the color is drawn as: `AA` (any text), `AA large`, `Graphics` or `Decorative`.          |
+| `min`    | `number` | Optional. The ratio it needs, when that isn't the level's own: 4.5 for `AA`, 3 for the next two.        |
+| `ground` | `string` | Optional. The custom property of what this color is drawn on, when that isn't the page, such as a card. |
+| `use`    | `string` | Optional. A sentence on where it's used, under its name.                                                |
+
+The ratios and the hex values need JavaScript. Without it the samples still show. A `Palette` works only
+inside a `StyleGuide`.
+
 ## Stories in your own components
 
 A `Group` or a `Story` doesn't have to be written on the page. Put it in a component of your own, at any

@@ -3,6 +3,7 @@ import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { version } from '../package.json';
 import Blank from './fixtures/Blank.astro';
+import Colors from './fixtures/Colors.astro';
 import Empty from './fixtures/Empty.astro';
 import Filled from './fixtures/Filled.astro';
 import Layout from './fixtures/Layout.astro';
@@ -192,5 +193,80 @@ describe('the credit', () => {
     for (const html of [filled, empty]) expect(html).not.toMatch(/sg-about|sg-credit/);
     expect(filled).toContain('class="sg-footer-site"');
     expect(empty).not.toContain('sg-footer');
+  });
+});
+
+describe('a palette', () => {
+  let html = '';
+  /** The rows of the table, with the space at the edges of elements taken out. */
+  let rows: string[] = [];
+
+  beforeAll(async () => {
+    html = (await draw(Colors)).replace(/>\s+/g, '>').replace(/\s+</g, '<');
+    rows = html.split('<div class="sg-palette-row" role="row">').slice(1);
+  });
+
+  it('is a table with a column for each theme, under a line on what it measures', () => {
+    expect(html).toContain(
+      '</p><div class="sg-palette" role="table" aria-label="Site colors"><div class="sg-palette-row" role="row">',
+    );
+    expect(html).toMatch(/<p class="sg-palette-intro">Every color is measured against the WCAG/);
+    expect(rows[0]).toMatch(
+      /^<span role="columnheader"><span class="sg-sr">Color<\/span><\/span><span class="sg-panel sg-palette-cell sg-palette-label sg-theme" role="columnheader" data-sg-panel="light"[^>]*>light<\/span><span class="sg-panel sg-palette-cell sg-palette-label sg-theme" role="columnheader" data-sg-panel="dark"[^>]*>dark<\/span>/,
+    );
+  });
+
+  it('has a row for each group with a title, and one for each color', () => {
+    expect(rows).toHaveLength(7);
+    expect(rows[1]).toMatch(/^<span class="sg-palette-title" role="rowheader">Brand<\/span>/);
+    expect(rows[2]).toContain(
+      '<div class="sg-palette-head" role="rowheader"><span class="sg-palette-name">Pink</span>' +
+        '<code class="sg-palette-token">--pink</code><span class="sg-palette-use">Buttons.</span></div>',
+    );
+    expect(rows[2]!.match(/role="cell"/g)).toHaveLength(2);
+  });
+
+  it('joins a fill with its text, measured on the fill, to the fill drawn on its ground', () => {
+    const style =
+      '--sg-swatch:var(--pink);--sg-swatch-on:var(--white);--sg-swatch-ground:var(--card)';
+    expect(rows[2]).toContain(
+      `<div class="sg-palette-swatch"><div class="sg-swatch-group" style="${style}"><div class="sg-swatch">` +
+        '<span class="sg-swatch-aa" aria-hidden="true">Aa</span><span class="sg-sr">Text on it</span>' +
+        '<button type="button" class="sg-ratio" data-contrast data-short data-fg="--white" data-bg="--pink" data-level="AA" data-min="4.5">–</button>' +
+        '<span class="sg-tip" role="tooltip" popover="manual"></span></div>' +
+        '<div class="sg-swatch" data-as="text" data-ground>' +
+        '<span class="sg-swatch-aa" aria-hidden="true">Aa</span><span class="sg-sr">As text</span>' +
+        '<button type="button" class="sg-ratio" data-contrast data-short data-fg="--pink" data-bg="--card" data-level="AA" data-min="4.5">–</button>' +
+        '<span class="sg-tip" role="tooltip" popover="manual"></span></div></div>' +
+        '<span class="sg-swatch-hex" data-hex-text="--pink" hidden></span></div>',
+    );
+  });
+
+  it('draws a text color as what it is used for, with what that needs', () => {
+    expect(rows[3]).toContain('<span class="sg-swatch-aa" data-big aria-hidden="true">Aa</span>');
+    expect(rows[3]).toContain(
+      'data-fg="--ink" data-bg="--card" data-level="AA large" data-min="3"',
+    );
+    // A bare block of it comes first, because thin letters show little of a color.
+    expect(rows[3]).toContain(
+      '<div class="sg-swatch sg-swatch-chip"></div><div class="sg-swatch" data-as="text" data-ground>',
+    );
+
+    expect(rows[4]).toContain('<svg class="sg-swatch-glyph"');
+    // Its own ground, not the palette's.
+    expect(rows[4]).toContain(
+      'data-fg="--icon" data-bg="--banner" data-level="Graphics" data-min="3"',
+    );
+
+    expect(rows[5]).toContain('<span class="sg-swatch-rule" aria-hidden="true"></span>');
+    expect(rows[5]).toContain('data-level="Decorative" data-min="1.5"');
+  });
+
+  it('draws a bare fill with nothing to measure', () => {
+    expect(rows[6]).toContain(
+      '<div class="sg-swatch-group" style="--sg-swatch:var(--page);--sg-swatch-ground:var(--card)">' +
+        '<div class="sg-swatch"></div></div><span class="sg-swatch-hex" data-hex-text="--page" hidden></span>',
+    );
+    expect(rows[6]).not.toContain('data-contrast');
   });
 });

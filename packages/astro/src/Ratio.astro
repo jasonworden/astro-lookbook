@@ -1,0 +1,22 @@
+---
+// A contrast ratio as a bare number, which contrast.ts measures. It's quiet when it passes and loud when
+// it fails, and the same tip as a ContrastBadge's says what it means.
+import type { PaletteCheck } from './core/palette';
+
+type Props = PaletteCheck;
+
+const { fg, bg, level, min, what } = Astro.props;
+---
+
+<span class="sg-sr">{what}</span>
+<button
+  type="button"
+  class="sg-ratio"
+  data-contrast
+  data-short
+  data-fg={fg}
+  data-bg={bg}
+  data-level={level}
+  data-min={min}>–</button
+>
+<span class="sg-tip" role="tooltip" popover="manual"></span>
