@@ -1,4 +1,4 @@
-/** The site's main links: in its header, and in the style guide's sidebar. */
+/** The site's main links, in its header. */
 export const links = [
   ['Home', '/'],
   ['Shop', '/shop/'],

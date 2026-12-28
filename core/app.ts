@@ -8,6 +8,7 @@
 //   of anything but the page itself on a reload;
 // - sends scrolling keys to the content, which the browser would otherwise send to the page;
 // - closes the sidebar's drawer, on narrow windows, when a link in it is followed;
+// - runs the button that hides the sidebar on wide ones (sidebar.ts);
 // - runs the buttons that draw a sample at a desktop's or a phone's width (sample-width.ts);
 // - opens the search (search-dialog.ts), whose picks go the same way as the sidebar's;
 // - shows the "Back to top" button once the page's title is out of view;
@@ -21,6 +22,7 @@ import { Run } from './lifecycle';
 import { initSampleTheme, type Shown } from './sample-theme';
 import { initSampleWidths, type Widths } from './sample-width';
 import { initSearch } from './search-dialog';
+import { initSidebar } from './sidebar';
 
 /** The heading being read: the last one at or above `line`, or the first one. In page order. */
 export function currentHeading<T extends { top: number }>(
@@ -68,6 +70,7 @@ interface Place {
 export interface Reader {
   choice: Shown;
   widths: Widths;
+  sidebarHidden: boolean;
   /** Only once the page has settled. Until then it may still have to go to the address's section. */
   place: Place | undefined;
 }
@@ -117,7 +120,8 @@ function initApp(app: HTMLElement, run: Run, earlier?: Reader): () => Reader {
   const sidebar = app.querySelector<HTMLElement>('.sg-sidebar');
   const list = app.querySelector<HTMLElement>('.sg-nav');
   if (!main || !sidebar || !list) {
-    return () => earlier ?? { choice: 'both', widths: new Map(), place: undefined };
+    return () =>
+      earlier ?? { choice: 'both', widths: new Map(), sidebarHidden: false, place: undefined };
   }
   const { signal } = run;
 
@@ -240,8 +244,8 @@ function initApp(app: HTMLElement, run: Run, earlier?: Reader): () => Reader {
   matchMedia('(min-width: 60rem)').addEventListener('change', closeDrawer, { signal });
   run.onStop(closeDrawer);
 
-  // Showing or hiding panels changes the height of everything above the section being read, so put
-  // its heading back where it was. That would stop a jump half way, so finish one instead.
+  // Showing or hiding panels or the sidebar changes the height of everything above the section being
+  // read, so put its heading back where it was. That would stop a jump half way, so finish one instead.
   const holdPlace = (update: () => void) => {
     if (target) {
       update();
@@ -258,6 +262,16 @@ function initApp(app: HTMLElement, run: Run, earlier?: Reader): () => Reader {
   const choice = initSampleTheme(app, run, holdPlace, undefined, earlier?.choice);
   // Only what's below its buttons moves, so there's no place to hold.
   const widths = initSampleWidths(app, run, earlier?.widths);
+  const sidebarHidden = initSidebar(
+    app,
+    run,
+    (update) => {
+      holdPlace(update);
+      // Its list can't be scrolled while it's hidden.
+      if (current) revealInList(list, current.link);
+    },
+    earlier?.sidebarHidden,
+  );
   initSearch(app, run, entries, ({ link }) => {
     // As if picked in the sidebar.
     link.click();
@@ -358,6 +372,7 @@ function initApp(app: HTMLElement, run: Run, earlier?: Reader): () => Reader {
   return () => ({
     choice: choice(),
     widths: widths(),
+    sidebarHidden: sidebarHidden(),
     place: settled || readerActed ? placeNow() : undefined,
   });
 }

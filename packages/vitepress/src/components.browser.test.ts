@@ -18,6 +18,7 @@ const listed = () => findAll('.sg-nav-link').map((link) => link.textContent);
 const reader = (id = 'one'): Reader => ({
   choice: 'dark',
   widths: new Map(),
+  sidebarHidden: false,
   place: { scrollTop: 9, sections: [{ id, top: 1 }], moving: false, pastTitle: false },
 });
 

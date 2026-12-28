@@ -68,6 +68,7 @@ const PARTS = [
   NAV_LINK,
   '.sg-menu',
   '.sg-menu-icon',
+  '.sg-collapse',
   '.sg-crumb-title',
   '.sg-samples-name',
   '.sg-choice[aria-pressed="true"]',
@@ -116,6 +117,7 @@ const SOME_STYLES: Record<string, RegExp> = Object.fromEntries([
     '.sg-sidebar',
     '.sg-brand',
     '.sg-nav',
+    '.sg-sidebar-end',
     '.sg-links',
     '.sg-toolbar',
     '.sg-toolbar-content',
@@ -179,7 +181,7 @@ for (const [name, viewport] of Object.entries({ 'wide window': WIDE, phone: PHON
       for (const part of [...PARTS, ...Object.keys(SOME_STYLES)])
         seen.push(...(await styles(page, part)));
       for (const part of viewport === WIDE
-        ? [NAV_LINK, '.sg-choice']
+        ? [NAV_LINK, '.sg-choice', '.sg-collapse']
         : ['.sg-menu', '.sg-switch']) {
         const target = page.locator(part).first();
         await target.hover();
@@ -569,24 +571,6 @@ test.describe('the control for which samples show', () => {
     });
   }
 
-  for (const [name, viewport] of Object.entries({ narrow: NARROW, wide: JUST_WIDE })) {
-    test(`is level with the page's own toggle in a ${name} window, and so are their names`, async ({
-      page,
-    }) => {
-      await page.setViewportSize(viewport);
-      await page.goto('/style-guide/');
-      const middle = async (part: Locator) => {
-        const { y, height } = (await part.boundingBox())!;
-        return y + height / 2;
-      };
-      const control = page.locator('.sg-samples > :visible:not(.sg-samples-name)');
-      expect(await middle(control)).toBe(await middle(page.locator('.page-theme button')));
-      expect(await middle(page.locator('.sg-samples-name'))).toBe(
-        await middle(page.locator('.page-theme > span')),
-      );
-    });
-  }
-
   /** The choices that the control's fill is on, and whether it can be told from the page. */
   const fill = (page: Page, control: string) =>
     page.locator(control).evaluate((element) => {
@@ -727,6 +711,7 @@ test.describe('the control for which samples show', () => {
       await expect(page.locator('.sg-samples')).toBeHidden();
       await expect(page.locator('.sg-widths')).toBeHidden();
       await expect(page.locator('[data-sg-search-open]:visible')).toHaveCount(0);
+      await expect(page.locator('.sg-collapse')).toBeHidden();
       await expect(page.locator('.sg-hex').first()).toBeHidden();
     }
     await context.close();
@@ -799,7 +784,7 @@ async function expectNameUnder(page: Page, control: Locator): Promise<void> {
 
 for (const percent of [100, 125, 150, 200]) {
   for (const width of [375, 320]) {
-    test(`with ${percent}% text at ${width}px, the title and the actions fit the drawer and the control names itself`, async ({
+    test(`with ${percent}% text at ${width}px, the title, the links and the actions fit the drawer and the control names itself`, async ({
       page,
     }) => {
       await page.setViewportSize({ width, height: 800 });
@@ -815,32 +800,34 @@ for (const percent of [100, 125, 150, 200]) {
       await page
         .locator('.sg-actions button')
         .evaluate((el) => (el.style.cssText = 'width: 4rem; box-sizing: border-box'));
-      const { brand, parts, overlap } = await page.evaluate(() => {
+      const { brand, end, title, link, actions } = await page.evaluate(() => {
         const rect = (selector: string) =>
-          document.querySelector(selector)!.getBoundingClientRect();
-        const text = document.createRange();
-        text.selectNodeContents(document.querySelector('.sg-brand-title')!);
-        const actions = rect('.sg-actions button');
-        const names = [text.getBoundingClientRect(), rect('.sg-about-button')];
+          document.querySelector(selector)!.getBoundingClientRect().toJSON() as DOMRect;
         return {
-          brand: rect('.sg-brand').toJSON(),
-          parts: [...names, actions].map((part) => part.toJSON()),
-          overlap: names.some((name) => name.right > actions.left && name.bottom > actions.top),
+          brand: rect('.sg-brand'),
+          end: rect('.sg-sidebar-end'),
+          title: rect('.sg-about-button'),
+          link: rect('.sg-links a'),
+          actions: rect('.sg-actions button'),
         };
       });
-      expect(overlap).toBe(false);
-      for (const part of parts) {
-        expect(part.left).toBeGreaterThanOrEqual(brand.left);
-        expect(part.right).toBeLessThanOrEqual(brand.right);
-        expect(part.top).toBeGreaterThanOrEqual(brand.top);
-        expect(part.bottom).toBeLessThanOrEqual(brand.bottom);
+      expect(link.right > actions.left && link.bottom > actions.top).toBe(false);
+      for (const [box, part] of [
+        [brand, title],
+        [end, link],
+        [end, actions],
+      ] as const) {
+        expect(part.left).toBeGreaterThanOrEqual(box.left);
+        expect(part.right).toBeLessThanOrEqual(box.right);
+        expect(part.top).toBeGreaterThanOrEqual(box.top);
+        expect(part.bottom).toBeLessThanOrEqual(box.bottom);
       }
       if (percent === 100) expect(brand.height).toBe(64);
     });
   }
 }
 
-test('a long title stays in its bar, beside the logo and the actions', async ({ page }) => {
+test('a long title stays in its bar, beside the logo', async ({ page }) => {
   await open(page);
   const fit = (name: string) =>
     page.evaluate((name) => {
@@ -852,10 +839,10 @@ test('a long title stays in its bar, beside the logo and the actions', async ({ 
       const text = document.createRange();
       text.selectNodeContents(title);
       const box = text.getBoundingClientRect();
-      const actions = document.querySelector('.sg-actions')!.getBoundingClientRect();
+      const bar = document.querySelector('.sg-brand')!.getBoundingClientRect();
       const size = parseFloat(getComputedStyle(title).fontSize);
       const { top, height } = title.getBoundingClientRect();
-      return { lines: Math.round(height / (size * 1.2)), gap: actions.left - box.right, size, top };
+      return { lines: Math.round(height / (size * 1.2)), gap: bar.right - box.right, size, top };
     }, name);
   expect(await fit('Nocturne')).toMatchObject({ lines: 1, size: 18 });
   const hyphen = await fit('mermaid-scenes');
@@ -890,6 +877,87 @@ test('the sidebar is dark without JavaScript', async ({ browser, baseURL }) => {
     /^color\(srgb 0\.1\d* 0\.1\d* 0\.1\d*\)$/,
   );
   await context.close();
+});
+
+test.describe('the button that hides the sidebar', () => {
+  const button = (page: Page) => page.getByRole('button', { name: 'Sidebar', exact: true });
+  const sidebar = (page: Page) => page.locator('.sg-sidebar');
+  const mainBox = async (page: Page) => (await page.locator('.sg-main').boundingBox())!;
+
+  test('gives the content its room, and brings it back, from the keyboard', async ({ page }) => {
+    await open(page);
+    await expect(button(page)).toHaveAttribute('aria-expanded', 'true');
+    const before = await mainBox(page);
+    await button(page).focus();
+    await page.keyboard.press('Enter');
+    await expect(sidebar(page)).toBeHidden();
+    await expect(button(page)).toHaveAttribute('aria-expanded', 'false');
+    await expect(button(page)).toBeFocused();
+    expect(await mainBox(page)).toMatchObject({ x: 0, width: WIDE.width });
+    await page.keyboard.press('Enter');
+    await expect(sidebar(page)).toBeVisible();
+    await expect(button(page)).toHaveAttribute('aria-expanded', 'true');
+    expect(await mainBox(page)).toEqual(before);
+  });
+
+  // toolbar.spec.ts checks that the name stays in line with the content.
+  test("is beside the section's name", async ({ page }) => {
+    await open(page);
+    for (const width of [960, 1280, 1920]) {
+      await page.setViewportSize({ width, height: 800 });
+      for (const press of [false, true, true]) {
+        if (press) await button(page).click();
+        const [icon, name] = await Promise.all(
+          [button(page), page.locator('.sg-crumbs')].map(
+            async (part) => (await part.boundingBox())!,
+          ),
+        );
+        expect(icon!.x + icon!.width, `${width}px`).toBeLessThanOrEqual(name!.x);
+        expect(icon!.x, `${width}px`).toBeGreaterThanOrEqual((await mainBox(page)).x);
+      }
+    }
+  });
+
+  test('keeps the section being read where it is', async ({ page }) => {
+    await page.setViewportSize({ width: 960, height: 400 });
+    await open(page);
+    const heading = page.locator('#order-button');
+    await heading.evaluate((el) => el.scrollIntoView({ behavior: 'instant' }));
+    const before = (await heading.boundingBox())!.y;
+    for (let press = 0; press < 2; press++) {
+      await button(page).click();
+      expect((await heading.boundingBox())!.y).toBeCloseTo(before, 0);
+    }
+    await expect(page.locator('.sg-nav-link[aria-current]')).toBeInViewport();
+  });
+
+  test('leaves the search a button, and the drawer of a narrow window alone', async ({ page }) => {
+    await open(page);
+    await button(page).click();
+    const search = page.getByRole('button', { name: 'Search', exact: true });
+    await expect(search).toHaveCount(1);
+    await search.click();
+    await expect(page.locator('.sg-search')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(search).toBeFocused();
+
+    await page.setViewportSize(PHONE);
+    await expect(button(page)).toHaveCount(0);
+    await page.getByRole('button', { name: 'Sections', exact: true }).click();
+    await expect(sidebar(page)).toBeVisible();
+    // Hidden again where it isn't a drawer.
+    await page.setViewportSize(WIDE);
+    await expect(sidebar(page)).toBeHidden();
+    await button(page).click();
+    await expect(sidebar(page)).toBeVisible();
+  });
+
+  test('has nothing for axe to find', async ({ page }) => {
+    await open(page);
+    await button(page).click();
+    const { violations } = await new AxeBuilder({ page }).include('.sg-toolbar').analyze();
+    expect(violations.map((v) => v.id)).toEqual([]);
+  });
 });
 
 test.describe('the search', () => {
@@ -1200,15 +1268,13 @@ test.describe('the menu by the title', () => {
     await expect(button(page)).toBeFocused();
   });
 
-  test('covers nothing in the header, and stays in the sidebar, with no subtitle', async ({
-    page,
-  }) => {
+  test('opens under its button, and stays in the sidebar, with no subtitle', async ({ page }) => {
     await open(page, '/minimal/');
     await button(page).click();
     const box = (await menu(page).boundingBox())!;
-    const actions = (await page.locator('.sg-actions').boundingBox())!;
+    const above = (await button(page).boundingBox())!;
     const sidebar = (await page.locator('.sg-sidebar').boundingBox())!;
-    expect(box.y).toBeGreaterThanOrEqual(actions.y + actions.height);
+    expect(box.y).toBeGreaterThanOrEqual(above.y + above.height);
     expect(box.x + box.width).toBeLessThanOrEqual(sidebar.x + sidebar.width);
   });
 

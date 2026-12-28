@@ -23,6 +23,9 @@ const page = `
     </header>
     <div class="sg-toolbar">
       <button class="sg-menu" type="button">Sections</button>
+      <button class="sg-collapse" type="button" aria-expanded="true" title="Hide sidebar" data-sg-collapse hidden>
+        Sidebar
+      </button>
       <span data-sg-crumb-group></span><span data-sg-crumb-title>Colors</span>
       <div class="sg-samples" data-sg-samples hidden>
         <button type="button" data-sg-choose="light" aria-pressed="false">Light</button>
@@ -218,6 +221,7 @@ async function useEverything(): Promise<void> {
   await vi.advanceTimersByTimeAsync(0);
   find('[data-sg-choose="dark"]').click();
   find('[data-sg-choose-width="desktop"]').click();
+  find('[data-sg-collapse]').click();
   find('.sg-nav-link[href="#card"]').click();
   find('[data-hex]').click();
   await vi.advanceTimersByTimeAsync(0);
@@ -280,6 +284,7 @@ describe('startLookbooklet', () => {
     // So that the comparison below is worth something.
     expect(app.dataset.sgShow).toBe('dark');
     expect(app.hasAttribute('data-sg-smooth')).toBe(true);
+    expect(app.dataset.sgSidebar).toBe('hidden');
     expect(find('[data-sg-width]').dataset.sgWidth).toBe('desktop');
     expect(find('[data-hex]').textContent).toBe('copied');
     expect(find('dialog').hasAttribute('open')).toBe(true);
@@ -477,6 +482,22 @@ describe('a run that goes on from the one before it', () => {
     expect(find('[data-sg-width]').dataset.sgWidth).toBe('desktop');
     expect(find('[data-sg-choose-width="desktop"]').getAttribute('aria-pressed')).toBe('true');
     expect(find('[data-sg-choose-width="mobile"]').getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('keeps the sidebar hidden', async () => {
+    const button = find('[data-sg-collapse]');
+    const stop = startLookbooklet(app);
+    await settle();
+    button.click();
+    const reader = stop();
+    expect(app.hasAttribute('data-sg-sidebar')).toBe(false);
+
+    startLookbooklet(app, reader);
+    expect(app.dataset.sgSidebar).toBe('hidden');
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+    button.click();
+    expect(app.hasAttribute('data-sg-sidebar')).toBe(false);
+    expect(button.getAttribute('aria-expanded')).toBe('true');
   });
 
   it('leaves the page as it was drawn when it stops, too', async () => {

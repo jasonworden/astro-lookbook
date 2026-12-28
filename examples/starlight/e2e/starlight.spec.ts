@@ -69,21 +69,19 @@ test("the kit takes Starlight's colors, and a site's own .sg-theme wins", async 
   expect(await accent()).toBe('#00ff00');
 });
 
-test("the sidebar has the site's links, and a toggle that Starlight's pages follow", async ({
+test("the sidebar has a link to the site, and a toggle that Starlight's pages follow", async ({
   page,
 }) => {
   // Not open(), which sets the theme again on every page.
   await page.goto('/style-guide/');
   const links = page.getByRole('navigation', { name: 'Site', exact: true }).getByRole('link');
-  await expect(links).toHaveText(['Manual', 'Applying', 'SOS']);
-  const tops = await links.evaluateAll((all) => all.map((a) => a.getBoundingClientRect().top));
-  expect(new Set(tops).size).toBe(1);
+  await expect(links).toHaveText(['Manual']);
 
   const toggle = page.getByRole('switch', { name: 'Page dark theme' });
   await expect(toggle).not.toBeChecked();
   await toggle.click();
   await expect(toggle).toBeChecked();
-  await links.first().click();
+  await links.click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 });
 
