@@ -1,0 +1,47 @@
+---
+import { Card, LinkButton } from "@astrojs/starlight/components";
+import { ContrastBadge, Group, HexValue, Story, StyleGuide } from "astro-lookbooklet";
+import { StarlightHead } from "astro-lookbooklet/starlight/components";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Style guide</title>
+    <StarlightHead />
+  </head>
+  <body>
+    <StyleGuide title="Style guide" subtitle="example.com">
+      <a slot="links" href="/">Docs</a>
+      <Fragment slot="intro">
+        <h1>Style guide</h1>
+        <p>Every part of the site, in both themes.</p>
+      </Fragment>
+
+      <Group title="Foundations">
+        <Story title="Accent color">
+          <p slot="note">For links, and anything else you can click.</p>
+          <ContrastBadge fg="--sl-color-text-accent" />
+          <HexValue token="--sl-color-text-accent" />
+        </Story>
+      </Group>
+
+      <Group title="Components">
+        <Story title="Button">
+          <LinkButton href="/">Read the docs</LinkButton>
+        </Story>
+        <Story title="Card">
+          <Card title="A card">For a short point that stands apart from the text.</Card>
+        </Story>
+      </Group>
+
+      <Group title="Guidelines">
+        <Story title="Writing" plain>
+          <p>Use short sentences.</p>
+        </Story>
+      </Group>
+    </StyleGuide>
+  </body>
+</html>

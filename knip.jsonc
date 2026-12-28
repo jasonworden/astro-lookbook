@@ -4,6 +4,8 @@
   "workspaces": {
     ".": {},
     "packages/*": {},
+    // The files that `init` writes into a site. Nothing here imports them.
+    "packages/lookbooklet": { "ignore": ["templates/**"] },
     "examples/*": {},
     // Its Markdown pages, which knip doesn't read, import these.
     "examples/vitepress": { "entry": [".vitepress/theme/**/*Page.vue"] },

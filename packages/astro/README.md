@@ -14,6 +14,15 @@ See one on [mermaidlint.com](https://mermaidlint.com/style-guide/), a Starlight 
 
 ## Install
 
+The quick way is one command, run in your site's folder. It installs the package and writes the page
+below:
+
+```bash
+npx lookbooklet init
+```
+
+See [what it does](https://github.com/jasonworden/lookbooklet/blob/main/packages/lookbooklet/README.md). Or do it by hand:
+
 ```bash
 npm install astro-lookbooklet
 ```

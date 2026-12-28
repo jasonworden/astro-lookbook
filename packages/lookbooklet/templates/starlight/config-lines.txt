@@ -1,0 +1,5 @@
+import starlightLookbooklet from "astro-lookbooklet/starlight";
+
+starlight({
+  plugins: [starlightLookbooklet()], // last in the list
+})
