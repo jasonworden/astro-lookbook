@@ -49,7 +49,7 @@ const WHAT: Record<PaletteLevel, string> = {
 export function checksOf(color: PaletteColor): { onIt?: PaletteCheck; own?: PaletteCheck } {
   const checks: { onIt?: PaletteCheck; own?: PaletteCheck } = {};
   if (color.on && color.as !== 'text') {
-    checks.onIt = { fg: color.on, bg: color.token, level: 'AA', min: MIN.AA, what: 'Text on it' };
+    checks.onIt = { fg: color.on, bg: color.token, level: 'AA', min: MIN.AA, what: 'As a fill' };
   }
   if (color.level) {
     checks.own = {
@@ -63,15 +63,30 @@ export function checksOf(color: PaletteColor): { onIt?: PaletteCheck; own?: Pale
   return checks;
 }
 
-/** The custom properties that a color's samples are drawn with. */
+/** What's written under a color's samples: for each sample its check, or nothing. Empty when
+ * neither sample is measured. */
+export function captionsOf(color: PaletteColor): (PaletteCheck | undefined)[] {
+  const { onIt, own } = checksOf(color);
+  if (!onIt && !own) return [];
+  return own || color.as === 'text' ? [onIt, own] : [onIt];
+}
+
+/** The custom property that a bare block of a color is drawn with. */
+export function blockStyle(token: string): string {
+  return `--sg-swatch:var(${token})`;
+}
+
+/** The custom properties that a color's samples are drawn with. Each ends with a semicolon, as Vue
+ * writes the style of a component's own element, so that both packages draw the same HTML. */
 export function swatchStyle(color: PaletteColor): string {
   return [
-    `--sg-swatch:var(${color.token})`,
+    blockStyle(color.token),
     color.on && `--sg-swatch-on:var(${color.on})`,
     color.ground && `--sg-swatch-ground:var(${color.ground})`,
   ]
     .filter(Boolean)
-    .join(';');
+    .map((declaration) => `${declaration};`)
+    .join('');
 }
 
 /** The groups, with the palette's own ground on each color that names none. */

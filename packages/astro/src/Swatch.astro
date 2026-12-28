@@ -1,8 +1,8 @@
 ---
-// One color in one theme, in a Palette: the color as a block, joined to the color as it's drawn, and
-// then its value. Each number sits on what it measures. A fill's block has the text that goes on it. A
-// color that's drawn, as text, an icon or a line, is that on the page, beside a bare block of it.
-import { checksOf, swatchStyle, type PaletteColor } from './core/palette';
+// One color in one theme, in a Palette: its value, then the color as a block joined to the color as
+// it's drawn, and under each of the two what was measured there. A fill's block has the text that goes
+// on it. A color that's drawn, as text, an icon or a line, is that on the page, beside a bare block of it.
+import { captionsOf, checksOf, swatchStyle, type PaletteColor } from './core/palette';
 import Ratio from './Ratio.astro';
 import SwatchMark from './SwatchMark.astro';
 
@@ -11,29 +11,37 @@ interface Props {
 }
 
 const { color } = Astro.props;
-const { onIt, own } = checksOf(color);
+const { own } = checksOf(color);
+const captions = captionsOf(color);
 const isText = color.as === 'text';
 const style = swatchStyle(color);
 ---
 
-<div class="sg-swatch-group" style={style}>
+<div class="sg-swatch-box" style={style}>
+  <span class="sg-swatch-hex" data-hex-text={color.token} hidden></span>
+  <div class="sg-swatch-group">
+    {
+      isText ? (
+        <div class="sg-swatch sg-swatch-chip" />
+      ) : (
+        <div class="sg-swatch">{color.on && <SwatchMark />}</div>
+      )
+    }
+    {
+      (own || isText) && (
+        <div class="sg-swatch" data-as="text" data-ground={color.ground ? '' : undefined}>
+          <SwatchMark level={color.level} />
+        </div>
+      )
+    }
+  </div>
   {
-    isText ? (
-      <div class="sg-swatch sg-swatch-chip" />
-    ) : (
-      <div class="sg-swatch">
-        {color.on && <SwatchMark />}
-        {onIt && <Ratio {...onIt} />}
-      </div>
-    )
-  }
-  {
-    (own || isText) && (
-      <div class="sg-swatch" data-as="text" data-ground={color.ground ? '' : undefined}>
-        <SwatchMark level={color.level} />
-        {own && <Ratio {...own} />}
+    captions.length > 0 && (
+      <div class="sg-swatch-checks">
+        {captions.map((check) => (
+          <div class="sg-swatch-check">{check && <Ratio {...check} />}</div>
+        ))}
       </div>
     )
   }
 </div>
-<span class="sg-swatch-hex" data-hex-text={color.token} hidden></span>

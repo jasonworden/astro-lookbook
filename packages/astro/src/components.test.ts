@@ -208,7 +208,7 @@ describe('a palette', () => {
 
   it('is a table with a column for each theme, under a line on what it measures', () => {
     expect(html).toContain(
-      '</p><div class="sg-palette" role="table" aria-label="Site colors"><div class="sg-palette-row" role="row">',
+      '<div class="sg-palette" role="table" aria-label="Site colors"><div class="sg-palette-row" role="row">',
     );
     expect(html).toMatch(/<p class="sg-palette-intro">Every color is measured against the WCAG/);
     expect(rows[0]).toMatch(
@@ -216,29 +216,64 @@ describe('a palette', () => {
     );
   });
 
+  it('has every color once above the table, on each theme, where a screen reader skips it', () => {
+    const strips = html.split('<div class="sg-palette-strips" aria-hidden="true">')[1]!;
+    const [light, dark] = strips
+      .split('<div class="sg-palette" role="table"')[0]!
+      .split(/(?=<div class="sg-panel sg-palette-strip sg-theme" data-sg-panel="dark")/);
+
+    expect(html).toContain(
+      '</p><div class="sg-palette-box"><div class="sg-palette-strips" aria-hidden="true">',
+    );
+    expect(light).toMatch(
+      /^<div class="sg-panel sg-palette-strip sg-theme" data-sg-panel="light"[^>]*><span class="sg-palette-strip-label">light<\/span>/,
+    );
+    // A run of blocks for each group.
+    expect(light!.match(/<div class="sg-palette-run">/g)).toHaveLength(2);
+    expect(light).toContain(
+      '<span class="sg-palette-block" style="--sg-swatch:var(--pink)"><i></i>' +
+        '<span class="sg-palette-block-name">Pink</span></span>',
+    );
+    expect(dark!.match(/class="sg-palette-block"/g)).toHaveLength(5);
+  });
+
   it('has a row for each group with a title, and one for each color', () => {
     expect(rows).toHaveLength(7);
     expect(rows[1]).toMatch(/^<span class="sg-palette-title" role="rowheader">Brand<\/span>/);
+    // The name, then where it's used, then the token.
     expect(rows[2]).toContain(
       '<div class="sg-palette-head" role="rowheader"><span class="sg-palette-name">Pink</span>' +
-        '<code class="sg-palette-token">--pink</code><span class="sg-palette-use">Buttons.</span></div>',
+        '<span class="sg-palette-use">Buttons.</span><code class="sg-palette-token">--pink</code></div>',
     );
     expect(rows[2]!.match(/role="cell"/g)).toHaveLength(2);
   });
 
-  it('joins a fill with its text, measured on the fill, to the fill drawn on its ground', () => {
+  it("has a group's colors, touching, on the line of its title in each theme", () => {
+    expect(rows[1]!.match(/role="cell"/g)).toHaveLength(2);
+    expect(rows[1]).toContain(
+      '<span class="sg-palette-theme" aria-hidden="true">light</span>' +
+        '<span class="sg-palette-set" aria-hidden="true"><i style="--sg-swatch:var(--pink)"></i>',
+    );
+    // The second group has no title, so no row for its colors.
+    expect(html.match(/class="sg-palette-set"/g)).toHaveLength(2);
+  });
+
+  it('joins a fill with its text to the fill drawn on its ground, over what each measures', () => {
     const style =
-      '--sg-swatch:var(--pink);--sg-swatch-on:var(--white);--sg-swatch-ground:var(--card)';
+      '--sg-swatch:var(--pink);--sg-swatch-on:var(--white);--sg-swatch-ground:var(--card);';
     expect(rows[2]).toContain(
-      `<div class="sg-palette-swatch"><div class="sg-swatch-group" style="${style}"><div class="sg-swatch">` +
-        '<span class="sg-swatch-aa" aria-hidden="true">Aa</span><span class="sg-sr">Text on it</span>' +
+      `<div class="sg-swatch-box" style="${style}">` +
+        '<span class="sg-swatch-hex" data-hex-text="--pink" hidden></span>' +
+        '<div class="sg-swatch-group"><div class="sg-swatch">' +
+        '<span class="sg-swatch-aa" aria-hidden="true">Aa</span></div>' +
+        '<div class="sg-swatch" data-as="text" data-ground>' +
+        '<span class="sg-swatch-aa" aria-hidden="true">Aa</span></div></div>' +
+        '<div class="sg-swatch-checks"><div class="sg-swatch-check"><span class="sg-ratio-what">As a fill</span>' +
         '<button type="button" class="sg-ratio" data-contrast data-short data-fg="--white" data-bg="--pink" data-level="AA" data-min="4.5">–</button>' +
         '<span class="sg-tip" role="tooltip" popover="manual"></span></div>' +
-        '<div class="sg-swatch" data-as="text" data-ground>' +
-        '<span class="sg-swatch-aa" aria-hidden="true">Aa</span><span class="sg-sr">As text</span>' +
+        '<div class="sg-swatch-check"><span class="sg-ratio-what">As text</span>' +
         '<button type="button" class="sg-ratio" data-contrast data-short data-fg="--pink" data-bg="--card" data-level="AA" data-min="4.5">–</button>' +
-        '<span class="sg-tip" role="tooltip" popover="manual"></span></div></div>' +
-        '<span class="sg-swatch-hex" data-hex-text="--pink" hidden></span></div>',
+        '<span class="sg-tip" role="tooltip" popover="manual"></span></div></div></div>',
     );
   });
 
@@ -250,6 +285,11 @@ describe('a palette', () => {
     // A bare block of it comes first, because thin letters show little of a color.
     expect(rows[3]).toContain(
       '<div class="sg-swatch sg-swatch-chip"></div><div class="sg-swatch" data-as="text" data-ground>',
+    );
+    // Nothing is measured on the bare block, so there's a gap under it.
+    expect(rows[3]).toContain(
+      '<div class="sg-swatch-checks"><div class="sg-swatch-check"></div>' +
+        '<div class="sg-swatch-check"><span class="sg-ratio-what">As big text</span>',
     );
 
     expect(rows[4]).toContain('<svg class="sg-swatch-glyph"');
@@ -264,9 +304,11 @@ describe('a palette', () => {
 
   it('draws a bare fill with nothing to measure', () => {
     expect(rows[6]).toContain(
-      '<div class="sg-swatch-group" style="--sg-swatch:var(--page);--sg-swatch-ground:var(--card)">' +
-        '<div class="sg-swatch"></div></div><span class="sg-swatch-hex" data-hex-text="--page" hidden></span>',
+      '<div class="sg-swatch-box" style="--sg-swatch:var(--page);--sg-swatch-ground:var(--card);">' +
+        '<span class="sg-swatch-hex" data-hex-text="--page" hidden></span>' +
+        '<div class="sg-swatch-group"><div class="sg-swatch"></div></div></div>',
     );
     expect(rows[6]).not.toContain('data-contrast');
+    expect(rows[6]).not.toContain('sg-swatch-checks');
   });
 });

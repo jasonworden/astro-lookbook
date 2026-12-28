@@ -328,31 +328,60 @@ describe('a palette', () => {
         '<span class="sg-panel sg-palette-cell sg-palette-label sg-theme dark" role="columnheader" data-sg-panel="dark">dark</span></div>',
     );
     expect(rows[1]).toMatch(/^<span class="sg-palette-title" role="rowheader">Brand<\/span>/);
+    // The name, then where it's used, then the token.
     expect(rows[3]).toContain(
       '<div class="sg-palette-head" role="rowheader"><span class="sg-palette-name">Icon</span>' +
-        '<code class="sg-palette-token">--icon</code><span class="sg-palette-use">Icons.</span></div>',
+        '<span class="sg-palette-use">Icons.</span><code class="sg-palette-token">--icon</code></div>',
+    );
+  });
+
+  it('has every color once above the table, and the colors of a group by its title', async () => {
+    const html = await draw(palette());
+    const rows = html.split('<div class="sg-palette-row" role="row">').slice(1);
+
+    expect(html).toContain(
+      '<div class="sg-palette-box"><div class="sg-palette-strips" aria-hidden="true">',
+    );
+    expect(html).toContain(
+      '<div class="sg-panel sg-palette-strip sg-theme dark" data-sg-panel="dark">' +
+        '<span class="sg-palette-strip-label">dark</span>',
+    );
+    expect(html.match(/<div class="sg-palette-run">/g)).toHaveLength(4);
+    expect(html.match(/class="sg-palette-block"/g)).toHaveLength(4);
+    expect(html).toContain(
+      '<span class="sg-palette-block" style="--sg-swatch:var(--pink)"><i></i>' +
+        '<span class="sg-palette-block-name">Pink</span></span>',
+    );
+    expect(rows[1]).toContain(
+      '<span class="sg-palette-theme" aria-hidden="true">light</span>' +
+        '<span class="sg-palette-set" aria-hidden="true"><i style="--sg-swatch:var(--pink)"></i></span>',
     );
   });
 
   it('draws each check on a sample of its own, in each theme', async () => {
     const html = await draw(palette({ label: 'Site colors', ground: '--card' }));
     const style =
-      '--sg-swatch:var(--pink);--sg-swatch-on:var(--white);--sg-swatch-ground:var(--card)';
+      '--sg-swatch:var(--pink);--sg-swatch-on:var(--white);--sg-swatch-ground:var(--card);';
 
     expect(html).toContain('aria-label="Site colors"');
     expect(
       html.split(
-        `<div class="sg-palette-swatch"><div class="sg-swatch-group" style="${style}"><div class="sg-swatch">` +
-          '<span class="sg-swatch-aa" aria-hidden="true">Aa</span><span class="sg-sr">Text on it</span>' +
+        `<div class="sg-swatch-box" style="${style}">` +
+          '<span class="sg-swatch-hex" data-hex-text="--pink" hidden></span>' +
+          '<div class="sg-swatch-group"><div class="sg-swatch">' +
+          '<span class="sg-swatch-aa" aria-hidden="true">Aa</span></div>' +
+          '<div class="sg-swatch" data-as="text" data-ground="">' +
+          '<span class="sg-swatch-aa" aria-hidden="true">Aa</span></div></div>' +
+          '<div class="sg-swatch-checks"><div class="sg-swatch-check"><span class="sg-ratio-what">As a fill</span>' +
           '<button type="button" class="sg-ratio" data-contrast data-short data-fg="--white" data-bg="--pink" data-level="AA" data-min="4.5"> – </button>' +
           '<span class="sg-tip" role="tooltip" popover="manual"></span></div>' +
-          '<div class="sg-swatch" data-as="text" data-ground="">' +
-          '<span class="sg-swatch-aa" aria-hidden="true">Aa</span><span class="sg-sr">As text</span>' +
+          '<div class="sg-swatch-check"><span class="sg-ratio-what">As text</span>' +
           '<button type="button" class="sg-ratio" data-contrast data-short data-fg="--pink" data-bg="--card" data-level="AA" data-min="4.5"> – </button>' +
-          '<span class="sg-tip" role="tooltip" popover="manual"></span></div></div>' +
-          '<span class="sg-swatch-hex" data-hex-text="--pink" hidden></span></div>',
+          '<span class="sg-tip" role="tooltip" popover="manual"></span></div></div></div>',
       ),
     ).toHaveLength(3);
+    // Nothing is measured on a bare block, so there's a gap under it.
+    expect(html).toContain('<div class="sg-swatch-checks"><div class="sg-swatch-check"></div>');
     // A color that's only drawn has a bare block of it first.
     expect(html).toContain(
       '<div class="sg-swatch sg-swatch-chip"></div><div class="sg-swatch" data-as="text" data-ground="">',

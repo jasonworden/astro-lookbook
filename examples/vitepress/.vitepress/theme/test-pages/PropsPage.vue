@@ -13,10 +13,35 @@ import {
 const onAccent: PaletteGroup[] = [
   {
     colors: [
-      { name: 'Accent', token: '--sg-accent', on: '--sg-on-accent' },
-      { name: 'Mark', token: '--sg-mark', as: 'text', level: 'Graphics', min: 2 },
-      { name: 'Muted', token: '--sg-muted', as: 'text', level: 'AA large', ground: '--sg-page' },
-      { name: 'Unmeasured', token: '--sg-text', as: 'text', on: '--sg-page' },
+      {
+        name: 'Accent',
+        token: '--sg-accent',
+        on: '--sg-on-accent',
+        use: 'The ground that the rest of these are drawn on.',
+      },
+      {
+        name: 'Mark',
+        token: '--sg-mark',
+        as: 'text',
+        level: 'Graphics',
+        min: 2,
+        use: 'Fails on purpose: an icon that the accent swallows.',
+      },
+      {
+        name: 'Muted',
+        token: '--sg-muted',
+        as: 'text',
+        level: 'AA large',
+        ground: '--sg-page',
+        use: 'On the page, not the accent: its own ground wins.',
+      },
+      {
+        name: 'Unmeasured',
+        token: '--sg-text',
+        as: 'text',
+        on: '--sg-page',
+        use: 'No level, so nothing is measured.',
+      },
     ],
   },
 ];
@@ -31,7 +56,10 @@ const onAccent: PaletteGroup[] = [
     </template>
     <template #intro>
       <h1>Props</h1>
-      <p>What no other page passes.</p>
+      <p>
+        A test page, not a demo: the props that no other page passes, and a contrast that fails on
+        purpose.
+      </p>
     </template>
 
     <Group title="Empty" />
@@ -44,6 +72,7 @@ const onAccent: PaletteGroup[] = [
         <ContrastBadge fg="--sg-muted" level="Decorative" /> <HexValue token="--sg-muted" />
       </Story>
       <Story title="Palette on a ground" plain>
+        <p>Bad on purpose: every color here is drawn on the accent, and Mark fails there.</p>
         <Palette :groups="onAccent" label="On the accent" ground="--sg-accent" />
       </Story>
     </Group>
