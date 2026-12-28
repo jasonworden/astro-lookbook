@@ -1,4 +1,6 @@
-import { execFile } from 'node:child_process';
+import { execFile, spawn } from 'node:child_process';
+import { cp, mkdir, mkdtemp, readFile, realpath, rm, symlink, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
@@ -10,6 +12,7 @@ import { expect, type Page, test as base } from '@playwright/test';
 
 type Theme = 'light' | 'dark';
 const THEMES: Theme[] = ['light', 'dark'];
+const SITE = fileURLToPath(new URL('..', import.meta.url));
 
 /** Messages that a test expects, because it makes something fail. */
 const test = base.extend<{ expectedErrors: RegExp[]; noErrors: void }>({
@@ -468,7 +471,7 @@ test.describe('stories that change on an open page', () => {
     await expect(page.locator('#last')).toHaveText('Finale');
   });
 
-  test('the reader keeps the examples, the width and the place', async ({ page }) => {
+  test('the reader keeps the examples, the width, the place and the focus', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await open(page, '/test/live/#links');
     await page
@@ -498,13 +501,19 @@ test.describe('stories that change on an open page', () => {
       };
       look();
     });
+    const dark = page
+      .getByRole('group', { name: 'Examples' })
+      .getByRole('button', { name: 'Dark' });
+    await dark.focus();
     for (const names of [WITH_LATE, NAMES]) {
-      await press(page, 'Toggle');
+      // Not a real click, which would take the focus.
+      await page.getByRole('button', { name: 'Toggle' }).evaluate((el: HTMLElement) => el.click());
       await expect(navLinks(page)).toHaveText(names);
       await expectReady(page);
       // Long enough for a jump that waits for the fonts.
       await page.waitForTimeout(300);
       await expect(app(page)).toHaveAttribute('data-sg-show', 'dark');
+      await expect(dark).toBeFocused();
       await expect(width.getByRole('button', { name: 'Desktop' })).toHaveAttribute(
         'aria-pressed',
         'true',
@@ -598,13 +607,139 @@ test.describe('stylesheets', () => {
   });
 });
 
+test('an edit in `vitepress dev` shows on the open page, and the reader stays there', async ({
+  page,
+}) => {
+  // A copy, so that the test never writes into the example. Not in test-results, where Vite sees no edits.
+  // With links of its own, because the dev server keeps a cache in node_modules.
+  const site = await realpath(await mkdtemp(join(tmpdir(), 'lookbooklet-dev-')));
+  for (const path of ['.vitepress/config.ts', '.vitepress/theme', 'test/live', 'package.json'])
+    await cp(join(SITE, path), join(site, path), { recursive: true });
+  await mkdir(join(site, 'node_modules'));
+  for (const name of ['vitepress', 'vitepress-lookbooklet', 'vue'])
+    await symlink(
+      await realpath(join(SITE, 'node_modules', name)),
+      join(site, 'node_modules', name),
+      'junction',
+    );
+
+  const server = spawn(
+    process.execPath,
+    [join(site, 'node_modules/vitepress/bin/vitepress.js'), 'dev', '--port', '0'],
+    { cwd: site, env: { ...process.env, NO_COLOR: '1' } },
+  );
+  try {
+    const origin = await new Promise<string>((resolve, reject) => {
+      let output = '';
+      const read = (chunk: Buffer) => {
+        output += String(chunk);
+        const found = /http:\/\/localhost:\d+/.exec(output);
+        if (found) resolve(found[0]);
+      };
+      server.stdout.on('data', read);
+      server.stderr.on('data', read);
+      server.on('exit', () => reject(new Error(output)));
+    });
+    // The first visit makes Vite prepare Vue, after which it may load the page again.
+    await open(page, `${origin}/test/live/`);
+    await page.waitForLoadState('networkidle');
+    await expectReady(page);
+    await page.evaluate(() => Object.assign(globalThis, { isSameDocument: true }));
+
+    await page
+      .getByRole('group', { name: 'Examples' })
+      .getByRole('button', { name: 'Dark' })
+      .click();
+    await navLinks(page).filter({ hasText: 'Last' }).click();
+    await expectAt(page, 'last');
+    const place = () =>
+      page.locator('#last').evaluate((el) => Math.round(el.getBoundingClientRect().top));
+    const before = await place();
+
+    const file = join(site, '.vitepress/theme/test-pages/LivePage.vue');
+    let source = await readFile(file, 'utf-8');
+    const edit = async (from: string, to: string) => {
+      expect(source).toContain(from);
+      source = source.replace(from, to);
+      await writeFile(file, source);
+    };
+    const expectKept = async (names: string[]) => {
+      await expect(navLinks(page)).toHaveText(names);
+      await expectReady(page);
+      await expect(app(page)).toHaveAttribute('data-sg-show', 'dark');
+      await expect(current(page)).toHaveText(names.at(-1)!);
+      await expect.poll(async () => Math.abs((await place()) - before)).toBeLessThanOrEqual(1);
+      expect(await page.evaluate(() => 'isSameDocument' in globalThis), 'no reload').toBe(true);
+    };
+    // The template alone, then the script too, which makes Vue draw the component anew.
+    await edit(
+      '<Story title="Sized"',
+      '<Story title="New">Written now.</Story><Story title="Sized"',
+    );
+    await expectKept(['Introduction', 'Links', 'New', 'Sized', 'Last']);
+    await edit("ref('Last')", "ref('Final')");
+    await expectKept(['Introduction', 'Links', 'New', 'Sized', 'Final']);
+  } finally {
+    // An open page would report that it lost the server.
+    await page.goto('about:blank');
+    const gone = new Promise((done) => server.once('exit', done));
+    if (server.kill()) await gone;
+    await rm(site, { recursive: true, force: true });
+  }
+});
+
+for (const theme of THEMES) {
+  test(`theme.css gives the kit VitePress's colors, and the site's own win, ${theme} page`, async ({
+    page,
+  }) => {
+    // No page of the example imports it. It goes where a site's own CSS is: in the <head>, before the kit's.
+    const css = await readFile(
+      join(SITE, 'node_modules/vitepress-lookbooklet/src/theme.css'),
+      'utf-8',
+    );
+    await page.emulateMedia({ colorScheme: theme });
+    await open(page, '/minimal/');
+    const tokens = () =>
+      app(page).evaluate((el) => {
+        const style = getComputedStyle(el);
+        const read = (name: string) => style.getPropertyValue(name);
+        return {
+          kit: ['--sg-page', '--sg-text', '--sg-mark', '--sg-fail', '--sg-font'].map(read),
+          site: [
+            '--vp-c-bg',
+            '--vp-c-text-1',
+            '--vp-c-brand-1',
+            '--vp-c-danger-1',
+            '--vp-font-family-base',
+          ].map(read),
+        };
+      });
+    const defaults = await tokens();
+    expect(defaults.kit).not.toEqual(defaults.site);
+
+    const add = (content: string) =>
+      page.evaluate((content) => {
+        const style = document.createElement('style');
+        style.textContent = content;
+        document.head.prepend(style);
+      }, content);
+    await add(css);
+    const { kit, site } = await tokens();
+    expect(kit).toEqual(site);
+    expect(site.every(Boolean)).toBe(true);
+
+    await add('.sg-theme { --sg-mark: rgb(1 2 3) }');
+    expect((await tokens()).kit[2]).toBe('rgb(1 2 3)');
+  });
+}
+
 test('a site that lives in a folder finds the stylesheet, and its links work', async ({
   page,
 }, testInfo) => {
   const folder = testInfo.outputPath('dist');
   // The one site that's served has no `base`, so this builds another and answers for it below.
   await promisify(execFile)('pnpm', ['build', '--base', '/nocturne/', '--outDir', folder], {
-    cwd: fileURLToPath(new URL('..', import.meta.url)),
+    cwd: SITE,
   });
   await page.route('**/*', (route) => {
     const { pathname } = new URL(route.request().url());
