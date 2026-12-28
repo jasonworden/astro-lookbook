@@ -10,6 +10,7 @@ const flat = (css: string | undefined) =>
   css
     ?.replace(/;?\s*\}\s*/g, '; } ')
     .replace(/\} ;(?= \})/g, '}')
+    .replace(/([;{])(?=\S)/g, '$1 ')
     .replace(/\s+/g, ' ')
     .trim();
 
@@ -34,7 +35,7 @@ describe('custom properties on the root', () => {
     expect(
       flat(forPanels('@layer base { @media print { :root { --a: 1; } } :root { --a: 2; } }')),
     ).toBe(
-      '@layer base { @media print { :root { --a: 1; } :root :where([data-sg-panel]) { --a: 1; } } ' +
+      '@layer lookbooklet; @layer base { @media print { :root { --a: 1; } :root :where([data-sg-panel]) { --a: 1; } } ' +
         ':root { --a: 2; } :root :where([data-sg-panel]) { --a: 2; } }',
     );
   });
@@ -57,6 +58,7 @@ describe('custom properties on the root', () => {
 });
 
 describe('a token that only one theme sets', () => {
+  const FIRST = '@layer lookbooklet;';
   const RESET_LIGHT = ":where([data-sg-panel='light']) { --a: initial; }";
   const RESET_DARK = ":where([data-sg-panel='dark']) { --a: initial; }";
 
@@ -64,16 +66,41 @@ describe('a token that only one theme sets', () => {
     ['.dark { --a: 1; }', RESET_LIGHT],
     ["[data-theme='dark'] { --a: 1; }", RESET_LIGHT],
     [':where(.dark) { --a: 1; }', RESET_LIGHT],
-    ['html.dark { --a: 1; }', RESET_LIGHT],
     ["[data-theme='light'] { --a: 1; }", RESET_DARK],
-    [':root:not(.dark) { --a: 1; }', RESET_DARK],
-  ])('is unset in the other panel, just before: %s', (css, reset) => {
-    expect(flat(forPanels(css))).toContain(`${reset} ${css}`);
+  ])('is unset in the other panel, in a layer that comes first: %s', (css, reset) => {
+    expect(flat(forPanels(css))).toBe(`${FIRST} ${css} @layer lookbooklet { ${reset} }`);
   });
 
-  it('is unset in the same layer and media query', () => {
-    expect(flat(forPanels('@layer a { @media print { .dark { --a: 1; } } }'))).toBe(
-      `@layer a { @media print { ${RESET_LIGHT} .dark { --a: 1; } } }`,
+  it.each([
+    ['html.dark { --a: 1; }', RESET_LIGHT],
+    [':root:not(.dark) { --a: 1; }', RESET_DARK],
+  ])('is unset in the other panel when its rule is copied too: %s', (css, reset) => {
+    const changed = flat(forPanels(css));
+    expect(changed).toContain(`${FIRST} ${css}`);
+    expect(changed).toContain(`@layer lookbooklet { ${reset} }`);
+  });
+
+  it("is unset under the same conditions, but not in the site's own layer", () => {
+    const css = '@layer a { @media print { @supports (order: 1) { .dark { --a: 1; } } } }';
+    expect(flat(forPanels(css))).toBe(
+      `${FIRST} ${css} @layer lookbooklet { @media print { @supports (order: 1) { ${RESET_LIGHT} } } }`,
+    );
+  });
+
+  it('is unset under the conditions around and inside a rule with nesting', () => {
+    expect(
+      flat(
+        forPanels(
+          '@media print { :root { @layer a { @supports (order: 1) { &.dark { --a: 1; } } } } }',
+        ),
+      ),
+    ).toContain(`@layer lookbooklet { @media print { @supports (order: 1) { ${RESET_LIGHT} } } }`);
+  });
+
+  it('is unset in one block for the whole file', () => {
+    expect(flat(forPanels('.dark { --a: 1; } .x { order: 1; } .dark { --b: 1; }'))).toBe(
+      `${FIRST} .dark { --a: 1; } .x { order: 1; } .dark { --b: 1; } ` +
+        `@layer lookbooklet { ${RESET_LIGHT} :where([data-sg-panel='light']) { --b: initial; } }`,
     );
   });
 
@@ -81,6 +108,7 @@ describe('a token that only one theme sets', () => {
     ':root { --a: 0; } .dark { --a: 1; }',
     '.dark { --a: 1; } html { --a: 0; }',
     '@layer a { :root { --a: 0; } } .dark { --a: 1; }',
+    '@LAYER a { :root { --a: 0; } } .dark { --a: 1; }',
     ':root:not(.dark) { --a: 0; } .dark { --a: 1; }',
     "[data-theme='light'] { --a: 0; } [data-theme='dark'] { --a: 1; }",
     ".dark, [data-theme='light'] { --a: 1; }",
@@ -93,12 +121,31 @@ describe('a token that only one theme sets', () => {
     ':root.brand { --a: 0; } .dark { --a: 1; }',
     ':root { --b: 0; } .dark { --a: 1; }',
   ])('is unset when the file sets it only sometimes, or not at all: %s', (css) => {
-    expect(flat(forPanels(css))).toContain(`${RESET_LIGHT} .dark { --a: 1; }`);
+    expect(flat(forPanels(css))).toContain(`@layer lookbooklet { ${RESET_LIGHT} }`);
   });
 
   it("is left alone on a component, and when it's the kit's own", () => {
     expect(forPanels('.card.dark { --a: 1; }')).toBeUndefined();
     expect(forPanels('.dark { --sg-accent: red; }')).toBeUndefined();
+  });
+});
+
+describe('a file with layers', () => {
+  // Another file may have a reset, whose layer has to come before these.
+  it.each([
+    '@layer a, b;',
+    '@layer a { .x { order: 1; } }',
+    '@LAYER a { .x { order: 1; } }',
+    '.x { @layer a { order: 1; } }',
+  ])("starts with the resets' layer: %s", (css) => {
+    expect(flat(forPanels(css))).toBe(`@layer lookbooklet; ${css}`);
+  });
+
+  it('keeps @charset first, and @import before any rule', () => {
+    const css = `@charset "utf-8"; @import 'https://example.com/x.css'; @layer a, b; .dark { --a: 1; }`;
+    expect(flat(forPanels(css))).toMatch(
+      /^@charset "utf-8"; @layer lookbooklet; @import 'https:\/\/example\.com\/x\.css'; @layer a, b; \.dark/,
+    );
   });
 });
 

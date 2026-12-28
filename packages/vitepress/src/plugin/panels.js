@@ -43,6 +43,9 @@ const THEMES = ['dark', 'light'];
  */
 const forThemes = (make) => ({ light: make('light'), dark: make('dark') });
 
+/** Holds what `resets` unsets. It comes before every other layer, so whatever the site sets wins. */
+const LAYER = 'lookbooklet';
+
 const PANEL = '[data-sg-panel]';
 /** @param {Theme} theme */
 const panelOf = (theme) => `[data-sg-panel='${theme}']`;
@@ -359,6 +362,10 @@ function around(rule) {
   return nodes;
 }
 
+/** @param {import('postcss').Container} node */
+const isLayer = (node) =>
+  node.type === 'atrule' && /^layer$/i.test(/** @type {AtRule} */ (node).name);
+
 /** @param {import('postcss').Rule} rule */
 const tokensOf = (rule) =>
   rule.nodes.filter((node) => node.type === 'decl' && node.prop.startsWith('--'));
@@ -374,7 +381,7 @@ function rootTokens(root) {
     const tokens = tokensOf(rule);
     if (tokens.length === 0) continue;
     // Any other at-rule may not apply.
-    if (around(rule).some((node) => /** @type {AtRule} */ (node).name !== 'layer')) continue;
+    if (!around(rule).every(isLayer)) continue;
     const match = rootMatch(rule.selectors);
     for (const theme of THEMES) {
       if (match[theme].always) for (const { prop } of tokens) names[theme].add(prop);
@@ -385,14 +392,15 @@ function rootTokens(root) {
 
 /**
  * Unsets, in the panels of the other theme, what a rule sets on the root in only one. A panel would
- * inherit it from a page of that theme. With no specificity, any value of the site's for the other
- * theme wins.
+ * inherit it from a page of that theme. These go in `LAYER`, because another file may set the token for
+ * the other theme, in a layer or with no specificity, and that has to win.
  *
  * @param {import('postcss').Rule} rule
+ * @param {import('postcss').Container[]} groups What the rule is inside, from the inside out.
  * @param {Record<Theme, Set<string>>} known What the file sets in each theme anyway.
- * @returns {import('postcss').Rule[]}
+ * @returns {import('postcss').ChildNode[]}
  */
-function resets(rule, known) {
+function resets(rule, groups, known) {
   const tokens = tokensOf(rule);
   if (tokens.length === 0) return [];
   const match = rootMatch(rule.selectors);
@@ -401,36 +409,42 @@ function resets(rule, known) {
     // The kit gives every panel its own, so none is inherited.
     const missing = tokens.filter(({ prop }) => !known[theme].has(prop) && !/^--sg-/.test(prop));
     if (missing.length === 0) return [];
-    const reset = postcss.rule({ selector: `:where(${panelOf(theme)})` });
+    /** @type {import('postcss').Container} */
+    let reset = postcss.rule({ selector: `:where(${panelOf(theme)})` });
     reset.append(missing.map(({ prop }) => postcss.decl({ prop, value: 'initial' })));
-    return [reset];
+    for (const group of groups) {
+      if (!isLayer(group)) reset = group.clone({ nodes: [] }).append(reset);
+    }
+    return [/** @type {import('postcss').ChildNode} */ (reset)];
   });
 }
 
 /**
- * Changes the rules that a panel needs changed, and says whether there were any.
+ * Changes the rules that a panel needs changed.
  *
  * @param {import('postcss').Root} root
  * @param {Record<Theme, Set<string>>} known As in `resets`.
- * @returns {boolean}
+ * @param {import('postcss').Container[]} [outside] What `root` will be inside, from the inside out.
+ * @returns {{ changed: boolean, unset: import('postcss').ChildNode[] }} Whether there were any, and
+ *   what goes in `LAYER`.
  */
-function change(root, known) {
+function change(root, known, outside = []) {
   let changed = false;
+  const unset = [];
   for (const rule of outerRules(root)) {
+    const groups = [...around(rule), ...outside];
     // If its nesting can't be written out, the rule's own selectors and declarations still count.
     const flat = rule.nodes.some(isBlock) && unnest(rule.nodes, rule.selectors);
     if (flat) {
-      if (!change(flat, known)) continue;
+      const inner = change(flat, known, groups);
+      unset.push(...inner.unset);
+      if (!inner.changed) continue;
       rule.replaceWith(flat);
       changed = true;
       continue;
     }
 
-    const unset = resets(rule, known);
-    if (unset.length > 0) {
-      rule.before(unset);
-      changed = true;
-    }
+    unset.push(...resets(rule, groups, known));
 
     const panels = rule.selectors.flatMap(panelSelectors);
     const tokens = tokensOf(rule);
@@ -447,7 +461,20 @@ function change(root, known) {
       changed = true;
     }
   }
-  return changed;
+  return { changed, unset };
+}
+
+/**
+ * Names `LAYER` before the file's own layers, because layers count in the order they are first named.
+ * It's a statement, which may come before an `@import`.
+ *
+ * @param {import('postcss').Root} root
+ */
+function nameLayer(root) {
+  const statement = postcss.atRule({ name: 'layer', params: LAYER });
+  const { first } = root;
+  if (first?.type === 'atrule' && /^charset$/i.test(first.name)) first.after(statement);
+  else root.prepend(statement);
 }
 
 /**
@@ -465,5 +492,11 @@ function change(root, known) {
 export function forPanels(css) {
   // The CSS may name a source map, which PostCSS would try to read.
   const root = postcss.parse(css, { map: false });
-  return change(root, rootTokens(root)) ? root.toString() : undefined;
+  const { changed, unset } = change(root, rootTokens(root));
+  if (unset.length > 0) root.append(postcss.atRule({ name: 'layer', params: LAYER, nodes: unset }));
+  let hasLayers = false;
+  root.walkAtRules(/^layer$/i, () => void (hasLayers = true));
+  // Even with nothing to unset here: another file may have something.
+  if (hasLayers) nameLayer(root);
+  return changed || hasLayers ? root.toString() : undefined;
 }

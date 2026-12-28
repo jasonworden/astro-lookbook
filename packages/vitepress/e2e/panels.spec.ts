@@ -195,6 +195,42 @@ const STYLESHEETS: Record<string, string | string[]> = {
   'a token only .dark sets, with one on :root in a media query': `
     @media (max-width: 1px) { :root { --glow: 3; } } .dark { --glow: 1; }
     .x { order: var(--glow, 2); }`,
+  // Whatever the site sets wins over the reset, at any specificity and in any layer.
+  'a token only .dark sets, after one with no specificity in another file': [
+    ':where(html) { --token: 1; }',
+    '.dark { --token: 2; }',
+  ],
+  'a token only light sets, after one with no specificity in another file': [
+    ':where(.dark) { --token: 2; }',
+    ':root:not(.dark) { --token: 1; }',
+  ],
+  'a token only .dark sets, after a layered one in another file': [
+    '@layer base { :root { --token: 1; } }',
+    '.dark { --token: 2; }',
+  ],
+  'a token only .dark sets, before a layered one in another file': [
+    '.dark { --token: 2; }',
+    '@layer base { :root { --token: 1; } }',
+  ],
+  'a token that .dark sets in a later layer': `
+    @layer theme { :root { --token: 1; } } @layer base { .dark { --token: 2; } }`,
+  'a token that .dark sets in a later layer in another file': [
+    '@layer theme { :root { --token: 1; } }',
+    '@layer base { .dark { --token: 2; } }',
+  ],
+  "a site's own order of layers, in another file": [
+    '@layer late, early; @layer early { .dark { --token: 2; } .dark .x { order: 2; } }',
+    '@layer late { :root { --token: 1; } .x { order: 1; } } @layer early { .y { --glow: 1; } }',
+  ],
+  'a token only .dark sets, in a media query': [
+    '@layer base { :root { --token: 1; } }',
+    `@media (min-width: 1px) { .dark { --token: 2; --glow: 1; } }
+     @media (max-width: 1px) { .dark { --token: 3; } } .x { order: var(--glow, 2); }`,
+  ],
+  'a token only .dark sets, in a layer': [
+    '@layer base { :where(html) { --token: 1; } }',
+    '@layer theme { .dark { --token: 2; --glow: 1; } } .x { order: var(--glow, 2); }',
+  ],
   "nesting that can't be written out": `
     .dark .a { order: 1; &p { z-index: 1; } .y { z-index: 2; } }`,
   'native nesting': `
