@@ -209,9 +209,10 @@ export function initSearch<T extends Section>(
   // its place on the screen has to change. Followed all over the page, to know it before the dialog opens.
   let place = '';
   document.addEventListener('pointermove', (event) => {
+    if (event.pointerType !== 'mouse') return;
     const last = place;
     place = `${event.screenX},${event.screenY}`;
-    if (!dialog.open || event.pointerType !== 'mouse' || place === last) return;
+    if (!dialog.open || place === last) return;
     const index = optionAt(event);
     if (index >= 0 && index !== active) activate(index, false);
   });

@@ -779,6 +779,11 @@ test.describe('the search', () => {
     const at = { bubbles: true, pointerType: 'mouse', screenX: left + x, screenY: top + y };
     await optionsOn(page).first().dispatchEvent('pointermove', at);
     await expect(activeOn(page)).toHaveText('Writing');
+    // A touch in between doesn't count as the mouse moving.
+    const touch = { ...at, pointerType: 'touch', screenX: left };
+    await optionsOn(page).first().dispatchEvent('pointermove', touch);
+    await optionsOn(page).first().dispatchEvent('pointermove', at);
+    await expect(activeOn(page)).toHaveText('Writing');
     await optionsOn(page).first().hover();
     await expect(activeOn(page)).toHaveText('Introduction');
   });
