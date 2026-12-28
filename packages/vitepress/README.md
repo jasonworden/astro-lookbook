@@ -26,6 +26,7 @@ A style guide takes three things:
 
 1. **The plugin**, in your site's config. Every VitePress site needs it. It loads the kit's stylesheet on
    the style guide only, and it makes both of your themes work on one page. See [Themes](#themes).
+   Without it, the build stops and says so.
 2. **A page**, in Markdown, with `layout: false`. The style guide fills the window, so VitePress's own
    layout has to make way. `search: false` keeps the page out of VitePress's search.
 3. **A `.vue` file** for the content, which the page imports.
@@ -35,15 +36,27 @@ breaks up your template. A `.vue` file has no such rule, and your editor checks 
 
 ## A complete page
 
+The plugin's import needs an ES module, as VitePress does. So name your config `config.mts`, or put
+`"type": "module"` in your `package.json`.
+
 Save this as `.vitepress/config.mts`, or add the `vite` line to the config that you have:
 
 ```ts
 import { defineConfig } from "vitepress";
-import lookbook from "vitepress-lookbooklet/plugin";
+import lookbooklet from "vitepress-lookbooklet/plugin";
 
 export default defineConfig({
   vite: { plugins: [lookbooklet()] },
 });
+```
+
+Save this as `.vitepress/theme/index.ts`, unless your site has a theme file already. VitePress takes a
+`theme` folder to be your site's theme, and can't build without this file in it:
+
+```ts
+import DefaultTheme from "vitepress/theme";
+
+export default DefaultTheme;
 ```
 
 Save this as `style-guide.md`, beside your home page:
@@ -132,7 +145,8 @@ An example is what you put inside a `Story`. Write it once, and it's drawn in bo
 
 Most examples are plain markup or components. When an example needs to know its theme, take it from the
 slot with `v-slot="{ theme }"`. It's `'light'` or `'dark'`. In the page above, "Text field" uses it so
-that its two copies don't share an id.
+that its two copies don't share an id. A story with a note as well takes it in
+`<template #default="{ theme }">`.
 
 Add `widths` for an example that changes shape with its width, such as a table that stacks. Desktop and
 Mobile buttons above it draw it at either width. It starts on Mobile.
@@ -142,7 +156,7 @@ Mobile buttons above it draw it at either width. It starts on Mobile.
 - Without JavaScript the buttons are hidden, and the example is a phone's width.
 
 Add `plain` for text that has no themes to compare, such as writing rules. It's drawn once, with no
-panels.
+panels, and its slot gets no `theme`.
 
 ## Components
 
@@ -195,14 +209,21 @@ that sets `isDark`:
 <script setup lang="ts">
 import { useData } from "vitepress";
 import { StyleGuide } from "vitepress-lookbooklet";
+import { onMounted, ref } from "vue";
 
 const { isDark } = useData();
+
+// The page is built without knowing the reader's theme, and Vue has to find it as it was built.
+const isMounted = ref(false);
+onMounted(() => (isMounted.value = true));
 </script>
 
 <template>
   <StyleGuide title="Style guide">
     <template #actions>
-      <button type="button" :aria-pressed="isDark" @click="isDark = !isDark">Dark</button>
+      <button type="button" :aria-pressed="isMounted && isDark" @click="isDark = !isDark">
+        Dark
+      </button>
     </template>
   </StyleGuide>
 </template>
@@ -290,7 +311,7 @@ One section of the page.
 | `plain`  | `boolean` | Optional. Draws the content once, with no theme panels.                              |
 | `widths` | `boolean` | Optional. Adds Desktop and Mobile buttons. See [Examples](#examples).                |
 
-The default slot is the example. It gets `theme`, `'light'` or `'dark'`. The `note` slot is for text
+The default slot is the example. It gets `theme`, `'light'` or `'dark'`, unless the story is `plain`. The `note` slot is for text
 between the heading and the example.
 
 ### `ContrastBadge`
@@ -322,7 +343,7 @@ depth, and it's in the sidebar, with JavaScript off too. A long style guide can 
 group.
 
 When stories change on an open page, by a `v-if`, `<ClientOnly>` or an edit in `vitepress dev`, the
-sidebar and the search follow.
+sidebar and the search follow. The reader keeps their place and their choice of examples.
 
 A component that loads asynchronously is the exception. One with an `async setup`, or from
 `defineAsyncComponent`, draws its stories too late for the sidebar, and the build stops with an error that
@@ -419,12 +440,12 @@ Your examples, and whatever you put in a slot, keep them. Text in both takes its
 slots and `plain` stories. A color that you set on an element itself still applies.
 
 VitePress's default theme makes every heading the size of its text, and takes the space from between
-paragraphs. In the `intro` and `note` slots, the kit gives headings, paragraphs and lists the browser's
-usual sizes and spacing back. Any rule of yours wins over that. Examples are left alone: they show what
-your site has.
+paragraphs. In the `intro` and `note` slots, the plugin keeps that reset off headings, paragraphs and
+lists, so they have the browser's usual sizes and spacing. Any rule of yours wins over that. Examples are
+left alone: they show what your site has.
 
 The app fills the window. So on this page the kit resets the size, spacing, border, position and layout
-of `<html>` and `<body>`, and hides their `::before` and `::after`.
+of `<html>`, `<body>` and every other box around the app, and hides their `::before` and `::after`.
 
 Class names that start with `sg-` are the kit's. Use them only to reach what you put inside, such as
 `.sg-links a`.
@@ -467,7 +488,7 @@ Class names that start with `sg-` are the kit's. Use them only to reach what you
 - Your `::first-line` styles still reach the kit's titles and labels. So do `::first-letter` styles on
   anything but `p` and `h2`.
 - The kit's text also keeps a few styles that it takes from `<body>`, such as `direction`,
-  `writing-mode`, `visibility`, `user-select` and font smoothing.
+  `writing-mode`, `visibility` and `user-select`.
 - The kit is sized in `rem`. If your site changes the root font size, the kit scales with it.
 
 ### VitePress limits
@@ -476,6 +497,11 @@ Class names that start with `sg-` are the kit's. Use them only to reach what you
 - A relative `base`, such as `./`, doesn't work. VitePress doesn't support one.
 - Going Back to the first page that was opened can make VitePress draw it again. It ends in the right
   place.
+
+### Not tested yet
+
+- Firefox and Safari. The browser tests run in Chromium only.
+- The oldest versions that it allows, Vue 3.5.13 and VitePress 1.6.0.
 
 ## Browser support
 

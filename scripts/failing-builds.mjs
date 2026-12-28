@@ -13,9 +13,8 @@ import {
   symlink,
   writeFile,
 } from 'node:fs/promises';
-import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 
@@ -27,7 +26,7 @@ const BASE = '/sub/';
 
 const config = (
   plugin,
-) => `${plugin ? "import lookbook from 'vitepress-lookbooklet/plugin';\n" : ''}
+) => `${plugin ? "import lookbooklet from 'vitepress-lookbooklet/plugin';\n" : ''}
 export default {
   base: '${BASE}',
   ${plugin ? 'vite: { plugins: [lookbooklet()] },' : ''}
@@ -39,7 +38,7 @@ layout: false
 ---
 
 <script setup>
-import Page from './.vitepress/theme/Page.vue';
+import Page from './.vitepress/guide/Page.vue';
 </script>
 
 <Page />
@@ -114,8 +113,7 @@ const failures = {
 /** Links the workspace's package, VitePress and Vue, which every site below `dir` then finds. */
 async function link(dir) {
   const vitepress = await realpath(join(pkg, 'node_modules/vitepress'));
-  const require = createRequire(join(vitepress, 'package.json'));
-  const vue = dirname(require.resolve('vue/package.json'));
+  const vue = await realpath(join(pkg, 'node_modules/vue'));
   await mkdir(join(dir, 'node_modules'));
   const links = { 'vitepress-lookbooklet': pkg, vitepress, vue };
   for (const [name, target] of Object.entries(links)) {
@@ -129,13 +127,14 @@ async function link(dir) {
 /** Writes a site and builds it. */
 async function build(dir, bin, name, { groups, script, plugin = true }) {
   const site = join(dir, name.replaceAll(' ', '-'));
-  const theme = join(site, '.vitepress/theme');
-  await mkdir(theme, { recursive: true });
+  // Not `theme/`: VitePress takes a folder of that name to be a whole theme.
+  const guide = join(site, '.vitepress/guide');
+  await mkdir(guide, { recursive: true });
   await writeFile(join(site, '.vitepress/config.ts'), config(plugin));
   await writeFile(join(site, 'style-guide.md'), PAGE);
-  await writeFile(join(theme, 'Page.vue'), page(groups, script));
-  await writeFile(join(theme, 'Nested.vue'), NESTED);
-  await writeFile(join(theme, 'Late.vue'), LATE);
+  await writeFile(join(guide, 'Page.vue'), page(groups, script));
+  await writeFile(join(guide, 'Nested.vue'), NESTED);
+  await writeFile(join(guide, 'Late.vue'), LATE);
   try {
     const options = { cwd: site, timeout: 300_000 };
     const { stdout, stderr } = await run(process.execPath, [bin, 'build'], options);

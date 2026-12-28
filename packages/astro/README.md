@@ -384,7 +384,7 @@ Your examples, and whatever you put in a slot, keep them. Text in both takes its
 slots and `plain` stories. A color that you set on an element itself still applies.
 
 The app fills the window. So on this page the kit resets the size, spacing, border, position and layout
-of `<html>` and `<body>`, and hides their `::before` and `::after`.
+of `<html>`, `<body>` and every other box around the app, and hides their `::before` and `::after`.
 
 Class names that start with `sg-` are the kit's. Use them only to reach what you put inside, such as
 `.sg-links a`.
@@ -417,7 +417,7 @@ The build stops with an error that names the title when one of these goes wrong.
 - Your `::first-line` styles still reach the kit's titles and labels. So do `::first-letter` styles on
   anything but `p` and `h2`.
 - The kit's text also keeps a few styles that it takes from `<body>`, such as `direction`,
-  `writing-mode`, `visibility`, `user-select` and font smoothing.
+  `writing-mode`, `visibility` and `user-select`.
 - The kit is sized in `rem`. If your site changes the root font size, the kit scales with it.
 
 ### Not tested yet

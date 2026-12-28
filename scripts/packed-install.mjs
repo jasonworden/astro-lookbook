@@ -17,7 +17,7 @@ const dir = await mkdtemp(join(tmpdir(), 'lookbook-packed-'));
 const examples = {
   basic: { uses: 'astro-lookbook', page: 'dist/style-guide/index.html' },
   starlight: { uses: 'astro-lookbook', page: 'dist/style-guide/index.html' },
-  vitepress: { uses: 'vitepress-lookbooklet', page: '.vitepress/dist/style-guide.html' },
+  vitepress: { uses: 'vitepress-lookbooklet', page: '.vitepress/dist/style-guide/index.html' },
 };
 
 /** Each package's folder. */

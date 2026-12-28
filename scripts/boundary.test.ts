@@ -18,12 +18,13 @@ function sourceFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
     const full = join(dir, name);
     if (statSync(full).isDirectory()) return sourceFiles(full);
-    return /(?<!\.test)\.(js|ts|astro|css)$/.test(name) ? [full] : [];
+    return /(?<!\.test)\.(js|ts|astro|vue|css)$/.test(name) ? [full] : [];
   });
 }
 
-// `from '…'`, `import '…'`, `import('…')`, `@import '…'` and `@import url('…')`, in any quotes.
-const importRe = /(?:\bfrom|\bimport)\s*\(?\s*(?:url\(\s*)?(['"`])(.+?)\1/g;
+// `from '…'`, `import '…'`, `import('…')`, `@import '…'` and `@import url('…')`, in any quotes. Only
+// `import(…)` takes backticks, and an error message can say "import `x`".
+const importRe = /(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s*(?!`))(?:url\(\s*)?(['"`])(.+?)\1/g;
 // `@import url(…)` with no quotes.
 const bareUrlRe = /@import\s+url\(\s*([^'"\s)]+)/g;
 // `import.meta.glob` isn't allowed at all, because its patterns are too varied to check here.
@@ -101,6 +102,11 @@ it.each(packageNames)('packages/%s has core/ as a link, not a copy', (name) => {
 it('sees an import after a string that looks like a comment', () => {
   const source = "const files = ['src/**'];\nimport 'left-pad';\n/* The end. */";
   expect(imported(source.replace(comments, ''))).toEqual(['left-pad']);
+});
+
+it('takes no import from a name in backticks', () => {
+  expect(imported('throw new Error("In your config, import `x` from");')).toEqual([]);
+  expect(imported('await import(`left-pad`);')).toEqual(['left-pad']);
 });
 
 it('needs Starlight only in its Starlight part', () => {
