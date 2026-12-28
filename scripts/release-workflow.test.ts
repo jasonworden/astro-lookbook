@@ -1,7 +1,7 @@
 // @vitest-environment node
 // The workflow that publishes to npm holds no token, so its shape is what keeps others from
 // publishing. These are the rules from CONTRIBUTING.md's "Releases" that a careless edit could break.
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf-8');
@@ -69,10 +69,17 @@ it('pins every action to a commit', () => {
   expect(actions.filter((action) => !/@[0-9a-f]{40}$/.test(action))).toEqual([]);
 });
 
-it('packs no tarball without core/ in it', () => {
-  expect(jobs['build']).toMatch(
-    /if ! grep -qx 'package\/src\/core\/kit\.css' <<<"\$\{files\}"; then\n.*\n\s+exit 1\n/,
+it('packs no tarball without core/ in it, but for the command', () => {
+  expect(jobs['build']).toContain(
+    `if ! grep -qxE 'package/src/(core/kit\\.css|cli\\.js)' <<<"\${files}"; then`,
   );
+  expect(jobs['build']).toMatch(/<<<"\$\{files\}"; then\n.*\n\s+exit 1\n/);
+  // Only the command has a cli.js, so a kit that lost its core/ still fails.
+  for (const { dir } of manifests) {
+    expect(existsSync(new URL(`../packages/${dir}/src/cli.js`, import.meta.url)), dir).toBe(
+      dir === 'lookbooklet',
+    );
+  }
   expect(jobs['build']).toContain('files="$(tar -tzf "${PACK_DIR}/${tarball}" | sort)"');
 });
 

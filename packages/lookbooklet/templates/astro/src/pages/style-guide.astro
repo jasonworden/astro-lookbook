@@ -1,0 +1,72 @@
+---
+import { ContrastBadge, Group, HexValue, Story, StyleGuide, type Theme } from "astro-lookbooklet";
+---
+
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Style guide</title>
+  </head>
+  <body>
+    <StyleGuide title="Style guide" subtitle="example.com">
+      <a slot="links" href="/">Home</a>
+      <a slot="links" href="/about/">About</a>
+      <Fragment slot="intro">
+        <h1>Style guide</h1>
+        <p>Every part of the site, in both themes.</p>
+      </Fragment>
+
+      <Group title="Foundations">
+        <Story title="Link color">
+          <p slot="note">For anything you can click.</p>
+          <ContrastBadge fg="--link" />
+          <HexValue token="--link" />
+        </Story>
+      </Group>
+
+      <Group title="Components">
+        <Story title="Button">
+          <button class="button" type="button">Order</button>
+        </Story>
+        <Story title="Text field">
+          {
+            (theme: Theme) => (
+              <>
+                <label for={`name-${theme}`}>Name</label>
+                <input id={`name-${theme}`} />
+              </>
+            )
+          }
+        </Story>
+      </Group>
+
+      <Group title="Guidelines">
+        <Story title="Writing" plain>
+          <p>Use short sentences.</p>
+        </Story>
+      </Group>
+    </StyleGuide>
+  </body>
+</html>
+
+<style is:global>
+  [data-theme="light"] {
+    --link: #0a55c4;
+  }
+
+  [data-theme="dark"] {
+    --link: #86b4ff;
+  }
+
+  body {
+    font-family: system-ui, sans-serif;
+  }
+
+  .button {
+    border: 2px solid var(--link);
+    background: none;
+    color: var(--link);
+  }
+</style>

@@ -1,0 +1,40 @@
+{
+  "name": "lookbooklet",
+  "version": "0.8.0",
+  "description": "Sets up a lookbooklet style guide in an Astro, Starlight or VitePress site: npx lookbooklet init.",
+  "keywords": [
+    "lookbooklet",
+    "astro",
+    "starlight",
+    "vitepress",
+    "style-guide",
+    "design-system",
+    "component-library",
+    "cli",
+    "init"
+  ],
+  "type": "module",
+  "license": "MIT",
+  "author": {
+    "name": "Jason Worden",
+    "url": "https://github.com/jasonworden"
+  },
+  "homepage": "https://github.com/jasonworden/lookbooklet/tree/main/packages/lookbooklet#readme",
+  "bugs": "https://github.com/jasonworden/lookbooklet/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jasonworden/lookbooklet.git",
+    "directory": "packages/lookbooklet"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "bin": {
+    "lookbooklet": "./src/cli.js"
+  },
+  "files": [
+    "src",
+    "!src/**/*.test.ts",
+    "templates"
+  ]
+}

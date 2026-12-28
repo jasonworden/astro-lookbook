@@ -1,13 +1,13 @@
 // Installs each packed package into a copy of its examples, outside this workspace, and builds them.
 // A workspace link would hide a file missing from `files`, or a dependency that isn't declared. The
-// "complete page" of the VitePress README is built here too, so that it stays true.
+// `lookbooklet init` is run from its tarball in a new site of each kind, and each is built. Its
+// files are the READMEs' "complete page", so that stays true too.
 import { execFile } from 'node:child_process';
 import { cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
-import { completePage } from './readme-page.mjs';
 
 const run = promisify(execFile);
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -24,6 +24,7 @@ const examples = {
 const packages = {
   'astro-lookbooklet': 'packages/astro',
   'vitepress-lookbooklet': 'packages/vitepress',
+  lookbooklet: 'packages/lookbooklet',
 };
 
 async function pack(folder) {
@@ -35,9 +36,10 @@ async function pack(folder) {
   );
 }
 
-/** Installs a site's dependencies, builds it, and checks that its style guide is in `page`. */
-async function install(name, site, page) {
-  await run('npm', ['install', '--no-audit', '--no-fund'], { cwd: site });
+const npmInstall = (site) => run('npm', ['install', '--no-audit', '--no-fund'], { cwd: site });
+
+/** Builds a site, and checks that its style guide is in `page`. */
+async function build(name, site, page) {
   await run('npm', ['run', 'build'], { cwd: site });
   const html = await readFile(join(site, page), 'utf-8');
   if (!html.includes('class="sg-app')) throw new Error(`${name}: no style guide in ${page}`);
@@ -55,7 +57,8 @@ async function example(tarballs, [name, { uses, page }]) {
   manifest[field] = { ...manifest[field], [uses]: `file:${tarballs[uses]}` };
   await writeFile(join(site, 'package.json'), JSON.stringify(manifest));
   if (name === 'vitepress') await addThemeCss(site);
-  await install(name, site, page);
+  await npmInstall(site);
+  await build(name, site, page);
   if (name === 'vitepress') await checkThemeCss(site);
 }
 
@@ -89,36 +92,101 @@ async function typeCheck(site) {
   };
   await writeFile(join(site, 'tsconfig.json'), JSON.stringify(tsconfig));
   await run('npx', ['--no-install', 'vue-tsc', '--noEmit'], { cwd: site });
-  console.log('the README’s page: passes a type check with Vue’s tsconfig');
+  console.log('init, VitePress: passes a type check with Vue’s tsconfig');
 }
 
-/** A new site with the README's files, and the versions of VitePress and Vue that the package asks for. */
-async function readmePage(tarballs) {
-  const site = join(dir, 'readme');
-  const folder = join(root, packages['vitepress-lookbooklet']);
-  const files = completePage(await readFile(join(folder, 'README.md'), 'utf-8'));
-  const { peerDependencies } = JSON.parse(await readFile(join(folder, 'package.json'), 'utf-8'));
-  const { devDependencies } = JSON.parse(await readFile(join(root, 'package.json'), 'utf-8'));
+/** This repository's own version of a dependency. */
+async function versionOf(manifest, name) {
+  const { dependencies, devDependencies } = JSON.parse(
+    await readFile(join(root, manifest, 'package.json'), 'utf-8'),
+  );
+  return { ...dependencies, ...devDependencies }[name];
+}
+
+/**
+ * Each kind of site, before `init`: its dependencies, the files that it starts with, and its built
+ * style guide. `init` doesn't change a config, so the Starlight site has the plugin already. The
+ * VitePress site has no config, so that `init` writes the README's.
+ */
+const newSites = {
+  Astro: async () => ({
+    kit: 'astro-lookbooklet',
+    dependencies: { astro: await versionOf('.', 'astro') },
+    build: 'astro build',
+    page: 'dist/style-guide/index.html',
+    files: {},
+  }),
+  Starlight: async () => ({
+    kit: 'astro-lookbooklet',
+    dependencies: {
+      astro: await versionOf('.', 'astro'),
+      '@astrojs/starlight': await versionOf('packages/astro', '@astrojs/starlight'),
+    },
+    build: 'astro build',
+    page: 'dist/style-guide/index.html',
+    files: {
+      'astro.config.mjs': [
+        "import starlight from '@astrojs/starlight';",
+        "import { defineConfig } from 'astro/config';",
+        "import starlightLookbooklet from 'astro-lookbooklet/starlight';",
+        '',
+        'export default defineConfig({',
+        "  integrations: [starlight({ title: 'Docs', plugins: [starlightLookbooklet()] })],",
+        '});',
+      ].join('\n'),
+      'src/content.config.ts': await readFile(
+        join(root, 'examples/starlight/src/content.config.ts'),
+        'utf-8',
+      ),
+      'src/content/docs/index.md': '---\ntitle: Docs\n---\n\nHello.\n',
+    },
+  }),
+  VitePress: async () => ({
+    kit: 'vitepress-lookbooklet',
+    // The versions of VitePress and Vue that the package asks for.
+    dependencies: JSON.parse(
+      await readFile(join(root, packages['vitepress-lookbooklet'], 'package.json'), 'utf-8'),
+    ).peerDependencies,
+    devDependencies: {
+      '@vue/tsconfig': '^0.9.1',
+      typescript: await versionOf('.', 'typescript'),
+      'vue-tsc': await versionOf('.', 'vue-tsc'),
+    },
+    build: 'vitepress build',
+    page: '.vitepress/dist/style-guide.html',
+    files: { 'index.md': '# Home\n' },
+  }),
+};
+
+/** A new site of one kind, which `lookbooklet init` then sets up, from the tarballs. */
+async function init(tarballs, [kind, describe]) {
+  const name = `init, ${kind}`;
+  const site = join(dir, `init-${kind.toLowerCase()}`);
+  const { kit, dependencies, devDependencies, build: script, page, files } = await describe();
   files['package.json'] = JSON.stringify({
     private: true,
     type: 'module',
-    scripts: { build: 'vitepress build' },
-    dependencies: {
-      ...peerDependencies,
-      'vitepress-lookbooklet': `file:${tarballs['vitepress-lookbooklet']}`,
-    },
-    devDependencies: {
-      '@vue/tsconfig': '^0.9.1',
-      typescript: devDependencies.typescript,
-      'vue-tsc': devDependencies['vue-tsc'],
-    },
+    scripts: { build: script },
+    // The kit is here already, so `init` has nothing to install: its own version isn't on npm
+    // until it's released.
+    dependencies: { ...dependencies, [kit]: `file:${tarballs[kit]}` },
+    devDependencies: { ...devDependencies, lookbooklet: `file:${tarballs.lookbooklet}` },
   });
   for (const [path, content] of Object.entries(files)) {
     await mkdir(dirname(join(site, path)), { recursive: true });
     await writeFile(join(site, path), content);
   }
-  await install('the README’s page', site, '.vitepress/dist/style-guide.html');
-  await typeCheck(site);
+  await npmInstall(site);
+  const { stdout } = await run('npx', ['--no-install', 'lookbooklet', 'init'], { cwd: site });
+  if (
+    !stdout.includes(`lookbooklet`) ||
+    !stdout.includes(`with npm`) ||
+    stdout.includes('  ran ')
+  ) {
+    throw new Error(`${name}: unexpected output:\n${stdout}`);
+  }
+  await build(name, site, page);
+  if (kind === 'VitePress') await typeCheck(site);
 }
 
 try {
@@ -129,7 +197,7 @@ try {
   );
   const results = await Promise.allSettled([
     ...Object.entries(examples).map((entry) => example(tarballs, entry)),
-    readmePage(tarballs),
+    ...Object.entries(newSites).map((entry) => init(tarballs, entry)),
   ]);
   for (const { reason } of results) {
     if (!reason) continue;

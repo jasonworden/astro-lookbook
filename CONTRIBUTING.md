@@ -20,8 +20,10 @@ brew bundle # typos, actionlint and zizmor, which aren't on npm
 | `pnpm lint`        | ESLint (with the Baseline target), spelling, unused code and the workflows.            |
 | `pnpm format`      | Prettier. `pnpm format:check` only reports.                                            |
 
-`test:packed` also builds the "A complete page" sample of `packages/vitepress/README.md`, from the
-files that it names there.
+`test:packed` also runs `lookbooklet init` from its tarball in a new Astro site, a new Starlight site
+and a new VitePress site, and builds each. The files that `init` writes are the "A complete page"
+samples of the two READMEs, and a unit test fails when they differ. So change a sample in both places:
+the README, and `packages/lookbooklet/templates/`.
 
 To see a change, run `pnpm dev` in `examples/basic`, `examples/starlight` or `examples/vitepress`.
 
@@ -39,6 +41,10 @@ first port in `E2E_PORT`, such as `E2E_PORT=4431 pnpm verify`.
 - `packages/vitepress/`: the `vitepress-lookbooklet` package, which ships as source too. Its
   `src/plugin/` is the Vite plugin. It's JavaScript for the same reason, because Node loads it from a
   site's config.
+- `packages/lookbooklet/`: the `lookbooklet` package, which is the command `npx lookbooklet init`. It's
+  JavaScript with no dependencies, because people run it through `npx` without pinning a version. It
+  never changes a file that a site has already: it prints the lines for the user to add.
+  `templates/` holds the files that it writes, one folder for each kind of site.
 - `examples/`: three sites that use the packages. Their `e2e/` folders hold their own browser tests.
   In `examples/basic` and `examples/vitepress`, `/stress/` styles bare elements as heavily as it can, to
   check that the kit ignores it, `/minimal/` has the least a style guide can have, plus a theme toggle,
@@ -88,6 +94,7 @@ There is no npm token. npm trusts this repository's `release.yml` instead
    ```
 
    npm can't trust a package that doesn't exist yet, so publish a new one's first version by hand.
+   `lookbooklet` installs the kit at its own version, so never publish it ahead of the other two.
 
 3. The repository variable `NPM_RELEASE_ENABLED` set to `true`. Any other value turns releases off.
 4. On npmjs.com, for each package, _Publishing access_ set to "Require two-factor authentication and disallow bypass 2fa

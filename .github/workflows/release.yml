@@ -155,9 +155,10 @@ jobs:
             files="$(tar -tzf "${PACK_DIR}/${tarball}" | sort)"
             echo "Files in ${tarball}:"
             echo "${files}"
-            # core/ is a link in the repository, which a pack leaves out unless `prepack` ran.
-            if ! grep -qx 'package/src/core/kit.css' <<<"${files}"; then
-              echo "${tarball} has no src/core/kit.css." >&2
+            # core/ is a link in the repository, which a pack leaves out unless `prepack` ran. The
+            # one package without it is the command, lookbooklet, which has src/cli.js instead.
+            if ! grep -qxE 'package/src/(core/kit\.css|cli\.js)' <<<"${files}"; then
+              echo "${tarball} has no src/core/kit.css, and no src/cli.js." >&2
               exit 1
             fi
             checksums+="$(cd "${PACK_DIR}" && sha256sum "${tarball}")"$'\n'

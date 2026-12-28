@@ -3,5 +3,11 @@ export default {
   plugins: ['prettier-plugin-astro'],
   printWidth: 100,
   singleQuote: true,
-  overrides: [{ files: ['**/*.md'], options: { singleQuote: false } }],
+  overrides: [
+    {
+      // The templates are the READMEs' samples, which Prettier formats as part of a Markdown file.
+      files: ['**/*.md', 'packages/lookbooklet/templates/**'],
+      options: { singleQuote: false },
+    },
+  ],
 };

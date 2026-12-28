@@ -94,8 +94,17 @@ const homes: [string, Home][] = [
   ...packages,
 ];
 
+// The kits: every package but the command, which has a `bin` and none of core/.
+const kitNames = packageNames.filter(
+  (name) => !('bin' in JSON.parse(readFileSync(join(packagesDir, name, 'package.json'), 'utf-8'))),
+);
+
+it('finds the kits, which have core/', () => {
+  expect(kitNames).toEqual(['astro', 'vitepress']);
+});
+
 // Every other tool skips that path, so a copy that a failed pack left there would go unnoticed.
-it.each(packageNames)('packages/%s has core/ as a link, not a copy', (name) => {
+it.each(kitNames)('packages/%s has core/ as a link, not a copy', (name) => {
   expect(readlinkSync(join(packagesDir, name, 'src/core'))).toBe('../../../core');
 });
 
