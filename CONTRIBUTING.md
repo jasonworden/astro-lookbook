@@ -136,3 +136,6 @@ There is no npm token. npm trusts this repository's `release.yml` instead
 - **Published, but no tag or GitHub Release:** _Re-run failed jobs_ adds them and doesn't publish again.
 - **GitHub Actions is down:** publish by hand from a clean, up-to-date `main` with `npm login`, then
   `npm publish` in each package's folder. Then tag the commit and create the release.
+
+#Baddly   formatted,   on purpose
+*  a
