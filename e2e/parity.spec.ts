@@ -1,4 +1,4 @@
-// The two packages draw the same thing. Both examples have the same three style guides, so their HTML and
+// The two packages draw the same thing. Both examples have the same four style guides, so their HTML and
 // the look of the kit's parts have to be the same. A difference belongs in a package or an example, and
 // not in ALLOWED.
 import { readFile } from 'node:fs/promises';
@@ -125,7 +125,7 @@ async function read(page: Page, name: Name, path: string): Promise<Drawn> {
   );
 }
 
-for (const path of ['/style-guide/', '/stress/', '/minimal/']) {
+for (const path of ['/style-guide/', '/stress/', '/minimal/', '/props/']) {
   test(`${path} has the same HTML in both`, async ({ page }) => {
     const drawn = {
       basic: await read(page, 'basic', path),
@@ -151,13 +151,23 @@ const TEXT =
   /^(?:-webkit-font-smoothing|font|line-height|overflow-wrap|text-(?:rendering|size-adjust))/;
 
 /** Each computed style of each of the kit's elements and pseudo-elements that shows. */
-async function look(page: Page, name: Name, theme: 'light' | 'dark'): Promise<string[]> {
+async function look(
+  page: Page,
+  name: Name,
+  path: string,
+  theme: 'light' | 'dark',
+): Promise<string[]> {
   await page.emulateMedia({ colorScheme: theme });
-  await page.goto(urlOf(name, '/minimal/'));
+  await page.goto(urlOf(name, path));
   await expect(page.locator('.sg-app')).toHaveAttribute('data-sg-smooth', '');
+  await expect(page.locator('[data-contrast]:not([data-pass])')).toHaveCount(0);
+  await expect(page.locator('.sg-hex[hidden]')).toHaveCount(0);
   return page.evaluate(
     async ({ words, side, text: ofText }) => {
       const app = document.querySelector('.sg-app')!;
+      await Promise.all(document.getAnimations().map(({ finished }) => finished));
+
+      // From here on without a pause, so that the kit doesn't answer to the changes.
       // What isn't the kit's own, or may differ, would change the size of what's around it.
       const texts = document.createTreeWalker(app, NodeFilter.SHOW_TEXT);
       while (texts.nextNode()) {
@@ -165,12 +175,36 @@ async function look(page: Page, name: Name, theme: 'light' | 'dark'): Promise<st
         for (const known of words) text.data = text.data.replaceAll(known[side]!, known[2]);
         text.data = text.data.replace(/\s+/g, ' ');
       }
-      for (const box of app.querySelectorAll('.sg-sample, .sg-actions')) {
-        const block = document.createElement('div');
-        block.style.cssText = 'all: initial; display: block; width: 3rem; height: 2rem';
-        box.replaceChildren(block);
+      // What a site puts in slots and samples makes way for a box of one size. The kit's badges and hex
+      // values stay, in that box.
+      const isKit = (element: Element) => element.className.toString().startsWith('sg-');
+      const boxOf = (contents: Element[]) => {
+        const box = document.createElement('div');
+        box.style.cssText =
+          'display: block; width: 3rem; height: 2rem; margin: 0; padding: 0; border: 0';
+        const all = contents.flatMap((element) => [
+          element,
+          ...element.querySelectorAll('[class^="sg-"]'),
+        ]);
+        box.append(
+          ...all.filter((element) => {
+            const outer = element.parentElement!.closest('[class^="sg-"]');
+            return isKit(element) && (!outer || !all.includes(outer));
+          }),
+        );
+        return box;
+      };
+      const slots =
+        '.sg-logo, .sg-actions, .sg-links, .sg-intro, .sg-note, .sg-canvas, .sg-footer-site';
+      for (const slot of app.querySelectorAll(`${slots}, .sg-sample:not(:has(> .sg-canvas))`))
+        slot.replaceChildren(boxOf([...slot.children]));
+      // A plain sample has no box of its own.
+      for (const story of app.querySelectorAll('.sg-story:not(:has(> .sg-panels))')) {
+        const sample = [...story.children].filter((child) => !child.matches('.sg-title, .sg-note'));
+        const box = boxOf(sample);
+        for (const child of sample) if (!box.contains(child)) child.remove();
+        story.append(box);
       }
-      await Promise.all(document.getAnimations().map(({ finished }) => finished));
 
       return [app, ...app.querySelectorAll('[class^="sg-"]')].flatMap((element, index) =>
         ['', '::before', '::after'].flatMap((pseudo) => {
@@ -199,19 +233,23 @@ async function look(page: Page, name: Name, theme: 'light' | 'dark'): Promise<st
   );
 }
 
-for (const theme of ['light', 'dark'] as const) {
-  for (const [name, viewport] of Object.entries({
-    'wide window': { width: 1280, height: 800 },
-    phone: { width: 375, height: 800 },
-  })) {
-    test(`the kit's parts look the same in both, ${theme} page, on a ${name}`, async ({ page }) => {
-      await page.setViewportSize(viewport);
-      const basic = await look(page, 'basic', theme);
-      const vitepress = await look(page, 'vitepress', theme);
-      expect(basic.length).toBeGreaterThan(10_000);
-      const expected = new Set(basic);
-      expect(vitepress.filter((style) => !expected.has(style))).toEqual([]);
-      expect(vitepress).toHaveLength(basic.length);
-    });
+for (const path of ['/style-guide/', '/minimal/', '/props/']) {
+  for (const theme of ['light', 'dark'] as const) {
+    for (const [name, viewport] of Object.entries({
+      'wide window': { width: 1280, height: 800 },
+      phone: { width: 375, height: 800 },
+    })) {
+      test(`the kit's parts on ${path} look the same in both, ${theme} page, on a ${name}`, async ({
+        page,
+      }) => {
+        await page.setViewportSize(viewport);
+        const basic = await look(page, 'basic', path, theme);
+        const vitepress = await look(page, 'vitepress', path, theme);
+        expect(basic.length).toBeGreaterThan(10_000);
+        const expected = new Set(basic);
+        expect(vitepress.filter((style) => !expected.has(style))).toEqual([]);
+        expect(vitepress).toHaveLength(basic.length);
+      });
+    }
   }
 }
