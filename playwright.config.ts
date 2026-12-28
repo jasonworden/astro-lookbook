@@ -24,6 +24,8 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
+  // GitHub's runners have 4 cores, and Playwright would use half of them.
+  ...(process.env.CI ? { workers: '100%' } : {}),
   reporter: process.env.CI ? [['github'], ['list']] : 'list',
   use: {
     // Start every test in the light theme, whatever the machine's setting.
