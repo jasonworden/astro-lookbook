@@ -1,10 +1,24 @@
 ---
 // For the <head>: sets the page's theme before the first paint, so that a reader of the dark theme
-// doesn't get a flash of sun.
+// doesn't get a flash of sun. The second script runs the toggles (ThemeToggle.astro). It's here because
+// Astro writes a component's script where the component is, which in a style guide is among the kit's HTML.
 ---
 
 <script is:inline>
   document.documentElement.dataset.theme =
     localStorage.getItem('theme') ??
     (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+</script>
+
+<script>
+  const root = document.documentElement;
+  for (const button of document.querySelectorAll('.toggle')) {
+    const show = () => button.setAttribute('aria-checked', String(root.dataset.theme === 'dark'));
+    button.addEventListener('click', () => {
+      root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      localStorage.setItem('theme', root.dataset.theme);
+      show();
+    });
+    show();
+  }
 </script>
