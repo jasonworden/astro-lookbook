@@ -332,9 +332,10 @@ test('each panel has its theme', async ({ page }) => {
 test.describe('the control for which samples show', () => {
   const NARROW = { width: 1119, height: 800 };
   const JUST_WIDE = { width: 1120, height: 800 };
-  const getSwitch = (page: Page) => page.getByRole('switch', { name: 'Samples Dark', exact: true });
+  const getSwitch = (page: Page) =>
+    page.getByRole('switch', { name: 'Examples Dark', exact: true });
   const choice = (page: Page, name: string) =>
-    page.getByRole('group', { name: 'Samples', exact: true }).getByRole('button', { name });
+    page.getByRole('group', { name: 'Examples', exact: true }).getByRole('button', { name });
   const shown = (page: Page) => page.locator('.sg-panel:visible .sg-panel-label');
 
   for (const [name, viewport] of Object.entries({ 'narrow window': NARROW, phone: PHONE })) {
@@ -541,7 +542,7 @@ test.describe("a sample's Desktop and Mobile buttons", () => {
   });
 });
 
-/** The Samples control's name is under it, centered, and inside the toolbar. */
+/** The Examples control's name is under it, centered, and inside the toolbar. */
 async function expectNameUnder(page: Page, control: Locator): Promise<void> {
   const above = (await control.boundingBox())!;
   const name = (await page.locator('.sg-samples-name').boundingBox())!;
@@ -561,7 +562,7 @@ for (const percent of [100, 125, 150, 200]) {
       await open(page);
       await setTextSize(page, percent);
       await expect(page.locator('html')).toHaveCSS('font-size', `${16 * (percent / 100)}px`);
-      const control = page.getByRole('switch', { name: 'Samples Dark', exact: true });
+      const control = page.getByRole('switch', { name: 'Examples Dark', exact: true });
       await expect(control).toBeVisible();
       await expectNameUnder(page, control);
 
