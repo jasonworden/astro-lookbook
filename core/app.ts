@@ -18,8 +18,8 @@
 import { INTRODUCTION } from './contents';
 import { fillContrastBadges, fillHexValues } from './contrast';
 import { Run } from './lifecycle';
-import { initSampleTheme } from './sample-theme';
-import { initSampleWidths } from './sample-width';
+import { initSampleTheme, type Shown } from './sample-theme';
+import { initSampleWidths, type Widths } from './sample-width';
 import { initSearch } from './search-dialog';
 
 /** The heading being read: the last one at or above `line`, or the first one. In page order. */
@@ -52,6 +52,26 @@ const READER_INPUT = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
 
 const SCROLL_KEYS = new Set(['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' ']);
 
+/** Where the reader is in the content. */
+interface Place {
+  scrollTop: number;
+  /** How far each section was below the content's top edge. The one being read is first, then the ones
+   * before it, going up, and then the ones after it. */
+  sections: { id: string; top: number }[];
+  /** The content was still scrolling to the first of these. */
+  moving: boolean;
+  /** The "Back to top" button showed. */
+  pastTitle: boolean;
+}
+
+/** What a run leaves for one that goes on from it, as when the stories change on an open page. */
+export interface Reader {
+  choice: Shown;
+  widths: Widths;
+  /** Only once the page has settled. Until then it may still have to go to the address's section. */
+  place: Place | undefined;
+}
+
 /** The run of each app that has started. */
 const runs = new WeakMap<HTMLElement, Run>();
 
@@ -59,15 +79,24 @@ const runs = new WeakMap<HTMLElement, Run>();
  * Runs the app in `app`, and returns a function that takes out every listener and observer, and undoes
  * what the app did to the page, so that it can start there again. An app that's still running is
  * stopped first, because a second run on top of it would take its changes for the page's own.
+ *
+ * The function also returns what the reader had. Given that as `earlier`, a new run goes on from there:
+ * the same choice, the same widths, and the same section in the same place.
  */
-export function startLookbooklet(app: HTMLElement): () => void {
+export function startLookbooklet(app: HTMLElement, earlier?: Reader): () => Reader {
   runs.get(app)?.stop();
   const run = new Run();
   runs.set(app, run);
   fillContrastBadges(app, run);
   fillHexValues(app, run);
-  initApp(app, run);
-  return () => run.stop();
+  const readerNow = initApp(app, run, earlier);
+  let reader: Reader | undefined;
+  return () => {
+    // Before the page is put back.
+    reader ??= readerNow();
+    run.stop();
+    return reader;
+  };
 }
 
 /** The element that the address's hash names. As browsers do, it tries the hash as written first. */
@@ -83,11 +112,13 @@ function hashTarget(): HTMLElement | null {
   }
 }
 
-function initApp(app: HTMLElement, run: Run): void {
+function initApp(app: HTMLElement, run: Run, earlier?: Reader): () => Reader {
   const main = app.querySelector<HTMLElement>('.sg-main');
   const sidebar = app.querySelector<HTMLElement>('.sg-sidebar');
   const list = app.querySelector<HTMLElement>('.sg-nav');
-  if (!main || !sidebar || !list) return;
+  if (!main || !sidebar || !list) {
+    return () => earlier ?? { choice: 'both', widths: new Map(), place: undefined };
+  }
   const { signal } = run;
 
   const crumbGroup = app.querySelector<HTMLElement>('[data-sg-crumb-group]');
@@ -106,14 +137,14 @@ function initApp(app: HTMLElement, run: Run): void {
   // The entry just clicked. It's marked at once and stays marked while the content scrolls to it,
   // so the highlight doesn't run through every section on the way.
   let target: (typeof entries)[number] | undefined;
-  const reading = () => {
+  const headingTops = () => {
     const edge = main.getBoundingClientRect().top;
-    const tops = entries.map((entry) => ({
+    return entries.map((entry) => ({
       entry,
       top: entry.heading.getBoundingClientRect().top - edge,
     }));
-    return currentHeading(tops, READING_LINE)?.entry;
   };
+  const reading = () => currentHeading(headingTops(), READING_LINE)?.entry;
 
   const mark = () => {
     const read = reading();
@@ -224,9 +255,9 @@ function initApp(app: HTMLElement, run: Run): void {
     if (main.scrollTop > 0) main.scrollBy({ top: moved, behavior: 'instant' });
   };
 
-  initSampleTheme(app, run, holdPlace);
+  const choice = initSampleTheme(app, run, holdPlace, undefined, earlier?.choice);
   // Only what's below its buttons moves, so there's no place to hold.
-  initSampleWidths(app, run);
+  const widths = initSampleWidths(app, run, earlier?.widths);
   initSearch(app, run, entries, ({ link }) => {
     // As if picked in the sidebar.
     link.click();
@@ -259,14 +290,34 @@ function initApp(app: HTMLElement, run: Run): void {
     });
     titleInView.observe(pageTitle);
     run.onStop(() => titleInView.disconnect());
+    // The observer says so too, but a frame later.
+    if (earlier?.place?.pastTitle) topButton.dataset.sgShown = '';
     topButton.hidden = false;
   }
+
+  /** Puts the content back where it was for the reader, whatever has changed above it. */
+  const goBackTo = ({ scrollTop, sections, moving }: Place) => {
+    const tops = headingTops();
+    for (const [index, { id, top }] of sections.entries()) {
+      const now = tops.find(({ entry }) => entry.heading.id === id);
+      if (!now) continue;
+      if (moving && index === 0) {
+        target = now.entry;
+        target.heading.scrollIntoView({ behavior: 'instant' });
+      } else if (scrollTop > 0) {
+        main.scrollBy({ top: now.top - top, behavior: 'instant' });
+      }
+      return;
+    }
+  };
+  if (earlier?.place) goBackTo(earlier.place);
   mark();
 
   // Only once the page and its fonts have settled, so a page opened at a section jumps there and
   // isn't left short of it when a font changes the height of the text above. A reader who has done
   // something in the meantime is left where they are.
   let readerActed = false;
+  let settled = false;
   const listening = new AbortController();
   run.onStop(() => listening.abort());
   run.keepAttributes(app, 'data-sg-smooth');
@@ -277,15 +328,38 @@ function initApp(app: HTMLElement, run: Run): void {
       signal: listening.signal,
     });
   }
+  const finishSettling = () => {
+    listening.abort();
+    settled = true;
+    app.dataset.sgSmooth = '';
+  };
   const settle = async () => {
     await document.fonts.ready;
     if (signal.aborted) return;
-    listening.abort();
     if (location.hash && !readerActed) hashTarget()?.scrollIntoView({ behavior: 'instant' });
-    app.dataset.sgSmooth = '';
+    finishSettling();
   };
-  if (document.readyState === 'complete') void settle();
+  if (earlier?.place) finishSettling();
+  else if (document.readyState === 'complete') void settle();
   else addEventListener('load', settle, { once: true, signal });
+
+  const placeNow = (): Place => {
+    const tops = headingTops();
+    const first = target ?? currentHeading(tops, READING_LINE)?.entry;
+    const at = tops.findIndex(({ entry }) => entry === first);
+    const nearest = [...tops.slice(0, at + 1).reverse(), ...tops.slice(at + 1)];
+    return {
+      scrollTop: main.scrollTop,
+      sections: nearest.map(({ entry, top }) => ({ id: entry.heading.id, top })),
+      moving: target !== undefined,
+      pastTitle: topButton?.dataset.sgShown !== undefined,
+    };
+  };
+  return () => ({
+    choice: choice(),
+    widths: widths(),
+    place: settled || readerActed ? placeNow() : undefined,
+  });
 }
 
 /** Scrolls the sidebar's list, and nothing around it, just enough to show a link. */

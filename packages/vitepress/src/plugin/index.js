@@ -5,14 +5,21 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import postcss from 'postcss';
 import { forPanels } from './panels.js';
+import { forSlots, isBaseStyle } from './slots.js';
 
-const STYLESHEET = 'virtual:lookbooklet/stylesheet';
+const PACKAGE = 'vitepress-lookbooklet';
 
-// As Vite writes it in a module's id: with links followed, and `/` on Windows too.
-const KIT = realpathSync(fileURLToPath(new URL('../core/kit.css', import.meta.url))).replaceAll(
-  '\\',
-  '/',
-);
+/**
+ * A file of the package, as Vite writes it in a module's id: with links followed, and `/` on Windows too.
+ *
+ * @param {string} path
+ */
+const own = (path) =>
+  realpathSync(fileURLToPath(new URL(path, import.meta.url))).replaceAll('\\', '/');
+
+const KIT = own('../core/kit.css');
+/** What StyleGuide.vue takes the stylesheet's address from. */
+const ADDRESS = own('../stylesheet.ts');
 
 const CSS = /\.(?:css|less|sass|scss|styl|stylus|pcss|postcss|sss)(?:$|\?)/;
 /** What Vite turns into JavaScript, or what a site reads as text. */
@@ -27,6 +34,7 @@ const isServedKit = (id) => id.startsWith(`${KIT}?`) && /[?&]direct(?:$|&)/.test
  * - The kit's stylesheet as a file of its own, which only the style guide loads. VitePress puts all
  *   other CSS in one file, for every page.
  * - The site's CSS changed so that both themes work on one page (panels.js).
+ * - The browser's look for text in the style guide's slots, which VitePress resets (slots.js).
  *
  * @returns {import('vite').Plugin}
  */
@@ -54,7 +62,9 @@ export default function lookbooklet() {
   // With no `enforce`, `transform` runs after Vite has turned Sass and the like into CSS, and before it
   // collects the CSS.
   return {
-    name: 'vitepress-lookbooklet',
+    name: PACKAGE,
+    // In dev, Vite would put what the package exports in one file, and this plugin wouldn't see `ADDRESS`.
+    config: () => ({ optimizeDeps: { exclude: [PACKAGE] } }),
     configResolved(resolved) {
       config = resolved;
       const site = /** @type {{ vitepress?: import('vitepress').SiteConfig }} */ (resolved)
@@ -66,14 +76,12 @@ export default function lookbooklet() {
       }
       vitepress = site;
     },
-    resolveId(id) {
-      return id === STYLESHEET ? `\0${STYLESHEET}` : undefined;
-    },
     async load(id) {
       // In dev, Vite would put the kit's stylesheet through the site's own CSS tools, which could break
       // it. They get nothing, and `transform` then gives the file as it is written.
       if (isServedKit(id)) return '';
-      if (id !== `\0${STYLESHEET}`) return undefined;
+      // In dev, a file in node_modules has a version after it.
+      if (id.split('?')[0] !== ADDRESS) return undefined;
       if (config.command === 'serve') {
         return `export { default } from ${JSON.stringify(`${KIT}?url`)};`;
       }
@@ -83,8 +91,9 @@ export default function lookbooklet() {
       if (isServedKit(id)) return { code: await readFile(KIT, 'utf-8'), map: null };
       if (!CSS.test(id) || NOT_A_STYLE.test(id) || id.startsWith(KIT)) return undefined;
       try {
-        const changed = forPanels(code);
-        return changed === undefined ? undefined : { code: changed, map: null };
+        const css = isBaseStyle(id) ? forSlots(code) : code;
+        const changed = forPanels(css) ?? css;
+        return changed === code ? undefined : { code: changed, map: null };
       } catch (error) {
         // Browsers and Vite put up with a mistake in the CSS, so it shouldn't stop the build.
         if (!(error instanceof postcss.CssSyntaxError)) throw error;
