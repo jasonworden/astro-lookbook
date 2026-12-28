@@ -62,6 +62,14 @@ and pnpm leave symlinks out of a tarball, so `scripts/core-link.mjs` puts a real
 package is packed. If a pack fails, the copy stays, and Git shows it. Run
 `node ../../scripts/core-link.mjs link` in the package's folder to get the link back.
 
+## Browser support
+
+The kit targets [Baseline 2026](https://web.dev/baseline), and `BASELINE` in `eslint.config.mjs` holds
+lint to it. It's 2026 because CSS anchor positioning places the tips and the menu under the title, and
+it became Baseline that year. The plan is to stay on 2026: don't use a newer feature unless the page
+works without it, and don't raise the year for one. "Browser support" in each package's
+`docs/limits.md` says the same to users.
+
 Pull request titles follow [Conventional Commits](https://www.conventionalcommits.org).
 
 ## Releases
