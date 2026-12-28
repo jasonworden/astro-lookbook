@@ -1553,14 +1553,15 @@ html:has(.sg-app):not(#sg-raise) {
   }
 
   /* The samples of one color, joined like a group of buttons: the color as a block, then the color as
-     it's drawn. The line between and around them is the group's own background. */
+     it's drawn. The line between them is the group's own background. The line around them is a border,
+     so that the samples' square corners are cut off inside it and not over it. */
   .sg-swatch-group {
     display: flex;
     flex: 1 1 5.25rem;
     flex-wrap: wrap;
     gap: 1px;
     min-width: 0;
-    padding: 1px;
+    border: 1px solid var(--sg-line);
     border-radius: 0.625rem;
     overflow: hidden;
     background: var(--sg-line);
