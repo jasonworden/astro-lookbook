@@ -1,6 +1,6 @@
 ---
-// A contrast ratio as a bare number, which contrast.ts measures. It's quiet when it passes and loud when
-// it fails, and the same tip as a ContrastBadge's says what it means.
+// A contrast ratio as a bare number, which contrast.ts measures, after what it's the ratio of. It's
+// quiet when it passes and loud when it fails, and the same tip as a ContrastBadge's says what it means.
 import type { PaletteCheck } from './core/palette';
 
 type Props = PaletteCheck;
@@ -8,7 +8,7 @@ type Props = PaletteCheck;
 const { fg, bg, level, min, what } = Astro.props;
 ---
 
-<span class="sg-sr">{what}</span>
+<span class="sg-ratio-what">{what}</span>
 <button
   type="button"
   class="sg-ratio"
