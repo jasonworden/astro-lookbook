@@ -1,3 +1,5 @@
+<img src="https://raw.githubusercontent.com/jasonworden/lookbooklet/main/logo/mark.svg" alt="" width="64" height="64">
+
 # vitepress-lookbooklet
 
 Style guides for VitePress sites. These components draw a style guide page for your site. You write the

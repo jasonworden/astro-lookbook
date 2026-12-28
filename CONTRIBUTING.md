@@ -47,6 +47,9 @@ first port in `E2E_PORT`, such as `E2E_PORT=4431 pnpm verify`.
   more pages for its browser tests.
 - `e2e/`: browser tests of the kit itself. `playwright.config.ts` lists the examples they run against.
 - `scripts/`: what packing and the tests above need.
+- `logo/`: the project's logo. `lockup.svg` has the name beside it, `mark-16.svg` is for small sizes such
+  as a favicon, and `mark-mono.svg` has one color. The READMEs of the packages load it from GitHub,
+  because npm shows them too.
 
 The two packages have the same features and the same look. A change to one usually needs the same change
 in the other, and in its README.
