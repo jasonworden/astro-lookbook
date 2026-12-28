@@ -90,7 +90,7 @@ describe('the logo', () => {
     const html = await draw(Filled, { logoHref: '/' });
 
     expect(html).toMatch(
-      /<a class="sg-logo sg-logo-link" href="\/" aria-label="Home">\s*<b>Logo<\/b>\s*<\/a>\s*<div class="sg-brand-text">/,
+      /<a class="sg-logo sg-logo-link" href="\/" aria-label="Home">\s*<b>Logo<\/b>\s*<\/a>\s*<div class="sg-brand-text" style="--sg-title-length: \d+">/,
     );
   });
 });

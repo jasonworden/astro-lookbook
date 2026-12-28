@@ -125,7 +125,7 @@ runCore(app, page, styled);
             </a>
           </StoryList>
         </template>
-        <div class="sg-brand-text">
+        <div class="sg-brand-text" :style="`--sg-title-length: ${title.length}`">
           <!-- All of it opens the menu. With no menu, the title goes to the top. -->
           <button v-if="credit" class="sg-about-button" type="button" popovertarget="sg-about">
             <span class="sg-brand-title">{{ title }}</span>

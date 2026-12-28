@@ -812,6 +812,31 @@ for (const percent of [100, 125, 150, 200]) {
   }
 }
 
+test('a long title stays beside the logo and the actions', async ({ page }) => {
+  await open(page);
+  const fit = (name: string) =>
+    page.evaluate((name) => {
+      const title = document.querySelector<HTMLElement>('.sg-brand-title')!;
+      title.textContent = name;
+      title
+        .closest<HTMLElement>('.sg-brand-text')!
+        .style.setProperty('--sg-title-length', `${name.length}`);
+      const text = document.createRange();
+      text.selectNodeContents(title);
+      const box = text.getBoundingClientRect();
+      const actions = document.querySelector('.sg-actions')!.getBoundingClientRect();
+      const size = parseFloat(getComputedStyle(title).fontSize);
+      return { lines: Math.round(box.height / (size * 1.2)), gap: actions.left - box.right, size };
+    }, name);
+  expect(await fit('Nocturne')).toMatchObject({ lines: 1, size: 18 });
+  const hyphen = await fit('mermaid-scenes');
+  expect(hyphen.lines).toBe(1);
+  expect(hyphen.gap).toBeGreaterThan(0);
+  const domain = await fit('jasonworden.github.io');
+  expect(domain.lines).toBeLessThanOrEqual(2);
+  expect(domain.gap).toBeGreaterThan(0);
+});
+
 test('the sidebar is dark without JavaScript', async ({ browser, baseURL }) => {
   const context = await browser.newContext({
     baseURL: baseURL!,

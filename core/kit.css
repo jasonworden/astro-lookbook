@@ -366,6 +366,9 @@ html:has(.sg-app):not(#sg-raise) {
 
   /* The menu opens under all of it, so that it starts where the title does. */
   .sg-brand-text {
+    container-type: inline-size;
+    flex: 1;
+    min-width: 0;
     line-height: 1.2;
     anchor-name: --sg-about;
   }
@@ -379,8 +382,11 @@ html:has(.sg-app):not(#sg-raise) {
     border-radius: 0.25rem;
     color: var(--sg-heading);
     font-family: var(--sg-font-heading);
-    font-size: 1.125rem;
+    /* A long title gets smaller to stay on one line, down to a size where it wraps instead. A bold letter
+       is about 0.62em wide. */
+    font-size: clamp(0.875rem, 100cqi / (var(--sg-title-length) * 0.62), 1.125rem);
     font-weight: 700;
+    overflow-wrap: anywhere;
   }
 
   .sg-brand-subtitle {
@@ -993,8 +999,8 @@ html:has(.sg-app):not(#sg-raise) {
     }
 
     .sg-brand-text {
-      min-width: 0;
-      overflow-wrap: anywhere;
+      container-type: normal;
+      flex: initial;
     }
   }
 

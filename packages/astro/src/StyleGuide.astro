@@ -81,7 +81,7 @@ const top = `#${first?.id ?? ''}`;
           </a>
         )
       }
-      <div class="sg-brand-text">
+      <div class="sg-brand-text" style={`--sg-title-length: ${title.length}`}>
         {/* All of it opens the menu. With no menu, the title goes to the top. */}
         {
           credit ? (
