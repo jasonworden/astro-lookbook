@@ -18,7 +18,41 @@ concurrency:
 # Actions are pinned to commit SHAs, with the version in a comment.
 
 jobs:
-  # Checks that do not depend on the Node version, run once on .nvmrc's Node.
+  # Which of `test` and `e2e` this change needs: scripts/ci-scope.mjs has the rules and the reasons.
+  # A pull request skips the ones it cannot affect, and a push to main runs both. Not a `paths:`
+  # filter on the workflow, because the `ci` job below would then never report.
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      test: ${{ steps.scope.outputs.test }}
+      e2e: ${{ steps.scope.outputs.e2e }}
+    steps:
+      # A pull request is checked out as its merge into the base branch, so the first parent is
+      # what to compare with. On main the answer doesn't depend on the files.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+
+      # On the runner's own Node, because the script imports only Node's built-ins. --no-renames
+      # lists a moved file under both its paths.
+      - name: Choose jobs
+        id: scope
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          git diff --name-only --no-renames HEAD^1 HEAD > "$RUNNER_TEMP/changed.txt"
+          cat "$RUNNER_TEMP/changed.txt"
+          echo "::group::Jobs"
+          args=()
+          if [ "$EVENT_NAME" != pull_request ]; then args+=(--main); fi
+          node scripts/ci-scope.mjs "${args[@]}" \
+            < "$RUNNER_TEMP/changed.txt" > "$RUNNER_TEMP/scope.txt"
+          tee -a "$GITHUB_OUTPUT" < "$RUNNER_TEMP/scope.txt"
+          echo "::endgroup::"
+
+  # Checks that do not depend on the Node version, run once on .nvmrc's Node. Always runs.
   quality:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -83,6 +117,8 @@ jobs:
   # The Node versions the package supports (engines: >=22.12.0).
   test:
     name: test (node-${{ matrix.node-version }})
+    needs: changes
+    if: ${{ needs.changes.outputs.test == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
@@ -109,6 +145,8 @@ jobs:
         run: pnpm test:fail
 
   e2e:
+    needs: changes
+    if: ${{ needs.changes.outputs.e2e == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -131,3 +169,38 @@ jobs:
           name: playwright-traces
           path: test-results/
           retention-days: 7
+
+  # The one check to require on main. It fails unless every job above succeeded, or was skipped
+  # because `changes` succeeded and said so. scripts/ci-workflow.test.ts runs this script.
+  ci:
+    # Keep always(): without it a failed need skips this job, and a skipped job reports no result.
+    if: ${{ always() }}
+    needs: [changes, quality, test, e2e]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require every job this change needs to succeed
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          failed=0
+          for job in $(jq -r 'keys[]' <<<"$NEEDS"); do
+            result=$(jq -r --arg job "$job" '.[$job].result' <<<"$NEEDS")
+            # Only these may be skipped. `changes` has an output named after each.
+            case "$job" in
+              test | e2e) may_skip=true ;;
+              *) may_skip=false ;;
+            esac
+            if [ "$result" = skipped ] && [ "$may_skip" = true ] \
+              && [ "$(jq -r '.changes.result' <<<"$NEEDS")" = success ] \
+              && [ "$(jq -r --arg job "$job" '.changes.outputs[$job]' <<<"$NEEDS")" = false ]; then
+              echo "$job: not needed"
+              continue
+            fi
+            echo "$job: $result"
+            if [ "$result" != success ]; then
+              echo "::error::Required job $job did not succeed ($result)"
+              failed=1
+            fi
+          done
+          exit "$failed"

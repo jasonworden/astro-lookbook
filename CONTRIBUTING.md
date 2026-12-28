@@ -8,7 +8,7 @@ pnpm exec playwright install chromium
 brew bundle # typos, actionlint and zizmor, which aren't on npm
 ```
 
-`pnpm verify` runs every check that CI does.
+`pnpm verify` runs every check that CI does. [CI](#ci) says which of them a pull request can skip.
 
 | Script             | What it does                                                                           |
 | ------------------ | -------------------------------------------------------------------------------------- |
@@ -69,6 +69,31 @@ package is packed. If a pack fails, the copy stays, and Git shows it. Run
 `node ../../scripts/core-link.mjs link` in the package's folder to get the link back.
 
 Pull request titles follow [Conventional Commits](https://www.conventionalcommits.org).
+
+## CI
+
+`ci.yml` has five jobs. A pull request skips `test` and `e2e` when it can't affect them:
+
+| A pull request that changes only                                                                          | Runs                 |
+| --------------------------------------------------------------------------------------------------------- | -------------------- |
+| Markdown in the root, the root `LICENSE` and `THIRD-PARTY-LICENSES`, or `logo/`                           | `quality`            |
+| Those, a package's README, `docs/` or licenses, or `packages/lookbooklet/`                                | `quality` and `test` |
+| Anything else: `core/`, a kit's code, `examples/`, `e2e/`, `scripts/`, a config, the lockfile, a workflow | Everything           |
+
+- `changes` reads the changed files and decides. The rules are in `scripts/ci-scope.mjs`, with the
+  reason for each, and `scripts/ci-scope.test.ts` tests them. A path that the rules don't name runs
+  everything, and so does a pull request that changes no file.
+- `quality` always runs. It formats and spell-checks the files that the other jobs are skipped for.
+- A push to `main` runs everything, whatever it changes. A release waits for that run, and a pull
+  request doesn't have to be up to date with `main` to merge.
+- `ci` always runs, and fails unless every other job succeeded, or was skipped because `changes`
+  succeeded and said to skip it. It's the one check to require on `main`.
+  `scripts/ci-workflow.test.ts` runs its script on made-up results.
+
+Before you add a rule that skips a job, find what that job reads. A package's README isn't only
+prose: the unit tests and the packed install build its "A complete page" sample, so it runs `test`.
+`core/` is in both kits through a link, and `e2e/parity.spec.ts` compares the two kits, so a change
+to either kit runs all of the browser tests.
 
 ## Releases
 
