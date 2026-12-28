@@ -786,13 +786,45 @@ html:has(.sg-app):not(#sg-raise) {
     border-radius: 999px;
   }
 
+  /* The choices are as wide as each other, so that one fill can slide between them. */
   :is(.sg-choices, .sg-switch) {
-    padding: 0.125rem;
+    --sg-pad: 0.125rem;
+
+    display: grid;
+    position: relative;
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
+    padding: var(--sg-pad);
+  }
+
+  .sg-choices {
+    --sg-count: 3;
   }
 
   .sg-switch {
-    position: relative;
+    --sg-count: 2;
+
     cursor: pointer;
+  }
+
+  /* The fill, under the chosen one. */
+  :is(.sg-choices, .sg-switch)::before {
+    --sg-step: calc((100% - 2 * var(--sg-pad)) / var(--sg-count));
+
+    content: '';
+    position: absolute;
+    inset-block: var(--sg-pad);
+    inset-inline-start: calc(var(--sg-pad) + var(--sg-chosen, 0) * var(--sg-step));
+    width: var(--sg-step);
+    border-radius: 999px;
+  }
+
+  &[data-sg-show='dark'] .sg-samples {
+    --sg-chosen: 1;
+  }
+
+  &[data-sg-show='both'] .sg-samples {
+    --sg-chosen: 2;
   }
 
   /* The room above and below it can be pressed too. */
@@ -813,21 +845,41 @@ html:has(.sg-app):not(#sg-raise) {
   }
 
   :is(.sg-choices, .sg-switch) .sg-choice {
+    position: relative; /* over the fill */
     padding-block: 0;
     line-height: 1.5rem;
+    text-align: center;
   }
 
   .sg-choice[aria-pressed='true'],
   .sg-switch[aria-checked='false'] .sg-choice:first-child,
   .sg-switch[aria-checked='true'] .sg-choice:last-child {
-    background: var(--sg-accent);
     color: var(--sg-on-accent);
+
+    @media (forced-colors: active) {
+      color: HighlightText;
+      forced-color-adjust: none;
+    }
+  }
+
+  .sg-widths .sg-choice[aria-pressed='true'],
+  :is(.sg-choices, .sg-switch)::before {
+    background: var(--sg-accent);
 
     /* These would take the fill away. */
     @media (forced-colors: active) {
       background: Highlight;
-      color: HighlightText;
       forced-color-adjust: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :is(.sg-choices, .sg-switch)::before {
+      transition: inset-inline-start 0.15s;
+    }
+
+    :is(.sg-choices, .sg-switch) .sg-choice {
+      transition: color 0.15s;
     }
   }
 
