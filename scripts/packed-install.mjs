@@ -54,7 +54,42 @@ async function example(tarballs, [name, { uses, page }]) {
   const field = manifest.devDependencies?.[uses] ? 'devDependencies' : 'dependencies';
   manifest[field] = { ...manifest[field], [uses]: `file:${tarballs[uses]}` };
   await writeFile(join(site, 'package.json'), JSON.stringify(manifest));
+  if (name === 'vitepress') await addThemeCss(site);
   await install(name, site, page);
+  if (name === 'vitepress') await checkThemeCss(site);
+}
+
+/** Imports the package's optional stylesheet in a site's theme, as its README says to. */
+async function addThemeCss(site) {
+  const theme = join(site, '.vitepress/theme/index.ts');
+  const source = await readFile(theme, 'utf-8');
+  await writeFile(theme, `import 'vitepress-lookbooklet/theme.css';\n${source}`);
+}
+
+async function checkThemeCss(site) {
+  const assets = join(site, '.vitepress/dist/assets');
+  const sheets = (await readdir(assets)).filter((file) => file.endsWith('.css'));
+  const css = await Promise.all(sheets.map((file) => readFile(join(assets, file), 'utf-8')));
+  // A rule of theme.css that the kit's own stylesheet doesn't have.
+  if (!/--sg-accent:\s*var\(--vp-c-brand-1\)/.test(css.join(''))) {
+    throw new Error('vitepress: theme.css isn’t in the built CSS');
+  }
+  console.log('vitepress: theme.css reaches the built CSS');
+}
+
+/**
+ * Checks a site's types with Vue's standard tsconfig. The package ships as TypeScript source, so a site
+ * checks the kit's files too, with its own settings. `pnpm check` uses this repository's.
+ */
+async function typeCheck(site) {
+  const tsconfig = {
+    extends: '@vue/tsconfig/tsconfig.dom.json',
+    // A folder that starts with a dot has to be named.
+    include: ['.vitepress/**/*.ts', '.vitepress/**/*.mts', '.vitepress/**/*.vue'],
+  };
+  await writeFile(join(site, 'tsconfig.json'), JSON.stringify(tsconfig));
+  await run('npx', ['--no-install', 'vue-tsc', '--noEmit'], { cwd: site });
+  console.log('the README’s page: passes a type check with Vue’s tsconfig');
 }
 
 /** A new site with the README's files, and the versions of VitePress and Vue that the package asks for. */
@@ -63,6 +98,7 @@ async function readmePage(tarballs) {
   const folder = join(root, packages['vitepress-lookbooklet']);
   const files = completePage(await readFile(join(folder, 'README.md'), 'utf-8'));
   const { peerDependencies } = JSON.parse(await readFile(join(folder, 'package.json'), 'utf-8'));
+  const { devDependencies } = JSON.parse(await readFile(join(root, 'package.json'), 'utf-8'));
   files['package.json'] = JSON.stringify({
     private: true,
     type: 'module',
@@ -71,12 +107,18 @@ async function readmePage(tarballs) {
       ...peerDependencies,
       'vitepress-lookbooklet': `file:${tarballs['vitepress-lookbooklet']}`,
     },
+    devDependencies: {
+      '@vue/tsconfig': '^0.9.1',
+      typescript: devDependencies.typescript,
+      'vue-tsc': devDependencies['vue-tsc'],
+    },
   });
   for (const [path, content] of Object.entries(files)) {
     await mkdir(dirname(join(site, path)), { recursive: true });
     await writeFile(join(site, path), content);
   }
   await install('the README’s page', site, '.vitepress/dist/style-guide.html');
+  await typeCheck(site);
 }
 
 try {
