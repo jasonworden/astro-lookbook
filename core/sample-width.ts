@@ -14,7 +14,16 @@ function fixFocus(sample: HTMLElement, name: string): void {
   }
 }
 
-export function initSampleWidths(app: HTMLElement, run: Run): void {
+/** The width each story's sample is drawn at, by the story's id. */
+export type Widths = ReadonlyMap<string, string>;
+
+/** Wires the buttons up, from the widths `picked` earlier. Returns what tells the widths now. */
+export function initSampleWidths(
+  app: HTMLElement,
+  run: Run,
+  picked: Widths = new Map(),
+): () => Widths {
+  const stories: HTMLElement[] = [];
   for (const control of app.querySelectorAll<HTMLElement>('[data-sg-widths]')) {
     const story = control.closest<HTMLElement>('[data-sg-width]');
     if (!story) continue;
@@ -22,18 +31,23 @@ export function initSampleWidths(app: HTMLElement, run: Run): void {
     run.keepAttributes(story, 'data-sg-width');
     run.keepAttributes(control, 'hidden');
     for (const button of buttons) run.keepAttributes(button, 'aria-pressed');
+    const draw = (width: string) => {
+      story.dataset.sgWidth = width;
+      for (const button of buttons) {
+        button.setAttribute('aria-pressed', String(button.dataset.sgChooseWidth === width));
+      }
+    };
     control.addEventListener(
       'click',
       (event) => {
-        const picked = buttons.find((button) => button.contains(event.target as Node));
-        if (!picked) return;
-        story.dataset.sgWidth = picked.dataset.sgChooseWidth;
-        for (const button of buttons) {
-          button.setAttribute('aria-pressed', String(button === picked));
-        }
+        const button = buttons.find((candidate) => candidate.contains(event.target as Node));
+        if (button) draw(button.dataset.sgChooseWidth!);
       },
       { signal: run.signal },
     );
+    const width = picked.get(story.dataset.sgId ?? '');
+    if (width) draw(width);
+    stories.push(story);
     control.hidden = false;
 
     for (const canvas of story.querySelectorAll<HTMLElement>('.sg-canvas')) {
@@ -46,4 +60,5 @@ export function initSampleWidths(app: HTMLElement, run: Run): void {
       run.onStop(() => sizes.disconnect());
     }
   }
+  return () => new Map(stories.map(({ dataset }) => [dataset.sgId ?? '', dataset.sgWidth ?? '']));
 }

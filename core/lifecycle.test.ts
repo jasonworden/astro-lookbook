@@ -427,3 +427,149 @@ describe('what ends after a stop changes nothing', () => {
     expect(app.outerHTML).toBe(drawn);
   });
 });
+
+describe('a run that goes on from the one before it', () => {
+  /** Where each section's heading is, in pixels below the top of the content. */
+  let tops: Record<string, number>;
+  let app: HTMLElement;
+  let main: HTMLElement;
+  let intoView: string[];
+
+  beforeEach(() => {
+    app = find('.sg-app');
+    main = find('.sg-main');
+    tops = { colors: 0, card: 900 };
+    intoView = [];
+    vi.stubGlobal('location', { pathname: '/', search: '', hash: '#card' });
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      const top = this.id in tops ? tops[this.id]! - main.scrollTop : 0;
+      return { top, bottom: top } as DOMRect;
+    });
+    vi.spyOn(main, 'scrollBy').mockImplementation(((by: ScrollToOptions) => {
+      main.scrollTop += by.top!;
+    }) as typeof main.scrollBy);
+    vi.spyOn(HTMLElement.prototype, 'scrollIntoView').mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      intoView.push(this.id);
+      main.scrollTop = tops[this.id]!;
+    });
+  });
+
+  const settle = async () => {
+    fontsReady();
+    await vi.advanceTimersByTimeAsync(0);
+  };
+
+  it('keeps the theme and the widths that the reader picked', async () => {
+    const stop = startLookbooklet(app);
+    await settle();
+    find('[data-sg-choose="dark"]').click();
+    find('[data-sg-choose-width="desktop"]').click();
+    const drawn = stop();
+    expect(app.hasAttribute('data-sg-show')).toBe(false);
+
+    startLookbooklet(app, drawn);
+    expect(app.dataset.sgShow).toBe('dark');
+    expect(find('[data-sg-choose="dark"]').getAttribute('aria-pressed')).toBe('true');
+    expect(find('[data-sg-width]').dataset.sgWidth).toBe('desktop');
+    expect(find('[data-sg-choose-width="desktop"]').getAttribute('aria-pressed')).toBe('true');
+    expect(find('[data-sg-choose-width="mobile"]').getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('leaves the page as it was drawn when it stops, too', async () => {
+    const drawn = app.outerHTML;
+    const stop = startLookbooklet(app);
+    await useEverything();
+    startLookbooklet(app, stop())();
+    expect(app.outerHTML).toBe(drawn);
+  });
+
+  it('keeps the section being read where it was, and does not go to the address again', async () => {
+    const stop = startLookbooklet(app);
+    await settle();
+    expect(intoView).toEqual(['card']);
+    main.scrollTop = 950;
+    const reader = stop();
+
+    // A story was added above it.
+    tops.card = 1500;
+    startLookbooklet(app, reader);
+    expect(main.scrollTop).toBe(1550);
+    expect(app.hasAttribute('data-sg-smooth')).toBe(true);
+    expect(find('.sg-nav-link[href="#card"]').getAttribute('aria-current')).toBe('true');
+    await settle();
+    expect(intoView).toEqual(['card']);
+  });
+
+  it('holds the section before it when the one being read is gone', async () => {
+    const stop = startLookbooklet(app);
+    await settle();
+    main.scrollTop = 950;
+    const reader = stop();
+    find('.sg-nav-link[href="#card"]').remove();
+    find('#card').remove();
+    tops.colors = 40;
+    startLookbooklet(app, reader);
+    expect(main.scrollTop).toBe(990);
+  });
+
+  it('stays at the top of the page', async () => {
+    const stop = startLookbooklet(app);
+    await settle();
+    main.scrollTop = 0;
+    const reader = stop();
+    tops.colors = 300;
+    startLookbooklet(app, reader);
+    expect(main.scrollTop).toBe(0);
+  });
+
+  it('finishes a jump that was on its way', async () => {
+    vi.stubGlobal('location', { pathname: '/', search: '', hash: '' });
+    const stop = startLookbooklet(app);
+    await settle();
+    find('.sg-nav-link[href="#card"]').click();
+    main.scrollTop = 500;
+    const reader = stop();
+    tops.card = 1500;
+    startLookbooklet(app, reader);
+    expect(intoView).toEqual(['card']);
+    expect(main.scrollTop).toBe(1500);
+  });
+
+  it('keeps the "Back to top" button in view', async () => {
+    const stop = startLookbooklet(app);
+    await settle();
+    find('[data-sg-top]').dataset.sgShown = '';
+    startLookbooklet(app, stop());
+    expect(find('[data-sg-top]').dataset.sgShown).toBe('');
+  });
+
+  it('still goes to the address if the page had not settled', async () => {
+    const reader = startLookbooklet(app)();
+    startLookbooklet(app, reader);
+    expect(app.hasAttribute('data-sg-smooth')).toBe(false);
+    await settle();
+    expect(intoView).toEqual(['card']);
+    expect(app.hasAttribute('data-sg-smooth')).toBe(true);
+  });
+
+  it('leaves a reader who scrolled before the page settled where they are', async () => {
+    const stop = startLookbooklet(app);
+    window.dispatchEvent(new Event('wheel'));
+    main.scrollTop = 200;
+    startLookbooklet(app, stop());
+    await settle();
+    expect(intoView).toEqual([]);
+    expect(main.scrollTop).toBe(200);
+  });
+
+  it('says the same about the reader however often it is stopped', async () => {
+    const stop = startLookbooklet(app);
+    await settle();
+    find('[data-sg-choose="light"]').click();
+    expect(stop()).toBe(stop());
+  });
+});

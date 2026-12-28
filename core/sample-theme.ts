@@ -6,7 +6,7 @@
 import type { Run } from './lifecycle';
 import type { Theme } from './themes';
 
-type Shown = Theme | 'both';
+export type Shown = Theme | 'both';
 
 /** Two panels fit side by side. The same width as the media queries in kit.css. */
 const FITS_BOTH = '(min-width: 70rem)';
@@ -30,17 +30,20 @@ function drawnTheme(app: HTMLElement): Theme {
 
 /**
  * Wires the control up. `change` is given each update to run, so the caller can hold the reader's
- * place while the panels above it change height. `pageTheme` tells which theme the page is in.
+ * place while the panels above it change height. `pageTheme` tells which theme the page is in, and
+ * `picked` is the choice to start from. Returns what tells the choice now.
  */
 export function initSampleTheme(
   app: HTMLElement,
   run: Run,
   change: (update: () => void) => void = (update) => update(),
   pageTheme: () => Theme = () => drawnTheme(app),
-): void {
+  picked: Shown = 'both',
+): () => Shown {
+  let choice = picked;
   const control = app.querySelector<HTMLElement>('[data-sg-samples]');
   const toggle = control?.querySelector<HTMLElement>('[data-sg-switch]');
-  if (!control || !toggle) return;
+  if (!control || !toggle) return () => choice;
   const buttons = control.querySelectorAll<HTMLElement>('[data-sg-choose]');
   const { signal } = run;
   run.keepAttributes(app, 'data-sg-show');
@@ -48,7 +51,6 @@ export function initSampleTheme(
   run.keepAttributes(toggle, 'aria-checked');
   for (const button of buttons) run.keepAttributes(button, 'aria-pressed');
   const wide = matchMedia(FITS_BOTH);
-  let choice: Shown = 'both';
 
   const apply = () => {
     const shown = shownPanels(choice, wide.matches, pageTheme());
@@ -103,4 +105,5 @@ export function initSampleTheme(
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', apply, { signal });
   apply();
   control.hidden = false;
+  return () => choice;
 }
