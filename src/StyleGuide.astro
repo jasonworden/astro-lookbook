@@ -11,15 +11,24 @@ interface Props {
   title: string;
   /** A small line under the title in the sidebar, such as the site's address. */
   subtitle?: string;
-  /** Where the logo links, such as `/`. Without it, the logo goes to the top, as the title does. */
+  /** Where the logo links, such as `/`. Without it, the logo goes to the top. */
   logoHref?: string;
   /** The attributes that turn each theme on in the site. */
   themes?: Themes;
   /** Whether to say what made the style guide: a small menu by the title, and a line at the end. */
   credit?: boolean;
+  /** Whether there's a "Back to top" button in the corner once the page's title is out of view. */
+  backToTop?: boolean;
 }
 
-const { title, subtitle, logoHref, themes = DEFAULT_THEMES, credit = true } = Astro.props;
+const {
+  title,
+  subtitle,
+  logoHref,
+  themes = DEFAULT_THEMES,
+  credit = true,
+  backToTop = true,
+} = Astro.props;
 
 // The stories need the themes, and the sidebar is made from the stories, so they're drawn first.
 provideThemes(Astro.locals, themes);
@@ -68,7 +77,7 @@ const top = `#${first?.id ?? ''}`;
         )
       }
       {
-        /* The title's link again, for a pointer only: a keyboard or a screen reader needs just one. */
+        /* For a pointer only: a keyboard or a screen reader has the first link in the list. */
         logo && !logoHref && (
           <a class="sg-logo sg-logo-link" href={top} tabindex="-1" aria-hidden="true">
             <Fragment set:html={logo} />
@@ -76,17 +85,26 @@ const top = `#${first?.id ?? ''}`;
         )
       }
       <div class="sg-brand-text">
-        <a class="sg-brand-link sg-brand-title" href={top}>{title}</a>
-        {!credit && subtitle && <span class="sg-brand-subtitle">{subtitle}</span>}
+        {/* All of it opens the menu. With no menu, the title goes to the top. */}
         {
-          credit && (
+          credit ? (
             <button class="sg-about-button" type="button" popovertarget="sg-about">
-              {subtitle && <span class="sg-brand-subtitle">{subtitle}</span>}
-              <span class="sg-sr">About Astro Lookbook</span>
-              <svg class="sg-about-icon" aria-hidden="true" viewBox="0 0 24 24">
-                <polyline class="sg-about-line" points="7 10 12 15 17 10" />
-              </svg>
+              <span class="sg-brand-title">{title}</span>
+              <span class="sg-about-row">
+                {subtitle && <span class="sg-brand-subtitle">{subtitle}</span>}
+                <span class="sg-sr">About Astro Lookbook</span>
+                <svg class="sg-about-icon" aria-hidden="true" viewBox="0 0 24 24">
+                  <polyline class="sg-about-line" points="7 10 12 15 17 10" />
+                </svg>
+              </span>
             </button>
+          ) : (
+            <>
+              <a class="sg-brand-link sg-brand-title" href={top}>
+                {title}
+              </a>
+              {subtitle && <span class="sg-brand-subtitle">{subtitle}</span>}
+            </>
           )
         }
       </div>
@@ -280,6 +298,19 @@ const top = `#${first?.id ?? ''}`;
       }
       <Fragment set:html={stories} />
     </div>
+    {
+      /* In <main>, so that a screen reader finds it with the content. app.ts runs it, so it's hidden until
+        then. */
+      backToTop && (
+        <button class="sg-top" type="button" data-sg-top hidden>
+          <span class="sg-sr">Back to top</span>
+          <svg class="sg-top-icon" aria-hidden="true" viewBox="0 0 24 24">
+            <line class="sg-top-line" x1="12" y1="19" x2="12" y2="5" />
+            <polyline class="sg-top-line" points="6 11 12 5 18 11" />
+          </svg>
+        </button>
+      )
+    }
     {
       (footer || credit) && (
         <footer class="sg-footer">

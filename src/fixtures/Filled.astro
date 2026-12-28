@@ -1,10 +1,10 @@
 ---
 import Layout from './Layout.astro';
 
-const { logoHref, credit } = Astro.props;
+const { logoHref, credit, backToTop } = Astro.props;
 ---
 
-<Layout logoHref={logoHref} credit={credit}>
+<Layout logoHref={logoHref} credit={credit} backToTop={backToTop}>
   <b slot="logo">Logo</b>
   <button slot="actions" type="button">Act</button>
   <a slot="links" href="/">Home</a>

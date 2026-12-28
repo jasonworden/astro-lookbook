@@ -9,7 +9,8 @@
 // - sends scrolling keys to the content, which the browser would otherwise send to the page;
 // - closes the sidebar's drawer, on narrow windows, when a link in it is followed;
 // - runs the buttons that draw a sample at a desktop's or a phone's width (sample-width.ts);
-// - opens the search (search-dialog.ts), whose picks go the same way as the sidebar's.
+// - opens the search (search-dialog.ts), whose picks go the same way as the sidebar's;
+// - shows the "Back to top" button once the page's title is out of view.
 //
 // Without JavaScript the sidebar is still a list of links, and the drawer is a native popover.
 import { INTRODUCTION } from './contents';
@@ -116,7 +117,7 @@ function initApp(app: HTMLElement): void {
     main.addEventListener(type, () => (target = undefined), { passive: true });
   }
 
-  // The whole sidebar, because the name above the list links to the top of the page.
+  // The whole sidebar, because the name above the list can link to the top of the page.
   sidebar.addEventListener('click', (event) => {
     const link = (event.target as Element).closest('a');
     if (!link || event.metaKey || event.ctrlKey || event.shiftKey) return;
@@ -171,6 +172,23 @@ function initApp(app: HTMLElement): void {
     // So that scrolling keys work, and Tab goes on from the section.
     main.focus({ preventScroll: true });
   });
+  const topButton = main.querySelector<HTMLElement>('[data-sg-top]');
+  const pageTitle = main.querySelector('.sg-intro h1') ?? entries[0]?.heading;
+  if (topButton && pageTitle) {
+    topButton.addEventListener('click', () => {
+      // Not the first section's link, which can stop a little short of the top.
+      target = entries[0];
+      mark();
+      main.scrollBy({ top: skipDistance(-main.scrollTop, main.clientHeight), behavior: 'instant' });
+      main.scrollTo({ top: 0 });
+      // The button is about to hide, so scrolling keys and Tab go on from the content.
+      main.focus({ preventScroll: true });
+    });
+    new IntersectionObserver((changes) => {
+      topButton.toggleAttribute('data-sg-shown', !changes.at(-1)!.isIntersecting);
+    }).observe(pageTitle);
+    topButton.hidden = false;
+  }
   mark();
 
   // Only once the page and its fonts have settled, so a page opened at a section jumps there and

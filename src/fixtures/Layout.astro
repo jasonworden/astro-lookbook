@@ -2,10 +2,10 @@
 // A site's layout, which passes every slot on whether or not the page filled it.
 import { Group, Story, StyleGuide } from '../index';
 
-const { logoHref, credit } = Astro.props;
+const { logoHref, credit, backToTop } = Astro.props;
 ---
 
-<StyleGuide title="Forwarded" logoHref={logoHref} credit={credit}>
+<StyleGuide title="Forwarded" logoHref={logoHref} credit={credit} backToTop={backToTop}>
   <slot name="logo" slot="logo" />
   <slot name="actions" slot="actions" />
   <slot name="links" slot="links" />
