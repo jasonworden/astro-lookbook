@@ -2,7 +2,7 @@
 // The style guide's app, which fills the window: a sidebar and a toolbar around the stories, each
 // part with its own scroll. The page around it keeps its own <head>.
 //
-// The HTML is the same as astro-lookbook's (packages/astro/src/StyleGuide.astro), so change both.
+// The HTML is the same as astro-lookbooklet's (packages/astro/src/StyleGuide.astro), so change both.
 import {
   computed,
   defineComponent,
@@ -61,7 +61,7 @@ if (!stylesheet) {
 const NAME = 'VitePress Lookbooklet';
 const about = [
   { name: 'Docs', href: homepage },
-  { name: "What's new", href: 'https://github.com/jasonworden/astro-lookbook/releases' },
+  { name: "What's new", href: 'https://github.com/jasonworden/lookbooklet/releases' },
 ];
 // So that readers keep their place in the style guide.
 const newTab = { target: '_blank', rel: 'noreferrer noopener' };

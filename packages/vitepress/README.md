@@ -1,7 +1,5 @@
 # vitepress-lookbooklet
 
-**VitePress Lookbooklet isn't on npm yet, and the package stays private for now.**
-
 Style guides for VitePress sites. These components draw a style guide page for your site. You write the
 page, with your site's real components in it. The kit draws everything around them:
 
@@ -14,10 +12,14 @@ page, with your site's real components in it. The kit draws everything around th
 
 It needs VitePress 1.6, Vue 3.5.13 or later, and Node 22.12 or later. Setup is one plugin and one page.
 It has the same features and the same look as
-[astro-lookbook](https://github.com/jasonworden/astro-lookbook/blob/main/packages/astro/README.md), for
+[astro-lookbooklet](https://github.com/jasonworden/lookbooklet/blob/main/packages/astro/README.md), for
 Astro sites.
 
-[`examples/vitepress/`](https://github.com/jasonworden/astro-lookbook/tree/main/examples/vitepress) is
+```bash
+npm install vitepress-lookbooklet
+```
+
+[`examples/vitepress/`](https://github.com/jasonworden/lookbooklet/tree/main/examples/vitepress) is
 a demo site that sells sunscreen to vampires, who care more than most about light and dark.
 
 ## Setup
@@ -427,7 +429,7 @@ own PostCSS or Sass.
 
 ## Colors and fonts
 
-The kit has its own colors and fonts, for both themes. They're the same as astro-lookbook's. To use
+The kit has its own colors and fonts, for both themes. They're the same as astro-lookbooklet's. To use
 VitePress's instead, import the theme stylesheet in your theme:
 
 ```ts
@@ -528,7 +530,7 @@ Class names that start with `sg-` are the kit's. Use them only to reach what you
 - Titles clash when they make the same id. "A & B" and "A B" both make `a-b`.
 - Two stories can't share an id. `main` and `introduction` are taken by the kit.
 - A title needs a letter or a number to make an id from. A story can set its `id` instead.
-- Write a title with the characters themselves, such as `A & B`, not `A &amp; B`. Vue decodes an entity, and Astro, in astro-lookbook, keeps it as it's written.
+- Write a title with the characters themselves, such as `A & B`, not `A &amp; B`. Vue decodes an entity, and Astro, in astro-lookbooklet, keeps it as it's written.
 
 `vitepress build` stops with an error that names the title when one of these goes wrong. In
 `vitepress dev`, the error is in the browser's console.
@@ -565,5 +567,5 @@ checks that. An older browser may draw it with parts missing. That goes for the 
 
 ## Contributing
 
-See [CONTRIBUTING.md](https://github.com/jasonworden/astro-lookbook/blob/main/CONTRIBUTING.md). MIT
+See [CONTRIBUTING.md](https://github.com/jasonworden/lookbooklet/blob/main/CONTRIBUTING.md). MIT
 license. The icons' licenses are in [THIRD-PARTY-LICENSES](THIRD-PARTY-LICENSES).

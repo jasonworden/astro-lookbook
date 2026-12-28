@@ -1,14 +1,15 @@
-# astro-lookbook
+# lookbooklet
 
 Components that draw a style guide page from your site's real components, with each example in your
 light theme and your dark theme. There are two packages, with the same features and the same look.
 
 | Package                                                 | For                       |
 | ------------------------------------------------------- | ------------------------- |
-| [`astro-lookbook`](packages/astro/README.md)            | Astro and Starlight sites |
+| [`astro-lookbooklet`](packages/astro/README.md)         | Astro and Starlight sites |
 | [`vitepress-lookbooklet`](packages/vitepress/README.md) | VitePress sites           |
 
-`vitepress-lookbooklet` isn't on npm yet, and stays private for now.
+The Astro package was called `astro-lookbook` before 0.4.0. See
+[Moving from astro-lookbook](packages/astro/README.md#moving-from-astro-lookbook).
 
 ## Contributing
 

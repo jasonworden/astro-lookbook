@@ -1,6 +1,6 @@
 {
-  "name": "astro-lookbook",
-  "version": "0.3.0",
+  "name": "astro-lookbooklet",
+  "version": "0.4.0",
   "description": "A style guide page for Astro and Starlight sites: your real components, in your light and dark themes side by side.",
   "keywords": [
     "astro",
@@ -19,11 +19,11 @@
     "name": "Jason Worden",
     "url": "https://github.com/jasonworden"
   },
-  "homepage": "https://github.com/jasonworden/astro-lookbook/tree/main/packages/astro#readme",
-  "bugs": "https://github.com/jasonworden/astro-lookbook/issues",
+  "homepage": "https://github.com/jasonworden/lookbooklet/tree/main/packages/astro#readme",
+  "bugs": "https://github.com/jasonworden/lookbooklet/issues",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/jasonworden/astro-lookbook.git",
+    "url": "git+https://github.com/jasonworden/lookbooklet.git",
     "directory": "packages/astro"
   },
   "engines": {

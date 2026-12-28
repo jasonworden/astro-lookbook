@@ -11,18 +11,18 @@ import { completePage } from './readme-page.mjs';
 
 const run = promisify(execFile);
 const root = fileURLToPath(new URL('..', import.meta.url));
-const dir = await mkdtemp(join(tmpdir(), 'lookbook-packed-'));
+const dir = await mkdtemp(join(tmpdir(), 'lookbooklet-packed-'));
 
 /** Each example: the package that it uses, and its built style guide. */
 const examples = {
-  basic: { uses: 'astro-lookbook', page: 'dist/style-guide/index.html' },
-  starlight: { uses: 'astro-lookbook', page: 'dist/style-guide/index.html' },
+  basic: { uses: 'astro-lookbooklet', page: 'dist/style-guide/index.html' },
+  starlight: { uses: 'astro-lookbooklet', page: 'dist/style-guide/index.html' },
   vitepress: { uses: 'vitepress-lookbooklet', page: '.vitepress/dist/style-guide/index.html' },
 };
 
 /** Each package's folder. */
 const packages = {
-  'astro-lookbook': 'packages/astro',
+  'astro-lookbooklet': 'packages/astro',
   'vitepress-lookbooklet': 'packages/vitepress',
 };
 
