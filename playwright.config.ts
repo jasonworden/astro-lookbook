@@ -38,5 +38,7 @@ export default defineConfig({
     ...examples
       .filter(({ name }) => SHARED.includes(name))
       .map(({ name, port }) => project(`${name}-shared`, 'e2e', port)),
+    // These write their own pages, so they need no example.
+    { name: 'vitepress-plugin', testDir: 'packages/vitepress/e2e', use: devices['Desktop Chrome'] },
   ],
 });
