@@ -1007,8 +1007,7 @@ test.describe('the button that hides the sidebar', () => {
         expect(half.sidebar).toBeLessThan(0);
         expect(half.content).toBeGreaterThan(contentHidden);
         expect(half.content).toBeLessThan(shown.content);
-        // The name in the toolbar stays over the content.
-        expect(half.name - half.content).toBeCloseTo(shown.name - shown.content, 0);
+        // toolbar.spec.ts checks that the name stays over the content.
         expect((await heading.boundingBox())!.y).toBeCloseTo(y, 0);
         await letGo(page);
         expect(await places()).toEqual(shown);
