@@ -6,7 +6,8 @@ import postcss from 'postcss';
 import { describe, expect, it } from 'vitest';
 import { forSlots, isBaseStyle } from './slots.js';
 
-const NOT_IN_SLOTS = ':where(:not(:is(.sg-intro, .sg-note, .sg-footer-site) *))';
+const NOT_IN_SLOTS =
+  ':where(:not(:is(.sg-logo, .sg-actions, .sg-links, .sg-intro, .sg-note, .sg-footer-site) *))';
 
 describe('isBaseStyle', () => {
   it.each([

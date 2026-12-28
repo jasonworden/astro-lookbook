@@ -1,6 +1,6 @@
 import postcss from 'postcss';
 
-const SLOTS = '.sg-intro, .sg-note, .sg-footer-site';
+const SLOTS = '.sg-logo, .sg-actions, .sg-links, .sg-intro, .sg-note, .sg-footer-site';
 
 /** An element that VitePress resets, alone in a selector. */
 const RESET = /^(?:h[1-6]|p|ol|ul|a)$/;

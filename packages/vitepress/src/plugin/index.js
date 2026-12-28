@@ -97,7 +97,7 @@ export default function lookbooklet() {
           if (freed) css = freed;
           else {
             this.warn(
-              "This version of VitePress resets text in another way than vitepress-lookbooklet knows. Headings, paragraphs, lists and links in the style guide's introduction and notes may look wrong.",
+              "This version of VitePress resets text in another way than vitepress-lookbooklet knows. Headings, paragraphs, lists and links in the style guide's slots may look wrong.",
             );
           }
         }

@@ -49,7 +49,7 @@ html:has(.sg-app):not(#sg-raise) {
 }
 
 :has(.sg-app):not(.sg-app, .sg-app *, #sg-raise) {
-  /* One full column, whatever the site lays out here. `display` is below, with no weight. */
+  /* One full column, whatever the site lays out here. */
   flex-flow: column nowrap;
   flex: none;
   grid: none / minmax(0, 1fr);
@@ -84,11 +84,9 @@ html:has(.sg-app):not(#sg-raise) {
 }
 
 /* Not a block, where white space between elements takes up lines when the site keeps it, as with
-   `white-space: pre-line`. With no specificity, so that a site can hide a style guide with a class. What
-   the browser itself hides has to be left out by name. */
-:where(
-  :has(.sg-app):not(.sg-app, .sg-app *, [hidden], dialog:not([open]), [popover]:not(:popover-open))
-) {
+   `white-space: pre-line`. Only here: on a box around the app, this would beat a class in a cascade layer,
+   such as Tailwind's `hidden`, and show a style guide that the site hides. */
+:where(body:has(.sg-app)) {
   display: grid;
 }
 
@@ -234,7 +232,9 @@ html:has(.sg-app):not(#sg-raise) {
 
     display: grid;
     grid-template: var(--sg-toolbar) minmax(0, 1fr) / minmax(0, 1fr);
+    min-width: 0;
     height: 100dvh;
+    min-height: 0;
     overflow: hidden;
   }
 

@@ -6,6 +6,7 @@ import { Group, Story, StyleGuide } from 'vitepress-lookbooklet';
 
 <template>
   <StyleGuide title="Outer">
+    <template #links><a href="/">Home</a></template>
     <template #intro>
       <h1>A style guide in a sample</h1>
       <p>With <a href="/faq/">a plain link</a>.</p>

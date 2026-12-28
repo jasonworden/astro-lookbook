@@ -478,7 +478,7 @@ Your examples, and whatever you put in a slot, keep them. Text in both takes its
 slots and `plain` stories. A color that you set on an element itself still applies.
 
 VitePress's default theme makes every heading the size of its text, takes the space from between
-paragraphs, and makes links look like the text around them. In the `intro`, `note` and `footer` slots, the
+paragraphs, and makes links look like the text around them. In the style guide's named slots, the
 plugin keeps that reset off headings, paragraphs, lists and links, so they have the browser's usual look.
 Any rule of yours wins over that. Examples are left alone: they show what your site has.
 

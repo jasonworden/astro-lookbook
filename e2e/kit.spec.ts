@@ -300,7 +300,7 @@ test.describe('a box of the site around the app', () => {
     'body { display: flex } .box { flex: 0 1 30rem; align-self: center }',
     'body { display: flex; flex-direction: column } .box { flex: 1 1 0px; overflow: hidden }',
     "body { display: grid; grid-template: 'a b' / 10rem 1fr } .box { grid-area: b }",
-    'body { white-space: pre-line }',
+    'body { white-space: pre-line } .box { display: flex }',
   ]) {
     test(`moves nothing: ${css}`, async ({ page }) => {
       await openBoxed(page, 'div', css);
@@ -318,6 +318,12 @@ test.describe('a box of the site around the app', () => {
     [
       "a class of the site's",
       '.hidden { display: none }',
+      (box: HTMLElement) => box.classList.add('hidden'),
+      (box: HTMLElement) => box.classList.remove('hidden'),
+    ],
+    [
+      'a class in a cascade layer, as Tailwind has',
+      '@layer utilities { .hidden { display: none } }',
       (box: HTMLElement) => box.classList.add('hidden'),
       (box: HTMLElement) => box.classList.remove('hidden'),
     ],
@@ -378,6 +384,21 @@ test.describe('a style guide in a sample of another', () => {
     // The content scrolls, and the page doesn't.
     expect(main.y + main.height).toBe(size.height);
     expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(size.height);
+  });
+
+  test('a plain link in the sidebar takes the accent color under the pointer', async ({ page }) => {
+    await openNested(page);
+    const link = page.locator('.sg-links > a').first();
+    const accent = await link.evaluate((el) => {
+      const probe = el.parentElement!.appendChild(document.createElement('i'));
+      probe.style.color = 'var(--sg-accent)';
+      const { color } = getComputedStyle(probe);
+      probe.remove();
+      return color;
+    });
+    await expect(link).not.toHaveCSS('color', accent);
+    await link.hover();
+    await expect(link).toHaveCSS('color', accent);
   });
 
   test('a plain link in the introduction, a note or the footer looks like one', async ({
