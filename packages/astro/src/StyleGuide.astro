@@ -106,13 +106,6 @@ const top = `#${first?.id ?? ''}`;
           )
         }
       </div>
-      {
-        actions && (
-          <div class="sg-actions">
-            <Fragment set:html={actions} />
-          </div>
-        )
-      }
     </div>
 
     {
@@ -167,10 +160,19 @@ const top = `#${first?.id ?? ''}`;
     </nav>
 
     {
-      links && (
-        <nav class="sg-links" aria-label="Site">
-          <Fragment set:html={links} />
-        </nav>
+      (links || actions) && (
+        <div class="sg-sidebar-end">
+          {links && (
+            <nav class="sg-links" aria-label="Site">
+              <Fragment set:html={links} />
+            </nav>
+          )}
+          {actions && (
+            <div class="sg-actions">
+              <Fragment set:html={actions} />
+            </div>
+          )}
+        </div>
       )
     }
   </header>
@@ -217,12 +219,31 @@ const top = `#${first?.id ?? ''}`;
         </svg>
         <span class="sg-sr">Sections</span>
       </button>
+      {
+        /* For a window where the sidebar is beside the content. sidebar.ts runs it, so it's hidden until then. */
+      }
+      <button
+        class="sg-collapse"
+        type="button"
+        aria-controls="sg-sidebar"
+        aria-expanded="true"
+        title="Hide sidebar"
+        data-sg-collapse
+        hidden
+      >
+        <svg class="sg-menu-icon" aria-hidden="true" viewBox="0 0 24 24">
+          {/* kit.css has its shape, as it has the search icon's. */}
+          <rect class="sg-menu-line sg-menu-frame"></rect>
+          <line class="sg-menu-line" x1="9.5" y1="5" x2="9.5" y2="19"></line>
+        </svg>
+        <span class="sg-sr">Sidebar</span>
+      </button>
       {/* The section being read, which the sidebar already marks for assistive tech. */}
       <p class="sg-crumbs" aria-hidden="true">
         <span class="sg-crumb-group" data-sg-crumb-group></span>
         <span class="sg-crumb-title" data-sg-crumb-title>{first?.title}</span>
       </p>
-      {/* For a window where the sidebar, which has the other one, is a drawer. */}
+      {/* For when the sidebar, which has the other one, is a drawer or hidden. */}
       <button
         class="sg-search-button"
         type="button"

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // The theme toggle for a style guide's `actions` slot. The word tells it from the kit's own control,
-// which is for the samples, and is under it as the kit has "Examples".
+// which is for the samples.
 import ThemeToggle from './ThemeToggle.vue';
 </script>
 
@@ -21,11 +21,9 @@ import ThemeToggle from './ThemeToggle.vue';
   --on-blood: var(--sg-on-accent);
 
   display: flex;
-  flex-direction: column-reverse;
-  gap: 0.1875rem;
-  padding-top: 0.1875rem; /* as much as under the toggle, so that the two words are level */
+  gap: 0.5rem;
   align-items: center;
   color: var(--sg-muted);
-  font: 0.6875rem / 0.75rem var(--sg-font);
+  font: 0.8125rem / 1.5rem var(--sg-font);
 }
 </style>

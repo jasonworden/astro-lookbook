@@ -125,6 +125,7 @@ html:has(.sg-app):not(#sg-raise) {
 
   :is(
     .sg-menu,
+    .sg-collapse,
     .sg-choice,
     .sg-switch,
     .sg-hex,
@@ -172,6 +173,7 @@ html:has(.sg-app):not(#sg-raise) {
     .sg-about,
     .sg-nav,
     .sg-menu,
+    .sg-collapse,
     .sg-crumbs,
     .sg-samples-name,
     .sg-choice,
@@ -260,6 +262,7 @@ html:has(.sg-app):not(#sg-raise) {
     .sg-nav-group-link,
     .sg-nav-link,
     .sg-menu,
+    .sg-collapse,
     .sg-choice,
     .sg-switch,
     .sg-title-link,
@@ -363,10 +366,6 @@ html:has(.sg-app):not(#sg-raise) {
     border-radius: 0.5rem;
   }
 
-  .sg-actions {
-    margin-inline-start: auto;
-  }
-
   /* The menu opens under all of it, so that it starts where the title does. */
   .sg-brand-text {
     container-type: inline-size;
@@ -440,8 +439,8 @@ html:has(.sg-app):not(#sg-raise) {
     gap: 0.125rem;
   }
 
-  /* With no line under the title, the arrow is beside it. As tall as two lines, so that the menu clears
-     what's in `actions`. */
+  /* With no line under the title, the arrow is beside it. As tall as two lines, so that the menu opens
+     at the same height. */
   .sg-brand-text:not(:has(.sg-brand-subtitle)) {
     display: flex;
     align-items: center;
@@ -648,13 +647,25 @@ html:has(.sg-app):not(#sg-raise) {
     inset-inline-start: calc(-0.4375rem - 2px);
   }
 
-  .sg-links {
+  /* The site's links, and its controls at the other end, or under the links when they don't fit. */
+  .sg-sidebar-end {
     display: flex;
     flex: none;
     flex-wrap: wrap;
-    gap: 0.25rem 1.25rem;
-    padding: 0.875rem 1.5rem;
+    align-items: center;
+    gap: 0.5rem 1.25rem;
+    padding: 0.75rem 1.25rem 0.75rem 1.5rem;
     border-top: 1px solid var(--sg-line);
+  }
+
+  .sg-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+  }
+
+  .sg-actions {
+    margin-inline-start: auto;
   }
 
   /* A row of the sidebar, between its lines, rather than a box inside it. */
@@ -743,7 +754,7 @@ html:has(.sg-app):not(#sg-raise) {
     padding-inline: var(--sg-gutter);
   }
 
-  :is(.sg-menu, .sg-search-button) {
+  :is(.sg-menu, .sg-collapse, .sg-search-button) {
     display: grid;
     flex: none;
     place-items: center;
@@ -758,7 +769,12 @@ html:has(.sg-app):not(#sg-raise) {
     margin-inline-start: -0.5rem;
   }
 
-  :is(.sg-menu, .sg-search-button):hover {
+  /* Only where the sidebar is beside the content. */
+  .sg-collapse {
+    display: none;
+  }
+
+  :is(.sg-menu, .sg-collapse, .sg-search-button):hover {
     background: color-mix(in srgb, var(--sg-accent) 10%, transparent);
   }
 
@@ -799,6 +815,14 @@ html:has(.sg-app):not(#sg-raise) {
     transition: none;
   }
 
+  .sg-menu-frame {
+    x: 3px;
+    y: 5px;
+    width: 18px;
+    height: 14px;
+    rx: 2.5px;
+  }
+
   .sg-search-lens {
     cx: 10.5px;
     cy: 10.5px;
@@ -837,8 +861,7 @@ html:has(.sg-app):not(#sg-raise) {
   }
 
   /* Its name is under it, so that it takes no width from the section's name. The name still comes first
-     when it's read out. The control has the same room above and below it, 2.25rem in all, so its name is
-     level with the one under a site's own 2.25rem toggle. */
+     when it's read out. The control has the same room above and below it, 2.25rem in all. */
   .sg-samples {
     display: flex;
     flex: none;
@@ -1014,7 +1037,7 @@ html:has(.sg-app):not(#sg-raise) {
       display: none;
     }
 
-    /* The site's controls go under the title when they don't fit beside it. */
+    /* The title goes under the logo when it doesn't fit beside it. */
     .sg-brand {
       flex-wrap: wrap;
       row-gap: 0.25rem;
@@ -1779,7 +1802,7 @@ html:has(.sg-app):not(#sg-raise) {
     }
 
     /* It hangs in the margin, by its own width and the gap, so that the title is what lines up. */
-    .sg-menu {
+    :is(.sg-menu, .sg-collapse) {
       margin-inline-start: -3rem;
     }
   }
@@ -1788,17 +1811,28 @@ html:has(.sg-app):not(#sg-raise) {
   @media (width >= 60rem) {
     &:where(*) {
       --sg-gutter: 2rem;
-
-      grid-template: var(--sg-toolbar) minmax(0, 1fr) / 17rem minmax(0, 1fr);
     }
 
-    .sg-sidebar {
-      display: flex;
-      grid-row: 1 / -1;
-    }
-
-    :is(.sg-menu, .sg-search-button) {
+    .sg-menu {
       display: none;
+    }
+
+    .sg-collapse {
+      display: grid;
+    }
+
+    /* Only this app's own parts, because a sample may hold another. */
+    &:where(:not([data-sg-sidebar='hidden'])) {
+      grid-template: var(--sg-toolbar) minmax(0, 1fr) / 17rem minmax(0, 1fr);
+
+      > .sg-sidebar {
+        display: flex;
+        grid-row: 1 / -1;
+      }
+
+      > .sg-toolbar .sg-search-button {
+        display: none;
+      }
     }
 
     .sg-content {

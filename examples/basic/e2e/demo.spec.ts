@@ -8,19 +8,26 @@ async function open(page: Page, path = '/style-guide/'): Promise<void> {
   await expect(page.locator('[data-contrast]:not([data-pass])')).toHaveCount(0);
 }
 
-test("the sidebar ends with the site's main links, on one line, and each one works", async ({
-  page,
-}) => {
+test('the sidebar ends with a link home and the page theme, on one line', async ({ page }) => {
   await open(page);
   const links = page.getByRole('navigation', { name: 'Site', exact: true }).getByRole('link');
-  await expect(links).toHaveText(['Home', 'Shop', 'FAQ']);
-  const tops = await links.evaluateAll((all) => all.map((a) => a.getBoundingClientRect().top));
-  expect(new Set(tops).size).toBe(1);
-  // The kit's own look, because the site has no rule for them.
-  await expect(links.first()).toHaveCSS('text-decoration-line', 'none');
-  await expect(links.first()).toHaveCSS('font-size', '14px');
-  for (const href of await links.evaluateAll((all) => all.map((a) => a.getAttribute('href')!)))
-    expect((await page.request.get(href)).status(), href).toBe(200);
+  await expect(links).toHaveText(['Home']);
+  // The kit's own look, because the site has no rule for it.
+  await expect(links).toHaveCSS('text-decoration-line', 'none');
+  await expect(links).toHaveCSS('font-size', '14px');
+
+  const box = async (selector: string) => (await page.locator(selector).boundingBox())!;
+  const middle = ({ y, height }: { y: number; height: number }) => y + height / 2;
+  const [sidebar, link] = [await box('.sg-sidebar'), await box('.sg-links a')];
+  const [word, toggle] = [await box('.page-theme > span'), await box('.page-theme button')];
+  expect(middle(word)).toBeCloseTo(middle(link), 0);
+  expect(middle(toggle)).toBeCloseTo(middle(link), 0);
+  expect(word.x).toBeGreaterThan(link.x + link.width);
+  expect(toggle.x).toBeGreaterThan(word.x + word.width);
+  expect(toggle.y).toBeGreaterThan(sidebar.y + sidebar.height - 64);
+
+  await links.click();
+  await expect(page).toHaveURL('/');
 });
 
 test("the page's toggle changes the page, not the samples, and is kept", async ({ page }) => {
@@ -36,18 +43,6 @@ test("the page's toggle changes the page, not the samples, and is kept", async (
   await page.goto('/shop/');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await expect(toggle).toBeChecked();
-});
-
-test('each theme control has its name under it, and the two line up', async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 800 });
-  await open(page);
-  const box = async (selector: string) => (await page.locator(selector).boundingBox())!;
-  const [pageName, samplesName] = [await box('.page-theme > span'), await box('.sg-samples-name')];
-  const [toggle, choices] = [await box('.page-theme button'), await box('.sg-choices')];
-  expect(pageName.y).toBeGreaterThanOrEqual(toggle.y + toggle.height);
-  expect(pageName.x + pageName.width / 2).toBeCloseTo(toggle.x + toggle.width / 2, 0);
-  expect(pageName.y).toBeCloseTo(samplesName.y, 0);
-  expect(toggle.y).toBeCloseTo(choices.y, 0);
 });
 
 test("the Examples control moves in the same time as the page's own toggle", async ({ page }) => {

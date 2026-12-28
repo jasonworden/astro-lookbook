@@ -7,7 +7,7 @@ import PageTheme from '../components/PageTheme.astro';
 import ProductCard from '../components/ProductCard.astro';
 import UvWarning from '../components/UvWarning.astro';
 import Head from '../layouts/Head.astro';
-import { links, products } from '../site';
+import { products } from '../site';
 
 const colors = [
   ['Ink', '--ink'],
@@ -26,13 +26,7 @@ const colors = [
     <StyleGuide title="Nocturne" subtitle="Style guide" logoHref="/">
       <Logo slot="logo" />
       <PageTheme slot="actions" />
-      {
-        links.map(([name, href]) => (
-          <a slot="links" href={href}>
-            {name}
-          </a>
-        ))
-      }
+      <a slot="links" href="/">Home</a>
 
       <Fragment slot="intro">
         <h1>Style guide</h1>

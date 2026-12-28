@@ -16,16 +16,14 @@
 }
 
 /* The style guide's theme toggle: a sun and a moon in a track, with a knob over the
-   one that's on and a word under it, as the kit has "Examples". */
+   one that's on and a word beside it. */
 .page-theme {
   display: flex;
-  flex-direction: column-reverse;
-  gap: 0.1875rem;
-  padding-top: 0.1875rem; /* as much as under the toggle, so that the two words are level */
+  gap: 0.5rem;
   align-items: center;
   color: var(--sl-color-gray-3);
-  font-size: 0.6875rem;
-  line-height: 0.75rem;
+  font-size: 0.8125rem;
+  line-height: 1.5rem;
 }
 
 .toggle {

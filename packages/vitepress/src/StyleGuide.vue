@@ -145,9 +145,6 @@ runCore(app, page, styled);
             <span v-if="subtitle" class="sg-brand-subtitle">{{ subtitle }}</span>
           </template>
         </div>
-        <div v-if="has('actions')" class="sg-actions">
-          <slot name="actions" />
-        </div>
       </div>
 
       <!-- Search needs JavaScript, so its buttons are hidden until search-dialog.ts is there to open it. -->
@@ -191,9 +188,14 @@ runCore(app, page, styled);
         </StoryList>
       </nav>
 
-      <nav v-if="has('links')" class="sg-links" aria-label="Site">
-        <slot name="links" />
-      </nav>
+      <div v-if="has('links') || has('actions')" class="sg-sidebar-end">
+        <nav v-if="has('links')" class="sg-links" aria-label="Site">
+          <slot name="links" />
+        </nav>
+        <div v-if="has('actions')" class="sg-actions">
+          <slot name="actions" />
+        </div>
+      </div>
     </header>
 
     <!-- Not in the sidebar, whose links are taken for its sections'. It's still the drawer's own popover,
@@ -244,6 +246,23 @@ runCore(app, page, styled);
           </svg>
           <span class="sg-sr">Sections</span>
         </button>
+        <!-- For a window where the sidebar is beside the content. sidebar.ts runs it, so it's hidden until then. -->
+        <button
+          class="sg-collapse"
+          type="button"
+          aria-controls="sg-sidebar"
+          aria-expanded="true"
+          title="Hide sidebar"
+          data-sg-collapse
+          hidden
+        >
+          <svg class="sg-menu-icon" aria-hidden="true" viewBox="0 0 24 24">
+            <!-- kit.css has its shape, as it has the search icon's. -->
+            <rect class="sg-menu-line sg-menu-frame"></rect>
+            <line class="sg-menu-line" x1="9.5" y1="5" x2="9.5" y2="19"></line>
+          </svg>
+          <span class="sg-sr">Sidebar</span>
+        </button>
         <!-- The section being read, which the sidebar already marks for assistive tech. -->
         <p class="sg-crumbs" aria-hidden="true">
           <span class="sg-crumb-group" data-sg-crumb-group></span>
@@ -254,7 +273,7 @@ runCore(app, page, styled);
             }}</span>
           </StoryList>
         </p>
-        <!-- For a window where the sidebar, which has the other one, is a drawer. -->
+        <!-- For when the sidebar, which has the other one, is a drawer or hidden. -->
         <button
           class="sg-search-button"
           type="button"

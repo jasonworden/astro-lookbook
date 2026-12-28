@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// The site's own theme toggle. In the style guide it goes beside the title. VitePress keeps the choice.
+// The site's own theme toggle. In the style guide it goes at the end of the sidebar. VitePress keeps the choice.
 import { useData } from 'vitepress';
 import { onMounted, ref } from 'vue';
 

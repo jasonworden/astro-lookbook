@@ -3,7 +3,6 @@
 import { StyleGuide } from 'vitepress-lookbooklet';
 import Logo from '../components/Logo.vue';
 import PageTheme from '../components/PageTheme.vue';
-import { links } from '../site';
 import ComponentStories from './ComponentStories.vue';
 import FoundationStories from './FoundationStories.vue';
 </script>
@@ -13,9 +12,7 @@ import FoundationStories from './FoundationStories.vue';
     <StyleGuide title="Nocturne" subtitle="Style guide" logo-href="/">
       <template #logo><Logo /></template>
       <template #actions><PageTheme /></template>
-      <template #links>
-        <a v-for="[name, href] in links" :key="href" :href="href">{{ name }}</a>
-      </template>
+      <template #links><a href="/">Home</a></template>
 
       <template #intro>
         <h1>Style guide</h1>
