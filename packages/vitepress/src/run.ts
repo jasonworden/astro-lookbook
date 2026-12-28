@@ -2,7 +2,7 @@
 // change the stories on an open one, so the core starts and stops here more than once.
 import { nextTick, onBeforeUnmount, onMounted, type ShallowRef } from 'vue';
 import { type Reader, startLookbooklet } from './core/app';
-import { contentsOf, INTRODUCTION } from './core/contents';
+import { contentsOf } from './core/contents';
 import type { Page } from './page';
 import { LINK_CHANGES, leaveChangesToBrowser, leaveToBrowser } from './router-links';
 
@@ -17,25 +17,26 @@ const thisPage = () => location.pathname + location.search;
 /**
  * `vitepress dev` replaces a whole component when its script is edited, and so does VitePress when the
  * reader goes back to the page's first entry in the history. The reader's place stays, unless the
- * address has moved to another section.
+ * address names another section. With no section in it, a browser leaves the content where it is.
  */
 function readerBefore(): Reader | undefined {
   if (left?.page !== thisPage()) return undefined;
   const { reader } = left;
   const read = reader.place?.sections[0]?.id;
-  const hash =
-    read === undefined || read === INTRODUCTION.id ? '' : new URL(`#${read}`, location.href).hash;
-  return hash === location.hash ? reader : { ...reader, place: undefined };
+  const isThere =
+    location.hash === '' ||
+    (read !== undefined && new URL(`#${read}`, location.href).hash === location.hash);
+  return isThere ? reader : { ...reader, place: undefined };
 }
 
 /**
- * Starts the core in `app` once `styled` settles, and keeps it and the sidebar's list right for as long as
+ * Starts the core in `app` once `styled()` settles, and keeps it and the sidebar's list right for as long as
  * the StyleGuide is there. Called in its setup.
  */
 export function runCore(
   app: Readonly<ShallowRef<HTMLElement | null>>,
   page: Page,
-  styled: Promise<void>,
+  styled: () => Promise<void>,
 ): void {
   // In the server's setup there's no address to read, and no page to run on.
   if (page.report) return;
@@ -64,7 +65,7 @@ export function runCore(
         // Such as a title used twice. The rest of the page goes on working.
         problem = error;
       }
-      await styled;
+      await styled();
       // Until Vue has drawn the list.
       await nextTick();
       if (gone) return;

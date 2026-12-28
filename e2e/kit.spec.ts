@@ -260,6 +260,127 @@ for (const path of ['/stress/', '/minimal/']) {
   }
 }
 
+test.describe('a box of the site around the app', () => {
+  /** Puts the app of /minimal/ in one. */
+  async function openBoxed(page: Page, tag: string, css = ''): Promise<Locator> {
+    await open(page, '/minimal/');
+    await page.evaluate(
+      ({ tag, css }) => {
+        const app = document.querySelector('.sg-app')!;
+        const box = document.createElement(tag);
+        box.className = 'box';
+        app.replaceWith(box);
+        box.append('\n', app, '\n');
+        document.head.appendChild(document.createElement('style')).textContent = css;
+      },
+      { tag, css },
+    );
+    return page.locator('.box');
+  }
+
+  const shows = (page: Page) => page.locator('.sg-app').evaluate((app) => app.checkVisibility());
+  const expectFull = async (page: Page) => {
+    expect(await page.locator('.sg-app').boundingBox()).toEqual({ x: 0, y: 0, ...WIDE });
+    const scrolls = await page.evaluate(() => {
+      const { scrollWidth, scrollHeight } = document.documentElement;
+      return scrollWidth > innerWidth || scrollHeight > innerHeight;
+    });
+    expect(scrolls).toBe(false);
+  };
+
+  for (const css of [
+    '.box { max-width: 40rem; margin: 2rem auto; padding: 1rem; border: 1px solid }',
+    '.box { display: flex; align-items: center; justify-content: center; gap: 1rem }',
+    '.box { display: flex; flex-flow: row-reverse wrap }',
+    ".box { display: flex } .box::before { content: 'x' }",
+    '.box { display: inline-flex }',
+    '.box { display: inline-block }',
+    '.box { display: table }',
+    '.box { display: grid; grid-template-columns: 1fr 1fr; place-items: center }',
+    'body { display: flex } .box { flex: 0 1 30rem; align-self: center }',
+    'body { display: flex; flex-direction: column } .box { flex: 1 1 0px; overflow: hidden }',
+    "body { display: grid; grid-template: 'a b' / 10rem 1fr } .box { grid-area: b }",
+    'body { white-space: pre-line }',
+  ]) {
+    test(`moves nothing: ${css}`, async ({ page }) => {
+      await openBoxed(page, 'div', css);
+      await expectFull(page);
+    });
+  }
+
+  for (const [name, css, hide, show] of [
+    [
+      'the `hidden` attribute',
+      '',
+      (box: HTMLElement) => box.setAttribute('hidden', ''),
+      (box: HTMLElement) => box.removeAttribute('hidden'),
+    ],
+    [
+      "a class of the site's",
+      '.hidden { display: none }',
+      (box: HTMLElement) => box.classList.add('hidden'),
+      (box: HTMLElement) => box.classList.remove('hidden'),
+    ],
+  ] as const) {
+    test(`hides it with ${name}, until the site shows it`, async ({ page }) => {
+      const box = await openBoxed(page, 'div', css);
+      await box.evaluate(hide);
+      expect(await shows(page)).toBe(false);
+      await box.evaluate(show);
+      expect(await shows(page)).toBe(true);
+      await expectFull(page);
+    });
+  }
+
+  test('hides it while it is a closed dialog', async ({ page }) => {
+    const box = await openBoxed(page, 'dialog');
+    expect(await shows(page)).toBe(false);
+    for (const open of ['show', 'showModal'] as const) {
+      await box.evaluate((dialog: HTMLDialogElement, open) => dialog[open](), open);
+      expect(await shows(page), open).toBe(true);
+      await expectFull(page);
+      await box.evaluate((dialog: HTMLDialogElement) => dialog.close());
+      expect(await shows(page), open).toBe(false);
+    }
+  });
+
+  test('hides it while it is a closed popover', async ({ page }) => {
+    const box = await openBoxed(page, 'div');
+    await box.evaluate((popover: HTMLElement) => (popover.popover = 'manual'));
+    expect(await shows(page)).toBe(false);
+    await box.evaluate((popover: HTMLElement) => popover.showPopover());
+    expect(await shows(page)).toBe(true);
+    await expectFull(page);
+    await box.evaluate((popover: HTMLElement) => popover.hidePopover());
+    expect(await shows(page)).toBe(false);
+  });
+});
+
+test.describe('a style guide in a sample of another', () => {
+  // Not `open`, which expects one app.
+  const openNested = async (page: Page) => {
+    await page.goto('/nested/');
+    await expect(page.locator('.sg-app')).toHaveCount(2);
+    await expect(page.locator('.sg-app').first()).toHaveAttribute('data-sg-smooth', '');
+  };
+
+  test('leaves the outer one its layout', async ({ page }) => {
+    const size = { width: 1400, height: 900 };
+    await page.setViewportSize(size);
+    await openNested(page);
+    const outer = page.locator('.sg-app').first();
+    expect(await outer.boundingBox()).toEqual({ x: 0, y: 0, ...size });
+    const sidebar = (await outer.locator('> .sg-sidebar').boundingBox())!;
+    const main = (await outer.locator('> .sg-main').boundingBox())!;
+    expect(sidebar).toMatchObject({ x: 0, y: 0, height: size.height });
+    expect(main.x).toBe(sidebar.width);
+    expect(main.x + main.width).toBe(size.width);
+    // The content scrolls, and the page doesn't.
+    expect(main.y + main.height).toBe(size.height);
+    expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(size.height);
+  });
+});
+
 // A sample's hidden label once made the page taller than the window, so a link moved the whole app.
 test('a link in the sidebar scrolls the content, and the toolbar stays', async ({ page }) => {
   await open(page);

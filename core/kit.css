@@ -42,16 +42,18 @@
 
 /* The app fills the window, whatever the margins of the page or of a box around the app, such as the ones
    that VitePress draws. The page itself never scrolls, so it needs no room for a scrollbar. The id
-   matches nothing. It lifts these rules above the site's. */
+   matches nothing. It lifts these rules above the site's. A box in the app isn't one of them, and may
+   hold a style guide of its own, in a sample. */
 html:has(.sg-app):not(#sg-raise) {
   scrollbar-gutter: auto;
 }
 
-:has(.sg-app):not(#sg-raise) {
-  /* One full column, whatever the site lays out here. Not a block, where white space between elements
-     takes up lines when the site keeps it, as with `white-space: pre-line`. */
-  display: grid;
+:has(.sg-app):not(.sg-app, .sg-app *, #sg-raise) {
+  /* One full column, whatever the site lays out here. `display` is below, with no weight. */
+  flex-flow: column nowrap;
+  flex: none;
   grid: none / minmax(0, 1fr);
+  grid-area: auto;
   gap: 0;
   place-content: normal;
   place-items: normal;
@@ -59,11 +61,13 @@ html:has(.sg-app):not(#sg-raise) {
   position: static;
   float: none;
   columns: auto;
-  width: auto;
+  /* Not `auto`, which an inline block takes as the width of what's in it. */
+  width: 100%;
   min-width: 0;
   max-width: none;
   height: auto;
   min-height: 0;
+  max-height: none;
   margin: 0;
   padding: 0;
   border: 0;
@@ -74,9 +78,18 @@ html:has(.sg-app):not(#sg-raise) {
   scale: none;
 }
 
-:has(.sg-app):not(#sg-raise)::before,
-:has(.sg-app):not(#sg-raise)::after {
+:has(.sg-app):not(.sg-app, .sg-app *, #sg-raise)::before,
+:has(.sg-app):not(.sg-app, .sg-app *, #sg-raise)::after {
   display: none;
+}
+
+/* Not a block, where white space between elements takes up lines when the site keeps it, as with
+   `white-space: pre-line`. With no specificity, so that a site can hide a style guide with a class. What
+   the browser itself hides has to be left out by name. */
+:where(
+  :has(.sg-app):not(.sg-app, .sg-app *, [hidden], dialog:not([open]), [popover]:not(:popover-open))
+) {
+  display: grid;
 }
 
 /* The id here matches nothing either. It lifts every rule below above a site's element and state

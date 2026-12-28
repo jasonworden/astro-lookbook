@@ -49,6 +49,8 @@ beforeEach(() => {
     };
   });
   warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+  // For the copy of the stylesheet. What that does is for the browser specs to show.
+  vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(null, { status: 404 }));
 });
 
 afterEach(() => {
@@ -263,6 +265,10 @@ describe('what the reader had', () => {
 
   it('stays when the page is drawn anew', async () => {
     expect(await drawAgain('#one')).toEqual(reader('one'));
+  });
+
+  it('stays when the address names no section, as on the way back to the first entry', async () => {
+    expect(await drawAgain('')).toEqual(reader('one'));
   });
 
   it('gives way to an address that names another section', async () => {

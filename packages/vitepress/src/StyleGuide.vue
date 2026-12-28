@@ -3,7 +3,7 @@
 // part with its own scroll. The page around it keeps its own <head>.
 //
 // The HTML is the same as astro-lookbook's (packages/astro/src/StyleGuide.astro), so change both.
-import { computed, defineComponent, getCurrentInstance, ref, useTemplateRef, watch } from 'vue';
+import { computed, defineComponent, getCurrentInstance, useTemplateRef, watch } from 'vue';
 import { homepage, version } from '../package.json';
 import { contentsOf, INTRODUCTION, slug } from './core/contents';
 import { type Themes, themeRules } from './core/themes';
@@ -13,6 +13,7 @@ import SearchIcon from './SearchIcon.vue';
 import { isFilled } from './slots';
 import StoryList from './StoryList.vue';
 import stylesheet from './stylesheet';
+import { useStylesheet } from './use-stylesheet';
 
 const props = withDefaults(
   defineProps<{
@@ -72,16 +73,7 @@ const TheEnd = defineComponent(() => {
 const drawn = getCurrentInstance()?.vnode.el?.parentElement?.querySelector('.sg-app');
 if (drawn) page.groups.value = contentsOf(drawn);
 
-// For a reader who comes from another page, the app is hidden until its stylesheet has loaded. On a page
-// that they load, the browser itself waits for it, with or without JavaScript.
-const hidden = ref(!drawn && !page.report);
-let showApp = () => {};
-const styled = drawn ? Promise.resolve() : new Promise<void>((resolve) => (showApp = resolve));
-// One that doesn't load, too: a page with no style is better than none.
-const show = () => {
-  hidden.value = false;
-  showApp();
-};
+const { isHidden, styled, show } = useStylesheet(stylesheet, !!drawn || !!page.report);
 
 const app = useTemplateRef<HTMLElement>('app');
 runCore(app, page, styled);
@@ -94,7 +86,7 @@ runCore(app, page, styled);
   <!-- The kit's stylesheet, which leaves with the page. -->
   <link rel="stylesheet" :href="stylesheet" @load="show" @error="show" />
 
-  <div ref="app" class="sg-app sg-theme" :hidden="hidden">
+  <div ref="app" class="sg-app sg-theme" :hidden="isHidden">
     <a class="sg-skip vp-raw" href="#main">Skip to content</a>
 
     <!-- Beside the content on a wide window. On a narrow one it's a drawer: a native popover, so
