@@ -105,6 +105,9 @@ jobs:
       - name: Packed install
         run: pnpm test:packed
 
+      - name: Builds that should fail
+        run: pnpm test:fail
+
   e2e:
     runs-on: ubuntu-latest
     timeout-minutes: 15
