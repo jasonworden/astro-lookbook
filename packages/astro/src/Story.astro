@@ -15,8 +15,9 @@
 // with the room it has. It should go by its container's width, because the window's doesn't change.
 //
 // With `plain`, it's drawn once, on the page's own background, with no panels.
-import { slug } from './contents';
-import { type Theme, themesOf } from './themes';
+import { slug } from './core/contents';
+import type { Theme } from './core/themes';
+import { themesOf } from './page-themes';
 
 interface Props {
   title: string;

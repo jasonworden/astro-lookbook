@@ -2,10 +2,11 @@
 // The style guide's app, which fills the window: a sidebar and a toolbar around the stories, each
 // part with its own scroll. The page around it keeps its own <head>.
 import { homepage, version } from '../package.json';
-import './kit.css';
-import { INTRODUCTION, readContents, slug } from './contents';
+import './core/kit.css';
+import { INTRODUCTION, readContents, slug } from './core/contents';
+import { DEFAULT_THEMES, themeRules, type Themes } from './core/themes';
+import { provideThemes } from './page-themes';
 import SearchIcon from './SearchIcon.astro';
-import { DEFAULT_THEMES, provideThemes, themeRules, type Themes } from './themes';
 
 interface Props {
   title: string;
@@ -378,6 +379,6 @@ const top = `#${first?.id ?? ''}`;
   </dialog>
 </div>
 <script>
-  import './contrast';
-  import './app';
+  import './core/contrast';
+  import './core/app';
 </script>

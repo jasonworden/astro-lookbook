@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
-// The kit on a page (src/pages/stress.astro) whose stylesheet styles bare elements as heavily as
+// The kit on an example's stress page (/stress/), whose stylesheet styles bare elements as heavily as
 // it can. The kit's own parts have to ignore it, and the samples have to keep it.
 
 const WIDE = { width: 1280, height: 800 };

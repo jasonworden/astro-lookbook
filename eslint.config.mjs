@@ -17,7 +17,16 @@ const forJs = (configs) =>
 const BASELINE = 2026;
 
 export default [
-  { ignores: ['**/node_modules/**', '**/.astro/**', '**/dist/**', '.worktrees/**'] },
+  {
+    ignores: [
+      '**/node_modules/**',
+      '**/.astro/**',
+      '**/dist/**',
+      '.worktrees/**',
+      // Links to core/, which is linted where it is. A failed pack leaves a copy.
+      'packages/*/src/core/**',
+    ],
+  },
   ...forJs([js.configs.recommended, ...tseslint.configs.recommended, ...astro.configs.recommended]),
   {
     files: JS_FILES,
@@ -25,8 +34,8 @@ export default [
   },
   // JavaScript features outside the Baseline target, in the code that runs in browsers.
   {
-    files: ['src/**/*.{ts,astro}'],
-    ignores: ['src/**/*.test.ts'],
+    files: ['core/**/*.ts', 'packages/*/src/**/*.{ts,astro}'],
+    ignores: ['**/*.test.ts'],
     plugins: { 'baseline-js': baselineJs },
     rules: {
       // The same options as the plugin's `recommended` preset, which only covers .js files.

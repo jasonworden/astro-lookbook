@@ -1,17 +1,18 @@
 name: release
 
-# Publishes the version in package.json when it is not on npm yet. Off until the repository variable
+# Publishes each package in packages/ whose version is not on npm yet. They share one version, and one
+# tag and GitHub Release. A package marked `private` is left out. Off until the repository variable
 # NPM_RELEASE_ENABLED is `true`; see "Releases" in CONTRIBUTING.md. Runs only after the ci workflow
 # passed on a push to main, and publishes the commit ci tested. Never runs on pull requests.
 #
 # Three jobs, so the one that can publish runs no code from the repository or its dependencies:
-# - build: checks npm, then packs the tarball. Read-only. The package ships as source, so nothing is
-#   installed or built.
-# - publish: the only job with `id-token: write`. No checkout: it downloads the tarball and hands it to
-#   `npm publish --ignore-scripts`.
+# - build: checks npm, then packs a tarball of each package. Read-only. The packages ship as source, so
+#   nothing is installed or built.
+# - publish: the only job with `id-token: write`. No checkout: it downloads the tarballs and hands each
+#   to `npm publish --ignore-scripts`.
 # - github-release: tags the tested commit and creates the GitHub Release. Has `contents: write` but
 #   no `id-token`.
-# src/release-workflow.test.ts checks these rules.
+# scripts/release-workflow.test.ts checks these rules.
 on:
   # Fires only for pushes to main in this repository (the build job's `if`), and checks out the
   # commit ci tested, so no pull request code runs here.
@@ -48,8 +49,7 @@ jobs:
       version: ${{ steps.state.outputs.version }}
       tag: ${{ steps.state.outputs.tag }}
       node-version: ${{ steps.state.outputs.node-version }}
-      tarball: ${{ steps.pack.outputs.tarball }}
-      sha256: ${{ steps.pack.outputs.sha256 }}
+      checksums: ${{ steps.pack.outputs.checksums }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -59,7 +59,7 @@ jobs:
       # pnpm version comes from the "packageManager" field in package.json.
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
-      # No pnpm cache: the tarball this job builds is what gets published, so it never restores a
+      # No pnpm cache: the tarballs this job builds are what get published, so it never restores a
       # cache another run wrote.
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -69,84 +69,106 @@ jobs:
       - name: Inspect release state
         id: state
         run: |
-          name="$(jq -r .name package.json)"
-          version="$(jq -r .version package.json)"
+          shopt -s nullglob
+          version=""
+          packages=()
+          for dir in packages/*/; do
+            dir="${dir%/}"
+            name="$(jq -r .name "${dir}/package.json")"
+            if [[ "$(jq -r '.private // false' "${dir}/package.json")" != "false" ]]; then
+              echo "${name} is private; leaving it out."
+              continue
+            fi
+            found="$(jq -r .version "${dir}/package.json")"
+            if [[ -n "${version}" && "${found}" != "${version}" ]]; then
+              echo "${name} is at ${found}, not ${version}: the packages must have the same version." >&2
+              exit 1
+            fi
+            version="${found}"
+            # Only a 404 means "not published"; any other failure (network, registry) stops here.
+            # stdout alone decides "published", so a notice npm prints on stderr cannot pass for a
+            # version; stderr is kept for the 404 check and the error message.
+            errors="$(mktemp)"
+            if published="$(npm view "${name}@${version}" version --registry="${NPM_REGISTRY}" 2>"${errors}")"; then
+              if [[ -n "${published}" ]]; then
+                echo "${name}@${version} is already on npm."
+                continue
+              fi
+            elif ! grep -q 'E404' "${errors}"; then
+              echo "npm view failed:" >&2
+              cat "${errors}" >&2
+              exit 1
+            fi
+            echo "${name}@${version} is not on npm; publishing."
+            packages+=("${dir}")
+          done
+          if [[ ${#packages[@]} -eq 0 ]]; then
+            echo "Nothing to publish."
+            echo "publish=false" >> "${GITHUB_OUTPUT}"
+            exit 0
+          fi
           {
-            echo "name=${name}"
+            echo "publish=true"
+            echo "packages=${packages[*]}"
             echo "version=${version}"
             echo "tag=v${version}"
             # The publish job has no checkout, so it gets .nvmrc's Node from here.
             echo "node-version=$(tr -d '[:space:]' < .nvmrc)"
           } >> "${GITHUB_OUTPUT}"
-          if [[ "$(jq -r '.private // false' package.json)" != "false" ]]; then
-            echo "${name} is private; nothing to do."
-            echo "publish=false" >> "${GITHUB_OUTPUT}"
-            exit 0
-          fi
-          # Only a 404 means "not published"; any other failure (network, registry) stops here.
-          # stdout alone decides "published", so a notice npm prints on stderr cannot pass for a
-          # version; stderr is kept for the 404 check and the error message.
-          errors="$(mktemp)"
-          if published="$(npm view "${name}@${version}" version --registry="${NPM_REGISTRY}" 2>"${errors}")"; then
-            if [[ -n "${published}" ]]; then
-              echo "${name}@${version} is already on npm; nothing to do."
-              echo "publish=false" >> "${GITHUB_OUTPUT}"
-              exit 0
-            fi
-          elif ! grep -q 'E404' "${errors}"; then
-            echo "npm view failed:" >&2
-            cat "${errors}" >&2
-            exit 1
-          fi
-          echo "${name}@${version} is not on npm; publishing."
-          echo "publish=true" >> "${GITHUB_OUTPUT}"
 
       # `pnpm pack` writes the same tarball `pnpm publish` would upload: it swaps any
       # `workspace:` or `catalog:` range for a real version. The check below fails the run if one
-      # is left, since npm would publish it as is.
+      # is left, since npm would publish it as is. Each package's `prepack` script, which needs
+      # only Node, puts core/ into its tarball.
       - name: Pack
         id: pack
         if: steps.state.outputs.publish == 'true'
         env:
+          PACKAGES: ${{ steps.state.outputs.packages }}
           VERSION: ${{ steps.state.outputs.version }}
           PACK_DIR: ${{ runner.temp }}/npm-package
         run: |
           mkdir -p "${PACK_DIR}"
-          pnpm pack --pack-destination "${PACK_DIR}"
-          shopt -s nullglob
-          tarballs=("${PACK_DIR}"/*.tgz)
-          if [[ ${#tarballs[@]} -ne 1 ]]; then
-            echo "Expected one tarball in ${PACK_DIR}, found ${#tarballs[@]}." >&2
-            exit 1
-          fi
-          tarball="${tarballs[0]}"
-          manifest="$(tar -xzOf "${tarball}" package/package.json)"
-          packed_version="$(jq -r .version <<<"${manifest}")"
-          if [[ "${packed_version}" != "${VERSION}" ]]; then
-            echo "Packed version ${packed_version} does not match ${VERSION}." >&2
-            exit 1
-          fi
-          bad="$(jq -r '[.dependencies, .devDependencies, .peerDependencies, .optionalDependencies]
-            | map(select(. != null) | to_entries[]) | .[]
-            | select(.value | test("^(workspace|catalog):")) | "\(.key): \(.value)"' <<<"${manifest}")"
-          if [[ -n "${bad}" ]]; then
-            echo "The packed package.json still has workspace or catalog ranges:" >&2
-            echo "${bad}" >&2
-            exit 1
-          fi
-          echo "Files in $(basename "${tarball}"):"
-          tar -tzf "${tarball}" | sort
+          checksums=""
+          for dir in ${PACKAGES}; do
+            pnpm --dir "${dir}" pack --pack-destination "${PACK_DIR}"
+            # npm's own name for it: a scope's `@` goes, and its `/` becomes `-`.
+            tarball="$(jq -r '.name | ltrimstr("@") | sub("/"; "-")' "${dir}/package.json")-${VERSION}.tgz"
+            if [[ ! -f "${PACK_DIR}/${tarball}" ]]; then
+              echo "${dir} did not pack to ${tarball}." >&2
+              exit 1
+            fi
+            manifest="$(tar -xzOf "${PACK_DIR}/${tarball}" package/package.json)"
+            packed_version="$(jq -r .version <<<"${manifest}")"
+            if [[ "${packed_version}" != "${VERSION}" ]]; then
+              echo "Packed version ${packed_version} does not match ${VERSION}." >&2
+              exit 1
+            fi
+            bad="$(jq -r '[.dependencies, .devDependencies, .peerDependencies, .optionalDependencies]
+              | map(select(. != null) | to_entries[]) | .[]
+              | select(.value | test("^(workspace|catalog):")) | "\(.key): \(.value)"' <<<"${manifest}")"
+            if [[ -n "${bad}" ]]; then
+              echo "The packed package.json still has workspace or catalog ranges:" >&2
+              echo "${bad}" >&2
+              exit 1
+            fi
+            echo "Files in ${tarball}:"
+            tar -tzf "${PACK_DIR}/${tarball}" | sort
+            checksums+="$(cd "${PACK_DIR}" && sha256sum "${tarball}")"$'\n'
+          done
+          # One line for each tarball, as `sha256sum --check` reads them.
           {
-            echo "tarball=$(basename "${tarball}")"
-            echo "sha256=$(sha256sum "${tarball}" | cut -d ' ' -f 1)"
+            echo "checksums<<END"
+            printf '%s' "${checksums}"
+            echo "END"
           } >> "${GITHUB_OUTPUT}"
 
-      - name: Upload the tarball
+      - name: Upload the tarballs
         if: steps.state.outputs.publish == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ env.ARTIFACT }}
-          path: ${{ runner.temp }}/npm-package/${{ steps.pack.outputs.tarball }}
+          path: ${{ runner.temp }}/npm-package/*.tgz
           if-no-files-found: error
           retention-days: 1
 
@@ -164,8 +186,7 @@ jobs:
     env:
       ARTIFACT: npm-package
       NODE_VERSION: ${{ needs.build.outputs.node-version }}
-      TARBALL: ${{ needs.build.outputs.tarball }}
-      SHA256: ${{ needs.build.outputs.sha256 }}
+      CHECKSUMS: ${{ needs.build.outputs.checksums }}
     steps:
       # No checkout, no install, no cache: nothing from the repository or its dependencies runs
       # while this job can mint a publish token.
@@ -192,14 +213,18 @@ jobs:
           name: ${{ env.ARTIFACT }}
           path: ${{ runner.temp }}/npm-package
 
-      - name: Check the tarball
+      - name: Check the tarballs
         env:
           TARBALL_DIR: ${{ runner.temp }}/npm-package
-        run: echo "${SHA256}  ${TARBALL_DIR}/${TARBALL}" | sha256sum --check --strict
+        run: |
+          cd "${TARBALL_DIR}"
+          sha256sum --check --strict <<<"${CHECKSUMS}"
 
       # No token: npm trusted publishing trades this job's OIDC token for a short-lived publish
-      # credential, and adds provenance. It needs a trusted publisher on npmjs.com naming this
-      # repository and release.yml. --ignore-scripts: run none of the package's lifecycle scripts.
+      # credential, and adds provenance. It needs a trusted publisher on npmjs.com for each package,
+      # naming this repository and release.yml. --ignore-scripts: run none of a package's lifecycle
+      # scripts. npm refuses a version it already has, so those are skipped: "Re-run failed jobs"
+      # after one of two publishes failed sends only the other.
       - name: Publish to npm
         env:
           TARBALL_DIR: ${{ runner.temp }}/npm-package
@@ -208,10 +233,28 @@ jobs:
           if [[ "${RUNNER_DEBUG:-}" == "1" ]]; then
             export NPM_CONFIG_LOGLEVEL=verbose
           fi
-          if ! npm publish "${TARBALL_DIR}/${TARBALL}" --access public --ignore-scripts; then
-            echo "::error::npm publish failed. E404 or ENEEDAUTH usually means the trusted publisher on npmjs.com has expired or does not match this repository and release.yml. Re-run the failed jobs with debug logging on to publish with NPM_CONFIG_LOGLEVEL=verbose."
-            exit 1
-          fi
+          # Only the tarballs that were just checked. Read from descriptor 3, so that npm can't
+          # take the rest of the list as its input.
+          while read -r _ tarball <&3; do
+            manifest="$(tar -xzOf "${TARBALL_DIR}/${tarball}" package/package.json)"
+            release="$(jq -r '"\(.name)@\(.version)"' <<<"${manifest}")"
+            # As in the build job. Without the job's npm settings, which are for publishing.
+            errors="$(mktemp)"
+            if published="$(npm view "${release}" version --userconfig=/dev/null --registry=https://registry.npmjs.org 2>"${errors}")"; then
+              if [[ -n "${published}" ]]; then
+                echo "${release} is already on npm; skipping it."
+                continue
+              fi
+            elif ! grep -q 'E404' "${errors}"; then
+              echo "npm view failed:" >&2
+              cat "${errors}" >&2
+              exit 1
+            fi
+            if ! npm publish "${TARBALL_DIR}/${tarball}" --access public --ignore-scripts; then
+              echo "::error::npm publish of ${release} failed. E404 or ENEEDAUTH usually means its trusted publisher on npmjs.com has expired or does not match this repository and release.yml. Re-run the failed jobs with debug logging on to publish with NPM_CONFIG_LOGLEVEL=verbose."
+              exit 1
+            fi
+          done 3<<<"${CHECKSUMS}"
 
   # Separate from publish so the job with `id-token: write` holds no write access to the
   # repository. Tags the commit ci tested, through the API, so it needs no checkout. If only this

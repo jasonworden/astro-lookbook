@@ -7,7 +7,7 @@ import Filled from './fixtures/Filled.astro';
 import Layout from './fixtures/Layout.astro';
 import Samples from './fixtures/Samples.astro';
 import Scripts from './fixtures/Scripts.astro';
-import type { Theme } from './themes';
+import type { Theme } from './core/themes';
 
 type Page = Parameters<AstroContainer['renderToString']>[0];
 

@@ -1,7 +1,7 @@
 // @vitest-environment node
 // The workflow that publishes to npm holds no token, so its shape is what keeps others from
 // publishing. These are the rules from CONTRIBUTING.md's "Releases" that a careless edit could break.
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf-8');
@@ -44,7 +44,7 @@ it('runs nothing from the repository or its dependencies in the publish job', ()
   expect(publish).toMatch(/npm publish .*--ignore-scripts/);
 });
 
-it('restores no cache in the job that packs the tarball', () => {
+it('restores no cache in the job that packs the tarballs', () => {
   expect(jobs['build']).toContain('package-manager-cache: false');
   expect(jobs['build']).not.toMatch(/actions\/cache|^\s+cache:/m);
 });
@@ -69,10 +69,35 @@ it('pins every action to a commit', () => {
   expect(actions.filter((action) => !/@[0-9a-f]{40}$/.test(action))).toEqual([]);
 });
 
+/** Each package's manifest, by its folder's name. */
+const manifests = readdirSync(new URL('../packages', import.meta.url)).map((dir) => ({
+  dir,
+  ...(JSON.parse(read(`packages/${dir}/package.json`)) as {
+    version: string;
+    repository?: { url?: string; directory?: string };
+  }),
+}));
+
+it('publishes only checked tarballs, and only those not on npm yet', () => {
+  const publish = jobs['publish']!;
+  expect(publish).toContain('sha256sum --check --strict <<<"${CHECKSUMS}"');
+  expect(publish).toContain('done 3<<<"${CHECKSUMS}"');
+  expect(publish.indexOf('npm view')).toBeGreaterThan(publish.indexOf('sha256sum --check'));
+  expect(publish.indexOf('npm publish')).toBeGreaterThan(publish.indexOf('npm view'));
+});
+
 // npm compares it with the repository that the publish comes from, and refuses a mismatch.
-it('names this repository in package.json', () => {
-  const manifest = JSON.parse(read('package.json')) as { repository: { url: string } };
+it('names this repository in every package.json, and the package’s folder', () => {
   const repository = /github\.repository == '([^']+)'/.exec(jobs['build']!)?.[1];
   expect(repository).toBeDefined();
-  expect(manifest.repository.url).toBe(`git+https://github.com/${repository}.git`);
+  expect(manifests).not.toEqual([]);
+  for (const { dir, repository: found } of manifests) {
+    expect(found?.url).toBe(`git+https://github.com/${repository}.git`);
+    expect(found?.directory).toBe(`packages/${dir}`);
+  }
+});
+
+// One tag and one GitHub Release cover them all.
+it('gives every package the same version', () => {
+  expect(new Set(manifests.map(({ version }) => version)).size).toBe(1);
 });

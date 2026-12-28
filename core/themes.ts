@@ -8,20 +8,6 @@ export const DEFAULT_THEMES: Themes = {
   dark: { 'data-theme': 'dark' },
 };
 
-// `Astro.locals` lasts for one page, so a StyleGuide can hand its themes down to each Story.
-const THEMES = Symbol.for('astro-lookbook.themes');
-type Locals = { [THEMES]?: Themes };
-
-export function provideThemes(locals: object, themes: Themes): void {
-  (locals as Locals)[THEMES] = themes;
-}
-
-export function themesOf(locals: object): Themes {
-  const themes = (locals as Locals)[THEMES];
-  if (!themes) throw new Error('A Story can only be used inside a StyleGuide.');
-  return themes;
-}
-
 // For a quoted CSS string inside a <style> element: `<` could otherwise close the element.
 const escapeString = (value: string) => value.replace(/["\\]/g, '\\$&').replace(/</g, '\\3C ');
 

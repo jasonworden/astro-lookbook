@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_THEMES, provideThemes, themeRules, themesOf } from './themes';
+import { DEFAULT_THEMES, themeRules } from './themes';
 
 describe('themeRules', () => {
   it('sets the color scheme of each theme by its attributes', () => {
@@ -21,18 +21,5 @@ describe('themeRules', () => {
 
     expect(rules).toContain('[data-x="\\"\\3C /style>\\\\"]');
     expect(rules).not.toMatch(/"""|<\/style>/);
-  });
-});
-
-describe('themesOf', () => {
-  it('gives the themes provided for the page', () => {
-    const locals = {};
-    provideThemes(locals, DEFAULT_THEMES);
-
-    expect(themesOf(locals)).toBe(DEFAULT_THEMES);
-  });
-
-  it('says a Story needs a StyleGuide around it', () => {
-    expect(() => themesOf({})).toThrow(/Story.*StyleGuide/);
   });
 });

@@ -1,4 +1,4 @@
-// Runs the app around the stories (StyleGuide.astro), where the sidebar and the content each scroll
+// Runs the app around the stories (the StyleGuide component), where the sidebar and the content each scroll
 // on their own and the page itself never does:
 //
 // - marks the section being read in the sidebar, keeps that entry in view, and names the section in

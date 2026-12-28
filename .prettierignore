@@ -5,3 +5,8 @@ dist/
 test-results/
 playwright-report/
 pnpm-lock.yaml
+# Links to core/. A failed pack leaves a copy.
+packages/*/src/core
+# Local plans and notes, which Git doesn’t track.
+.superpowers/
+docs/superpowers/

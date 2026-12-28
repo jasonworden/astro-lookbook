@@ -2,10 +2,17 @@ import { defineConfig, devices } from '@playwright/test';
 
 // Each example is built as the tests start, then served. Not Astro's own ports, so a running
 // `astro dev` is never tested by mistake.
-const examples = [
-  { name: 'basic', port: 4331 },
-  { name: 'starlight', port: 4332 },
-];
+// E2E_PORT is the first example's port, and the next examples take the ports after it.
+const firstPort = Number(process.env.E2E_PORT || 4331);
+const examples = ['basic', 'starlight'].map((name, index) => ({ name, port: firstPort + index }));
+/** The examples that the tests in e2e/ run against, besides their own. */
+const SHARED = ['basic'];
+
+const project = (name: string, testDir: string, port: number) => ({
+  name,
+  testDir,
+  use: { ...devices['Desktop Chrome'], baseURL: `http://localhost:${port}` },
+});
 
 export default defineConfig({
   fullyParallel: true,
@@ -26,9 +33,10 @@ export default defineConfig({
     // A server that's already running would show an older build.
     reuseExistingServer: false,
   })),
-  projects: examples.map(({ name, port }) => ({
-    name,
-    testDir: `examples/${name}/e2e`,
-    use: { ...devices['Desktop Chrome'], baseURL: `http://localhost:${port}` },
-  })),
+  projects: [
+    ...examples.map(({ name, port }) => project(name, `examples/${name}/e2e`, port)),
+    ...examples
+      .filter(({ name }) => SHARED.includes(name))
+      .map(({ name, port }) => project(`${name}-shared`, 'e2e', port)),
+  ],
 });

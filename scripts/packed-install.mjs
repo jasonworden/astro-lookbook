@@ -32,7 +32,7 @@ async function build([name, page]) {
 
 let tarball;
 try {
-  await run('pnpm', ['pack', '--pack-destination', dir], { cwd: root });
+  await run('pnpm', ['pack', '--pack-destination', dir], { cwd: join(root, 'packages/astro') });
   tarball = join(
     dir,
     (await readdir(dir)).find((file) => file.endsWith('.tgz')),
