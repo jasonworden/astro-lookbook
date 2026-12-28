@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { checksOf, groupsOn, swatchStyle } from './palette';
+import { blockStyle, captionsOf, checksOf, groupsOn, swatchStyle } from './palette';
 
 describe('checksOf', () => {
   it('measures the text on a fill against the fill, as text of any size', () => {
     expect(checksOf({ name: 'Pink', token: '--pink', on: '--on-fill' })).toEqual({
-      onIt: { fg: '--on-fill', bg: '--pink', level: 'AA', min: 4.5, what: 'Text on it' },
+      onIt: { fg: '--on-fill', bg: '--pink', level: 'AA', min: 4.5, what: 'As a fill' },
     });
   });
 
@@ -39,9 +39,9 @@ describe('checksOf', () => {
 
 describe('swatchStyle', () => {
   it('names the color, and its text and ground when it has them', () => {
-    expect(swatchStyle({ name: 'Page', token: '--page' })).toBe('--sg-swatch:var(--page)');
+    expect(swatchStyle({ name: 'Page', token: '--page' })).toBe('--sg-swatch:var(--page);');
     expect(swatchStyle({ name: 'Pink', token: '--pink', on: '--on', ground: '--card' })).toBe(
-      '--sg-swatch:var(--pink);--sg-swatch-on:var(--on);--sg-swatch-ground:var(--card)',
+      '--sg-swatch:var(--pink);--sg-swatch-on:var(--on);--sg-swatch-ground:var(--card);',
     );
   });
 });
@@ -63,5 +63,33 @@ describe('groupsOn', () => {
       '--banner',
     ]);
     expect(groupsOn(groups, undefined)).toBe(groups);
+  });
+});
+
+describe('captionsOf', () => {
+  it('has a caption under each sample that is measured, in the order of the samples', () => {
+    const both = captionsOf({ name: 'Teal', token: '--teal', on: '--on', level: 'AA' });
+
+    expect(both.map((check) => check?.what)).toEqual(['As a fill', 'As text']);
+    expect(captionsOf({ name: 'Pink', token: '--pink', on: '--on' })).toHaveLength(1);
+  });
+
+  it('leaves a gap under a sample with nothing to measure', () => {
+    const text = captionsOf({ name: 'Ink', token: '--ink', as: 'text', level: 'AA' });
+    const fill = captionsOf({ name: 'Line', token: '--line', level: 'Decorative' });
+
+    expect(text.map((check) => check?.what)).toEqual([undefined, 'As text']);
+    expect(fill.map((check) => check?.what)).toEqual([undefined, 'As decoration']);
+  });
+
+  it('has none when nothing is measured', () => {
+    expect(captionsOf({ name: 'Page', token: '--page' })).toEqual([]);
+    expect(captionsOf({ name: 'Ink', token: '--ink', as: 'text' })).toEqual([]);
+  });
+});
+
+describe('blockStyle', () => {
+  it('draws a bare block of a color', () => {
+    expect(blockStyle('--pink')).toBe('--sg-swatch:var(--pink)');
   });
 });

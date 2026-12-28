@@ -213,19 +213,22 @@ color. It needs JavaScript, and stays hidden without it, or outside a `StyleGuid
 
 ## `Palette`
 
-A site's colors as a table. Each color has one row, with its name and custom property once, and its
-light and dark values side by side. A value is the color at work, with the contrast it was measured at:
+A site's colors. First comes every color once, as touching blocks on each theme's page, a run for each
+group. Then a table: each color has one row, with its name, where it's used and its custom property
+once, and its light and dark values side by side. A group's title has the group's colors together on its
+line. A value is the hex, then the color at work, and under each sample the contrast it was measured at:
 
-- A color with `on` is a block of the color with that text on it, and the ratio of the two.
-- A color with `level` is drawn on the page as what it's for (letters, big letters, an icon or a line),
-  with its ratio against the page.
+- A color with `on` is a block of the color with that text on it. Under it, "As a fill" is the ratio of
+  the two.
+- A color with `level` is drawn on the page as what it's for (letters, big letters, an icon or a line).
+  Under it is the ratio against the page: "As text", "As big text", "As an icon" or "As decoration".
 - A color with both has both samples, joined like a group of buttons. One with neither is a bare block.
-- A color with `as: "text"` has a small block of the color joined to its letters, because thin letters
+- A color with `as: "text"` has a bare block of the color joined to its letters, because thin letters
   show little of a color.
 
-After the samples comes the value as hex. A ratio that passes is a quiet number, and one that fails is a
-solid mark. Hover over a number, focus it or tap it for the same explanation as a `ContrastBadge` gives.
-A line above the table says so.
+The letters are in `--sg-font`, or in `--sg-font-heading` for `AA large`. A ratio that passes is a quiet
+number, and one that fails is a solid mark. Hover over a number, focus it or tap it for the same
+explanation as a `ContrastBadge` gives. A line above the table says so.
 
 ```vue
 <script setup lang="ts">
@@ -257,7 +260,8 @@ const colors: PaletteGroup[] = [
 ```
 
 It draws both themes itself, so put it in a `plain` story. At widths where one panel fits, it shows the
-theme that the reader picked.
+theme that the reader picked. It lays itself out by its own width: where a name doesn't fit beside its
+values, it goes over them.
 
 | Prop     | Type             | What it does                                                                                  |
 | -------- | ---------------- | --------------------------------------------------------------------------------------------- |
