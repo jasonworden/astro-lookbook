@@ -1672,10 +1672,21 @@ html:has(.sg-app):not(#sg-raise) {
       flex: none;
       gap: 1.25rem;
       margin: 0;
-      padding: 0.625rem var(--sg-search-gutter);
+      padding: 0.75rem var(--sg-search-gutter);
       border-top: 1px solid var(--sg-line);
       color: var(--sg-muted);
       font-size: 0.8125rem;
+    }
+
+    .sg-search-hint {
+      display: flex;
+      gap: 0.25rem;
+      align-items: center;
+    }
+
+    /* More room before the words than between two keys. */
+    .sg-search-hint .sg-key:last-of-type {
+      margin-inline-end: 0.25rem;
     }
   }
 

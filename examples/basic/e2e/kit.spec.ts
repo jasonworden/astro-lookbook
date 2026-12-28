@@ -681,6 +681,22 @@ test.describe('the search', () => {
   const optionsOn = (page: Page) => dialogOn(page).getByRole('option');
   const activeOn = (page: Page) => dialogOn(page).getByRole('option', { selected: true });
 
+  test('leaves room between the keys and what they do', async ({ page }) => {
+    await open(page);
+    await page.keyboard.press('ControlOrMeta+k');
+    const gaps = await page.locator('.sg-search-hint').evaluateAll((hints) =>
+      hints.map((hint) => {
+        const words = document.createRange();
+        words.selectNodeContents(hint.lastChild!);
+        const boxes = [...hint.querySelectorAll('.sg-key'), words].map((part) =>
+          part.getBoundingClientRect(),
+        );
+        return boxes.slice(1).map((box, i) => Math.round(box.left - boxes[i]!.right));
+      }),
+    );
+    expect(gaps).toEqual([[4, 8], [8]]);
+  });
+
   test('opens and closes with the keys, and lists every section by group', async ({ page }) => {
     await open(page);
     await page.keyboard.press('ControlOrMeta+k');
