@@ -56,9 +56,18 @@ const looks = (browser: Page, part: string) =>
     }),
   );
 
-/** Compares a style guide with the site's own pages, whose CSS is as written. */
-async function checkPanels(browser: Page, css: string, panel?: PanelAttributes): Promise<void> {
-  const changed = forPanels(css) ?? css;
+/** Compares a style guide with the site's own pages, whose CSS is as written, in one file or more. */
+async function checkPanels(
+  browser: Page,
+  files: string | string[],
+  panel?: PanelAttributes,
+): Promise<void> {
+  const css = [files].flat().join('\n');
+  // One file at a time, as the plugin sees them.
+  const changed = [files]
+    .flat()
+    .map((file) => forPanels(file) ?? file)
+    .join('\n');
   const expected = {} as Record<Theme, string[]>;
   for (const theme of THEMES) {
     await browser.setContent(sitePage(theme, css));
@@ -154,7 +163,7 @@ for (const selector of SELECTORS) {
 }
 
 /** Whole stylesheets, where order, layers and specificity decide what wins. */
-const STYLESHEETS: Record<string, string> = {
+const STYLESHEETS: Record<string, string | string[]> = {
   'the order of rules': `
     .dark .x { order: 1; } .a .x { order: 2; } .dark .x { z-index: 1; } .a .x.y { z-index: 2; }`,
   'one dark selector in a list': '.y, .dark .x { order: 1; }',
@@ -170,6 +179,24 @@ const STYLESHEETS: Record<string, string> = {
     @layer one, two;
     @layer two { :root { --token: 1; } } @layer one { .dark { --token: 9; } }
     .dark { --token: 2; }`,
+  'a token only .dark sets': '.dark { --glow: 1; } .x { order: var(--glow, 2); }',
+  'a token only html.dark sets': 'html.dark { --glow: 1; } .x { order: var(--glow, 2); }',
+  'a token only light sets': ':root:not(.dark) { --glow: 1; } .x { order: var(--glow, 2); }',
+  'a token only .dark sets, after one on :root': `
+    :root { --glow: 3; } .dark { --glow: 1; } .x { order: var(--glow, 2); }`,
+  'a token only .dark sets, with one on :root in an earlier file': [
+    ':root { --glow: 3; }',
+    '.dark { --glow: 1; } .x { order: var(--glow, 2); }',
+  ],
+  'a token only .dark sets, with one on html in a later file': [
+    '.dark { --glow: 1; } .x { order: var(--glow, 2); }',
+    'html { --glow: 3; }',
+  ],
+  'a token only .dark sets, with one on :root in a media query': `
+    @media (max-width: 1px) { :root { --glow: 3; } } .dark { --glow: 1; }
+    .x { order: var(--glow, 2); }`,
+  "nesting that can't be written out": `
+    .dark .a { order: 1; &p { z-index: 1; } .y { z-index: 2; } }`,
   'native nesting': `
     :root { --token: 1; &.dark { --token: 2; } }
     .x { order: 1; .dark & { order: 2; } z-index: 1; }

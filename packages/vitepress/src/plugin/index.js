@@ -3,6 +3,7 @@ import { realpathSync } from 'node:fs';
 import { copyFile, mkdir, readFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import postcss from 'postcss';
 import { forPanels } from './panels.js';
 
 const STYLESHEET = 'virtual:lookbooklet/stylesheet';
@@ -16,6 +17,9 @@ const KIT = realpathSync(fileURLToPath(new URL('../core/kit.css', import.meta.ur
 const CSS = /\.(?:css|less|sass|scss|styl|stylus|pcss|postcss|sss)(?:$|\?)/;
 /** What Vite turns into JavaScript, or what a site reads as text. */
 const NOT_A_STYLE = /[?&](?:url|raw|inline|commonjs-proxy)(?:$|[&=])/;
+
+/** @param {string} id */
+const isServedKit = (id) => id.startsWith(`${KIT}?`) && /[?&]direct(?:$|&)/.test(id);
 
 /**
  * What the style guide needs from the site's build:
@@ -53,30 +57,53 @@ export default function lookbooklet() {
     name: 'vitepress-lookbooklet',
     configResolved(resolved) {
       config = resolved;
-      ({ vitepress } = /** @type {{ vitepress: import('vitepress').SiteConfig }} */ (
-        /** @type {unknown} */ (resolved)
-      ));
+      const site = /** @type {{ vitepress?: import('vitepress').SiteConfig }} */ (resolved)
+        .vitepress;
+      if (!site) {
+        throw new Error(
+          'vitepress-lookbooklet works only in VitePress. Add it to `vite.plugins` in .vitepress/config.',
+        );
+      }
+      vitepress = site;
     },
     resolveId(id) {
       return id === STYLESHEET ? `\0${STYLESHEET}` : undefined;
     },
     async load(id) {
+      // In dev, Vite would put the kit's stylesheet through the site's own CSS tools, which could break
+      // it. They get nothing, and `transform` then gives the file as it is written.
+      if (isServedKit(id)) return '';
       if (id !== `\0${STYLESHEET}`) return undefined;
       if (config.command === 'serve') {
         return `export { default } from ${JSON.stringify(`${KIT}?url`)};`;
       }
       return `export default ${JSON.stringify(vitepress.site.base + (await fileName()))};`;
     },
-    transform(code, id) {
+    async transform(code, id) {
+      if (isServedKit(id)) return { code: await readFile(KIT, 'utf-8'), map: null };
       if (!CSS.test(id) || NOT_A_STYLE.test(id) || id.startsWith(KIT)) return undefined;
-      const changed = forPanels(code);
-      return changed === undefined ? undefined : { code: changed, map: null };
+      try {
+        const changed = forPanels(code);
+        return changed === undefined ? undefined : { code: changed, map: null };
+      } catch (error) {
+        // Browsers and Vite put up with a mistake in the CSS, so it shouldn't stop the build.
+        if (!(error instanceof postcss.CssSyntaxError)) throw error;
+        const { reason, line = 1, column = 1 } = error;
+        // Vite adds the file and the position.
+        this.warn({
+          message: `${reason}. The style guide's panels may show this file's styles in the wrong theme.`,
+          id,
+          loc: { file: id, line, column },
+        });
+        return undefined;
+      }
     },
     // Not `emitFile`, which adds it to the bundle: VitePress takes the first stylesheet there for the
     // site's own. It's copied as it is, because a build's CSS tools move some of its rules.
     async writeBundle() {
-      if (config.build.ssr) return;
-      const file = resolve(config.root, config.build.outDir, await fileName());
+      // In MPA mode, the build for Node is the only one.
+      if (config.build.ssr && !vitepress.mpa) return;
+      const file = resolve(vitepress.outDir, await fileName());
       await mkdir(dirname(file), { recursive: true });
       await copyFile(KIT, file);
     },

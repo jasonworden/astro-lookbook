@@ -9,7 +9,7 @@ import { forPanels } from './panels.js';
 const flat = (css: string | undefined) =>
   css
     ?.replace(/;?\s*\}\s*/g, '; } ')
-    .replace(/\} ; \}/g, '} }')
+    .replace(/\} ;(?= \})/g, '}')
     .replace(/\s+/g, ' ')
     .trim();
 
@@ -46,10 +46,59 @@ describe('custom properties on the root', () => {
   });
 
   it("gives a theme's own to that theme's panels", () => {
-    expect(flat(forPanels('html.dark { --a: 1; }'))).toBe(
-      "html.dark { --a: 1; } html:is(.dark, :root) :where([data-sg-panel='dark']), " +
-        "html.dark:where(:not(:root)) :where([data-sg-panel='light']) { --a: 1; }",
+    expect(flat(forPanels(':root { --a: 0; } html.dark { --a: 1; }'))).toContain(
+      "html.dark { --a: 1; } html:is(.dark, :root) :where([data-sg-panel='dark']) { --a: 1; }",
     );
+    expect(flat(forPanels(':root { --a: 0; } html:not(.dark) { --a: 1; }'))).toContain(
+      'html:not(.dark) { --a: 1; } ' +
+        "html:not(.dark:where(:not(:root))) :where([data-sg-panel='light']) { --a: 1; }",
+    );
+  });
+});
+
+describe('a token that only one theme sets', () => {
+  const RESET_LIGHT = ":where([data-sg-panel='light']) { --a: initial; }";
+  const RESET_DARK = ":where([data-sg-panel='dark']) { --a: initial; }";
+
+  it.each([
+    ['.dark { --a: 1; }', RESET_LIGHT],
+    ["[data-theme='dark'] { --a: 1; }", RESET_LIGHT],
+    [':where(.dark) { --a: 1; }', RESET_LIGHT],
+    ['html.dark { --a: 1; }', RESET_LIGHT],
+    ["[data-theme='light'] { --a: 1; }", RESET_DARK],
+    [':root:not(.dark) { --a: 1; }', RESET_DARK],
+  ])('is unset in the other panel, just before: %s', (css, reset) => {
+    expect(flat(forPanels(css))).toContain(`${reset} ${css}`);
+  });
+
+  it('is unset in the same layer and media query', () => {
+    expect(flat(forPanels('@layer a { @media print { .dark { --a: 1; } } }'))).toBe(
+      `@layer a { @media print { ${RESET_LIGHT} .dark { --a: 1; } } }`,
+    );
+  });
+
+  it.each([
+    ':root { --a: 0; } .dark { --a: 1; }',
+    '.dark { --a: 1; } html { --a: 0; }',
+    '@layer a { :root { --a: 0; } } .dark { --a: 1; }',
+    ':root:not(.dark) { --a: 0; } .dark { --a: 1; }',
+    "[data-theme='light'] { --a: 0; } [data-theme='dark'] { --a: 1; }",
+    ".dark, [data-theme='light'] { --a: 1; }",
+  ])('is left alone when the file sets it for the other theme too: %s', (css) => {
+    expect(forPanels(css) ?? css).not.toContain('initial');
+  });
+
+  it.each([
+    '@media print { :root { --a: 0; } } .dark { --a: 1; }',
+    ':root.brand { --a: 0; } .dark { --a: 1; }',
+    ':root { --b: 0; } .dark { --a: 1; }',
+  ])('is unset when the file sets it only sometimes, or not at all: %s', (css) => {
+    expect(flat(forPanels(css))).toContain(`${RESET_LIGHT} .dark { --a: 1; }`);
+  });
+
+  it("is left alone on a component, and when it's the kit's own", () => {
+    expect(forPanels('.card.dark { --a: 1; }')).toBeUndefined();
+    expect(forPanels('.dark { --sg-accent: red; }')).toBeUndefined();
   });
 });
 
@@ -59,9 +108,19 @@ describe('a rule for something inside a page of one theme', () => {
       `.dark .x${OUTSIDE}, :is(.dark, :root) .x${IN_DARK}, .dark:where(:not(:root)) .x${IN_LIGHT} { order: 1; }`,
     );
     expect(flat(forPanels('html:not(.dark) .x { order: 1; }'))).toBe(
-      `html:not(.dark) .x${OUTSIDE}, html:not(:is(.dark, :root)) .x${IN_DARK}, ` +
-        `html:not(.dark:where(:not(:root))) .x${IN_LIGHT} { order: 1; }`,
+      `html:not(.dark) .x${OUTSIDE}, html:not(.dark:where(:not(:root))) .x${IN_LIGHT} { order: 1; }`,
     );
+  });
+
+  it('has no selector that could never match', () => {
+    expect(flat(forPanels('html.dark .x { order: 1; }'))).toBe(
+      `html.dark .x${OUTSIDE}, html:is(.dark, :root) .x${IN_DARK} { order: 1; }`,
+    );
+    expect(flat(forPanels(':is(:root.dark) .x { order: 1; }'))).toBe(
+      `:is(:root.dark) .x${OUTSIDE}, :is(:root:is(.dark, :root)) .x${IN_DARK} { order: 1; }`,
+    );
+    // Something else in a light panel may have the class, so this one could.
+    expect(flat(forPanels(':is(:root, .y).dark .x { order: 1; }'))).toContain(IN_LIGHT);
   });
 
   it('leaves the other selectors in a list as they are', () => {
@@ -97,7 +156,7 @@ describe('nesting', () => {
         .dark :is(.x)${OUTSIDE}, :is(.dark, :root) :is(.x)${IN_DARK}, .dark:where(:not(:root)) :is(.x)${IN_LIGHT} { order: 2; }
         .x { order: 3; }
         @media print {
-          html.dark :is(.x):hover${OUTSIDE}, html:is(.dark, :root) :is(.x):hover${IN_DARK}, html.dark:where(:not(:root)) :is(.x):hover${IN_LIGHT} { order: 4; }
+          html.dark :is(.x):hover${OUTSIDE}, html:is(.dark, :root) :is(.x):hover${IN_DARK} { order: 4; }
         }`),
     );
   });
@@ -108,8 +167,22 @@ describe('nesting', () => {
 
   it.each(['@scope (.y) { .dark & { order: 1; } }', '.dark &-y { order: 1; }'])(
     "stays where it can't be written out: %s",
-    (nested) => expect(forPanels(`.x { ${nested} }`)).toBeUndefined(),
+    (nested) => {
+      expect(forPanels(`.x { ${nested} }`)).toBeUndefined();
+      // The rule around it is still changed, and what's in it follows.
+      expect(flat(forPanels(`.dark .x { order: 2; ${nested} }`))).toBe(
+        flat(
+          `.dark .x${OUTSIDE}, :is(.dark, :root) .x${IN_DARK}, .dark:where(:not(:root)) .x${IN_LIGHT} { order: 2; ${nested} }`,
+        ),
+      );
+    },
   );
+
+  it('is written out when `&` is only in a string', () => {
+    expect(flat(forPanels('.dark { [href="?a&b=1"] { order: 1; } }'))).toContain(
+      `:is(.dark) [href="?a&b=1"]${OUTSIDE}, `,
+    );
+  });
 });
 
 describe('CSS with nothing to do', () => {
@@ -119,7 +192,7 @@ describe('CSS with nothing to do', () => {
     ':root { color: red; }',
     'html.dark { color-scheme: dark; }',
     // A panel has the class itself.
-    '.dark { --a: 1; }',
+    '.dark { order: 1; }',
     '.dark.x { order: 1; }',
     '.dark::view-transition-new(root) { order: 1; }',
     '.dark + .x { order: 1; }',

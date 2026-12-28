@@ -7,6 +7,7 @@
 import postcss from 'postcss';
 
 /** @typedef {'light' | 'dark'} Theme */
+/** @typedef {import('postcss').AtRule} AtRule */
 /**
  * Part of a selector that's true of the root in one theme, such as `.dark`.
  *
@@ -16,11 +17,31 @@ import postcss from 'postcss';
  * @property {boolean} aboutPage Whether it can be about <html>. In `.x.dark` it isn't.
  */
 /**
+ * What's known of a selector on a page of one theme.
+ *
+ * @typedef {object} Match
+ * @property {boolean} root Whether it can match the root.
+ * @property {boolean} always Whether it always matches the root.
+ * @property {boolean} anything Whether it can match anything at all.
+ */
+/**
  * @typedef {object} Selector
  * @property {(string | Marker)[]} parts
  * @property {number | undefined} end The index of the part with the subject's pseudo-element, if any.
- * @property {boolean} isRoot Whether it's for the root itself, not for something in it.
+ * @property {boolean} namesRoot Whether it's for the root itself, by name, not for something in it.
+ * @property {boolean} onlyRoot Whether it's for nothing else.
+ * @property {boolean} isTheme Whether it's for whatever has a theme, such as `.dark`, so for the root too.
+ * @property {Record<Theme, Match>} match
  */
+
+/** @type {Theme[]} */
+const THEMES = ['dark', 'light'];
+/**
+ * @template T
+ * @param {(theme: Theme) => T} make
+ * @returns {Record<Theme, T>}
+ */
+const forThemes = (make) => ({ light: make('light'), dark: make('dark') });
 
 const PANEL = '[data-sg-panel]';
 /** @param {Theme} theme */
@@ -78,23 +99,44 @@ function read(text) {
   let waiting = [];
   /** @type {number | undefined} */
   let end;
-  let isRoot = false;
   let isCompound = true;
+  // Of the compound being read, the part between two combinators.
+  let namesRoot = false;
+  let onlyRoot = false;
+  let hasTheme = false;
+  let hasName = false;
+  let match = forThemes(() => ({ root: true, always: true, anything: true }));
+
+  /** @param {(theme: Theme) => Partial<Match>} known */
+  const add = (known) => {
+    for (const theme of THEMES) {
+      const { root = true, always = false, anything = true } = known(theme);
+      match[theme].root &&= root;
+      match[theme].always &&= always;
+      match[theme].anything &&= anything;
+    }
+  };
+  const endCompound = () => {
+    if (onlyRoot) add((theme) => ({ always: true, anything: match[theme].root }));
+  };
 
   for (let at = 0; at < text.length;) {
     TOKEN.lastIndex = at;
-    const match = TOKEN.exec(text);
-    if (!match) return undefined;
+    const found = TOKEN.exec(text);
+    if (!found) return undefined;
     at = TOKEN.lastIndex;
-    const [token] = match;
-    const { combinator, attribute, pseudo, open } = match.groups ?? {};
+    const [token] = found;
+    const { combinator, attribute, pseudo, open } = found.groups ?? {};
     const theme = attribute && THEME_ATTRIBUTE.exec(attribute)?.[2]?.toLowerCase();
 
     if (combinator) {
+      endCompound();
       // Only what has something in it can be <html>, which has no siblings.
       if (/^\s*>?\s*$/.test(combinator)) for (const marker of waiting) marker.aboutPage = true;
       waiting = [];
       isCompound = false;
+      namesRoot = onlyRoot = hasTheme = hasName = false;
+      match = forThemes((each) => ({ root: true, always: true, anything: match[each].anything }));
       end = undefined;
       parts.push(token);
     } else if (token === '.dark' || theme) {
@@ -102,6 +144,8 @@ function read(text) {
       const marker = { text: token, theme: theme === 'light' ? 'light' : 'dark', aboutPage: false };
       parts.push(marker);
       waiting.push(marker);
+      hasTheme = true;
+      add((each) => ({ root: each === marker.theme, always: each === marker.theme }));
     } else if (open) {
       const close = closing(text, at);
       if (close < 0) return undefined;
@@ -111,8 +155,10 @@ function read(text) {
       if (name && PSEUDO_ELEMENT.test(name)) end ??= parts.length;
       if (name !== ':is' && name !== ':where' && name !== ':not') {
         parts.push(`${token}${inner})`);
+        add(() => ({}));
         continue;
       }
+      const choices = [];
       parts.push(token);
       for (const [i, argument] of postcss.list.comma(inner).entries()) {
         const selector = read(argument);
@@ -120,19 +166,43 @@ function read(text) {
         if (i > 0) parts.push(', ');
         parts.push(...selector.parts);
         waiting.push(...selector.waiting);
-        if (selector.isRoot && name !== ':not') isRoot = true;
+        choices.push(selector);
       }
       parts.push(')');
+      if (name === ':not') {
+        add((each) => ({
+          root: !choices.some((choice) => choice.match[each].always),
+          always: !choices.some((choice) => choice.match[each].root),
+        }));
+        continue;
+      }
+      add((each) => ({
+        root: choices.some((choice) => choice.match[each].root),
+        always: choices.some((choice) => choice.match[each].always),
+        anything: choices.some((choice) => choice.match[each].anything),
+      }));
+      namesRoot ||= choices.some((choice) => choice.namesRoot);
+      onlyRoot ||= choices.every((choice) => choice.onlyRoot);
+      hasTheme ||= choices.some((choice) => choice.isTheme);
+      hasName ||= !choices.some((choice) => choice.namesRoot || choice.isTheme);
+    } else if (/^(?:html|:root)$/i.test(token)) {
+      namesRoot = onlyRoot = true;
+      parts.push(token);
     } else {
-      if (/^(?:html|:root)$/i.test(token)) isRoot = true;
       if (PSEUDO_ELEMENT.test(token)) end ??= parts.length;
+      if (!token.startsWith(':')) hasName = true;
+      add(() => ({}));
       parts.push(token);
     }
   }
+  endCompound();
 
-  isRoot &&= isCompound && end === undefined;
-  if (isRoot) for (const marker of waiting) marker.aboutPage = true;
-  return { parts, end, isRoot, waiting };
+  const isElement = isCompound && end === undefined;
+  if (!isElement) add(() => ({ root: false }));
+  namesRoot &&= isElement;
+  if (namesRoot) for (const marker of waiting) marker.aboutPage = true;
+  const isTheme = isElement && hasTheme && !hasName;
+  return { parts, end, namesRoot, onlyRoot: onlyRoot && isElement, isTheme, match, waiting };
 }
 
 /**
@@ -156,21 +226,22 @@ const isAboutPage = ({ parts }) => parts.some((part) => typeof part !== 'string'
 
 /**
  * A selector for something in a page of one theme becomes three: as it is, outside the panels, and one
- * for the panels of each theme. Any other stays.
+ * for the panels of each theme, if it can match there. Any other stays.
  *
  * @param {string} text
  * @returns {string[]}
  */
 function pageSelectors(text) {
   const selector = read(text);
-  if (!selector || selector.isRoot || !isAboutPage(selector)) return [text];
-  const { parts, end = parts.length } = selector;
+  if (!selector || selector.namesRoot || !isAboutPage(selector)) return [text];
+  const { parts, match, end = parts.length } = selector;
   const element = parts.slice(0, end);
   const pseudoElement = write(parts.slice(end));
   return [
     write(element) + OUTSIDE + pseudoElement,
-    write(element, 'dark') + inside('dark') + pseudoElement,
-    write(element, 'light') + inside('light') + pseudoElement,
+    ...THEMES.filter((theme) => match[theme].anything).map(
+      (theme) => write(element, theme) + inside(theme) + pseudoElement,
+    ),
   ];
 }
 
@@ -182,15 +253,29 @@ function pageSelectors(text) {
  */
 function panelSelectors(text) {
   const selector = read(text);
-  if (!selector?.isRoot) return [];
+  if (!selector?.namesRoot) return [];
   if (!isAboutPage(selector)) return [`${text} :where(${PANEL})`];
-  return [
-    `${write(selector.parts, 'dark')} :where(${panelOf('dark')})`,
-    `${write(selector.parts, 'light')} :where(${panelOf('light')})`,
-  ];
+  return THEMES.filter((theme) => selector.match[theme].anything).map(
+    (theme) => `${write(selector.parts, theme)} :where(${panelOf(theme)})`,
+  );
+}
+
+/**
+ * What a rule says about the root, on a page of each theme.
+ *
+ * @param {string[]} selectors The rule's.
+ */
+function rootMatch(selectors) {
+  const found = selectors.map(read).filter((selector) => selector?.namesRoot || selector?.isTheme);
+  return forThemes((theme) => ({
+    root: found.some((selector) => selector?.match[theme].root),
+    always: found.some((selector) => selector?.match[theme].always),
+  }));
 }
 
 const NESTING = new RegExp(String.raw`${STRING}|\\[^]|&`, 'g');
+/** `&div` and `&-suffix`, where `:is()` can't go. */
+const JOINED = new RegExp(String.raw`${STRING}|\\[^]|(?<joined>&[\w-])`, 'g');
 /** The at-rules that mean the same around a rule as inside it. */
 const GROUP = /^(?:media|supports|container|layer|starting-style)$/i;
 
@@ -219,8 +304,8 @@ function unnest(nodes, selectors) {
     }
     declarations = undefined;
     if (node.type === 'rule') {
-      // `&div` and `&-suffix`, where `:is()` can't go.
-      if (/&[\w-]/.test(node.selector)) return undefined;
+      if ([...node.selector.matchAll(JOINED)].some(({ groups }) => groups?.joined))
+        return undefined;
       const inner = unnest(
         node.nodes,
         node.selectors.map((selector) => {
@@ -247,44 +332,108 @@ function unnest(nodes, selectors) {
 }
 
 /**
- * Whether the rule is a keyframe, or is inside another rule.
+ * The rules that stand on their own: not keyframes, and not inside another rule.
+ *
+ * @param {import('postcss').Root} root
+ */
+function outerRules(root) {
+  /** @type {import('postcss').Rule[]} */
+  const rules = [];
+  root.walkRules((rule) => {
+    const isInner = around(rule).some(
+      (node) => node.type === 'rule' || /keyframes$/i.test(/** @type {AtRule} */ (node).name),
+    );
+    if (!isInner) rules.push(rule);
+  });
+  return rules;
+}
+
+/**
+ * The rules and at-rules that a rule is inside.
  *
  * @param {import('postcss').Rule} rule
  */
-function isInner(rule) {
-  for (let node = rule.parent; node && node.type !== 'root'; node = node.parent) {
-    if (node.type === 'rule') return true;
-    if (node.type === 'atrule' && 'name' in node && /keyframes$/i.test(String(node.name)))
-      return true;
+function around(rule) {
+  const nodes = [];
+  for (let node = rule.parent; node && node.type !== 'root'; node = node.parent) nodes.push(node);
+  return nodes;
+}
+
+/** @param {import('postcss').Rule} rule */
+const tokensOf = (rule) =>
+  rule.nodes.filter((node) => node.type === 'decl' && node.prop.startsWith('--'));
+
+/**
+ * The custom properties that a file always sets on the root of a page of each theme.
+ *
+ * @param {import('postcss').Root} root
+ */
+function rootTokens(root) {
+  const names = forThemes(() => /** @type {Set<string>} */ (new Set()));
+  for (const rule of outerRules(root)) {
+    const tokens = tokensOf(rule);
+    if (tokens.length === 0) continue;
+    // Any other at-rule may not apply.
+    if (around(rule).some((node) => /** @type {AtRule} */ (node).name !== 'layer')) continue;
+    const match = rootMatch(rule.selectors);
+    for (const theme of THEMES) {
+      if (match[theme].always) for (const { prop } of tokens) names[theme].add(prop);
+    }
   }
-  return false;
+  return names;
+}
+
+/**
+ * Unsets, in the panels of the other theme, what a rule sets on the root in only one. A panel would
+ * inherit it from a page of that theme. With no specificity, any value of the site's for the other
+ * theme wins.
+ *
+ * @param {import('postcss').Rule} rule
+ * @param {Record<Theme, Set<string>>} known What the file sets in each theme anyway.
+ * @returns {import('postcss').Rule[]}
+ */
+function resets(rule, known) {
+  const tokens = tokensOf(rule);
+  if (tokens.length === 0) return [];
+  const match = rootMatch(rule.selectors);
+  if (!THEMES.some((theme) => match[theme].root)) return [];
+  return THEMES.filter((theme) => !match[theme].root).flatMap((theme) => {
+    // The kit gives every panel its own, so none is inherited.
+    const missing = tokens.filter(({ prop }) => !known[theme].has(prop) && !/^--sg-/.test(prop));
+    if (missing.length === 0) return [];
+    const reset = postcss.rule({ selector: `:where(${panelOf(theme)})` });
+    reset.append(missing.map(({ prop }) => postcss.decl({ prop, value: 'initial' })));
+    return [reset];
+  });
 }
 
 /**
  * Changes the rules that a panel needs changed, and says whether there were any.
  *
  * @param {import('postcss').Root} root
+ * @param {Record<Theme, Set<string>>} known As in `resets`.
  * @returns {boolean}
  */
-function change(root) {
-  /** @type {import('postcss').Rule[]} */
-  const rules = [];
-  root.walkRules((rule) => {
-    if (!isInner(rule)) rules.push(rule);
-  });
-
+function change(root, known) {
   let changed = false;
-  for (const rule of rules) {
-    if (rule.nodes.some(isBlock)) {
-      const flat = unnest(rule.nodes, rule.selectors);
-      if (!flat || !change(flat)) continue;
+  for (const rule of outerRules(root)) {
+    // If its nesting can't be written out, the rule's own selectors and declarations still count.
+    const flat = rule.nodes.some(isBlock) && unnest(rule.nodes, rule.selectors);
+    if (flat) {
+      if (!change(flat, known)) continue;
       rule.replaceWith(flat);
       changed = true;
       continue;
     }
 
+    const unset = resets(rule, known);
+    if (unset.length > 0) {
+      rule.before(unset);
+      changed = true;
+    }
+
     const panels = rule.selectors.flatMap(panelSelectors);
-    const tokens = rule.nodes.filter((node) => node.type === 'decl' && node.prop.startsWith('--'));
+    const tokens = tokensOf(rule);
     if (panels.length > 0 && tokens.length > 0) {
       const copy = rule.clone({ nodes: [], selectors: panels });
       copy.append(tokens.map((token) => token.clone()));
@@ -293,7 +442,7 @@ function change(root) {
     }
 
     const selectors = rule.selectors.flatMap(pageSelectors);
-    if (selectors.length > rule.selectors.length) {
+    if (selectors.join() !== rule.selectors.join()) {
       rule.selectors = selectors;
       changed = true;
     }
@@ -305,15 +454,16 @@ function change(root) {
  * A site's CSS, changed so that each of the style guide's panels looks as a page of its theme does.
  *
  * - Custom properties on the root are repeated on the panels, which would otherwise inherit the
- *   page's.
+ *   page's. One that only the page's theme sets is unset in the other's panels.
  * - A rule for something inside a page of one theme, such as `.dark .x`, applies in the panels of that
  *   theme, and not in the other's.
  *
  * @param {string} css
  * @returns {string | undefined} `undefined` when there is nothing to change.
+ * @throws {import('postcss').CssSyntaxError} When the CSS has a mistake that stops PostCSS.
  */
 export function forPanels(css) {
   // The CSS may name a source map, which PostCSS would try to read.
   const root = postcss.parse(css, { map: false });
-  return change(root) ? root.toString() : undefined;
+  return change(root, rootTokens(root)) ? root.toString() : undefined;
 }

@@ -3,8 +3,9 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSy
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { build, createServer, type InlineConfig, type Rollup } from 'vite';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import type { Plugin } from 'postcss';
+import { build, createServer, type CSSOptions, type InlineConfig, type Rollup } from 'vite';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import lookbooklet from './index.js';
 
 const KIT = fileURLToPath(new URL('../../../../core/kit.css', import.meta.url));
@@ -12,8 +13,13 @@ const STYLESHEET = 'virtual:lookbooklet/stylesheet';
 
 describe('transform', () => {
   const css = '.dark .x { order: 1; }';
+  const warn = vi.fn();
   const transform = (id: string, code = css) =>
-    (lookbooklet().transform as (code: string, id: string) => unknown)(code, id);
+    (lookbooklet().transform as (code: string, id: string) => Promise<unknown>).call(
+      { warn },
+      code,
+      id,
+    );
 
   it.each([
     '/site/style.css',
@@ -21,8 +27,11 @@ describe('transform', () => {
     '/site/style.scss',
     '/site/Layout.vue?vue&type=style&index=0&scoped=123&lang.css',
     '/site/Layout.vue?vue&type=style&index=1&lang.scss',
-  ])('changes the CSS of %s', (id) => {
-    expect(transform(id)).toEqual({ code: expect.stringContaining('[data-sg-panel]'), map: null });
+  ])('changes the CSS of %s', async (id) => {
+    expect(await transform(id)).toEqual({
+      code: expect.stringContaining('[data-sg-panel]'),
+      map: null,
+    });
   });
 
   it.each([
@@ -33,11 +42,31 @@ describe('transform', () => {
     '/site/Layout.vue',
     '/site/css.ts',
     KIT,
-    `${KIT}?direct`,
-  ])('leaves %s alone', (id) => expect(transform(id)).toBeUndefined());
+  ])('leaves %s alone', async (id) => expect(await transform(id)).toBeUndefined());
 
-  it('leaves CSS with nothing to change alone', () => {
-    expect(transform('/site/style.css', '.x { order: 1; }')).toBeUndefined();
+  it('leaves CSS with nothing to change alone', async () => {
+    expect(await transform('/site/style.css', '.x { order: 1; }')).toBeUndefined();
+  });
+
+  it.each([
+    ['.a { color: red }\n } .dark .x {}', 'Unexpected }', 2, 2],
+    ['.a {}\n.dark .x { color: red', 'Unclosed block', 2, 1],
+  ])(
+    'warns about CSS with a mistake in it, and leaves it alone: %s',
+    async (code, reason, line, column) => {
+      warn.mockClear();
+      expect(await transform('/site/style.css', code)).toBeUndefined();
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(warn).toHaveBeenCalledWith({
+        message: expect.stringContaining(reason),
+        id: '/site/style.css',
+        loc: { file: '/site/style.css', line, column },
+      });
+    },
+  );
+
+  it('passes on any other error', async () => {
+    await expect(transform('/site/style.css', null as unknown as string)).rejects.toThrow();
   });
 });
 
@@ -54,7 +83,7 @@ describe('the stylesheet', () => {
   afterEach(() => rmSync(site, { recursive: true, force: true }));
 
   /** Vite's own build, set up as VitePress does it. */
-  async function buildSite(options: InlineConfig = {}, assetsDir = 'assets') {
+  async function buildSite(options: InlineConfig = {}, assetsDir = 'assets', mpa = false) {
     const { base = '/' } = options;
     const config = {
       root: site,
@@ -62,7 +91,7 @@ describe('the stylesheet', () => {
       logLevel: 'silent',
       plugins: [lookbooklet()],
       ...options,
-      vitepress: { site: { base }, assetsDir },
+      vitepress: { site: { base }, assetsDir, outDir: join(site, 'dist'), mpa },
       build: {
         cssCodeSplit: false,
         rollupOptions: {
@@ -115,19 +144,57 @@ describe('the stylesheet', () => {
     },
   );
 
-  it("is the kit's own file in dev", async () => {
-    const server = await createServer({
+  it('is written by the only build there is in MPA mode, which is for Node', async () => {
+    const { address } = await buildSite({ build: { ssr: true, outDir: 'server' } }, 'assets', true);
+    expect(readFileSync(join(site, 'dist', address))).toEqual(readFileSync(KIT));
+  });
+
+  it("needs VitePress, and says so when it isn't there", async () => {
+    const options = { root: site, configFile: false, logLevel: 'silent' } as const;
+    await expect(build({ ...options, plugins: [lookbooklet()] })).rejects.toThrow(
+      'vitepress-lookbooklet works only in VitePress. Add it to `vite.plugins` in .vitepress/config.',
+    );
+  });
+
+  // A site's CSS tools are set up for the site, and could break the kit.
+  const rename: Plugin = {
+    postcssPlugin: 'rename',
+    Rule: (rule) => void (rule.selector = '.gone'),
+  };
+  const refuse: Plugin = {
+    postcssPlugin: 'refuse',
+    Rule(rule) {
+      throw rule.error('No rules');
+    },
+  };
+  it.each<[string, CSSOptions]>([
+    ['nothing', {}],
+    ['a PostCSS plugin that changes every rule', { postcss: { plugins: [rename] } }],
+    ['a PostCSS plugin that takes no rule', { postcss: { plugins: [refuse] } }],
+    ['Lightning CSS', { transformer: 'lightningcss' }],
+  ])("is the kit's own file, as written, in dev with %s", async (_name, css) => {
+    const config = {
       root: site,
       base: '/sub/',
       configFile: false,
       logLevel: 'silent',
-      server: { middlewareMode: true, ws: false },
+      css,
+      server: { port: 4720, ws: false, fs: { allow: [site, KIT] } },
       optimizeDeps: { noDiscovery: true },
       plugins: [lookbooklet()],
-    });
+      vitepress: {},
+    } satisfies InlineConfig & { vitepress: object };
+    const server = await createServer(config);
     try {
       const { default: address } = await server.ssrLoadModule(STYLESHEET);
       expect(address).toBe(`/sub/@fs${KIT}`);
+      await server.listen();
+      // As a `<link>` asks for it.
+      const response = await fetch(new URL(address, server.resolvedUrls!.local[0]), {
+        headers: { accept: 'text/css,*/*;q=0.1' },
+      });
+      expect(response.headers.get('content-type')).toContain('text/css');
+      expect(await response.text()).toBe(readFileSync(KIT, 'utf-8'));
     } finally {
       await server.close();
     }

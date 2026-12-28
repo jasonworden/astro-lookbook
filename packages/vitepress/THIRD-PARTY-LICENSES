@@ -4,7 +4,7 @@ This package includes work from the projects below, under their own licenses.
 Iconoir
 https://github.com/iconoir-icons/iconoir
 
-The sun icon ("sun-light") in src/StyleGuide.astro.
+The sun icon ("sun-light") in src/StyleGuide.vue.
 --------------------------------------------------------------------------------
 
 MIT License
@@ -33,7 +33,7 @@ SOFTWARE.
 Tabler Icons
 https://github.com/tabler/tabler-icons
 
-The moon icon ("moon-stars") in src/StyleGuide.astro.
+The moon icon ("moon-stars") in src/StyleGuide.vue.
 --------------------------------------------------------------------------------
 
 MIT License
