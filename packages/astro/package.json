@@ -1,6 +1,6 @@
 {
   "name": "astro-lookbooklet",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "description": "A style guide page for Astro and Starlight sites: your real components, in your light and dark themes side by side.",
   "keywords": [
     "astro",
