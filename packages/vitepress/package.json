@@ -1,0 +1,62 @@
+{
+  "name": "vitepress-lookbooklet",
+  "version": "0.3.0",
+  "private": true,
+  "description": "Style guides for VitePress sites: your real components, in your light and dark themes side by side.",
+  "keywords": [
+    "vitepress",
+    "vitepress-plugin",
+    "vue",
+    "vite-plugin",
+    "style-guide",
+    "design-system",
+    "component-library",
+    "dark-mode"
+  ],
+  "type": "module",
+  "license": "MIT",
+  "author": {
+    "name": "Jason Worden",
+    "url": "https://github.com/jasonworden"
+  },
+  "homepage": "https://github.com/jasonworden/astro-lookbook/tree/main/packages/vitepress#readme",
+  "bugs": "https://github.com/jasonworden/astro-lookbook/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jasonworden/astro-lookbook.git",
+    "directory": "packages/vitepress"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./plugin": {
+      "types": "./src/plugin/index.d.ts",
+      "default": "./src/plugin/index.js"
+    },
+    "./theme.css": "./src/theme.css"
+  },
+  "files": [
+    "src",
+    "!src/**/*.test.ts",
+    "!src/fixtures",
+    "THIRD-PARTY-LICENSES"
+  ],
+  "scripts": {
+    "prepack": "node ../../scripts/core-link.mjs copy",
+    "postpack": "node ../../scripts/core-link.mjs link"
+  },
+  "dependencies": {
+    "postcss": "^8.5.0"
+  },
+  "peerDependencies": {
+    "vitepress": "^1.6.0",
+    "vue": "^3.5.13"
+  },
+  "devDependencies": {
+    "vite": "^5.4.21",
+    "vitepress": "^1.6.4",
+    "vue": "^3.5.48"
+  }
+}

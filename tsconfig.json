@@ -1,5 +1,14 @@
 {
   "extends": "astro/tsconfigs/strictest",
   "include": [".astro/types.d.ts", "**/*"],
-  "exclude": ["**/node_modules", "**/dist", ".worktrees"]
+  // Each `src/core` is a link to core/, which is already included.
+  // What has .vue files is checked by packages/vitepress/tsconfig.json.
+  "exclude": [
+    "**/node_modules",
+    "**/dist",
+    "packages/*/src/core",
+    "packages/vitepress",
+    "examples/vitepress",
+    ".worktrees"
+  ]
 }
