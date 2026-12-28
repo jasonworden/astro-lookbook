@@ -823,6 +823,17 @@ html:has(.sg-app):not(#sg-raise) {
     rx: 2.5px;
   }
 
+  /* The edge of the sidebar in the icon goes with the real one, in the same time as in sidebar.ts. */
+  .sg-collapse[aria-expanded='false'] .sg-menu-line:not(.sg-menu-frame) {
+    translate: -2.5px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .sg-collapse .sg-menu-line:not(.sg-menu-frame) {
+      transition: translate 0.25s cubic-bezier(0.2, 0, 0, 1);
+    }
+  }
+
   .sg-search-lens {
     cx: 10.5px;
     cy: 10.5px;

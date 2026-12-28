@@ -8,6 +8,8 @@ for (const scrollbar of [0, 15]) {
   test(`the toolbar lines up with the content beside a ${scrollbar}px scrollbar`, async ({
     page,
   }) => {
+    // The sidebar goes at once, not in a slide.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/stress/');
     await expect(page.locator('.sg-app')).toHaveAttribute('data-sg-smooth', '');
     await page.addStyleTag({ content: `::-webkit-scrollbar { width: ${scrollbar}px }` });
@@ -44,6 +46,37 @@ for (const scrollbar of [0, 15]) {
         }
         if (sidebar === 'hidden') await button.click();
       }
+    }
+  });
+
+  test(`and all the way through a slide of the sidebar, beside a ${scrollbar}px scrollbar`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/stress/');
+    await expect(page.locator('.sg-app')).toHaveAttribute('data-sg-smooth', '');
+    await page.addStyleTag({ content: `::-webkit-scrollbar { width: ${scrollbar}px }` });
+    for (const way of ['out', 'in']) {
+      const gaps = await page.evaluate(() => {
+        const find = (selector: string) => document.querySelector<HTMLElement>(selector)!;
+        find('[data-sg-collapse]').click();
+        const slides = document.getAnimations();
+        const measured = [0, 60, 120, 240].map((time) => {
+          for (const one of slides) {
+            one.pause();
+            one.currentTime = time;
+          }
+          const content = find('.sg-content');
+          return (
+            find('.sg-crumbs').getBoundingClientRect().left -
+            content.getBoundingClientRect().left -
+            parseFloat(getComputedStyle(content).paddingLeft)
+          );
+        });
+        for (const one of slides) one.finish();
+        return measured;
+      });
+      for (const gap of gaps) expect(gap, `on its way ${way}`).toBeCloseTo(0, 0);
     }
   });
 }
