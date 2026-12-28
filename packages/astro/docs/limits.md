@@ -1,0 +1,46 @@
+# Known limits
+
+Part of the [astro-lookbooklet docs](../README.md#docs).
+
+## Theme limits
+
+- A site that only uses `prefers-color-scheme` shows the same theme in both panels.
+- With Tailwind's `dark` class on `<html>`, `dark:` styles also apply inside the light panel.
+
+## Example limits
+
+- A function has to be the whole example. Put any markup around it inside the function.
+- A function in a `plain` story isn't given a theme.
+- Examples share the page with the kit. One with `position: fixed` isn't kept inside its panel.
+
+## Title and id limits
+
+- Two groups can't share a title. Two stories can, if you give one of them an `id`.
+- Titles clash when they make the same id. "A & B" and "A B" both make `a-b`.
+- Two stories can't share an id. `main` and `introduction` are taken by the kit.
+- A title needs a letter or a number to make an id from. A story can set its `id` instead.
+- Write a title with the characters themselves, such as `A & B`, not `A &amp; B`. Astro keeps an entity as it's written, and Vue, in vitepress-lookbooklet, decodes it.
+
+The build stops with an error that names the title when one of these goes wrong.
+
+## CSS limits
+
+- Selectors with an id, and `!important`, still reach the kit's parts.
+- Your `::first-line` styles still reach the kit's titles and labels. So do `::first-letter` styles on
+  anything but `p` and `h2`.
+- The kit's text also keeps a few styles that it takes from `<body>`, such as `direction`,
+  `writing-mode`, `visibility` and `user-select`.
+- The kit is sized in `rem`. If your site changes the root font size, the kit scales with it.
+- If your `<body>` keeps line breaks, as `white-space: pre-line` does, a box around the `StyleGuide` can
+  leave a gap above it.
+
+## Not tested yet
+
+- React, Vue and Svelte components in an example.
+- Astro's `<ClientRouter />`.
+
+## Browser support
+
+The page is written for browsers that have
+[Baseline 2026](https://web.dev/baseline) features, and lint checks that. An older browser may draw it
+with parts missing. That goes for the style guide page only: the kit adds nothing to your other pages.

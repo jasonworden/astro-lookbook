@@ -9,7 +9,7 @@ light theme and your dark theme. There are two packages, with the same features 
 | [`vitepress-lookbooklet`](packages/vitepress/README.md) | VitePress sites           |
 
 The Astro package was called `astro-lookbook` before 0.4.0. See
-[Moving from astro-lookbook](packages/astro/README.md#moving-from-astro-lookbook).
+[Moving from astro-lookbook](packages/astro/docs/migrating.md).
 
 ## Contributing
 

@@ -1,0 +1,67 @@
+# Known limits
+
+Part of the [vitepress-lookbooklet docs](../README.md#docs).
+
+## Theme limits
+
+- A site that only uses `prefers-color-scheme` shows the same theme in both panels.
+- The plugin copies custom properties from `:root` and `html` only. Ones that change with the theme on
+  `body` or on a wrapper show the page's theme in both panels. Move them to `:root` and `.dark`.
+- It doesn't see CSS in `public/`, or CSS that a script adds.
+- Some selectors are left as they are: `.dark + .x`, `.dark ~ .x`, `:has(.dark …)`, `:host(.dark)`, and
+  other ways to say dark, such as `.dark-mode` or `[class~='dark']`.
+- On the root, only custom properties are copied. Other declarations, such as `color-scheme` on
+  `html.dark`, aren't. The kit sets `color-scheme` on each panel.
+- Some nesting can't be written out, such as `&div`, or `&` inside `@scope`. A theme selector inside it
+  follows the page's theme.
+- A rule with `data-theme="light"` or `data-theme="dark"` counts, even on a site that never sets that
+  attribute. It applies in the panels.
+- A remote `@import` with `layer()`, such as `@import url("https://…") layer(vendor);`, ranks below the
+  reset that the plugin adds to panels. If your CSS sets one of its tokens for one theme only, the other
+  theme's panel doesn't get the remote value.
+
+## Example limits
+
+- Examples share the page with the kit. One with `position: fixed` isn't kept inside its panel.
+- Each example is drawn twice, so give its ids the theme, as "Text field" does in [the README's page](../README.md#a-complete-page).
+
+## Title and id limits
+
+- Two groups can't share a title. Two stories can, if you give one of them an `id`.
+- Titles clash when they make the same id. "A & B" and "A B" both make `a-b`.
+- Two stories can't share an id. `main` and `introduction` are taken by the kit.
+- A title needs a letter or a number to make an id from. A story can set its `id` instead.
+- Write a title with the characters themselves, such as `A & B`, not `A &amp; B`. Vue decodes an entity, and Astro, in astro-lookbooklet, keeps it as it's written.
+
+`vitepress build` stops with an error that names the title when one of these goes wrong. In
+`vitepress dev`, the error is in the browser's console.
+
+## CSS limits
+
+- Selectors with an id, and `!important`, still reach the kit's parts.
+- Your `::first-line` styles still reach the kit's titles and labels. So do `::first-letter` styles on
+  anything but `p` and `h2`.
+- The kit's text also keeps a few styles that it takes from `<body>`, such as `direction`,
+  `writing-mode`, `visibility` and `user-select`.
+- The kit is sized in `rem`. If your site changes the root font size, the kit scales with it.
+- If your `<body>` keeps line breaks, as `white-space: pre-line` does, a box around the `StyleGuide` can
+  leave a gap above it.
+
+## VitePress limits
+
+- VitePress 2 isn't supported.
+- In MPA mode (`mpa: true`), VitePress leaves the scripts out. So there's no Examples control and no
+  search, and badges show "–".
+- A relative `base`, such as `./`, doesn't work. VitePress doesn't support one.
+- Going Back to the first page that was opened can make VitePress draw it again. It ends in the right
+  place.
+
+## Not tested yet
+
+- Firefox and Safari. The browser tests run in Chromium only.
+- The oldest versions that it allows, Vue 3.5.13 and VitePress 1.6.0.
+
+## Browser support
+
+The page is written for browsers that have [Baseline 2026](https://web.dev/baseline) features, and lint
+checks that. An older browser may draw it with parts missing. That goes for the style guide page only.
