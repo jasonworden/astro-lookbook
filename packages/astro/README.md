@@ -441,6 +441,7 @@ Class names that start with `sg-` are the kit's. Use them only to reach what you
 - Titles clash when they make the same id. "A & B" and "A B" both make `a-b`.
 - Two stories can't share an id. `main` and `introduction` are taken by the kit.
 - A title needs a letter or a number to make an id from. A story can set its `id` instead.
+- Write a title with the characters themselves, such as `A & B`, not `A &amp; B`. Astro keeps an entity as it's written, and Vue, in vitepress-lookbooklet, decodes it.
 
 The build stops with an error that names the title when one of these goes wrong.
 

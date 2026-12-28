@@ -75,6 +75,9 @@ import StyleGuidePage from './.vitepress/theme/StyleGuidePage.vue';
 <StyleGuidePage />
 ```
 
+If your config sets `srcDir`, such as `'docs'`, save the page there, and import
+`'../.vitepress/theme/StyleGuidePage.vue'`.
+
 Save this as `.vitepress/theme/StyleGuidePage.vue`, and open `/style-guide`:
 
 ```vue
@@ -482,6 +485,15 @@ left alone: they show what your site has.
 The app fills the window. So on this page the kit resets the size, spacing, border, position and layout
 of `<html>`, `<body>` and every other box around the app, and hides their `::before` and `::after`.
 
+VitePress's default theme sets the text size of `<html>` to `16px`, so a reader's own text size is
+ignored. The kit is sized in `rem`, so it ignores it too. To use the reader's size on the style guide:
+
+```css
+html:has(.sg-app) {
+  font-size: 100%;
+}
+```
+
 Class names that start with `sg-` are the kit's. Use them only to reach what you put inside, such as
 `.sg-links a`.
 
@@ -501,6 +513,9 @@ Class names that start with `sg-` are the kit's. Use them only to reach what you
   follows the page's theme.
 - A rule with `data-theme="light"` or `data-theme="dark"` counts, even on a site that never sets that
   attribute. It applies in the panels.
+- A remote `@import` with `layer()`, such as `@import url("https://…") layer(vendor);`, ranks below the
+  reset that the plugin adds to panels. If your CSS sets one of its tokens for one theme only, the other
+  theme's panel doesn't get the remote value.
 
 ### Example limits
 
@@ -513,6 +528,7 @@ Class names that start with `sg-` are the kit's. Use them only to reach what you
 - Titles clash when they make the same id. "A & B" and "A B" both make `a-b`.
 - Two stories can't share an id. `main` and `introduction` are taken by the kit.
 - A title needs a letter or a number to make an id from. A story can set its `id` instead.
+- Write a title with the characters themselves, such as `A & B`, not `A &amp; B`. Vue decodes an entity, and Astro, in astro-lookbook, keeps it as it's written.
 
 `vitepress build` stops with an error that names the title when one of these goes wrong. In
 `vitepress dev`, the error is in the browser's console.
@@ -529,6 +545,8 @@ Class names that start with `sg-` are the kit's. Use them only to reach what you
 ### VitePress limits
 
 - VitePress 2 isn't supported.
+- In MPA mode (`mpa: true`), VitePress leaves the scripts out. So there's no Examples control and no
+  search, and badges show "–".
 - A relative `base`, such as `./`, doesn't work. VitePress doesn't support one.
 - Going Back to the first page that was opened can make VitePress draw it again. It ends in the right
   place.

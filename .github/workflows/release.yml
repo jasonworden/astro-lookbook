@@ -152,8 +152,14 @@ jobs:
               echo "${bad}" >&2
               exit 1
             fi
+            files="$(tar -tzf "${PACK_DIR}/${tarball}" | sort)"
             echo "Files in ${tarball}:"
-            tar -tzf "${PACK_DIR}/${tarball}" | sort
+            echo "${files}"
+            # core/ is a link in the repository, which a pack leaves out unless `prepack` ran.
+            if ! grep -qx 'package/src/core/kit.css' <<<"${files}"; then
+              echo "${tarball} has no src/core/kit.css." >&2
+              exit 1
+            fi
             checksums+="$(cd "${PACK_DIR}" && sha256sum "${tarball}")"$'\n'
           done
           # One line for each tarball, as `sha256sum --check` reads them.

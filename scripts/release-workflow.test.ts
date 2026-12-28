@@ -69,6 +69,13 @@ it('pins every action to a commit', () => {
   expect(actions.filter((action) => !/@[0-9a-f]{40}$/.test(action))).toEqual([]);
 });
 
+it('packs no tarball without core/ in it', () => {
+  expect(jobs['build']).toMatch(
+    /if ! grep -qx 'package\/src\/core\/kit\.css' <<<"\$\{files\}"; then\n.*\n\s+exit 1\n/,
+  );
+  expect(jobs['build']).toContain('files="$(tar -tzf "${PACK_DIR}/${tarball}" | sort)"');
+});
+
 /** Each package's manifest, by its folder's name. Finder leaves a .DS_Store beside the folders. */
 const manifests = readdirSync(new URL('../packages', import.meta.url), { withFileTypes: true })
   .filter((entry) => entry.isDirectory())
