@@ -1,0 +1,39 @@
+---
+// Not a demo: a test page, with the props and combinations of them that no other page has. Like
+// minimal.astro, it has no styles of its own.
+import { ContrastBadge, Group, HexValue, Story, StyleGuide } from 'astro-lookbooklet';
+import ThemeScript from '../components/ThemeScript.astro';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Props</title>
+    <ThemeScript />
+  </head>
+  <body>
+    <StyleGuide title="Props" subtitle="example.com" credit={false} backToTop={false}>
+      <svg slot="logo" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"
+        ><circle cx="12" cy="12" r="9"></circle></svg
+      >
+      <Fragment slot="intro">
+        <h1>Props</h1>
+        <p>What no other page passes.</p>
+      </Fragment>
+
+      <Group title="Empty" />
+      <Group title="Stories">
+        <Story title="Plain with widths" plain widths>
+          <p>Drawn once, with no buttons.</p>
+          <ContrastBadge fg="--sg-text" bg="--sg-page" min={3} level="AA large" />
+        </Story>
+        <Story title="Decorative badge">
+          <ContrastBadge fg="--sg-muted" level="Decorative" />
+          <HexValue token="--sg-muted" />
+        </Story>
+      </Group>
+    </StyleGuide>
+  </body>
+</html>

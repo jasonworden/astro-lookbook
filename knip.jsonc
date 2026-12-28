@@ -3,7 +3,10 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "workspaces": {
     ".": {},
+    "packages/*": {},
     "examples/*": {},
+    // Its Markdown pages, which knip doesn't read, import these.
+    "examples/vitepress": { "entry": [".vitepress/theme/**/*Page.vue"] },
   },
   // Installed with Homebrew (Brewfile) and in CI, not from npm.
   "ignoreBinaries": ["typos", "actionlint", "zizmor"],

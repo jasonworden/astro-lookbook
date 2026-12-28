@@ -1,6 +1,6 @@
 import starlight from '@astrojs/starlight';
 import { defineConfig } from 'astro/config';
-import starlightLookbook from 'astro-lookbook/starlight';
+import starlightLookbooklet from 'astro-lookbooklet/starlight';
 
 export default defineConfig({
   integrations: [
@@ -14,7 +14,7 @@ export default defineConfig({
         { label: 'SOS', link: '/sos/' },
         { label: 'Style guide', link: '/style-guide/' },
       ],
-      plugins: [starlightLookbook()],
+      plugins: [starlightLookbooklet()],
     }),
   ],
 });

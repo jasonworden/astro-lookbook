@@ -15,3 +15,5 @@ Axe = "Axe"
 grey = "gray"
 greys = "grays"
 greyed = "grayed"
+# The file extension of Stylus.
+styl = "styl"
