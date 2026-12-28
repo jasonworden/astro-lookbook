@@ -9,7 +9,9 @@ name: release
 #   installed or built.
 # - publish: the only job with `id-token: write`. No checkout: it downloads the tarball and hands it to
 #   `npm publish --ignore-scripts`.
-# - tag: tags the tested commit. Has `contents: write` but no `id-token`.
+# - github-release: tags the tested commit and creates the GitHub Release. Has `contents: write` but
+#   no `id-token`.
+# src/release-workflow.test.ts checks these rules.
 on:
   # Fires only for pushes to main in this repository (the build job's `if`), and checks out the
   # commit ci tested, so no pull request code runs here.
@@ -213,24 +215,35 @@ jobs:
 
   # Separate from publish so the job with `id-token: write` holds no write access to the
   # repository. Tags the commit ci tested, through the API, so it needs no checkout. If only this
-  # job fails, "Re-run failed jobs" runs it again without publishing.
-  tag:
+  # job fails, "Re-run failed jobs" runs it again without publishing, and skips what it already did.
+  github-release:
     needs: [build, publish]
     if: ${{ needs.build.outputs.publish == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
-      contents: write # create the release tag
+      contents: write # create the release tag and the GitHub Release
     env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
       TAG: ${{ needs.build.outputs.tag }}
     steps:
       - name: Tag the release
         env:
-          GH_TOKEN: ${{ github.token }}
           HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
-          if gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${TAG}" >/dev/null 2>&1; then
+          if gh api "repos/${GH_REPO}/git/ref/tags/${TAG}" >/dev/null 2>&1; then
             echo "${TAG} already exists."
           else
-            gh api "repos/${GITHUB_REPOSITORY}/git/refs" -f ref="refs/tags/${TAG}" -f sha="${HEAD_SHA}"
+            gh api "repos/${GH_REPO}/git/refs" -f ref="refs/tags/${TAG}" -f sha="${HEAD_SHA}"
+          fi
+
+      # "What's new" in the kit's header menu opens the releases page. The notes list the pull
+      # requests merged since the last release; edit them on GitHub to say more.
+      - name: Create the GitHub Release
+        run: |
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            echo "The ${TAG} release already exists."
+          else
+            gh release create "${TAG}" --title "${TAG}" --generate-notes --verify-tag
           fi
