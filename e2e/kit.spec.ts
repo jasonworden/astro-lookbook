@@ -868,7 +868,7 @@ test('a long title stays in its bar, beside the logo and the actions', async ({ 
   expect(long.top).toBeGreaterThan(0);
 
   // With no line under the title, the menu's arrow is beside it.
-  await page.locator('.sg-brand-subtitle').evaluate((subtitle) => subtitle.remove());
+  await open(page, '/minimal/');
   const alone = await fit('mermaid-scenes');
   expect(alone.lines).toBe(1);
   expect(alone.gap).toBeGreaterThan(0);

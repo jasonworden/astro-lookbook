@@ -391,10 +391,10 @@ html:has(.sg-app):not(#sg-raise) {
     color: var(--sg-heading);
     font-family: var(--sg-font-heading);
     /* A long title gets smaller to stay on one line, down to a size where it takes two instead. A bold
-       letter is about 0.62em wide. */
+       letter is up to 0.67em wide, in a wide font such as Verdana. */
     font-size: clamp(
       0.875rem,
-      (100cqi - var(--sg-title-end, 0rem)) / (var(--sg-title-length) * 0.62),
+      (100cqi - var(--sg-title-end, 0rem)) / (var(--sg-title-length) * 0.67),
       1.125rem
     );
     font-weight: 700;
