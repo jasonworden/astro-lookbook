@@ -69,14 +69,16 @@ it('pins every action to a commit', () => {
   expect(actions.filter((action) => !/@[0-9a-f]{40}$/.test(action))).toEqual([]);
 });
 
-/** Each package's manifest, by its folder's name. */
-const manifests = readdirSync(new URL('../packages', import.meta.url)).map((dir) => ({
-  dir,
-  ...(JSON.parse(read(`packages/${dir}/package.json`)) as {
-    version: string;
-    repository?: { url?: string; directory?: string };
-  }),
-}));
+/** Each package's manifest, by its folder's name. Finder leaves a .DS_Store beside the folders. */
+const manifests = readdirSync(new URL('../packages', import.meta.url), { withFileTypes: true })
+  .filter((entry) => entry.isDirectory())
+  .map(({ name: dir }) => ({
+    dir,
+    ...(JSON.parse(read(`packages/${dir}/package.json`)) as {
+      version: string;
+      repository?: { url?: string; directory?: string };
+    }),
+  }));
 
 it('publishes only checked tarballs, and only those not on npm yet', () => {
   const publish = jobs['publish']!;

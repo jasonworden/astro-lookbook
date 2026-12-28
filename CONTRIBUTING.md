@@ -74,7 +74,8 @@ There is no npm token. npm trusts this repository's `release.yml` instead
   repository, workflow file or environment doesn't match exactly. Replace it, then use _Re-run failed
   jobs_. Turn on debug logging there to see npm's side of it.
 - **One package published and another failed:** fix the cause, then _Re-run failed jobs_. It skips what
-  npm already has.
+  npm already has. Do it before you merge anything else, or the second package ships from a newer commit
+  than the first. Do it within a day too, because the packed files are deleted after that.
 - **Published, but no tag or GitHub Release:** _Re-run failed jobs_ adds them and doesn't publish again.
 - **GitHub Actions is down:** publish by hand from a clean, up-to-date `main` with `npm login`, then
   `npm publish` in each package's folder. Then tag the commit and create the release.

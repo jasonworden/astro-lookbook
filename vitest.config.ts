@@ -18,6 +18,7 @@ const astroVite = getViteConfig(
 
 export default defineConfig({
   test: {
+    globalSetup: 'scripts/check-projects.ts',
     projects: [
       {
         test: {

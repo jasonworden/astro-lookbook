@@ -13,7 +13,7 @@ const JS_FILES = ['**/*.{js,mjs,ts,astro}'];
 const forJs = (configs) =>
   configs.map((config) => (config.files ? config : { ...config, files: JS_FILES }));
 
-// The browser support target. The README's "Browser support" names it too.
+// The browser support target. "Browser support" in packages/astro/README.md names it too.
 const BASELINE = 2026;
 
 export default [
