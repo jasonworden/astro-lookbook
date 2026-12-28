@@ -12,6 +12,9 @@ const { logoHref, credit, backToTop } = Astro.props;
   <slot name="intro" slot="intro" />
   <slot name="footer" slot="footer" />
   <Group title="Group">
-    <Story title="Only story"><p>Sample</p></Story>
+    <Story title="Only story">
+      <slot name="note" slot="note" />
+      <p>Sample</p>
+    </Story>
   </Group>
 </StyleGuide>

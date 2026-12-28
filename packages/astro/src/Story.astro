@@ -17,6 +17,7 @@
 // With `plain`, it's drawn once, on the page's own background, with no panels.
 import { slug } from './core/contents';
 import type { Theme } from './core/themes';
+import { drawSlot } from './draw-slot';
 import { themesOf } from './page-themes';
 
 interface Props {
@@ -56,6 +57,7 @@ const panels = await Promise.all(
     return { theme, themeClass, attributes, html: await drawSample(theme) };
   }),
 );
+const note = await drawSlot(Astro.slots, 'note');
 ---
 
 {/* contents.ts reads the opening tag, so the attributes stay in this order. */}
@@ -68,9 +70,9 @@ const panels = await Promise.all(
 >
   <h3 class="sg-title" id={id}><a class="sg-title-link" href={`#${id}`}>{title}</a></h3>
   {
-    Astro.slots.has('note') && (
+    note && (
       <div class="sg-note">
-        <slot name="note" />
+        <Fragment set:html={note} />
       </div>
     )
   }

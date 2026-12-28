@@ -379,6 +379,34 @@ test.describe('a style guide in a sample of another', () => {
     expect(main.y + main.height).toBe(size.height);
     expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(size.height);
   });
+
+  test('a plain link in the introduction or a note looks like one', async ({ page }) => {
+    await openNested(page);
+    for (const theme of ['light', 'dark'] as const) {
+      await setTheme(page, theme);
+      const links = page.locator('.sg-intro a, .sg-note a');
+      await expect(links).toHaveCount(2);
+      const looks = await links.evaluateAll((all) =>
+        all.map((link) => {
+          // The browser's own, in the same place.
+          const plain = link.parentElement!.appendChild(document.createElement('a'));
+          plain.href = (link as HTMLAnchorElement).href;
+          plain.style.all = 'revert';
+          const [own, browsers] = [link, plain].map((element) => {
+            const { color, textDecorationLine } = getComputedStyle(element);
+            return { color, textDecorationLine };
+          });
+          plain.remove();
+          return { own, browsers, text: getComputedStyle(link.parentElement!).color };
+        }),
+      );
+      for (const { own, browsers, text } of looks) {
+        expect(own, theme).toEqual(browsers);
+        expect(own!.textDecorationLine).toBe('underline');
+        expect(own!.color).not.toBe(text);
+      }
+    }
+  });
 });
 
 // A sample's hidden label once made the page taller than the window, so a link moved the whole app.

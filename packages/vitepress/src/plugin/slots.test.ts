@@ -26,10 +26,22 @@ describe('forSlots', () => {
     expect(css).toContain(`ol${NOT_IN_SLOTS}, ul${NOT_IN_SLOTS} { margin: 0; }`);
   });
 
+  it('keeps the reset of links away too', () => {
+    expect(forSlots('a { color: inherit; text-decoration: inherit; }')).toContain(
+      `a${NOT_IN_SLOTS} { color: inherit;`,
+    );
+  });
+
+  it('says so when it finds nothing', () => {
+    expect(forSlots('a, button { touch-action: manipulation; }')).toBeUndefined();
+  });
+
   it('leaves the rest alone', () => {
     const css =
       'html.dark { color: red; }\nbutton, p a, .h1 { margin: 0; }\np { overflow-wrap: break-word; }';
-    expect(forSlots(css).startsWith(css)).toBe(true);
+    const reset = 'p { margin: 0; }\n';
+    const changed = `p${NOT_IN_SLOTS} { margin: 0; }\n`;
+    expect(forSlots(reset + css)!.startsWith(changed + css)).toBe(true);
   });
 
   // So that a new version of VitePress can't undo this without a test that fails.
@@ -39,15 +51,15 @@ describe('forSlots', () => {
     expect(isBaseStyle(file)).toBe(true);
     const kept = new Set<string>();
     const reset = new Set<string>();
-    postcss.parse(forSlots(readFileSync(file, 'utf-8'))).walkRules((rule) => {
+    postcss.parse(forSlots(readFileSync(file, 'utf-8'))!).walkRules((rule) => {
       for (const selector of rule.selectors) {
         if (selector.endsWith(NOT_IN_SLOTS)) kept.add(selector.slice(0, -NOT_IN_SLOTS.length));
-        else if (/^(?:h[1-6]|p|ol|ul)$/.test(selector)) {
+        else if (/^(?:h[1-6]|p|ol|ul|a)$/.test(selector)) {
           rule.walkDecls(({ prop }) => void reset.add(prop));
         }
       }
     });
-    expect([...reset]).toEqual(['overflow-wrap']);
-    expect([...kept].sort()).toEqual(['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'ol', 'p', 'ul']);
+    expect([...reset]).toEqual(['touch-action', 'overflow-wrap']);
+    expect([...kept].sort()).toEqual(['a', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'ol', 'p', 'ul']);
   });
 });
