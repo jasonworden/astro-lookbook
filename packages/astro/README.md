@@ -122,6 +122,39 @@ Mobile buttons above it draw it at either width. It starts on Mobile.
 Add `plain` for text that has no themes to compare, such as writing rules. It's drawn once, with no
 panels.
 
+## Keeping to the style guide
+
+A style guide lays out your site's components, so that people and agents keep to the current design and
+can change it more easily.
+
+### Say when to use a component
+
+Use each story's `note` slot to say when to use the component, and when not to:
+
+```astro
+<Story title="Button">
+  <p slot="note">
+    Use it for the main action on a page, such as "Order". To go to another page, use a link
+    instead.
+  </p>
+  <button class="button" type="button">Order</button>
+</Story>
+```
+
+### Tell your agents
+
+Paste this into your project's `AGENTS.md`. If your files or addresses differ, change the two paths.
+
+```md
+## UI
+
+- Style guide source: `src/pages/style-guide.astro`
+- Style guide page: `/style-guide/`
+
+Before you add UI, check the style guide, and reuse what's there. When you add or change a component,
+update the style guide in the same change.
+```
+
 ## Components
 
 ### `StyleGuide`
@@ -384,7 +417,7 @@ Your examples, and whatever you put in a slot, keep them. Text in both takes its
 slots and `plain` stories. A color that you set on an element itself still applies.
 
 The app fills the window. So on this page the kit resets the size, spacing, border, position and layout
-of `<html>` and `<body>`, and hides their `::before` and `::after`.
+of `<html>`, `<body>` and every other box around the app, and hides their `::before` and `::after`.
 
 Class names that start with `sg-` are the kit's. Use them only to reach what you put inside, such as
 `.sg-links a`.
@@ -417,7 +450,7 @@ The build stops with an error that names the title when one of these goes wrong.
 - Your `::first-line` styles still reach the kit's titles and labels. So do `::first-letter` styles on
   anything but `p` and `h2`.
 - The kit's text also keeps a few styles that it takes from `<body>`, such as `direction`,
-  `writing-mode`, `visibility`, `user-select` and font smoothing.
+  `writing-mode`, `visibility` and `user-select`.
 - The kit is sized in `rem`. If your site changes the root font size, the kit scales with it.
 
 ### Not tested yet

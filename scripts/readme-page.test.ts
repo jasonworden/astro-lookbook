@@ -40,10 +40,11 @@ it('says so when there is nothing to take', () => {
   expect(() => completePage('\n## A complete page\n\nSoon.\n')).toThrow(/No "Save this as"/);
 });
 
-it('finds the three files of the VitePress README’s page', () => {
+it('finds the four files of the VitePress README’s page', () => {
   const readme = readFileSync(new URL('../packages/vitepress/README.md', import.meta.url), 'utf-8');
   expect(Object.keys(completePage(readme))).toEqual([
     '.vitepress/config.mts',
+    '.vitepress/theme/index.ts',
     'style-guide.md',
     '.vitepress/theme/StyleGuidePage.vue',
   ]);
