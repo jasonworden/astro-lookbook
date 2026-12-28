@@ -598,6 +598,46 @@ test.describe('stories that change on an open page', () => {
   }
 });
 
+test.describe('what a <KeepAlive> brings back', () => {
+  const press = (page: Page, name: string) => page.getByRole('button', { name }).click();
+  const expectBadges = (page: Page) =>
+    expect(page.locator('.sg-badge')).toHaveText([/\d\.\d:1$/, /\d\.\d:1$/]);
+
+  test('a badge and a hex value are measured again', async ({ page }) => {
+    await open(page, '/test/kept/');
+    for (let round = 1; round <= 2; round++) {
+      await expectBadges(page);
+      await press(page, 'Swap');
+      await expect(page.locator('.sg-hex')).toHaveText([/^#35210f$/i, /^#ebe2f1$/i]);
+      await expect(page.locator('.sg-badge')).toHaveCount(0);
+      await press(page, 'Swap');
+    }
+    await expectBadges(page);
+  });
+
+  test('a whole style guide stops while it is away, and then goes on', async ({ page }) => {
+    await open(page, '/test/kept/');
+    await navLinks(page).filter({ hasText: 'Last' }).click();
+    await expectAt(page, 'last');
+    for (let round = 1; round <= 2; round++) {
+      await press(page, 'Close');
+      await expect(app(page)).toHaveCount(0);
+      // An error here, from a search that isn't in the page, fails the test.
+      await page.keyboard.press('ControlOrMeta+k');
+      await press(page, 'Open');
+      await expectReady(page);
+      await expect(app(page)).toHaveCSS('display', 'grid');
+      await expectBadges(page);
+      // The address still has the section.
+      await expectAt(page, 'last');
+      await expect(current(page)).toHaveText('Last');
+      await page.keyboard.press('ControlOrMeta+k');
+      await expect(page.getByRole('option')).toHaveText([/Value/, /Last/]);
+      await page.keyboard.press('Escape');
+    }
+  });
+});
+
 test.describe('stylesheets', () => {
   const GUIDES = ['/style-guide/', '/stress/', '/minimal/', '/test/live/', '/test/colors/guide/'];
   const PAGES = ['/', '/shop/', '/faq/', '/test/colors/'];

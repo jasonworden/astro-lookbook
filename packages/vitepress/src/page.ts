@@ -4,8 +4,10 @@ import {
   getCurrentInstance,
   inject,
   type InjectionKey,
+  onActivated,
   onBeforeMount,
   onBeforeUnmount,
+  onDeactivated,
   provide,
   type ShallowRef,
   shallowRef,
@@ -70,7 +72,8 @@ class Report {
     if (this.#finished) {
       throw new Error(
         `The story "${story.title}" is in a component that loads asynchronously, so the sidebar can't ` +
-          'list it. Import that component directly, and use no top-level `await` in it.',
+          'list it. Import that component directly, and use no top-level `await` and no ' +
+          '`onServerPrefetch` in it.',
       );
     }
     this.#contents.addStory(group, story);
@@ -125,6 +128,9 @@ export function restartOnChange(watched: WatchSource, page = inject(PAGE, undefi
   const changing = () => page.changing();
   onBeforeMount(changing);
   onBeforeUnmount(changing);
+  // In a `<KeepAlive>`, it goes and comes without either.
+  onActivated(changing);
+  onDeactivated(changing);
   // Runs before the component is drawn again.
   watch(watched, changing);
 }

@@ -1,4 +1,4 @@
-import { Comment, Fragment, isVNode, type Slot, Text } from 'vue';
+import { Comment, Fragment, isVNode, Text } from 'vue';
 
 function hasContent(nodes: unknown): boolean {
   if (Array.isArray(nodes)) return nodes.some(hasContent);
@@ -12,6 +12,6 @@ function hasContent(nodes: unknown): boolean {
  * Whether a slot has anything in it. Vue counts one as there when a layout passes it on and nobody
  * filled it, or when it holds only comments. Call it while drawing, so that Vue sees what it depends on.
  */
-export function isFilled(slot: Slot | undefined): boolean {
+export function isFilled(slot: (() => unknown) | undefined): boolean {
   return hasContent(slot?.());
 }

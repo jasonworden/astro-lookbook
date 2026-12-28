@@ -1,7 +1,7 @@
 // Shows the app only with its stylesheet. On a page that the reader loads, the browser itself waits for
 // it, with or without JavaScript. For a reader who comes from another page, the app is hidden until it
 // has loaded.
-import { nextTick, onBeforeUnmount, onMounted, type Ref, ref } from 'vue';
+import { nextTick, onBeforeUnmount, onDeactivated, onMounted, type Ref, ref } from 'vue';
 
 /**
  * A copy of the stylesheet, for a page that VitePress draws again. It does that when the reader goes back
@@ -67,6 +67,11 @@ export function useStylesheet(href: string, isBuilt: boolean): Stylesheet {
   else hide();
 
   onBeforeUnmount(turnSpareOn);
+  // In a `<KeepAlive>`, the link comes back with the app, and loads again.
+  onDeactivated(() => {
+    turnSpareOn();
+    hide();
+  });
 
   return {
     isHidden,

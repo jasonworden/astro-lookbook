@@ -287,13 +287,14 @@ describe('a page that the sidebar could not link to stops the build', () => {
       guide(() => h(Group, { title: 'One' }, () => [story('First'), h(Late)])),
     );
     expect(message).toMatch(/^The story "Late story" is in a component that loads asynchronously/);
+    expect(message).toContain('`onServerPrefetch`');
     expect(stops).toBe(true);
   });
 
   it('a site without the plugin', async () => {
     address.default = undefined;
     const { message, stops } = await fail(guide(() => group('One')));
-    expect(message).toContain("'vitepress-lookbooklet/plugin'");
+    expect(message).toContain("import lookbooklet from 'vitepress-lookbooklet/plugin'");
     expect(stops).toBe(true);
   });
 });

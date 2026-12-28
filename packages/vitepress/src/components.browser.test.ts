@@ -116,6 +116,38 @@ describe('a page drawn as the site was built', () => {
   });
 });
 
+it('two style guides side by side each start with their own list', async () => {
+  const { Group, StyleGuide } = await import('./index');
+  const guide = (title: string) =>
+    h(StyleGuide, { title }, () =>
+      h(Group, { title }, () => h(Story, { title: `${title} story` })),
+    );
+  // A mismatch between the two lists and what the build drew would warn.
+  await load(() => h('div', [guide('One'), guide('Two')]));
+  const lists = () =>
+    findAll('.sg-app').map((app) =>
+      [...app.querySelectorAll('.sg-nav-link')].map((link) => link.textContent),
+    );
+  expect(lists()).toEqual([['One story'], ['Two story']]);
+  await settle();
+  expect(lists()).toEqual([['One story'], ['Two story']]);
+});
+
+it('each slot is looked at once a draw', async () => {
+  const { StyleGuide } = await import('./index');
+  const state = reactive({ hasIntro: false });
+  const intro = vi.fn(() => (state.hasIntro ? [h('h1', 'Welcome')] : []));
+  await arrive(() => h(StyleGuide, { title: 'Slots' }, { intro }));
+  await stylesheetLoads();
+  intro.mockClear();
+  state.hasIntro = true;
+  await settle();
+  // Once to look, and once to draw it.
+  expect(intro).toHaveBeenCalledTimes(2);
+  expect(find('.sg-intro').textContent).toBe('Welcome');
+  expect(listed()).toEqual(['Introduction']);
+});
+
 describe('a page that the reader comes to', () => {
   it('is hidden until its stylesheet has loaded, and then starts with its list', async () => {
     await arrive(Live, { page: live() });
