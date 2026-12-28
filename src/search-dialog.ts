@@ -217,7 +217,9 @@ export function initSearch<T extends Section>(
     if (index >= 0 && index !== active) activate(index, false);
   });
   // Keeps focus in the text box.
-  list.addEventListener('mousedown', (event) => event.preventDefault());
+  for (const part of [list, dialog.querySelector('.sg-search-keys')]) {
+    part?.addEventListener('mousedown', (event) => event.preventDefault());
+  }
   list.addEventListener('click', (event) => choose(optionAt(event)));
 
   for (const button of dialog.querySelectorAll('.sg-search-close, .sg-search-esc')) {

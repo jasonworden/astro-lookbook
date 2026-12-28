@@ -698,6 +698,15 @@ test.describe('the search', () => {
     expect(gaps).toEqual([[4, 8], [8], [8]]);
   });
 
+  test('a click on the line of keys leaves focus in the text box', async ({ page }) => {
+    await open(page);
+    await page.keyboard.press('ControlOrMeta+k');
+    await page.keyboard.type('b');
+    await page.locator('.sg-search-keys .sg-key').first().click();
+    await page.keyboard.type('u');
+    await expect(page.locator('.sg-search input')).toHaveValue('bu');
+  });
+
   test('centers each symbol in a square key', async ({ page }) => {
     await open(page);
     await page.keyboard.press('ControlOrMeta+k');
