@@ -9,7 +9,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import lookbooklet from './index.js';
 
 const KIT = fileURLToPath(new URL('../../../../core/kit.css', import.meta.url));
-const STYLESHEET = 'virtual:lookbooklet/stylesheet';
+/** What StyleGuide.vue has the stylesheet's address from. */
+const STYLESHEET = fileURLToPath(new URL('../stylesheet.ts', import.meta.url));
 
 describe('transform', () => {
   const css = '.dark .x { order: 1; }';
@@ -44,6 +45,14 @@ describe('transform', () => {
     KIT,
   ])('leaves %s alone', async (id) => expect(await transform(id)).toBeUndefined());
 
+  it("changes VitePress's reset for the slots, and for the panels", async () => {
+    const id = '/x/vitepress/dist/client/theme-default/styles/base.css';
+    expect(await transform(id, '.dark .x { order: 1; } p { margin: 0; }')).toEqual({
+      code: expect.stringMatching(/\[data-sg-panel\][^]*p:where\(:not/),
+      map: null,
+    });
+  });
+
   it('leaves CSS with nothing to change alone', async () => {
     expect(await transform('/site/style.css', '.x { order: 1; }')).toBeUndefined();
   });
@@ -70,6 +79,19 @@ describe('transform', () => {
   });
 });
 
+it('has dev load the package file by file', () => {
+  const config = (lookbooklet().config as () => object)();
+  expect(config).toEqual({ optimizeDeps: { exclude: ['vitepress-lookbooklet'] } });
+});
+
+it('gives the address to the package in node_modules, where dev adds a version to its files', async () => {
+  const plugin = lookbooklet();
+  (plugin.configResolved as (config: object) => void)({ command: 'serve', vitepress: {} });
+  const load = (id: string) => (plugin.load as (id: string) => Promise<unknown>)(id);
+  expect(await load(`${STYLESHEET}?v=1a2b`)).toContain(`kit.css?url`);
+  expect(await load(`${STYLESHEET}x`)).toBeUndefined();
+});
+
 describe('the stylesheet', () => {
   let site: string;
   beforeEach(() => {
@@ -77,7 +99,7 @@ describe('the stylesheet', () => {
     writeFileSync(join(site, 'site.css'), '.site { color: red; }');
     writeFileSync(
       join(site, 'main.js'),
-      `import './site.css'; export { default } from '${STYLESHEET}';`,
+      `import './site.css'; export { default } from ${JSON.stringify(STYLESHEET)};`,
     );
   });
   afterEach(() => rmSync(site, { recursive: true, force: true }));

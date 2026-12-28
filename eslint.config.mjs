@@ -3,13 +3,14 @@ import js from '@eslint/js';
 import eslintConfigPrettier from 'eslint-config-prettier';
 import astro from 'eslint-plugin-astro';
 import baselineJs from 'eslint-plugin-baseline-js';
+import vue from 'eslint-plugin-vue';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
-const JS_FILES = ['**/*.{js,mjs,ts,astro}'];
+const JS_FILES = ['**/*.{js,mjs,ts,astro,vue}'];
 
 // The JavaScript configs below don't all set `files`, so they would also run on CSS, which their
-// rules can't parse. Keep them on JavaScript, TypeScript and Astro files.
+// rules can't parse. Keep them on JavaScript, TypeScript, Astro and Vue files.
 const forJs = (configs) =>
   configs.map((config) => (config.files ? config : { ...config, files: JS_FILES }));
 
@@ -22,19 +23,38 @@ export default [
       '**/node_modules/**',
       '**/.astro/**',
       '**/dist/**',
+      '**/.vitepress/cache/**',
       '.worktrees/**',
       // Links to core/, which is linted where it is. A failed pack leaves a copy.
       'packages/*/src/core/**',
     ],
   },
-  ...forJs([js.configs.recommended, ...tseslint.configs.recommended, ...astro.configs.recommended]),
+  ...forJs([
+    js.configs.recommended,
+    ...tseslint.configs.recommended,
+    ...astro.configs.recommended,
+    ...vue.configs['flat/recommended'],
+  ]),
   {
     files: JS_FILES,
     languageOptions: { globals: { ...globals.browser, ...globals.node } },
   },
+  {
+    files: ['**/*.vue'],
+    // For `<script lang="ts">`.
+    languageOptions: { parserOptions: { parser: tseslint.parser } },
+    rules: {
+      // Many of the kit's components have a one-word name, such as Story.
+      'vue/multi-word-component-names': 'off',
+      // A prop that TypeScript marks as optional has a default of `undefined`.
+      'vue/require-default-prop': 'off',
+      // `innerHTML` is the name of a property, and Vue takes no other.
+      'vue/attribute-hyphenation': ['warn', 'always', { ignore: ['innerHTML'] }],
+    },
+  },
   // JavaScript features outside the Baseline target, in the code that runs in browsers.
   {
-    files: ['core/**/*.ts', 'packages/*/src/**/*.{ts,astro}'],
+    files: ['core/**/*.ts', 'packages/*/src/**/*.{ts,astro,vue}'],
     ignores: ['**/*.test.ts'],
     plugins: { 'baseline-js': baselineJs },
     rules: {

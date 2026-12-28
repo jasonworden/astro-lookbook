@@ -1,0 +1,15 @@
+/* The kit's tokens from VitePress's. Import it in the site's theme. `:not(sg-none)` matches everything
+   and weighs as much as one element: enough to win over the kit's defaults, which come later, and less
+   than a site's own `.sg-theme` rule. */
+:where(.sg-theme):not(sg-none) {
+  --sg-page: var(--vp-c-bg);
+  --sg-text: var(--vp-c-text-1);
+  --sg-muted: var(--vp-c-text-2);
+  --sg-heading: var(--vp-c-text-1);
+  --sg-accent: var(--vp-c-brand-1);
+  --sg-on-accent: var(--vp-c-bg);
+  --sg-mark: var(--vp-c-brand-1);
+  --sg-fail: var(--vp-c-danger-1);
+  --sg-font: var(--vp-font-family-base);
+  --sg-font-code: var(--vp-font-family-mono);
+}

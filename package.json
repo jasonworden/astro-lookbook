@@ -9,7 +9,7 @@
   },
   "scripts": {
     "build:examples": "pnpm --filter \"./examples/*\" build",
-    "check": "astro check",
+    "check": "astro check && vue-tsc --noEmit -p packages/vitepress",
     "format": "prettier . --write",
     "format:check": "prettier . --check",
     "lint": "pnpm lint:code && pnpm lint:spelling && pnpm lint:unused && pnpm lint:workflows",
@@ -29,11 +29,13 @@
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.66.0",
     "@types/node": "^26.6.6",
+    "@vitejs/plugin-vue": "^6.1.2",
     "astro": "7.5.0",
     "eslint": "^10.14.0",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-astro": "^2.1.1",
     "eslint-plugin-baseline-js": "^0.7.7",
+    "eslint-plugin-vue": "^10.14.0",
     "globals": "^17.13.0",
     "happy-dom": "^21.0.4",
     "knip": "^6.55.0",
@@ -42,6 +44,7 @@
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.72.1",
     "vite": "^8.4.6",
-    "vitest": "^4.1.12"
+    "vitest": "^4.1.12",
+    "vue-tsc": "^3.4.4"
   }
 }
