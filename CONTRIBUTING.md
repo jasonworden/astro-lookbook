@@ -36,10 +36,30 @@ Pull request titles follow [Conventional Commits](https://www.conventionalcommit
 
 ## Releases
 
-`release.yml` publishes the version in `package.json` when it isn't on npm yet, after CI passes on
-`main`. It's off until all of these are done:
+To release, change `version` in `package.json` in a pull request and merge it. When CI passes on `main`,
+`release.yml` publishes that version to npm, tags it, and creates a GitHub Release that lists the merged
+pull requests. A merge that doesn't change the version publishes nothing.
 
-1. Publish the first version by hand, because npm sets up a trusted publisher on a package that exists.
-2. On npmjs.com, add a trusted publisher: this repository, `release.yml`, and the environment `npm`.
-3. In the repository's settings, create the environment `npm` and let only `main` deploy to it.
-4. Set the repository variable `NPM_RELEASE_ENABLED` to `true`.
+There is no npm token. npm trusts this repository's `release.yml` instead
+([how that works](https://jasonworden.com/blog/publishing-without-tokens/)). It needs all of these:
+
+1. The GitHub environment `npm`, which only `main` can deploy to (_Settings → Environments_).
+2. A trusted publisher on npmjs.com. A new one expires if nothing publishes through it for two days, so add it
+   just before a release. It can't be edited, only replaced.
+
+   ```bash
+   npm trust github astro-lookbook --file release.yml --repo jasonworden/astro-lookbook --env npm --allow-publish
+   ```
+
+3. The repository variable `NPM_RELEASE_ENABLED` set to `true`. Any other value turns releases off.
+4. On npmjs.com, _Publishing access_ set to "Require two-factor authentication and disallow bypass 2fa
+   tokens", so a stolen token can't publish either.
+
+### When a release fails
+
+- **`E404` or `ENEEDAUTH` from `npm publish`** almost always means the trusted publisher: it expired, or its
+  repository, workflow file or environment doesn't match exactly. Replace it, then use _Re-run failed
+  jobs_. Turn on debug logging there to see npm's side of it.
+- **Published, but no tag or GitHub Release:** _Re-run failed jobs_ adds them and doesn't publish again.
+- **GitHub Actions is down:** publish by hand from a clean, up-to-date `main` with `npm login` and
+  `npm publish`, then tag the commit and create the release.

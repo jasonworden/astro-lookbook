@@ -3,3 +3,6 @@ packages:
 allowBuilds:
   esbuild: true
   sharp: true
+# Skip versions published in the last 3 days (in minutes): a compromised one is usually reported and
+# pulled within that. Dependabot waits 7 (.github/dependabot.yml).
+minimumReleaseAge: 4320
