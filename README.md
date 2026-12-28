@@ -7,7 +7,8 @@ components in it. The kit draws everything around them:
 - each example twice, in your light theme and your dark theme;
 - a control to show the light examples, the dark ones or both;
 - a search, opened with ⌘K or Ctrl+K, that finds a section by its name or by what's in it;
-- contrast ratios, measured in the browser from your colors, and color values to copy.
+- contrast ratios, measured in the browser from your colors, and color values to copy;
+- a button that goes back to the top.
 
 It needs Astro 7, and nothing else. There's no integration to add and no settings file. A
 [Starlight](https://starlight.astro.build) site adds [one plugin](#on-a-starlight-site).
@@ -127,13 +128,14 @@ panels.
 
 The whole app. It fills the window, so give it a page of its own, with one `StyleGuide` in it.
 
-| Prop       | Type      | What it does                                                                                          |
-| ---------- | --------- | ----------------------------------------------------------------------------------------------------- |
-| `title`    | `string`  | The name at the top of the sidebar.                                                                   |
-| `subtitle` | `string`  | Optional. A small line under the title, such as your site's address.                                  |
-| `logoHref` | `string`  | Optional. Where the logo links, such as `/`. Without it, the logo goes to the top, as the title does. |
-| `themes`   | `Themes`  | Optional. How your site turns each theme on. See [Themes](#themes).                                   |
-| `credit`   | `boolean` | Optional. `false` takes out the credit. See [The credit](#the-credit).                                |
+| Prop        | Type      | What it does                                                                       |
+| ----------- | --------- | ---------------------------------------------------------------------------------- |
+| `title`     | `string`  | The name at the top of the sidebar.                                                |
+| `subtitle`  | `string`  | Optional. A small line under the title, such as your site's address.               |
+| `logoHref`  | `string`  | Optional. Where the logo links, such as `/`. Without it, the logo goes to the top. |
+| `themes`    | `Themes`  | Optional. How your site turns each theme on. See [Themes](#themes).                |
+| `credit`    | `boolean` | Optional. `false` takes out the credit. See [The credit](#the-credit).             |
+| `backToTop` | `boolean` | Optional. `false` takes out the [Back to top](#back-to-top) button.                |
 
 | Slot      | What goes in it                                                                                          |
 | --------- | -------------------------------------------------------------------------------------------------------- |
@@ -182,11 +184,24 @@ draw them your own way, wrap them in an element, and the kit leaves them alone.
 
 #### The credit
 
-A small menu by the title says what this package is, with its version, its docs and what's new. The
-footer ends with "Made with Astro Lookbook". Both take your colors and fonts. To leave them out:
+The title and the subtitle open a small menu that says what this package is, with its version, its docs
+and what's new. The footer ends with "Made with Astro Lookbook". Both take your colors and fonts. To
+leave them out:
 
 ```astro
 <StyleGuide title="Style guide" credit={false} />
+```
+
+With no menu to open, the title goes to the top.
+
+#### Back to top
+
+A round arrow comes into the corner once the page's title is out of view. At the end of the page it's
+above the footer, so it covers nothing there. It takes your accent color. It needs JavaScript, and stays
+hidden without it. To leave it out, or if you have your own:
+
+```astro
+<StyleGuide title="Style guide" backToTop={false} />
 ```
 
 #### The search

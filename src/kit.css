@@ -112,7 +112,8 @@ html:has(.sg-app):not(#sg-raise) {
     .sg-search-field,
     .sg-search-button,
     .sg-search-input,
-    .sg-search-close
+    .sg-search-close,
+    .sg-top
   ) {
     padding: 0;
     border: 0;
@@ -164,7 +165,8 @@ html:has(.sg-app):not(#sg-raise) {
     .sg-search-button,
     .sg-search,
     .sg-search-input,
-    .sg-search-close
+    .sg-search-close,
+    .sg-top
   ) {
     font: 400 1rem / 1.6 var(--sg-font);
     letter-spacing: normal;
@@ -233,7 +235,8 @@ html:has(.sg-app):not(#sg-raise) {
     .sg-badge,
     .sg-search-field,
     .sg-search-button,
-    .sg-search-close
+    .sg-search-close,
+    .sg-top
   ):focus-visible {
     outline: 2px solid var(--sg-accent);
     outline-offset: 2px;
@@ -344,7 +347,6 @@ html:has(.sg-app):not(#sg-raise) {
 
   .sg-brand-title {
     border-radius: 0.25rem;
-    cursor: pointer;
     color: var(--sg-heading);
     font-family: var(--sg-font-heading);
     font-size: 1.125rem;
@@ -358,11 +360,13 @@ html:has(.sg-app):not(#sg-raise) {
 
   /* ── What made the style guide: a menu by the title, and a line at the end ─ */
 
-  /* The whole line under the title. Its padding makes it tall enough to hit, and takes no room. */
+  .sg-brand-link {
+    cursor: pointer;
+  }
+
+  /* The title and the line under it. Its padding gives the focus ring some air, and takes no room. */
   .sg-about-button {
-    display: flex;
-    align-items: center;
-    gap: 0.125rem;
+    display: block;
     margin: -0.25rem;
     padding: 0.25rem;
     border-radius: 0.375rem;
@@ -379,13 +383,24 @@ html:has(.sg-app):not(#sg-raise) {
     color: inherit;
   }
 
-  /* With no line under the title, it's beside it. As tall as two lines, so that the menu clears what's in
-     `actions`. */
+  .sg-about-row {
+    display: flex;
+    align-items: center;
+    gap: 0.125rem;
+  }
+
+  /* With no line under the title, the arrow is beside it. As tall as two lines, so that the menu clears
+     what's in `actions`. */
   .sg-brand-text:not(:has(.sg-brand-subtitle)) {
     display: flex;
     align-items: center;
-    gap: 0.375rem;
     min-height: 2.25rem;
+
+    .sg-about-button {
+      display: flex;
+      align-items: center;
+      gap: 0.375rem;
+    }
   }
 
   .sg-about-icon {
@@ -695,7 +710,7 @@ html:has(.sg-app):not(#sg-raise) {
   /* The menu, search, sun, moon and arrows. Strokes and fills are inherited, so a site can set them on <body>. The
      rest is for the sun and moon, which are paths: the reset leaves those out, so whatever isn't
      named here still reaches them. */
-  :is(.sg-menu-line, .sg-search-line, .sg-choice-line, .sg-about-line) {
+  :is(.sg-menu-line, .sg-search-line, .sg-choice-line, .sg-about-line, .sg-top-line) {
     display: inline;
     visibility: inherit;
     color: inherit;
@@ -1062,7 +1077,75 @@ html:has(.sg-app):not(#sg-raise) {
      its group, the group has the height, because the banner comes to the top with it. */
   .sg-group:last-child > .sg-story:last-child:not(.sg-group-title + *),
   .sg-group:last-child:has(> .sg-group-title + .sg-story:last-child) {
-    min-height: calc(100dvh - var(--sg-toolbar) - var(--sg-footer, 0rem));
+    min-height: calc(100dvh - var(--sg-toolbar) - var(--sg-top-row, 0rem) - var(--sg-footer, 0rem));
+  }
+
+  /* ── Back to top ──────────────────────────────────────────────────────── */
+
+  /* In a row of its own above the footer, so that at the end it covers nothing. On the way there it
+     sticks to the corner. The last section leaves room for the row. */
+  &:has(.sg-top:not([hidden])) {
+    --sg-top-size: 3rem;
+    --sg-top-gap: 1.5rem;
+    --sg-top-row: calc(var(--sg-top-size) + 2 * var(--sg-top-gap));
+  }
+
+  .sg-top {
+    display: grid;
+    position: sticky;
+    z-index: 5; /* over whatever a sample positions */
+    bottom: var(--sg-top-gap);
+    place-items: center;
+    width: var(--sg-top-size);
+    height: var(--sg-top-size);
+    margin-block: var(--sg-top-gap);
+    margin-inline: auto var(--sg-top-gap);
+    border: 2px solid;
+    border-radius: 50%;
+    background: var(--sg-page);
+    color: var(--sg-accent);
+    cursor: pointer;
+  }
+
+  /* Not a tab stop either. It comes from no lower than its row, or there would be more to scroll. */
+  .sg-top:not([data-sg-shown]) {
+    visibility: hidden;
+    opacity: 0;
+    translate: 0 var(--sg-top-gap);
+  }
+
+  .sg-top-icon {
+    display: block;
+    width: 1.375rem;
+    height: 1.375rem;
+  }
+
+  /* Not on touch screens, which keep the last thing tapped hovered. */
+  @media (hover: hover) {
+    .sg-top:hover {
+      border-color: var(--sg-accent);
+      background: var(--sg-accent);
+      color: var(--sg-on-accent);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .sg-top {
+      transition:
+        visibility 0.3s,
+        opacity 0.3s,
+        translate 0.3s,
+        background-color 0.15s,
+        color 0.15s;
+    }
+  }
+
+  /* Smaller on phones, where it covers more of the text. */
+  @media (width < 40rem) {
+    &:has(.sg-top:not([hidden])) {
+      --sg-top-size: 2.5rem;
+      --sg-top-gap: 1rem;
+    }
   }
 
   /* The end of the content. The last section leaves room for it, so it's at the bottom of the window
@@ -1695,6 +1778,7 @@ html:has(.sg-app):not(#sg-raise) {
     .sg-sidebar,
     .sg-toolbar,
     .sg-about,
+    .sg-top,
     .sg-search {
       display: none;
     }

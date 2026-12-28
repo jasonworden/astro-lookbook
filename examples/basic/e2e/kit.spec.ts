@@ -55,6 +55,8 @@ const PARTS = [
   '.sg-about-what',
   '.sg-about-link',
   '.sg-credit',
+  '.sg-top',
+  '.sg-top-icon',
   '.sg-credit-link',
   '.sg-nav-group',
   '.sg-nav-group-link',
@@ -123,10 +125,12 @@ const SOME_STYLES: Record<string, RegExp> = Object.fromEntries([
     '.sg-note',
   ].map((box) => [box, /^(background|border|display|margin|padding|position)/]),
   // The lines of the icons: they have no box, so the rest does nothing to them.
-  ...['.sg-menu-line', '.sg-search-line', '.sg-choice-line', '.sg-about-line'].map((line) => [
-    line,
-    /^(animation|clip-path|color$|cx|cy|d$|display|fill|filter|mask|mix-blend|opacity|paint|r$|rotate|scale|stroke|transform$|transition|translate|visibility)/,
-  ]),
+  ...['.sg-menu-line', '.sg-search-line', '.sg-choice-line', '.sg-about-line', '.sg-top-line'].map(
+    (line) => [
+      line,
+      /^(animation|clip-path|color$|cx|cy|d$|display|fill|filter|mask|mix-blend|opacity|paint|r$|rotate|scale|stroke|transform$|transition|translate|visibility)/,
+    ],
+  ),
 ]);
 
 /** These do nothing outside an icon, whose own lines are compared on them. */
@@ -272,6 +276,7 @@ test('the whole guide prints, not just a window of it', async ({ page }) => {
     content: document.querySelector('.sg-content')!.getBoundingClientRect().height,
   }));
   expect(content).toBeGreaterThan(WIDE.height * 2);
+  await expect(page.locator('.sg-top')).toBeHidden();
   expect(body).toBeGreaterThanOrEqual(content);
 });
 
@@ -280,6 +285,7 @@ test("the kit's own cursors and line breaks win over the site's", async ({ page 
   for (const part of [
     '.sg-skip',
     '.sg-brand-title',
+    '.sg-top',
     NAV_LINK,
     '.sg-title-link',
     '.sg-choice',
@@ -895,18 +901,31 @@ test.describe('the menu by the title', () => {
     expect(box.x + box.width).toBeLessThanOrEqual(sidebar.x + sidebar.width);
   });
 
-  test("leaves the title's link and the drawer alone", async ({ page }) => {
+  test('opens from the title too, and leaves the content where it is', async ({ page }) => {
+    await open(page);
+    await page.locator('#hazards').evaluate((el) => el.scrollIntoView({ behavior: 'instant' }));
+    const scrolled = () => page.locator('.sg-main').evaluate((main) => main.scrollTop);
+    const before = await scrolled();
+    expect(before).toBeGreaterThan(0);
+    for (const part of ['.sg-brand-title', '.sg-brand-subtitle']) {
+      await page.locator(part).click();
+      await expect(menu(page), part).toBeVisible();
+      await page.locator(part).click();
+      await expect(menu(page), part).toBeHidden();
+    }
+    expect(await scrolled()).toBe(before);
+  });
+
+  test('leaves the drawer open', async ({ page }) => {
     await page.setViewportSize(PHONE);
     await open(page);
     await page.locator('.sg-menu').click();
-    await button(page).click();
+    await page.locator('.sg-brand-title').click();
     await expect(menu(page)).toBeVisible();
     await expect(page.locator('.sg-sidebar')).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(menu(page)).toBeHidden();
     await expect(page.locator('.sg-sidebar')).toBeVisible();
-    await page.locator('.sg-brand-link').click();
-    await expect(page.locator('.sg-sidebar')).toBeHidden();
   });
 
   for (const path of ['/stress/', '/minimal/']) {
@@ -965,6 +984,124 @@ test('the credit is at the end of the footer, and under it on a phone', async ({
   expect(phone.credit.left).toBeCloseTo(phone.site.left, 0);
 });
 
+test.describe('the "Back to top" button', () => {
+  const button = (page: Page) => page.getByRole('button', { name: 'Back to top', exact: true });
+  const scrolled = (page: Page) => page.locator('.sg-main').evaluate((main) => main.scrollTop);
+  const toEnd = (page: Page) =>
+    page.locator('.sg-main').evaluate((main) => main.scrollTo({ top: 1e6, behavior: 'instant' }));
+
+  // A phone, where the footer wraps, and windows with the sidebar as a drawer and beside it.
+  for (const width of [320, 375, 800, 1280]) {
+    test(`shows once the title is out of view, and covers no text at the end, ${width}px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await open(page);
+      await expect(page.locator('.sg-top')).toHaveCount(1);
+      await expect(button(page)).toBeHidden();
+      await toEnd(page);
+      await expect(button(page)).toBeVisible();
+      await expect(button(page)).toHaveCSS('translate', 'none');
+      const { onTop, covers } = await button(page).evaluate((element) => {
+        const box = element.getBoundingClientRect();
+        const at = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+        const covers: string[] = [];
+        const texts = document.createTreeWalker(
+          document.querySelector('.sg-main')!,
+          NodeFilter.SHOW_TEXT,
+        );
+        while (texts.nextNode()) {
+          const text = texts.currentNode as Text;
+          const parent = text.parentElement!;
+          if (!text.data.trim() || element.contains(text)) continue;
+          if (!parent.checkVisibility({ visibilityProperty: true })) continue;
+          const range = document.createRange();
+          range.selectNodeContents(text);
+          for (const line of range.getClientRects()) {
+            if (
+              line.width > 1 &&
+              line.right > box.left &&
+              line.left < box.right &&
+              line.bottom > box.top &&
+              line.top < box.bottom
+            )
+              covers.push(text.data.trim());
+          }
+        }
+        return { onTop: element.contains(at), covers };
+      });
+      expect(onTop).toBe(true);
+      expect(covers).toEqual([]);
+    });
+  }
+
+  test('floats in the corner on the way down', async ({ page }) => {
+    await open(page);
+    await page.locator('#writing').evaluate((el) => el.scrollIntoView({ behavior: 'instant' }));
+    await expect(button(page)).toHaveCSS('translate', 'none');
+    const box = (await button(page).boundingBox())!;
+    expect(WIDE.width - (box.x + box.width)).toBeLessThan(48);
+    expect(WIDE.height - (box.y + box.height)).toBe(24);
+  });
+
+  test('goes to the very top, where it hides, and Tab goes on from the content', async ({
+    page,
+  }) => {
+    await open(page);
+    await toEnd(page);
+    await button(page).focus();
+    await page.keyboard.press('Enter');
+    await expect.poll(() => scrolled(page)).toBe(0);
+    await expect(button(page)).toBeHidden();
+    await expect(page.locator('.sg-main')).toBeFocused();
+    await expect(page.locator('.sg-nav-link[aria-current]')).toHaveText('Introduction');
+    await expect.poll(() => new URL(page.url()).hash).toBe('');
+  });
+
+  test('scrolls smoothly, unless the reader wants less motion', async ({ page }) => {
+    const afterPress = async () => {
+      await open(page);
+      await toEnd(page);
+      await expect(button(page)).toBeVisible();
+      return page.locator('.sg-main').evaluate((main) => {
+        main.querySelector<HTMLElement>('.sg-top')!.click();
+        return main.scrollTop;
+      });
+    };
+    expect(await afterPress()).toBeGreaterThan(0);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    expect(await afterPress()).toBe(0);
+    // Not by its role, which it loses as it hides.
+    await expect(page.locator('.sg-top')).toHaveCSS('transition-duration', '0s');
+  });
+
+  test('never shows where the title stays in view, and adds nothing to scroll', async ({
+    page,
+  }) => {
+    await open(page, '/minimal/');
+    const room = () =>
+      page.locator('.sg-main').evaluate((main) => main.scrollHeight - main.clientHeight);
+    const before = await room();
+    await toEnd(page);
+    await expect(page.locator('.sg-top')).toHaveCount(1);
+    await expect(button(page)).toBeHidden();
+    await page.locator('.sg-top').evaluate((element) => element.remove());
+    expect(await room()).toBe(before);
+  });
+
+  for (const theme of ['light', 'dark'] as const) {
+    test(`has nothing for axe to find, ${theme} page`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await open(page);
+      await page.evaluate((theme) => (document.documentElement.className = theme), theme);
+      await toEnd(page);
+      await expect(button(page)).toBeVisible();
+      const { violations } = await new AxeBuilder({ page }).include('.sg-top').analyze();
+      expect(violations.map((v) => v.id)).toEqual([]);
+    });
+  }
+});
+
 test('titles show as written', async ({ page }) => {
   await open(page);
   const entry = page.locator('.sg-nav-link[href="#hazards"]');
@@ -989,7 +1126,6 @@ test('a minimal style guide', async ({ page }) => {
   await expect(page.locator('.sg-nav-link')).toHaveText(['Button']);
   await expect(page.locator('nav')).toHaveCount(1);
   await expect(page.locator('.sg-logo, .sg-links, .sg-intro, .sg-footer-site')).toHaveCount(0);
-  await expect(page.locator('.sg-brand-link')).toHaveAttribute('href', '#button');
   const app = page.locator('.sg-app');
   await expect(app).toHaveCSS('background-color', 'rgb(21, 23, 27)');
   await page.getByRole('switch', { name: 'Page dark theme' }).click();

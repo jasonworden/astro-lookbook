@@ -85,11 +85,11 @@ describe('the logo', () => {
     );
   });
 
-  it("links to its own address, beside the title's link", async () => {
+  it('links to its own address, beside the title', async () => {
     const html = await draw(Filled, { logoHref: '/' });
 
     expect(html).toMatch(
-      /<a class="sg-logo sg-logo-link" href="\/" aria-label="Home">\s*<b>Logo<\/b>\s*<\/a>\s*<div class="sg-brand-text">\s*<a class="sg-brand-link sg-brand-title" href="#introduction"/,
+      /<a class="sg-logo sg-logo-link" href="\/" aria-label="Home">\s*<b>Logo<\/b>\s*<\/a>\s*<div class="sg-brand-text">/,
     );
   });
 });
@@ -120,8 +120,36 @@ describe('the slots around the stories', () => {
 
     expect(shown(html)).toEqual([]);
     expect(html).not.toContain('#introduction');
-    expect(html).toContain('class="sg-brand-link sg-brand-title" href="#only-story"');
     expect(html).toContain('<h1 class="sg-sr">Forwarded</h1>');
+  });
+});
+
+describe('the title', () => {
+  it('is part of the button that opens the menu', async () => {
+    const html = await draw(Filled);
+
+    expect(html).toMatch(
+      /<button class="sg-about-button"[^>]*>\s*<span class="sg-brand-title">Forwarded<\/span>/,
+    );
+    expect(html).not.toContain('sg-brand-link');
+  });
+
+  it.each([
+    ['the introduction', Filled, '#introduction'],
+    ['the first story, with no introduction', Layout, '#only-story'],
+  ])('links to %s when there is no menu', async (_, page, href) => {
+    const html = await draw(page, { credit: false });
+
+    expect(html.replace(/\s+/g, ' ')).toContain(
+      `<a class="sg-brand-link sg-brand-title" href="${href}"> Forwarded </a>`,
+    );
+  });
+});
+
+describe('the "Back to top" button', () => {
+  it('is there unless a site turns it off, and hidden until a script can run it', async () => {
+    expect(await draw(Filled)).toMatch(/<button class="sg-top"[^>]* hidden/);
+    expect(await draw(Filled, { backToTop: false })).not.toContain('sg-top');
   });
 });
 

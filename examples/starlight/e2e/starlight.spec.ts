@@ -105,3 +105,15 @@ test("the Examples control moves in the same time as the page's own toggle", asy
   expect(toggle).toHaveLength(1);
   expect(await timing('.sg-choices', '[data-sg-choose="light"]')).toEqual(toggle);
 });
+
+test('"Back to top" goes to the very top with no introduction', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 500 });
+  await open(page, 'light');
+  await expect(page.locator('.sg-app')).toHaveAttribute('data-sg-smooth', '');
+  const main = page.locator('.sg-main');
+  await main.evaluate((el) => el.scrollTo({ top: 1e6, behavior: 'instant' }));
+  const button = page.getByRole('button', { name: 'Back to top', exact: true });
+  await button.click();
+  await expect.poll(() => main.evaluate((el) => el.scrollTop)).toBe(0);
+  await expect(button).toBeHidden();
+});
