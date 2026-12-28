@@ -900,18 +900,18 @@ test.describe('the button that hides the sidebar', () => {
     expect(await mainBox(page)).toEqual(before);
   });
 
-  test("is beside the section's name, which stays in line with the content", async ({ page }) => {
+  // toolbar.spec.ts checks that the name stays in line with the content.
+  test("is beside the section's name", async ({ page }) => {
     await open(page);
     for (const width of [960, 1280, 1920]) {
       await page.setViewportSize({ width, height: 800 });
       for (const press of [false, true, true]) {
         if (press) await button(page).click();
-        const [icon, name, content] = await Promise.all(
-          [button(page), page.locator('.sg-crumbs'), page.locator('.sg-intro')].map(
+        const [icon, name] = await Promise.all(
+          [button(page), page.locator('.sg-crumbs')].map(
             async (part) => (await part.boundingBox())!,
           ),
         );
-        expect(name!.x, `${width}px`).toBeCloseTo(content!.x, 0);
         expect(icon!.x + icon!.width, `${width}px`).toBeLessThanOrEqual(name!.x);
         expect(icon!.x, `${width}px`).toBeGreaterThanOrEqual((await mainBox(page)).x);
       }
