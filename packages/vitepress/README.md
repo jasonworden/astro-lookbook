@@ -187,3 +187,5 @@ update the style guide in the same change.
 
 See [CONTRIBUTING.md](https://github.com/jasonworden/lookbooklet/blob/main/CONTRIBUTING.md). MIT license. The icons' licenses are in
 [THIRD-PARTY-LICENSES](THIRD-PARTY-LICENSES).
+
+A line that only a test needs.
