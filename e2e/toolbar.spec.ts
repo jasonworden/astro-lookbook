@@ -8,6 +8,8 @@ for (const scrollbar of [0, 15]) {
   test(`the toolbar lines up with the content beside a ${scrollbar}px scrollbar`, async ({
     page,
   }) => {
+    // The sidebar goes at once, not in a slide.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/stress/');
     await expect(page.locator('.sg-app')).toHaveAttribute('data-sg-smooth', '');
     await page.addStyleTag({ content: `::-webkit-scrollbar { width: ${scrollbar}px }` });

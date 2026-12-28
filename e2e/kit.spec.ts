@@ -884,6 +884,9 @@ test.describe('the button that hides the sidebar', () => {
   const sidebar = (page: Page) => page.locator('.sg-sidebar');
   const mainBox = async (page: Page) => (await page.locator('.sg-main').boundingBox())!;
 
+  // All but the tests of the slide itself look at where things end up.
+  test.use({ contextOptions: { reducedMotion: 'reduce' } });
+
   test('gives the content its room, and brings it back, from the keyboard', async ({ page }) => {
     await open(page);
     await expect(button(page)).toHaveAttribute('aria-expanded', 'true');
@@ -950,6 +953,87 @@ test.describe('the button that hides the sidebar', () => {
     await expect(sidebar(page)).toBeHidden();
     await button(page).click();
     await expect(sidebar(page)).toBeVisible();
+  });
+
+  test.describe('slides it', () => {
+    test.use({ contextOptions: { reducedMotion: 'no-preference' } });
+
+    /** Presses the button, and holds the slide at a share of its time. */
+    const pressAndHold = (page: Page, share: number) =>
+      page.evaluate((share) => {
+        document.querySelector<HTMLElement>('[data-sg-collapse]')!.click();
+        const slides = document.getAnimations().filter((one) => !(one instanceof CSSTransition));
+        for (const one of slides) {
+          one.pause();
+          one.currentTime = Number(one.effect!.getComputedTiming().duration) * share;
+        }
+        return slides.length;
+      }, share);
+    const letGo = (page: Page) =>
+      page.evaluate(async () => {
+        for (const one of document.getAnimations()) one.finish();
+        await new Promise(requestAnimationFrame);
+      });
+    const left = async (page: Page, selector: string) =>
+      (await page.locator(selector).first().boundingBox())!.x;
+
+    for (const width of [1280, 1920]) {
+      test(`out and back in, with the content, at ${width}px`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 700 });
+        await open(page);
+        const heading = page.locator('#order-button');
+        await heading.evaluate((el) => el.scrollIntoView({ behavior: 'instant' }));
+        const { y } = (await heading.boundingBox())!;
+        const places = async () => ({
+          sidebar: await left(page, '.sg-sidebar'),
+          name: await left(page, '.sg-crumbs'),
+          examples: await left(page, '.sg-samples'),
+          content: await left(page, '#order-button'),
+        });
+        const shown = await places();
+
+        // It starts from where everything was, and the reader's place holds all the way.
+        await pressAndHold(page, 0);
+        expect(await places()).toEqual(shown);
+        await letGo(page);
+        await expect(sidebar(page)).toBeHidden();
+        expect((await heading.boundingBox())!.y).toBeCloseTo(y, 0);
+        const contentHidden = await left(page, '#order-button');
+        expect(contentHidden).toBeLessThan(shown.content);
+
+        await pressAndHold(page, 0.3);
+        const half = await places();
+        expect(half.sidebar).toBeGreaterThan(-272);
+        expect(half.sidebar).toBeLessThan(0);
+        expect(half.content).toBeGreaterThan(contentHidden);
+        expect(half.content).toBeLessThan(shown.content);
+        // The name in the toolbar stays over the content.
+        expect(half.name - half.content).toBeCloseTo(shown.name - shown.content, 0);
+        expect((await heading.boundingBox())!.y).toBeCloseTo(y, 0);
+        await letGo(page);
+        expect(await places()).toEqual(shown);
+        // Nothing of the slide stays behind.
+        expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+      });
+    }
+
+    test('back from where it is when pressed half way', async ({ page }) => {
+      await open(page);
+      await pressAndHold(page, 0.3);
+      const half = await left(page, '.sg-sidebar');
+      expect(half).toBeLessThan(0);
+      await pressAndHold(page, 0);
+      expect(await left(page, '.sg-sidebar')).toBeCloseTo(half, 0);
+      await letGo(page);
+      expect(await left(page, '.sg-sidebar')).toBe(0);
+    });
+
+    test('not for a reader who wants less motion', async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await open(page);
+      expect(await pressAndHold(page, 0)).toBe(0);
+      await expect(sidebar(page)).toBeHidden();
+    });
   });
 
   test('has nothing for axe to find', async ({ page }) => {
