@@ -349,7 +349,6 @@ test.describe('the control for which samples show', () => {
       // The page is dark.
       await expect(control).toBeChecked();
       const { width, height } = (await control.boundingBox())!;
-      expect(height).toBeGreaterThanOrEqual(32);
 
       // Both sides, the middle and the padding at each edge, whichever side is chosen.
       let dark = true;
@@ -371,6 +370,32 @@ test.describe('the control for which samples show', () => {
         );
       }
       expect(new Set(await shown(page).allTextContents())).toEqual(new Set(['light']));
+
+      // The room above and below counts too: 36px in all.
+      const { x, y } = (await control.boundingBox())!;
+      for (const edge of [y - 2.5, y + height + 2.5]) {
+        await page.mouse.click(x + width / 2, edge);
+        dark = !dark;
+        await expect(control).toBeChecked({ checked: dark });
+      }
+    });
+  }
+
+  for (const [name, viewport] of Object.entries({ narrow: NARROW, wide: JUST_WIDE })) {
+    test(`is level with the page's own toggle in a ${name} window, and so are their names`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(viewport);
+      await page.goto('/style-guide/');
+      const middle = async (part: Locator) => {
+        const { y, height } = (await part.boundingBox())!;
+        return y + height / 2;
+      };
+      const control = page.locator('.sg-samples > :visible:not(.sg-samples-name)');
+      expect(await middle(control)).toBe(await middle(page.locator('.page-theme button')));
+      expect(await middle(page.locator('.sg-samples-name'))).toBe(
+        await middle(page.locator('.page-theme > span')),
+      );
     });
   }
 

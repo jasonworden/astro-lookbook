@@ -162,7 +162,8 @@ it.
 It needs JavaScript. Without it, the control stays hidden and every example shows in both themes.
 
 If you put your own theme toggle in `actions`, the page has two. Put a word such as "Page" under yours,
-to say what it changes. To match "Examples", center it `0.1875rem` below, at `0.6875rem / 0.75rem`.
+to say what it changes. For the word to be level with "Examples", make the toggle `2.25rem` high, with any
+room around it, and center the word right under it at `0.6875rem / 0.75rem`.
 
 #### The site's links
 

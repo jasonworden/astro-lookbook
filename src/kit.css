@@ -761,13 +761,15 @@ html:has(.sg-app):not(#sg-raise) {
   }
 
   /* Its name is under it, so that it takes no width from the section's name. The name still comes first
-     when it's read out. */
+     when it's read out. The control has the same room above and below it, 2.25rem in all, so its name is
+     level with the one under a site's own 2.25rem toggle. */
   .sg-samples {
     display: flex;
     flex: none;
     flex-direction: column-reverse;
     align-items: center;
     gap: 0.1875rem;
+    padding-top: 0.1875rem;
   }
 
   .sg-samples-name {
@@ -784,12 +786,20 @@ html:has(.sg-app):not(#sg-raise) {
     border-radius: 999px;
   }
 
+  :is(.sg-choices, .sg-switch) {
+    padding: 0.125rem;
+  }
+
   .sg-switch {
+    position: relative;
     cursor: pointer;
   }
 
-  .sg-choices {
-    padding: 0.125rem;
+  /* The room above and below it can be pressed too. */
+  .sg-switch::after {
+    content: '';
+    position: absolute;
+    inset: calc(-0.1875rem - 1px) 0;
   }
 
   .sg-choice {
@@ -802,7 +812,7 @@ html:has(.sg-app):not(#sg-raise) {
     cursor: pointer;
   }
 
-  .sg-choices .sg-choice {
+  :is(.sg-choices, .sg-switch) .sg-choice {
     padding-block: 0;
     line-height: 1.5rem;
   }
@@ -833,7 +843,7 @@ html:has(.sg-app):not(#sg-raise) {
       display: grid;
       place-items: center;
       width: 2.125rem;
-      height: 1.75rem;
+      height: 1.5rem;
       padding: 0;
     }
 
