@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Locator, type Page, test } from '@playwright/test';
+import { example, setTheme } from './example';
 
 // The kit on an example's stress page (/stress/), whose stylesheet styles bare elements as heavily as
 // it can. The kit's own parts have to ignore it, and the samples have to keep it.
@@ -28,7 +29,9 @@ async function removeSiteStyles(page: Page): Promise<void> {
     let count = 0;
     for (const sheet of document.styleSheets) {
       for (let i = sheet.cssRules.length - 1; i >= 0; i--) {
-        if (sheet.cssRules[i]!.cssText.includes('sg-')) continue;
+        // vitepress-lookbooklet's plugin writes the panels' attribute into the site's own rules.
+        const text = sheet.cssRules[i]!.cssText.replaceAll('data-sg-panel', '');
+        if (text.includes('sg-')) continue;
         sheet.deleteRule(i);
         count++;
       }
@@ -304,7 +307,7 @@ test('there is room between parts that touch', async ({ page }) => {
   const title = await box('#hazards');
   const panels = await box('[aria-labelledby="hazards"] .sg-panels');
   expect(panels.y - (title.y + title.height)).toBe(24);
-  // Written on two lines, which Astro joins.
+  // Written on two lines, which Astro and Vue join.
   const badge = await box('.sg-badge');
   const hex = await box('.sg-hex');
   expect(hex.x - (badge.x + badge.width)).toBeGreaterThanOrEqual(4);
@@ -831,7 +834,7 @@ test.describe('the search', () => {
   for (const theme of ['light', 'dark'] as const) {
     test(`axe finds nothing in it, ${theme} page`, async ({ page }) => {
       await open(page);
-      await page.evaluate((theme) => (document.documentElement.className = theme), theme);
+      await setTheme(page, theme);
       await page.keyboard.press('ControlOrMeta+k');
       for (const query of ['', 'o', 'wolfsbane', 'pizza']) {
         await inputOn(page).fill(query);
@@ -868,8 +871,9 @@ test("the kit's elements all have an sg- class first", async ({ page }) => {
 });
 
 test.describe('the menu by the title', () => {
-  const button = (page: Page) => page.getByRole('button', { name: /About Astro Lookbook$/ });
-  const menu = (page: Page) => page.getByRole('group', { name: 'About Astro Lookbook' });
+  const about = () => `About ${example().kit}`;
+  const button = (page: Page) => page.getByRole('button', { name: new RegExp(`${about()}$`) });
+  const menu = (page: Page) => page.getByRole('group', { name: about(), exact: true });
 
   test('opens under its button with the keyboard, and Escape closes it', async ({ page }) => {
     await open(page);
@@ -932,10 +936,7 @@ test.describe('the menu by the title', () => {
     for (const theme of ['light', 'dark'] as const) {
       test(`has nothing for axe to find on ${path}, ${theme} page`, async ({ page }) => {
         await open(page, path);
-        await page.evaluate((theme) => {
-          document.documentElement.className = theme;
-          document.documentElement.dataset.theme = theme;
-        }, theme);
+        await setTheme(page, theme);
         await button(page).click();
         await menu(page).getByRole('link', { name: 'Docs' }).hover();
         const { violations } = await new AxeBuilder({ page })
@@ -1093,7 +1094,7 @@ test.describe('the "Back to top" button', () => {
     test(`has nothing for axe to find, ${theme} page`, async ({ page }) => {
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await open(page);
-      await page.evaluate((theme) => (document.documentElement.className = theme), theme);
+      await setTheme(page, theme);
       await toEnd(page);
       await expect(button(page)).toBeVisible();
       const { violations } = await new AxeBuilder({ page }).include('.sg-top').analyze();
@@ -1133,7 +1134,7 @@ test('a minimal style guide', async ({ page }) => {
   await page.getByRole('switch', { name: 'Page dark theme' }).click();
   await expect(app).toHaveCSS('background-color', 'rgb(21, 23, 27)');
   // When nothing on the page says it has a dark theme, it's light, in a dark system too.
-  await page.evaluate(() => document.documentElement.removeAttribute('data-theme'));
+  await page.evaluate(example().clearTheme);
   await expect(app).toHaveCSS('background-color', 'rgb(255, 255, 255)');
 });
 
@@ -1146,10 +1147,7 @@ for (const theme of ['light', 'dark'] as const) {
     test(`axe finds nothing on ${path}, ${theme} page, ${viewport.width}px`, async ({ page }) => {
       await page.setViewportSize(viewport);
       await open(page, path);
-      await page.evaluate((theme) => {
-        document.documentElement.className = theme;
-        document.documentElement.dataset.theme = theme;
-      }, theme);
+      await setTheme(page, theme);
       // The site's own samples and links are ugly on purpose. The kit's badges and hex values in the
       // samples count.
       const { violations } = await new AxeBuilder({ page })
