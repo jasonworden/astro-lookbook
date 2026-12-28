@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { Run } from './lifecycle';
 import { initSampleWidths } from './sample-width';
 
 const story = `
@@ -15,7 +16,7 @@ afterEach(() => (document.body.innerHTML = ''));
 describe('initSampleWidths', () => {
   it('unhides the buttons, and changes only the story they are in', () => {
     document.body.innerHTML = `<div class="sg-app">${story}${story}</div>`;
-    initSampleWidths(document.querySelector<HTMLElement>('.sg-app')!);
+    initSampleWidths(document.querySelector<HTMLElement>('.sg-app')!, new Run());
     const [first, second] = [...document.querySelectorAll<HTMLElement>('section')];
     const pressed = () => first!.querySelector('[aria-pressed="true"]')!.textContent;
 

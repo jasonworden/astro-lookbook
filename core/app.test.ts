@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { currentHeading, skipDistance } from './app';
+import { currentHeading, skipDistance, startLookbooklet } from './app';
 
 describe('currentHeading', () => {
   const headings = [
@@ -36,8 +36,10 @@ describe('skipDistance', () => {
 });
 
 describe('the address', () => {
-  /** Loads the script on a page whose first section is the one being read, and ends a scroll. */
-  async function readFirstOf(...ids: string[]) {
+  let stop = () => {};
+
+  /** Runs the app on a page whose first section is the one being read. */
+  function openPage(...ids: string[]) {
     document.body.innerHTML = `
       <div class="sg-app">
         <div class="sg-sidebar"><nav class="sg-nav">
@@ -50,8 +52,12 @@ describe('the address', () => {
         new DOMRect(0, i * 1000, 0, 0),
       );
     });
-    vi.resetModules();
-    await import('./app');
+    stop = startLookbooklet(document.querySelector<HTMLElement>('.sg-app')!);
+  }
+
+  /** Ends a scroll there too. */
+  function readFirstOf(...ids: string[]) {
+    openPage(...ids);
     document.querySelector('.sg-main')!.dispatchEvent(new Event('scrollend'));
   }
 
@@ -63,33 +69,65 @@ describe('the address', () => {
       value: { ready: Promise.resolve() },
       configurable: true,
     });
+    Object.defineProperty(document, 'readyState', { value: 'complete', configurable: true });
     replaceState = vi.spyOn(history, 'replaceState').mockImplementation(() => {});
   });
 
   afterEach(() => {
+    stop();
+    Reflect.deleteProperty(document, 'readyState');
+    Reflect.deleteProperty(document, 'fonts');
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
     document.body.innerHTML = '';
   });
 
-  it('has no hash while the introduction is being read', async () => {
-    await readFirstOf('introduction', 'palette');
+  it('has no hash while the introduction is being read', () => {
+    readFirstOf('introduction', 'palette');
     expect(replaceState).toHaveBeenCalledWith(history.state, '', '/guide/');
   });
 
-  it('has the hash of a first section that is not the introduction', async () => {
-    await readFirstOf('palette', 'buttons');
+  it('has the hash of a first section that is not the introduction', () => {
+    readFirstOf('palette', 'buttons');
     expect(replaceState).toHaveBeenCalledWith(history.state, '', '/guide/#palette');
   });
 
-  it('has the hash of a section whose id is not all ASCII', async () => {
+  it('has the hash of a section whose id is not all ASCII', () => {
     // As browsers do: a link's hash is percent-encoded. happy-dom leaves it as written.
     vi.spyOn(HTMLAnchorElement.prototype, 'hash', 'get').mockImplementation(function (
       this: HTMLAnchorElement,
     ) {
       return encodeURI(this.getAttribute('href') ?? '');
     });
-    await readFirstOf('añadir', 'buttons');
+    readFirstOf('añadir', 'buttons');
     expect(replaceState).toHaveBeenCalledWith(history.state, '', '/guide/#a%C3%B1adir');
+  });
+
+  /** Opens a page at a hash, and returns the headings that it scrolled to once it settled. */
+  async function openAt(hash: string, ...ids: string[]) {
+    vi.stubGlobal('location', { pathname: '/guide/', search: '', hash });
+    const scrolledTo: string[] = [];
+    vi.spyOn(HTMLElement.prototype, 'scrollIntoView').mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      scrolledTo.push(this.id);
+    });
+    openPage(...ids);
+    await vi.waitFor(() =>
+      expect(document.querySelector<HTMLElement>('.sg-app')!.dataset.sgSmooth).toBe(''),
+    );
+    return scrolledTo;
+  }
+
+  it('opens the page at its section, even one that a router set after the page loaded', async () => {
+    expect(await openAt('#a%C3%B1adir', 'palette', 'añadir')).toEqual(['añadir']);
+  });
+
+  it('may have an id with a percent sign, as browsers allow', async () => {
+    expect(await openAt('#50%', 'palette', '50%')).toEqual(['50%']);
+  });
+
+  it('is ignored when its escapes are malformed', async () => {
+    expect(await openAt('#%E0%A4%A', 'palette')).toEqual([]);
   });
 });

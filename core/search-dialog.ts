@@ -3,6 +3,7 @@
 //
 // Focus stays in the text box, and the arrow keys move a highlight through the list, so typing always
 // works. That's the combobox pattern: https://www.w3.org/WAI/ARIA/apg/patterns/combobox/
+import type { Run } from './lifecycle';
 import { type Hit, markWords, queryWords, searchEntries } from './search';
 
 /** A section's entry in the sidebar, and its heading, or the introduction itself. */
@@ -55,6 +56,7 @@ const marked = (text: string, words: string[]) =>
 /** Wires the search up. `pick` goes to a section, once the dialog has closed. */
 export function initSearch<T extends Section>(
   app: HTMLElement,
+  run: Run,
   sections: readonly T[],
   pick: (section: T) => void,
 ): void {
@@ -64,6 +66,17 @@ export function initSearch<T extends Section>(
   const status = dialog?.querySelector<HTMLElement>('.sg-search-status');
   if (!dialog || !input || !list || !status) return;
   const buttons = app.querySelectorAll<HTMLElement>('[data-sg-search-open]');
+  const { signal } = run;
+  run.keepAttributes(dialog, 'style');
+  run.keepAttributes(input, 'aria-expanded', 'aria-activedescendant');
+  run.keepAttributes(list, 'hidden');
+  run.keepContent(list);
+  run.keepAttributes(status, 'class');
+  run.keepContent(status);
+  run.onStop(() => {
+    input.value = '';
+    if (dialog.open) dialog.close();
+  });
 
   let entries: SearchEntry<T>[] = [];
   let options: { element: HTMLElement; section: T }[] = [];
@@ -183,68 +196,96 @@ export function initSearch<T extends Section>(
       dialog!.style.removeProperty('--sg-search-room');
     }
   }
-  view?.addEventListener('resize', () => {
-    if (dialog.open) fit();
-  });
+  view?.addEventListener(
+    'resize',
+    () => {
+      if (dialog.open) fit();
+    },
+    { signal },
+  );
 
-  input.addEventListener('input', search);
-  input.addEventListener('keydown', (event) => {
-    // An input method uses these keys too.
-    if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
-    const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
-    if (step && options.length > 0) {
-      event.preventDefault();
-      activate((active + step + options.length) % options.length);
-    } else if (event.key === 'Enter') {
-      event.preventDefault();
-      choose(active);
-    }
-  });
+  input.addEventListener('input', search, { signal });
+  input.addEventListener(
+    'keydown',
+    (event) => {
+      // An input method uses these keys too.
+      if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
+      const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+      if (step && options.length > 0) {
+        event.preventDefault();
+        activate((active + step + options.length) % options.length);
+      } else if (event.key === 'Enter') {
+        event.preventDefault();
+        choose(active);
+      }
+    },
+    { signal },
+  );
 
   const optionAt = (event: Event) => {
     const target = (event.target as Element).closest('.sg-search-option');
     return options.findIndex((option) => option.element === target);
   };
   // Only when the pointer moves, not when the list moves under it.
-  list.addEventListener('pointermove', (event) => {
-    const index = optionAt(event);
-    if (event.pointerType === 'mouse' && index >= 0 && index !== active) activate(index, false);
-  });
+  list.addEventListener(
+    'pointermove',
+    (event) => {
+      const index = optionAt(event);
+      if (event.pointerType === 'mouse' && index >= 0 && index !== active) activate(index, false);
+    },
+    { signal },
+  );
   // Keeps focus in the text box.
-  list.addEventListener('mousedown', (event) => event.preventDefault());
-  list.addEventListener('click', (event) => choose(optionAt(event)));
+  list.addEventListener('mousedown', (event) => event.preventDefault(), { signal });
+  list.addEventListener('click', (event) => choose(optionAt(event)), { signal });
 
-  dialog.querySelector('.sg-search-close')?.addEventListener('click', () => dialog.close());
+  dialog
+    .querySelector('.sg-search-close')
+    ?.addEventListener('click', () => dialog.close(), { signal });
   // What's in the dialog covers it, so a click on the dialog itself is one outside.
-  dialog.addEventListener('click', (event) => {
-    if (event.target === dialog) dialog.close();
-  });
+  dialog.addEventListener(
+    'click',
+    (event) => {
+      if (event.target === dialog) dialog.close();
+    },
+    { signal },
+  );
   // Focus goes back to the button that opened it. When that was in the drawer, which closes as the
   // dialog opens, there's nothing to go back to.
-  dialog.addEventListener('close', () => {
-    const focused = document.activeElement;
-    if (!focused || focused === document.body || !focused.checkVisibility()) {
-      app.querySelector<HTMLElement>('.sg-menu')?.focus();
-    }
-  });
+  dialog.addEventListener(
+    'close',
+    () => {
+      const focused = document.activeElement;
+      if (!focused || focused === document.body || !focused.checkVisibility()) {
+        app.querySelector<HTMLElement>('.sg-menu')?.focus();
+      }
+    },
+    { signal },
+  );
 
-  document.addEventListener('keydown', (event) => {
-    if (event.key.toLowerCase() !== 'k' || !(event.metaKey || event.ctrlKey)) return;
-    if (event.shiftKey || event.altKey) return;
-    // Another dialog is open, such as one of a sample's.
-    if (!dialog.open && document.querySelector(':modal')) return;
-    event.preventDefault();
-    if (event.repeat) return;
-    if (dialog.open) dialog.close();
-    else open();
-  });
+  document.addEventListener(
+    'keydown',
+    (event) => {
+      if (event.key.toLowerCase() !== 'k' || !(event.metaKey || event.ctrlKey)) return;
+      if (event.shiftKey || event.altKey) return;
+      // Another dialog is open, such as one of a sample's.
+      if (!dialog.open && document.querySelector(':modal')) return;
+      event.preventDefault();
+      if (event.repeat) return;
+      if (dialog.open) dialog.close();
+      else open();
+    },
+    { signal },
+  );
 
   const apple = /Mac|iPhone|iPad/.test(navigator.platform);
   for (const key of app.querySelectorAll('[data-sg-search-key]')) {
+    run.keepContent(key);
     key.textContent = apple ? '⌘ K' : 'Ctrl K';
   }
   for (const button of buttons) {
-    button.addEventListener('click', open);
+    run.keepAttributes(button, 'hidden');
+    button.addEventListener('click', open, { signal });
     button.hidden = false;
   }
 }

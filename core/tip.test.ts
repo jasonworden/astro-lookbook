@@ -1,9 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { attachTip } from './tip';
+import { Run } from './lifecycle';
+import { initTips } from './tip';
 
-// happy-dom has no popovers, so a tip's `data-open` stands in for the browser's own state.
+let run: Run;
+let attachTip: ReturnType<typeof initTips>;
+
 beforeEach(() => {
+  run = new Run();
+  attachTip = initTips(run);
+  // happy-dom has no popovers, so a tip's `data-open` stands in for the browser's own state.
   const matches = HTMLElement.prototype.matches;
   Object.assign(HTMLElement.prototype, {
     showPopover(this: HTMLElement) {
@@ -22,7 +28,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+  run.stop();
   vi.restoreAllMocks();
   document.body.innerHTML = '';
 });

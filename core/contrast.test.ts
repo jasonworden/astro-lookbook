@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import {
   contrastHint,
@@ -8,6 +8,7 @@ import {
   parseRgb,
   toHex,
 } from './contrast';
+import { Run } from './lifecycle';
 
 describe('parseRgb', () => {
   it('reads rgb(), rgba() and hex', () => {
@@ -52,12 +53,16 @@ describe('contrastRatio', () => {
 });
 
 describe('fillContrastBadges', () => {
+  let run: Run;
+  beforeEach(() => (run = new Run()));
+  afterEach(() => run.stop());
+
   it('writes the ratio and whether it passes', () => {
     document.body.innerHTML = `
       <div class="sg-theme" style="background-color: #ffffff; --fg: #000000">
         <span data-contrast data-fg="--fg" data-bg="panel" data-min="4.5"></span>
       </div>`;
-    fillContrastBadges();
+    fillContrastBadges(document, run);
     const badge = document.querySelector<HTMLElement>('[data-contrast]')!;
     expect(badge.textContent).toBe('AA 21.0:1');
     expect(badge.dataset.pass).toBe('true');
@@ -69,7 +74,7 @@ describe('fillContrastBadges', () => {
         <button data-contrast data-fg="--fg" data-bg="panel" data-min="4.5"></button>
         <span class="sg-tip" popover="manual"></span>
       </div>`;
-    fillContrastBadges();
+    fillContrastBadges(document, run);
     expect(document.querySelector('.sg-tip')!.textContent).toBe(
       "AA: Readable at any size. Measured 21.0:1, above the 4.5:1 normal text needs, so it's safe for body copy and small labels. AA is WCAG's standard pass mark, the level most sites and accessibility laws require.",
     );
@@ -80,7 +85,7 @@ describe('fillContrastBadges', () => {
       '<button data-contrast data-fg="--fg" data-min="4.5"></button><span class="sg-tip" popover="manual"></span>';
     document.body.innerHTML = `
       <div class="sg-theme" style="background-color: #ffffff; --fg: #000000">${badge}${badge}</div>`;
-    fillContrastBadges();
+    fillContrastBadges(document, run);
     const tips = [...document.querySelectorAll('[data-contrast]')].map((el) =>
       document.getElementById(el.getAttribute('aria-describedby')!),
     );
@@ -94,7 +99,7 @@ describe('fillContrastBadges', () => {
         <button data-contrast data-fg="--fg" data-bg="panel" data-min="4.5"></button>
         <span class="sg-tip" popover="manual"></span>
       </div>`;
-    fillContrastBadges();
+    fillContrastBadges(document, run);
     expect(document.querySelector('.sg-tip')!.textContent).toContain(
       "Measured 4.5:1, above the 4.5:1 normal text needs, so it's safe for body copy and small labels.",
     );

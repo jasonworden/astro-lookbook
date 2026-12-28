@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { Run } from './lifecycle';
 import { initSampleTheme, shownPanels } from './sample-theme';
 import type { Theme } from './themes';
 
@@ -9,6 +10,7 @@ const DARK = '(prefers-color-scheme: dark)';
 let wide = true;
 let pageTheme: Theme = 'light';
 let listeners: Record<string, () => void> = {};
+let run: Run;
 
 const sameTurn = (update: () => void) => update();
 const getPageTheme = () => pageTheme;
@@ -35,6 +37,7 @@ beforeEach(() => {
   wide = true;
   pageTheme = 'light';
   listeners = {};
+  run = new Run();
   vi.stubGlobal('matchMedia', (query: string) => ({
     get matches() {
       return wide;
@@ -44,6 +47,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  run.stop();
   vi.unstubAllGlobals();
   document.body.innerHTML = '';
   document.documentElement.removeAttribute('class');
@@ -65,7 +69,7 @@ describe('shownPanels', () => {
 describe('initSampleTheme', () => {
   it('starts on both and unhides the control', () => {
     const app = makeApp();
-    initSampleTheme(app, sameTurn, getPageTheme);
+    initSampleTheme(app, run, sameTurn, getPageTheme);
     expect(app.dataset.sgShow).toBe('both');
     expect(pressed(app)).toEqual(['both']);
     expect(app.querySelector<HTMLElement>('[data-sg-samples]')!.hidden).toBe(false);
@@ -74,7 +78,7 @@ describe('initSampleTheme', () => {
   it('shows the picked theme, through the function it is given', () => {
     const app = makeApp();
     const change = vi.fn(sameTurn);
-    initSampleTheme(app, change, getPageTheme);
+    initSampleTheme(app, run, change, getPageTheme);
     app.querySelector<HTMLElement>('[data-sg-choose="dark"]')!.click();
     expect(app.dataset.sgShow).toBe('dark');
     expect(pressed(app)).toEqual(['dark']);
@@ -84,7 +88,7 @@ describe('initSampleTheme', () => {
   it('falls back to the page theme when the window narrows', () => {
     pageTheme = 'dark';
     const app = makeApp();
-    initSampleTheme(app, sameTurn, getPageTheme);
+    initSampleTheme(app, run, sameTurn, getPageTheme);
     wide = false;
     listeners[WIDE]!();
     expect(app.dataset.sgShow).toBe('dark');
@@ -99,7 +103,7 @@ describe('initSampleTheme', () => {
     pageTheme = 'dark';
     const app = makeApp();
     const change = vi.fn(sameTurn);
-    initSampleTheme(app, change, getPageTheme);
+    initSampleTheme(app, run, change, getPageTheme);
     expect(checked(app)).toBe('true');
 
     getSwitch(app).click();
@@ -114,7 +118,7 @@ describe('initSampleTheme', () => {
   it('keeps a theme picked with the switch when the window widens', () => {
     wide = false;
     const app = makeApp();
-    initSampleTheme(app, sameTurn, getPageTheme);
+    initSampleTheme(app, run, sameTurn, getPageTheme);
     getSwitch(app).click();
     wide = true;
     listeners[WIDE]!();
@@ -124,7 +128,7 @@ describe('initSampleTheme', () => {
   it('follows the page theme, whichever attribute sets it', async () => {
     wide = false;
     const app = makeApp();
-    initSampleTheme(app, sameTurn, getPageTheme);
+    initSampleTheme(app, run, sameTurn, getPageTheme);
     expect(app.dataset.sgShow).toBe('light');
 
     pageTheme = 'dark';
@@ -135,7 +139,7 @@ describe('initSampleTheme', () => {
   it("follows the system's theme, which changes no attribute", () => {
     wide = false;
     const app = makeApp();
-    initSampleTheme(app, sameTurn, getPageTheme);
+    initSampleTheme(app, run, sameTurn, getPageTheme);
 
     pageTheme = 'dark';
     listeners[DARK]!();

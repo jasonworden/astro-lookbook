@@ -379,6 +379,8 @@ const top = `#${first?.id ?? ''}`;
   </dialog>
 </div>
 <script>
-  import './core/contrast';
-  import './core/app';
+  import { startLookbooklet } from './core/app';
+
+  const app = document.querySelector<HTMLElement>('.sg-app');
+  if (app) startLookbooklet(app);
 </script>

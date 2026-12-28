@@ -3,6 +3,7 @@
 // It starts on Both. There's only room for that beside the sidebar on a wide window. On a narrower
 // one, Both means the page's own theme, and CSS shows a switch between light and dark in place of the
 // three buttons. Without JavaScript the control stays hidden and every panel shows.
+import type { Run } from './lifecycle';
 import type { Theme } from './themes';
 
 type Shown = Theme | 'both';
@@ -33,12 +34,19 @@ function drawnTheme(app: HTMLElement): Theme {
  */
 export function initSampleTheme(
   app: HTMLElement,
+  run: Run,
   change: (update: () => void) => void = (update) => update(),
   pageTheme: () => Theme = () => drawnTheme(app),
 ): void {
   const control = app.querySelector<HTMLElement>('[data-sg-samples]');
   const toggle = control?.querySelector<HTMLElement>('[data-sg-switch]');
   if (!control || !toggle) return;
+  const buttons = control.querySelectorAll<HTMLElement>('[data-sg-choose]');
+  const { signal } = run;
+  run.keepAttributes(app, 'data-sg-show');
+  run.keepAttributes(control, 'hidden');
+  run.keepAttributes(toggle, 'aria-checked');
+  for (const button of buttons) run.keepAttributes(button, 'aria-pressed');
   const wide = matchMedia(FITS_BOTH);
   let choice: Shown = 'both';
 
@@ -47,38 +55,52 @@ export function initSampleTheme(
     if (shown === app.dataset.sgShow) return;
     change(() => {
       app.dataset.sgShow = shown;
-      for (const button of control.querySelectorAll<HTMLElement>('[data-sg-choose]')) {
+      for (const button of buttons) {
         button.setAttribute('aria-pressed', String(button.dataset.sgChoose === shown));
       }
       toggle.setAttribute('aria-checked', String(shown === 'dark'));
     });
   };
 
-  control.addEventListener('click', (event) => {
-    const button = (event.target as Element).closest<HTMLElement>('[data-sg-choose]');
-    if (!button) return;
-    choice = button.dataset.sgChoose as Shown;
-    apply();
-  });
-  toggle.addEventListener('click', () => {
-    choice = app.dataset.sgShow === 'dark' ? 'light' : 'dark';
-    apply();
-  });
-  wide.addEventListener('change', apply);
+  control.addEventListener(
+    'click',
+    (event) => {
+      const button = (event.target as Element).closest<HTMLElement>('[data-sg-choose]');
+      if (!button) return;
+      choice = button.dataset.sgChoose as Shown;
+      apply();
+    },
+    { signal },
+  );
+  toggle.addEventListener(
+    'click',
+    () => {
+      choice = app.dataset.sgShow === 'dark' ? 'light' : 'dark';
+      apply();
+    },
+    { signal },
+  );
+  wide.addEventListener('change', apply, { signal });
   // At that width CSS hides either the switch or the buttons. The one that had focus passes it on. Not
   // in the listener above, because Chrome can take focus away before it runs.
-  control.addEventListener('focusout', (event) => {
-    const hidden = event.target as HTMLElement;
-    if (event.relatedTarget || hidden.checkVisibility()) return;
-    apply();
-    const next =
-      hidden === toggle ? control.querySelector<HTMLElement>('[aria-pressed="true"]') : toggle;
-    next?.focus();
-  });
+  control.addEventListener(
+    'focusout',
+    (event) => {
+      const hidden = event.target as HTMLElement;
+      if (event.relatedTarget || hidden.checkVisibility()) return;
+      apply();
+      const next =
+        hidden === toggle ? control.querySelector<HTMLElement>('[aria-pressed="true"]') : toggle;
+      next?.focus();
+    },
+    { signal },
+  );
   // Any attribute, because each site sets its theme in its own way. The system's theme can also
   // change the page's without touching one.
-  new MutationObserver(apply).observe(document.documentElement, { attributes: true });
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', apply);
+  const pageAttributes = new MutationObserver(apply);
+  pageAttributes.observe(document.documentElement, { attributes: true });
+  run.onStop(() => pageAttributes.disconnect());
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', apply, { signal });
   apply();
   control.hidden = false;
 }

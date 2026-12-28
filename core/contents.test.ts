@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { INTRODUCTION, readContents, slug } from './contents';
+import { afterEach, describe, expect, it } from 'vitest';
+import { Contents, contentsOf, INTRODUCTION, readContents, slug } from './contents';
 
 const group = (title: string, ...sections: string[]) =>
   `<div data-sg-group="${title}" class="sg-group">${sections.join('')}</div>`;
@@ -72,5 +72,86 @@ describe('readContents', () => {
 
   it('rejects a story outside any group', () => {
     expect(() => readContents(story('Stray', 'stray'))).toThrow(/Stray/);
+  });
+});
+
+describe('Contents', () => {
+  it('gathers the groups and their stories in the order they are added', () => {
+    const contents = new Contents();
+    const one = contents.addGroup('One');
+    const two = contents.addGroup('Two');
+    contents.addStory(two, { id: 'b', title: 'B' });
+    contents.addStory(one, { id: 'a', title: 'A' });
+
+    expect(contents.groups).toEqual([
+      { title: 'One', stories: [{ id: 'a', title: 'A' }] },
+      { title: 'Two', stories: [{ id: 'b', title: 'B' }] },
+    ]);
+  });
+
+  it('gives the messages that say what to change', () => {
+    const contents = new Contents();
+    const group = contents.addGroup('Type');
+    contents.addStory(group, { id: 'body', title: 'Body' });
+
+    expect(() => contents.addGroup('Type!')).toThrow(
+      'The group "Type!" makes the id "type", which is already taken.',
+    );
+    expect(() => contents.addStory(group, { id: 'body', title: 'Body text' })).toThrow(
+      'The story "Body text" has the id "body", which is already taken.',
+    );
+    expect(() => contents.addStory(undefined, { id: 'stray', title: 'Stray' })).toThrow(
+      'The story "Stray" is not inside a group.',
+    );
+  });
+});
+
+describe('contentsOf', () => {
+  afterEach(() => (document.body.innerHTML = ''));
+
+  const read = (html: string) => {
+    document.body.innerHTML = html;
+    return contentsOf(document.body);
+  };
+
+  it('lists what readContents does', () => {
+    const html =
+      group('One &#38; only', story('A > B &#34;C&#34;', 'a-b-c'), story('D', 'd')) +
+      group('Two', story('Last', 'last'));
+
+    expect(read(html)).toEqual(readContents(html));
+  });
+
+  it('can be given the whole app, whose sidebar names the groups too', () => {
+    const link = '<a class="sg-nav-link" href="#a" data-sg-group="One">A</a>';
+
+    expect(read(link + group('One', story('A', 'a')))).toEqual([
+      { title: 'One', stories: [{ id: 'a', title: 'A' }] },
+    ]);
+  });
+
+  it("leaves out a sample's own groups and stories, in a panel or in a plain story", () => {
+    const lookalikes = group('One', story('Inner', 'main')) + story('Stray', 'stray');
+    const html = group(
+      'One',
+      story('Panels', 'panels', `<div data-sg-panel="light">${lookalikes}</div>`),
+      story('Plain', 'plain', lookalikes),
+    );
+
+    expect(read(html)).toEqual([
+      {
+        title: 'One',
+        stories: [
+          { id: 'panels', title: 'Panels' },
+          { id: 'plain', title: 'Plain' },
+        ],
+      },
+    ]);
+  });
+
+  it('makes the same checks', () => {
+    expect(() => read(group('Type') + group('Type!'))).toThrow(/"Type!".*"type"/);
+    expect(() => read(group('One', story('Main', 'main')))).toThrow(/"Main".*"main"/);
+    expect(() => read(group('One') + story('Stray', 'stray'))).toThrow(/"Stray".*group/);
   });
 });

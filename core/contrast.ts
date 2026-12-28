@@ -9,7 +9,8 @@
 // default), "AA large" (text 24px and up), "Graphics" (logos and icons) or "Decorative"
 // (no minimum, so it shows the ratio without a pass or fail). The tip
 // gets a plain-words explanation and becomes the badge's description.
-import { attachTip } from './tip';
+import type { Run } from './lifecycle';
+import { initTips } from './tip';
 
 type Rgb = [number, number, number];
 
@@ -88,9 +89,9 @@ function colorOf(el: Element, source: string): string {
   return color;
 }
 
-let tips = 0;
-
-export function fillContrastBadges(root: ParentNode = document): void {
+export function fillContrastBadges(root: ParentNode, run: Run): void {
+  const attachTip = initTips(run);
+  let tips = 0;
   for (const badge of root.querySelectorAll<HTMLElement>('[data-contrast]')) {
     const bgColor = colorOf(badge, badge.dataset.bg ?? 'panel');
     const fgColor = colorOf(badge, badge.dataset.fg ?? '');
@@ -102,10 +103,14 @@ export function fillContrastBadges(root: ParentNode = document): void {
     const ratio = contrastRatio(fg, bg);
     const min = Number(badge.dataset.min ?? 4.5);
     const hint = contrastHint(ratio, min, badge.dataset.level ?? 'AA');
+    run.keepContent(badge);
+    run.keepAttributes(badge, 'data-pass', 'aria-describedby');
     badge.textContent = hint.badge;
     badge.dataset.pass = String(hint.pass);
     const tip = badge.nextElementSibling;
     if (!(tip instanceof HTMLElement) || !tip.matches('.sg-tip')) continue;
+    run.keepContent(tip);
+    run.keepAttributes(tip, 'id');
     tip.replaceChildren(...hintNodes(hint));
     tip.id = `sg-tip-${++tips}`;
     badge.setAttribute('aria-describedby', tip.id);
@@ -234,8 +239,8 @@ export function toHex([r, g, b]: Rgb, alpha = 255): string {
   return `#${parts.map((n) => Math.round(n).toString(16).padStart(2, '0')).join('')}`;
 }
 
-// Show each token's computed value as hex next to its name, and copy it on click.
-function fillHexValues(root: ParentNode = document): void {
+/** Shows each token's computed value as hex next to its name, and copies it on click. */
+export function fillHexValues(root: ParentNode, run: Run): void {
   for (const button of root.querySelectorAll<HTMLButtonElement>('[data-hex]')) {
     const color = colorOf(button, button.dataset.hex ?? '');
     canvasContext ??= document.createElement('canvas').getContext?.('2d', {
@@ -254,6 +259,8 @@ function fillHexValues(root: ParentNode = document): void {
       const [r = 0, g = 0, b = 0, a = 255] = canvasContext.getImageData(0, 0, 1, 1).data;
       hex = toHex([r, g, b], a);
     }
+    run.keepContent(button);
+    run.keepAttributes(button, 'title', 'aria-label', 'hidden', 'aria-live', 'data-copied');
     button.textContent = hex;
     button.title = `Copy ${hex}`;
     button.setAttribute('aria-label', `Copy ${hex}`);
@@ -263,33 +270,26 @@ function fillHexValues(root: ParentNode = document): void {
     // button's own text changes, and aria-live makes screen readers say it too.
     button.setAttribute('aria-live', 'polite');
     let reset: ReturnType<typeof setTimeout> | undefined;
-    button.addEventListener('click', async () => {
-      const copied = await Promise.resolve()
-        .then(() => navigator.clipboard.writeText(hex))
-        .then(
-          () => true,
-          () => false,
-        );
-      button.textContent = copied ? 'copied' : 'copy failed';
-      button.dataset.copied = '';
-      clearTimeout(reset);
-      reset = setTimeout(() => {
-        button.textContent = hex;
-        delete button.dataset.copied;
-      }, 1200);
-    });
-  }
-}
-
-function init(): void {
-  fillContrastBadges();
-  fillHexValues();
-}
-
-if (typeof document !== 'undefined') {
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
-  } else {
-    init();
+    run.onStop(() => clearTimeout(reset));
+    button.addEventListener(
+      'click',
+      async () => {
+        const copied = await Promise.resolve()
+          .then(() => navigator.clipboard.writeText(hex))
+          .then(
+            () => true,
+            () => false,
+          );
+        if (run.signal.aborted) return;
+        button.textContent = copied ? 'copied' : 'copy failed';
+        button.dataset.copied = '';
+        clearTimeout(reset);
+        reset = setTimeout(() => {
+          button.textContent = hex;
+          delete button.dataset.copied;
+        }, 1200);
+      },
+      { signal: run.signal },
+    );
   }
 }

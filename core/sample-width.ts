@@ -1,6 +1,7 @@
 // A story's own Desktop and Mobile buttons, for a sample that changes shape with its width. CSS does
 // the rest from `data-sg-width` on the story. Without JavaScript the buttons stay hidden, and the
 // sample is a phone's width.
+import type { Run } from './lifecycle';
 
 /** A desktop's width scrolls inside a narrow panel, which then has to take focus for the arrow keys. */
 function fixFocus(sample: HTMLElement, name: string): void {
@@ -13,25 +14,36 @@ function fixFocus(sample: HTMLElement, name: string): void {
   }
 }
 
-export function initSampleWidths(app: HTMLElement): void {
+export function initSampleWidths(app: HTMLElement, run: Run): void {
   for (const control of app.querySelectorAll<HTMLElement>('[data-sg-widths]')) {
     const story = control.closest<HTMLElement>('[data-sg-width]');
     if (!story) continue;
     const buttons = [...control.querySelectorAll<HTMLElement>('[data-sg-choose-width]')];
-    control.addEventListener('click', (event) => {
-      const picked = buttons.find((button) => button.contains(event.target as Node));
-      if (!picked) return;
-      story.dataset.sgWidth = picked.dataset.sgChooseWidth;
-      for (const button of buttons) button.setAttribute('aria-pressed', String(button === picked));
-    });
+    run.keepAttributes(story, 'data-sg-width');
+    run.keepAttributes(control, 'hidden');
+    for (const button of buttons) run.keepAttributes(button, 'aria-pressed');
+    control.addEventListener(
+      'click',
+      (event) => {
+        const picked = buttons.find((button) => button.contains(event.target as Node));
+        if (!picked) return;
+        story.dataset.sgWidth = picked.dataset.sgChooseWidth;
+        for (const button of buttons) {
+          button.setAttribute('aria-pressed', String(button === picked));
+        }
+      },
+      { signal: run.signal },
+    );
     control.hidden = false;
 
     for (const canvas of story.querySelectorAll<HTMLElement>('.sg-canvas')) {
       const sample = canvas.parentElement!;
+      run.keepAttributes(sample, 'tabindex', 'role', 'aria-label');
       const sizes = new ResizeObserver(() => fixFocus(sample, story.dataset.sgStory ?? ''));
       // The panel can change size, and so can what's in it.
       sizes.observe(sample);
       sizes.observe(canvas);
+      run.onStop(() => sizes.disconnect());
     }
   }
 }

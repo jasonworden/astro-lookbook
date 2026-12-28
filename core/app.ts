@@ -10,10 +10,14 @@
 // - closes the sidebar's drawer, on narrow windows, when a link in it is followed;
 // - runs the buttons that draw a sample at a desktop's or a phone's width (sample-width.ts);
 // - opens the search (search-dialog.ts), whose picks go the same way as the sidebar's;
-// - shows the "Back to top" button once the page's title is out of view.
+// - shows the "Back to top" button once the page's title is out of view;
+// - fills in the contrast badges and the hex values (contrast.ts).
 //
-// Without JavaScript the sidebar is still a list of links, and the drawer is a native popover.
+// It runs from startLookbooklet until the function that returns is called, which leaves the page as it
+// was drawn. Without JavaScript the sidebar is still a list of links, and the drawer is a native popover.
 import { INTRODUCTION } from './contents';
+import { fillContrastBadges, fillHexValues } from './contrast';
+import { Run } from './lifecycle';
 import { initSampleTheme } from './sample-theme';
 import { initSampleWidths } from './sample-width';
 import { initSearch } from './search-dialog';
@@ -48,11 +52,37 @@ const READER_INPUT = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
 
 const SCROLL_KEYS = new Set(['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' ']);
 
-function initApp(app: HTMLElement): void {
+/**
+ * Runs the app in `app`, and returns a function that takes out every listener and observer, and undoes
+ * what the app did to the page, so that it can start there again.
+ */
+export function startLookbooklet(app: HTMLElement): () => void {
+  const run = new Run();
+  fillContrastBadges(app, run);
+  fillHexValues(app, run);
+  initApp(app, run);
+  return () => run.stop();
+}
+
+/** The element that the address's hash names. As browsers do, it tries the hash as written first. */
+function hashTarget(): HTMLElement | null {
+  const hash = location.hash.slice(1);
+  const written = document.getElementById(hash);
+  if (written) return written;
+  try {
+    return document.getElementById(decodeURIComponent(hash));
+  } catch {
+    // A `%` that starts no escape. No section has such a hash.
+    return null;
+  }
+}
+
+function initApp(app: HTMLElement, run: Run): void {
   const main = app.querySelector<HTMLElement>('.sg-main');
   const sidebar = app.querySelector<HTMLElement>('.sg-sidebar');
   const list = app.querySelector<HTMLElement>('.sg-nav');
   if (!main || !sidebar || !list) return;
+  const { signal } = run;
 
   const crumbGroup = app.querySelector<HTMLElement>('[data-sg-crumb-group]');
   const crumbTitle = app.querySelector<HTMLElement>('[data-sg-crumb-title]');
@@ -62,6 +92,9 @@ function initApp(app: HTMLElement): void {
     const heading = document.getElementById(link.getAttribute('href')!.slice(1));
     return heading ? [{ link, heading }] : [];
   });
+
+  for (const { link } of entries) run.keepAttributes(link, 'aria-current');
+  for (const crumb of [crumbGroup, crumbTitle]) if (crumb) run.keepContent(crumb);
 
   let current: (typeof entries)[number] | undefined;
   // The entry just clicked. It's marked at once and stays marked while the content scrolls to it,
@@ -95,58 +128,80 @@ function initApp(app: HTMLElement): void {
     queued = true;
     requestAnimationFrame(() => {
       queued = false;
-      mark();
+      if (!signal.aborted) mark();
     });
   };
-  main.addEventListener('scroll', queueMark, { passive: true });
-  new ResizeObserver(queueMark).observe(main);
+  main.addEventListener('scroll', queueMark, { passive: true, signal });
+  const size = new ResizeObserver(queueMark);
+  size.observe(main);
+  run.onStop(() => size.disconnect());
 
-  main.addEventListener('scrollend', () => {
-    mark();
-    // Not there yet, so this is the end of a long jump's skip, or of the scroll before this one. The
-    // link has already set the address.
-    if (target) return;
-    // The introduction is the top of the page, so it needs no hash.
-    const hash = current?.heading.id === INTRODUCTION.id ? '' : (current?.link.hash ?? '');
-    if (hash !== location.hash) {
-      history.replaceState(history.state, '', `${location.pathname}${location.search}${hash}`);
-    }
-  });
+  main.addEventListener(
+    'scrollend',
+    () => {
+      mark();
+      // Not there yet, so this is the end of a long jump's skip, or of the scroll before this one. The
+      // link has already set the address.
+      if (target) return;
+      // The introduction is the top of the page, so it needs no hash.
+      const hash = current?.heading.id === INTRODUCTION.id ? '' : (current?.link.hash ?? '');
+      if (hash !== location.hash) {
+        history.replaceState(history.state, '', `${location.pathname}${location.search}${hash}`);
+      }
+    },
+    { signal },
+  );
   // The reader took over before the scroll finished, or there was nothing to scroll.
   for (const type of READER_INPUT) {
-    main.addEventListener(type, () => (target = undefined), { passive: true });
+    main.addEventListener(type, () => (target = undefined), { passive: true, signal });
   }
 
-  // The whole sidebar, because the name above the list can link to the top of the page.
-  sidebar.addEventListener('click', (event) => {
-    const link = (event.target as Element).closest('a');
-    if (!link || event.metaKey || event.ctrlKey || event.shiftKey) return;
-    const entry = entries.find((candidate) => candidate.link.hash === link.hash);
-    if (entry) {
-      target = entry;
-      mark();
-      // The browser then follows the link, and scrolls the rest of the way.
-      const distance = entry.heading.getBoundingClientRect().top - main.getBoundingClientRect().top;
-      main.scrollBy({ top: skipDistance(distance, main.clientHeight), behavior: 'instant' });
-    }
+  const closeDrawer = () => {
     if (sidebar.matches(':popover-open')) sidebar.hidePopover();
-  });
+  };
+
+  // The whole sidebar, because the name above the list can link to the top of the page.
+  sidebar.addEventListener(
+    'click',
+    (event) => {
+      const link = (event.target as Element).closest('a');
+      if (!link || event.metaKey || event.ctrlKey || event.shiftKey) return;
+      const entry = entries.find((candidate) => candidate.link.hash === link.hash);
+      if (entry) {
+        target = entry;
+        mark();
+        // The browser then follows the link, and scrolls the rest of the way.
+        const distance =
+          entry.heading.getBoundingClientRect().top - main.getBoundingClientRect().top;
+        main.scrollBy({ top: skipDistance(distance, main.clientHeight), behavior: 'instant' });
+      }
+      closeDrawer();
+    },
+    { signal },
+  );
 
   // A closed drawer has no size, so its list can't be scrolled until it opens.
-  sidebar.addEventListener('toggle', () => {
-    if (current && sidebar.matches(':popover-open')) revealInList(list, current.link);
-  });
+  sidebar.addEventListener(
+    'toggle',
+    () => {
+      if (current && sidebar.matches(':popover-open')) revealInList(list, current.link);
+    },
+    { signal },
+  );
 
   // With focus nowhere in particular, these keys would scroll the page, which can't move.
-  document.addEventListener('keydown', (event) => {
-    if (document.activeElement !== document.body || !SCROLL_KEYS.has(event.key)) return;
-    main.focus({ preventScroll: true });
-  });
+  document.addEventListener(
+    'keydown',
+    (event) => {
+      if (document.activeElement !== document.body || !SCROLL_KEYS.has(event.key)) return;
+      main.focus({ preventScroll: true });
+    },
+    { signal },
+  );
 
   // A window made wide enough for the sidebar while its drawer is open.
-  matchMedia('(min-width: 60rem)').addEventListener('change', () => {
-    if (sidebar.matches(':popover-open')) sidebar.hidePopover();
-  });
+  matchMedia('(min-width: 60rem)').addEventListener('change', closeDrawer, { signal });
+  run.onStop(closeDrawer);
 
   // Showing or hiding panels changes the height of everything above the section being read, so put
   // its heading back where it was. That would stop a jump half way, so finish one instead.
@@ -163,10 +218,10 @@ function initApp(app: HTMLElement): void {
     if (main.scrollTop > 0) main.scrollBy({ top: moved, behavior: 'instant' });
   };
 
-  initSampleTheme(app, holdPlace);
+  initSampleTheme(app, run, holdPlace);
   // Only what's below its buttons moves, so there's no place to hold.
-  initSampleWidths(app);
-  initSearch(app, entries, ({ link }) => {
+  initSampleWidths(app, run);
+  initSearch(app, run, entries, ({ link }) => {
     // As if picked in the sidebar.
     link.click();
     // So that scrolling keys work, and Tab goes on from the section.
@@ -175,18 +230,29 @@ function initApp(app: HTMLElement): void {
   const topButton = main.querySelector<HTMLElement>('[data-sg-top]');
   const pageTitle = main.querySelector('.sg-intro h1') ?? entries[0]?.heading;
   if (topButton && pageTitle) {
-    topButton.addEventListener('click', () => {
-      // Not the first section's link, which can stop a little short of the top.
-      target = entries[0];
-      mark();
-      main.scrollBy({ top: skipDistance(-main.scrollTop, main.clientHeight), behavior: 'instant' });
-      main.scrollTo({ top: 0 });
-      // The button is about to hide, so scrolling keys and Tab go on from the content.
-      main.focus({ preventScroll: true });
-    });
-    new IntersectionObserver((changes) => {
+    run.keepAttributes(topButton, 'hidden', 'data-sg-shown');
+    topButton.addEventListener(
+      'click',
+      () => {
+        // Not the first section's link, which can stop a little short of the top.
+        target = entries[0];
+        mark();
+        main.scrollBy({
+          top: skipDistance(-main.scrollTop, main.clientHeight),
+          behavior: 'instant',
+        });
+        main.scrollTo({ top: 0 });
+        // The button is about to hide, so scrolling keys and Tab go on from the content.
+        main.focus({ preventScroll: true });
+      },
+      { signal },
+    );
+    const titleInView = new IntersectionObserver((changes) => {
+      if (signal.aborted) return;
       topButton.toggleAttribute('data-sg-shown', !changes.at(-1)!.isIntersecting);
-    }).observe(pageTitle);
+    });
+    titleInView.observe(pageTitle);
+    run.onStop(() => titleInView.disconnect());
     topButton.hidden = false;
   }
   mark();
@@ -196,6 +262,8 @@ function initApp(app: HTMLElement): void {
   // something in the meantime is left where they are.
   let readerActed = false;
   const listening = new AbortController();
+  run.onStop(() => listening.abort());
+  run.keepAttributes(app, 'data-sg-smooth');
   for (const type of READER_INPUT) {
     addEventListener(type, () => (readerActed = true), {
       capture: true,
@@ -205,14 +273,13 @@ function initApp(app: HTMLElement): void {
   }
   const settle = async () => {
     await document.fonts.ready;
+    if (signal.aborted) return;
     listening.abort();
-    if (location.hash && !readerActed) {
-      document.querySelector(':target')?.scrollIntoView({ behavior: 'instant' });
-    }
+    if (location.hash && !readerActed) hashTarget()?.scrollIntoView({ behavior: 'instant' });
     app.dataset.sgSmooth = '';
   };
   if (document.readyState === 'complete') void settle();
-  else addEventListener('load', settle, { once: true });
+  else addEventListener('load', settle, { once: true, signal });
 }
 
 /** Scrolls the sidebar's list, and nothing around it, just enough to show a link. */
@@ -223,6 +290,3 @@ function revealInList(list: HTMLElement, link: HTMLElement): void {
   if (item.top < box.top + margin) list.scrollTop -= box.top + margin - item.top;
   else if (item.bottom > box.bottom - margin) list.scrollTop += item.bottom - box.bottom + margin;
 }
-
-const app = document.querySelector<HTMLElement>('.sg-app');
-if (app) initApp(app);

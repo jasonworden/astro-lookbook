@@ -7,6 +7,7 @@
 // from the badge onto the tip without it closing, as WCAG 1.4.13 asks. One tip is open at a time.
 //
 // CSS anchor positioning places the tip (.sg-tip in kit.css).
+import type { Run } from './lifecycle';
 
 const SHOW_DELAY_MS = 300;
 const HIDE_DELAY_MS = 150;
@@ -17,28 +18,45 @@ interface Tip {
   hide: () => void;
 }
 
-let current: Tip | undefined;
-let count = 0;
-let documentWired = false;
-
-function wireDocument(): void {
-  if (documentWired) return;
-  documentWired = true;
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') current?.hide();
-  });
-  document.addEventListener('pointerdown', (event) => {
-    const target = event.target as Node | null;
-    if (current && target && !current.trigger.contains(target) && !current.tip.contains(target)) {
-      current.hide();
-    }
-  });
+/** The tips of one run, of which one is open at a time. */
+interface Tips {
+  current?: Tip | undefined;
+  count: number;
 }
 
-/** Opens a tip, which is a manual popover, for its trigger on hover, keyboard focus and click. */
-export function attachTip(trigger: HTMLElement, tip: HTMLElement): void {
-  wireDocument();
-  const name = `--sg-tip-${++count}`;
+/**
+ * Gets a run's tips ready, and returns what attaches one: it opens the tip, which is a manual popover,
+ * for its trigger on hover, keyboard focus and click.
+ */
+export function initTips(run: Run): (trigger: HTMLElement, tip: HTMLElement) => void {
+  const { signal } = run;
+  const tips: Tips = { count: 0 };
+  document.addEventListener(
+    'keydown',
+    (event) => {
+      if (event.key === 'Escape') tips.current?.hide();
+    },
+    { signal },
+  );
+  document.addEventListener(
+    'pointerdown',
+    (event) => {
+      const { current } = tips;
+      const target = event.target as Node | null;
+      if (current && target && !current.trigger.contains(target) && !current.tip.contains(target)) {
+        current.hide();
+      }
+    },
+    { signal },
+  );
+  return (trigger, tip) => attachTip(tips, run, trigger, tip);
+}
+
+function attachTip(tips: Tips, run: Run, trigger: HTMLElement, tip: HTMLElement): void {
+  const { signal } = run;
+  const name = `--sg-tip-${++tips.count}`;
+  run.keepAttributes(trigger, 'style');
+  run.keepAttributes(tip, 'style');
   trigger.style.setProperty('anchor-name', name);
   tip.style.setProperty('position-anchor', name);
 
@@ -53,18 +71,18 @@ export function attachTip(trigger: HTMLElement, tip: HTMLElement): void {
     clearTimeout(showTimer);
     clearTimeout(hideTimer);
     if (isOpen()) return;
-    current?.hide();
+    tips.current?.hide();
     tip.showPopover();
-    current = entry;
+    tips.current = entry;
   }
 
   function hide(): void {
     clearTimeout(showTimer);
     clearTimeout(hideTimer);
     pinned = false;
-    if (current !== entry) return;
+    if (tips.current !== entry) return;
     if (isOpen()) tip.hidePopover();
-    current = undefined;
+    tips.current = undefined;
   }
 
   // Leaving by mouse closes the tip after a moment, so the pointer can cross onto it.
@@ -74,27 +92,38 @@ export function attachTip(trigger: HTMLElement, tip: HTMLElement): void {
     hideTimer = setTimeout(hide, HIDE_DELAY_MS);
   }
 
+  // Its timers too.
+  run.onStop(hide);
+
   const byMouse = (event: PointerEvent) => event.pointerType === 'mouse';
 
-  trigger.addEventListener('pointerenter', (event) => {
-    if (!byMouse(event)) return;
-    clearTimeout(hideTimer);
-    showTimer = setTimeout(show, SHOW_DELAY_MS);
-  });
-  tip.addEventListener('pointerenter', () => clearTimeout(hideTimer));
+  trigger.addEventListener(
+    'pointerenter',
+    (event) => {
+      if (!byMouse(event)) return;
+      clearTimeout(hideTimer);
+      showTimer = setTimeout(show, SHOW_DELAY_MS);
+    },
+    { signal },
+  );
+  tip.addEventListener('pointerenter', () => clearTimeout(hideTimer), { signal });
   for (const part of [trigger, tip]) {
-    part.addEventListener('pointerleave', (event) => byMouse(event) && hideSoon());
+    part.addEventListener('pointerleave', (event) => byMouse(event) && hideSoon(), { signal });
   }
 
   // A mouse click's focus leaves opening to the click.
-  trigger.addEventListener('focus', () => trigger.matches(':focus-visible') && show());
-  trigger.addEventListener('blur', hide);
-  trigger.addEventListener('click', () => {
-    if (pinned) {
-      hide();
-    } else {
-      pinned = true;
-      show();
-    }
-  });
+  trigger.addEventListener('focus', () => trigger.matches(':focus-visible') && show(), { signal });
+  trigger.addEventListener('blur', hide, { signal });
+  trigger.addEventListener(
+    'click',
+    () => {
+      if (pinned) {
+        hide();
+      } else {
+        pinned = true;
+        show();
+      }
+    },
+    { signal },
+  );
 }

@@ -198,7 +198,9 @@ html:has(.sg-app):not(#sg-raise) {
 
   /* ── The app: a sidebar and the content, each with its own scroll ─────── */
 
-  & {
+  /* Not `& {`: a build that lowers nesting and minifies with esbuild, as VitePress does, moves such a
+     block above the reset, which then wins. `:where(*)` matches anything and adds no specificity. */
+  &:where(*) {
     --sg-toolbar: 4rem;
     --sg-gutter: 1.25rem;
 
@@ -944,7 +946,7 @@ html:has(.sg-app):not(#sg-raise) {
 
   /* A phone with large text. No phone is this narrow at the usual size. */
   @media (width < 20rem) {
-    & {
+    &:where(*) {
       --sg-gutter: 0.75rem;
     }
 
@@ -1728,7 +1730,7 @@ html:has(.sg-app):not(#sg-raise) {
 
   /* Room for the sidebar beside the content. The same width as in app.ts. */
   @media (width >= 60rem) {
-    & {
+    &:where(*) {
       --sg-gutter: 2rem;
 
       grid-template: var(--sg-toolbar) minmax(0, 1fr) / 17rem minmax(0, 1fr);
@@ -1765,7 +1767,7 @@ html:has(.sg-app):not(#sg-raise) {
 
   /* On paper there's one page and no scrolling. */
   @media print {
-    & {
+    &:where(*) {
       display: block;
       height: auto;
       overflow: visible;

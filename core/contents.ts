@@ -48,35 +48,65 @@ function decode(value: string): string {
 const openingTag =
   /<div data-sg-group="([^"]*)"|<section data-sg-story="([^"]*)" data-sg-id="([^"]*)"/g;
 
-/** Reads the groups and stories from the rendered page, in order. */
-export function readContents(html: string): SectionGroup[] {
-  const groups: SectionGroup[] = [];
-  const groupIds = new Set<string>();
-  const ids = new Set([INTRODUCTION.id, MAIN_ID]);
+/** The groups and stories of a page, as they're added. It refuses what the contents couldn't link to. */
+export class Contents {
+  readonly groups: SectionGroup[] = [];
+  readonly #groupIds = new Set<string>();
+  readonly #ids = new Set([INTRODUCTION.id, MAIN_ID]);
 
-  for (const [, groupTitle, storyTitle = '', storyId = ''] of html.matchAll(openingTag)) {
-    if (groupTitle !== undefined) {
-      const title = decode(groupTitle);
-      const groupId = slug(title);
-      if (groupIds.has(groupId)) {
-        throw new Error(`The group "${title}" makes the id "${groupId}", which is already taken.`);
-      }
-      groupIds.add(groupId);
-      groups.push({ title, stories: [] });
-      continue;
+  addGroup(title: string): SectionGroup {
+    const id = slug(title);
+    if (this.#groupIds.has(id)) {
+      throw new Error(`The group "${title}" makes the id "${id}", which is already taken.`);
     }
+    this.#groupIds.add(id);
+    const group: SectionGroup = { title, stories: [] };
+    this.groups.push(group);
+    return group;
+  }
 
-    const story = { id: decode(storyId), title: decode(storyTitle) };
-    const group = groups.at(-1);
+  addStory(group: SectionGroup | undefined, story: Section): void {
     if (!group) throw new Error(`The story "${story.title}" is not inside a group.`);
-    if (ids.has(story.id)) {
+    if (this.#ids.has(story.id)) {
       throw new Error(
         `The story "${story.title}" has the id "${story.id}", which is already taken.`,
       );
     }
-    ids.add(story.id);
+    this.#ids.add(story.id);
     group.stories.push(story);
   }
+}
 
-  return groups;
+/** Reads the groups and stories from the rendered page, in order. */
+export function readContents(html: string): SectionGroup[] {
+  const contents = new Contents();
+  for (const [, groupTitle, storyTitle = '', storyId = ''] of html.matchAll(openingTag)) {
+    if (groupTitle !== undefined) contents.addGroup(decode(groupTitle));
+    else {
+      const story = { id: decode(storyId), title: decode(storyTitle) };
+      contents.addStory(contents.groups.at(-1), story);
+    }
+  }
+  return contents.groups;
+}
+
+/** Reads the groups and stories from a page in the browser, in order. */
+export function contentsOf(root: ParentNode): SectionGroup[] {
+  const contents = new Contents();
+  const groups = new Map<Element, SectionGroup>();
+  // By their tags too, because the sidebar's links have `data-sg-group` as well.
+  const own = 'div[data-sg-group], section[data-sg-story]';
+  for (const element of root.querySelectorAll<HTMLElement>(own)) {
+    // A sample may hold a style guide of its own. Every sample is in a story, with or without panels.
+    const around = element.parentElement?.closest('[data-sg-story]');
+    if (around && root.contains(around)) continue;
+    const { sgGroup, sgStory = '', sgId = '' } = element.dataset;
+    if (sgGroup !== undefined) {
+      groups.set(element, contents.addGroup(sgGroup));
+    } else {
+      const group = element.closest('[data-sg-group]');
+      contents.addStory(group ? groups.get(group) : undefined, { id: sgId, title: sgStory });
+    }
+  }
+  return contents.groups;
 }
