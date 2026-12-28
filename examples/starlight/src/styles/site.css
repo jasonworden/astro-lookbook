@@ -15,7 +15,7 @@
   color: var(--blood);
 }
 
-/* The style guide's theme toggle: a track and a knob, with a word under it, as the kit has "Samples". */
+/* The style guide's theme toggle: a track and a knob, with a word under it, as the kit has "Examples". */
 .page-theme {
   display: flex;
   flex-direction: column-reverse;

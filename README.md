@@ -4,8 +4,8 @@ Components that draw a style guide page for an Astro site. You write the page, w
 components in it. The kit draws everything around them:
 
 - a sidebar, made from the page, that marks the section being read;
-- each sample twice, in your light theme and your dark theme;
-- a control to show the light samples, the dark ones or both;
+- each example twice, in your light theme and your dark theme;
+- a control to show the light examples, the dark ones or both;
 - a search, opened with ⌘K or Ctrl+K, that finds a section by its name or by what's in it;
 - contrast ratios, measured in the browser from your colors, and color values to copy.
 
@@ -19,7 +19,7 @@ npm install astro-lookbook
 See one on [mermaidlint.com](https://mermaidlint.com/style-guide/), a Starlight site, and on
 [jasonworden.com](https://jasonworden.com/style-guide/).
 
-Two examples sell sunscreen to vampires, who care more than most about light and dark.
+Two demo sites sell sunscreen to vampires, who care more than most about light and dark.
 [`examples/basic/`](examples/basic) is a small shop that uses all of the kit, and
 [`examples/starlight/`](examples/starlight) is its manual, on Starlight.
 
@@ -104,19 +104,19 @@ import { ContrastBadge, Group, HexValue, Story, StyleGuide, type Theme } from "a
 
 On a real site, import your stylesheet instead of writing the `<style>` block.
 
-### Samples
+### Examples
 
-A sample is what you put inside a `Story`. Write it once, and it's drawn in both themes.
+An example is what you put inside a `Story`. Write it once, and it's drawn in both themes.
 
-Most samples are plain markup or components. When a sample needs to know its theme, write a function.
+Most examples are plain markup or components. When an example needs to know its theme, write a function.
 In the page above, "Text field" uses one so that its two copies don't share an id.
 
-Add `widths` for a sample that changes shape with its width, such as a table that stacks. Desktop and
+Add `widths` for an example that changes shape with its width, such as a table that stacks. Desktop and
 Mobile buttons above it draw it at either width. It starts on Mobile.
 
-- The sample has to use container queries. The buttons change the room it has, not the window.
-- Where a desktop's width doesn't fit, the sample scrolls sideways in its panel.
-- Without JavaScript the buttons are hidden, and the sample is a phone's width.
+- The example has to use container queries. The buttons change the room it has, not the window.
+- Where a desktop's width doesn't fit, the example scrolls sideways in its panel.
+- Without JavaScript the buttons are hidden, and the example is a phone's width.
 
 Add `plain` for text that has no themes to compare, such as writing rules. It's drawn once, with no
 panels.
@@ -135,21 +135,21 @@ The whole app. It fills the window, so give it a page of its own, with one `Styl
 | `themes`   | `Themes`  | Optional. How your site turns each theme on. See [Themes](#themes).                                   |
 | `credit`   | `boolean` | Optional. `false` takes out the credit. See [The credit](#the-credit).                                |
 
-| Slot      | What goes in it                                                                                        |
-| --------- | ------------------------------------------------------------------------------------------------------ |
-| (default) | The groups.                                                                                            |
-| `logo`    | Your logo, beside the title. Make it about `2rem` tall.                                                |
-| `actions` | Controls beside the title, such as your theme toggle. See [The Samples control](#the-samples-control). |
-| `links`   | Your site's main links, at the bottom of the sidebar. See [The site's links](#the-sites-links).        |
-| `intro`   | The top of the page. Include an `<h1>`. The sidebar lists it first, as "Introduction".                 |
-| `footer`  | The end of the content, under the last story, such as a copyright line.                                |
+| Slot      | What goes in it                                                                                          |
+| --------- | -------------------------------------------------------------------------------------------------------- |
+| (default) | The groups.                                                                                              |
+| `logo`    | Your logo, beside the title. Make it about `2rem` tall.                                                  |
+| `actions` | Controls beside the title, such as your theme toggle. See [The Examples control](#the-examples-control). |
+| `links`   | Your site's main links, at the bottom of the sidebar. See [The site's links](#the-sites-links).          |
+| `intro`   | The top of the page. Include an `<h1>`. The sidebar lists it first, as "Introduction".                   |
+| `footer`  | The end of the content, under the last story, such as a copyright line.                                  |
 
 All the named slots are optional. With no `intro`, the kit adds an `<h1>` with the title for screen
 readers.
 
-#### The Samples control
+#### The Examples control
 
-The toolbar has a control named "Samples". It picks which themes the samples show, and leaves the rest of
+The toolbar has a control named "Examples". It picks which themes the examples show, and leaves the rest of
 the page alone.
 
 - In a window at least `70rem` wide it's three buttons: Light, Dark and Both. It starts on Both.
@@ -159,10 +159,10 @@ the page alone.
 On a phone with large text, whatever you put in `actions` goes under the title when it doesn't fit beside
 it.
 
-It needs JavaScript. Without it, the control stays hidden and every sample shows in both themes.
+It needs JavaScript. Without it, the control stays hidden and every example shows in both themes.
 
 If you put your own theme toggle in `actions`, the page has two. Put a word such as "Page" under yours,
-to say what it changes. To match "Samples", center it `0.1875rem` below, at `0.6875rem / 0.75rem`.
+to say what it changes. To match "Examples", center it `0.1875rem` below, at `0.6875rem / 0.75rem`.
 
 #### The site's links
 
@@ -194,9 +194,9 @@ footer ends with "Made with Astro Lookbook". Both take your colors and fonts. To
 sidebar is a drawer. On a phone with large text the button is in the drawer only.
 
 - It lists every section, then narrows the list as you type. Every word you type has to match.
-- It looks in titles, groups, notes and samples, so it finds a token by its name or its color value.
+- It looks in titles, groups, notes and examples, so it finds a token by its name or its color value.
   Matching titles come first.
-- It reads only the samples that show. With the light ones picked, it won't find a dark theme's color.
+- It reads only the examples that show. With the light ones picked, it won't find a dark theme's color.
 - It leaves ⌘K alone while another dialog is open.
 - Esc, a click outside or its button closes it. The button shows `Esc` where there's a mouse and room, and
   an X otherwise.
@@ -218,9 +218,9 @@ One section of the page.
 | `title`  | `string`  | The section's heading, and its entry in the sidebar.                                 |
 | `id`     | `string`  | Optional. The section's address. "Text field" gets `text-field` if you leave it out. |
 | `plain`  | `boolean` | Optional. Draws the content once, with no theme panels.                              |
-| `widths` | `boolean` | Optional. Adds Desktop and Mobile buttons. See [Samples](#samples).                  |
+| `widths` | `boolean` | Optional. Adds Desktop and Mobile buttons. See [Examples](#examples).                |
 
-The default slot is the sample. The `note` slot is for text between the heading and the sample.
+The default slot is the example. The `note` slot is for text between the heading and the example.
 
 ### `ContrastBadge`
 
@@ -321,7 +321,7 @@ What it doesn't reach:
 - A rule such as `:root[data-theme="light"] .card` doesn't apply in a panel. Make the color a custom
   property on `:root`.
 - It reads `customCss` as written, so custom properties behind an `@import`, or in Sass, aren't seen.
-- A component that reads `Astro.locals.starlightRoute`, such as Starlight's header, can't be a sample.
+- A component that reads `Astro.locals.starlightRoute`, such as Starlight's header, can't be an example.
 - It finds Starlight's stylesheets beside the one that its package exports. A Starlight release can move
   them, and the build then stops with an error.
 
@@ -362,7 +362,7 @@ The default colors pass WCAG AA. Check your own, because the kit doesn't.
 ## Your CSS and the kit's
 
 Styles for bare elements, such as `button`, `nav a:hover` or `*`, don't change the kit's own parts.
-Your samples, and whatever you put in a slot, keep them. Text in both takes its font from your
+Your examples, and whatever you put in a slot, keep them. Text in both takes its font from your
 `<body>`, but not its color. The background and the text color behind them are the kit's, in panels,
 slots and `plain` stories. A color that you set on an element itself still applies.
 
@@ -379,11 +379,11 @@ Class names that start with `sg-` are the kit's. Use them only to reach what you
 - A site that only uses `prefers-color-scheme` shows the same theme in both panels.
 - With Tailwind's `dark` class on `<html>`, `dark:` styles also apply inside the light panel.
 
-### Sample limits
+### Example limits
 
-- A function has to be the whole sample. Put any markup around it inside the function.
+- A function has to be the whole example. Put any markup around it inside the function.
 - A function in a `plain` story isn't given a theme.
-- Samples share the page with the kit. One with `position: fixed` isn't kept inside its panel.
+- Examples share the page with the kit. One with `position: fixed` isn't kept inside its panel.
 
 ### Title and id limits
 
@@ -405,7 +405,7 @@ The build stops with an error that names the title when one of these goes wrong.
 
 ### Not tested yet
 
-- React, Vue and Svelte components in a sample.
+- React, Vue and Svelte components in an example.
 - Astro's `<ClientRouter />`.
 
 ## Browser support

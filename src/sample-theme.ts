@@ -1,4 +1,4 @@
-// The toolbar's Samples control, which picks the theme panels every sample shows.
+// The toolbar's Examples control, which picks the theme panels every sample shows.
 //
 // It starts on Both. There's only room for that beside the sidebar on a wide window. On a narrower
 // one, Both means the page's own theme, and CSS shows a switch between light and dark in place of the
