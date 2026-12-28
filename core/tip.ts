@@ -21,8 +21,10 @@ interface Tip {
 /** The tips of one run, of which one is open at a time. */
 interface Tips {
   current?: Tip | undefined;
-  count: number;
 }
+
+/** Counted for the whole page and not for each run, because two apps on it can't share a name. */
+let anchors = 0;
 
 /**
  * Gets a run's tips ready, and returns what attaches one: it opens the tip, which is a manual popover,
@@ -30,7 +32,7 @@ interface Tips {
  */
 export function initTips(run: Run): (trigger: HTMLElement, tip: HTMLElement) => void {
   const { signal } = run;
-  const tips: Tips = { count: 0 };
+  const tips: Tips = {};
   document.addEventListener(
     'keydown',
     (event) => {
@@ -54,7 +56,7 @@ export function initTips(run: Run): (trigger: HTMLElement, tip: HTMLElement) => 
 
 function attachTip(tips: Tips, run: Run, trigger: HTMLElement, tip: HTMLElement): void {
   const { signal } = run;
-  const name = `--sg-tip-${++tips.count}`;
+  const name = `--sg-tip-${++anchors}`;
   run.keepAttributes(trigger, 'style');
   run.keepAttributes(tip, 'style');
   trigger.style.setProperty('anchor-name', name);

@@ -56,7 +56,7 @@ const page = `
     </dialog>
   </div>`;
 
-/** The listeners on what outlives the app, by name, and the observers that are watching. */
+/** Every listener that's on, by its target and type, and the observers that are watching. */
 let listeners: string[] = [];
 let observers = new Set<RecordedObserver>();
 let frames: (() => void)[] = [];
@@ -64,27 +64,65 @@ let fontsReady: () => void;
 let copied: () => void;
 let writeText: ReturnType<typeof vi.fn>;
 
-function recordListeners(name: string, target: EventTarget): void {
-  const live: { type: string; listener: unknown }[] = [];
-  const { addEventListener, removeEventListener } = target;
-  const drop = (type: string, listener: unknown) => {
-    const at = live.findIndex((entry) => entry.type === type && entry.listener === listener);
-    if (at < 0) return;
-    live.splice(at, 1);
-    listeners.splice(listeners.indexOf(`${name} ${type}`), 1);
+const targetNames = new Map<EventTarget, string>();
+
+function nameOf(target: EventTarget): string {
+  if (target instanceof Element) return target.className || target.localName;
+  return targetNames.get(target) ?? 'something else';
+}
+
+/** Where happy-dom defines `addEventListener` for everything but the window, which has its own. */
+function listenerPrototype(): EventTarget {
+  let prototype = EventTarget.prototype;
+  while (!Object.hasOwn(prototype, 'addEventListener')) {
+    prototype = Object.getPrototypeOf(prototype) as EventTarget;
+  }
+  return prototype;
+}
+
+/** On the prototype, so that a listener on any element counts too. */
+function recordListeners(): void {
+  const live: { target: EventTarget; type: string; listener: unknown }[] = [];
+  const update = () => {
+    listeners = live
+      // How the recording itself, and happy-dom, hear that a run stops.
+      .filter(({ target }) => !(target instanceof AbortSignal))
+      .map(({ target, type }) => `${nameOf(target)} ${type}`);
   };
-  vi.spyOn(target, 'addEventListener').mockImplementation((type, listener, options) => {
-    live.push({ type, listener });
-    listeners.push(`${name} ${type}`);
-    if (typeof options === 'object') {
-      options.signal?.addEventListener('abort', () => drop(type, listener));
-    }
-    addEventListener.call(target, type, listener, options);
-  });
-  vi.spyOn(target, 'removeEventListener').mockImplementation((type, listener, options) => {
-    drop(type, listener);
-    removeEventListener.call(target, type, listener, options);
-  });
+  const drop = (target: EventTarget, type: string, listener: unknown) => {
+    const at = live.findIndex(
+      (entry) => entry.target === target && entry.type === type && entry.listener === listener,
+    );
+    if (at >= 0) live.splice(at, 1);
+    update();
+  };
+  for (const owner of [listenerPrototype(), window]) {
+    const { addEventListener, removeEventListener } = owner;
+    vi.spyOn(owner, 'addEventListener').mockImplementation(function (
+      // A bare `addEventListener(…)`, which is the window's, has no `this`.
+      this: EventTarget | undefined,
+      type,
+      listener,
+      options,
+    ) {
+      const target = this ?? window;
+      live.push({ target, type, listener });
+      update();
+      addEventListener.call(target, type, listener, options);
+      if (typeof options !== 'object') return;
+      options.signal?.addEventListener('abort', () => drop(target, type, listener));
+    });
+    vi.spyOn(owner, 'removeEventListener').mockImplementation(function (
+      this: EventTarget | undefined,
+      type,
+      listener,
+      options,
+    ) {
+      const target = this ?? window;
+      drop(target, type, listener);
+      removeEventListener.call(target, type, listener, options);
+    });
+  }
 }
 
 abstract class RecordedObserver {
@@ -100,7 +138,7 @@ abstract class RecordedObserver {
 
 const recordedTarget = <T extends object>(name: string, values: T) => {
   const target = Object.assign(new EventTarget(), values);
-  recordListeners(name, target);
+  targetNames.set(target, name);
   return target;
 };
 
@@ -148,8 +186,9 @@ beforeEach(() => {
     getImageData: () => ({ data: [0, 0, 0, 255] }),
   } as unknown as RenderingContext);
 
-  recordListeners('document', document);
-  recordListeners('window', window);
+  targetNames.clear();
+  targetNames.set(document, 'document').set(window, 'window');
+  recordListeners();
   vi.stubGlobal('matchMedia', (query: string) => recordedTarget(query, { matches: true }));
   vi.stubGlobal('visualViewport', recordedTarget('viewport', { scale: 1, height: 600 }));
   for (const name of ['ResizeObserver', 'IntersectionObserver', 'MutationObserver']) {
@@ -214,6 +253,8 @@ describe('startLookbooklet', () => {
       expect(listeners).toContain('window keydown');
       expect(listeners).toContain('(prefers-color-scheme: dark) change');
       expect(listeners).toContain('viewport resize');
+      expect(listeners).toContain('sg-main scroll');
+      expect(listeners).toContain('sg-badge click');
       // The content's size, two samples' sizes, the page's title and the page's theme.
       expect(observers.size).toBe(5);
       if (round === 1) await useEverything();
@@ -287,6 +328,40 @@ describe('startLookbooklet', () => {
       trigger.click();
       expect(findAll('.sg-tip').map((tip) => 'open' in tip.dataset)).toEqual([i === 0, i === 1]);
     }
+  });
+});
+
+describe('two runs at once', () => {
+  it('starts again on an app that is still running, by stopping the first run', async () => {
+    const app = find('.sg-app');
+    const drawn = app.outerHTML;
+    const stopFirst = startLookbooklet(app);
+    const once = listeners.toSorted();
+    const stopSecond = startLookbooklet(app);
+    expect(listeners.toSorted()).toEqual(once);
+    expect(observers.size).toBe(5);
+
+    // The first run is over, so this must not end the second.
+    stopFirst();
+    expect(listeners.toSorted()).toEqual(once);
+    await useEverything();
+    expect(writeText).toHaveBeenCalledTimes(1);
+
+    stopSecond();
+    expect(app.outerHTML).toBe(drawn);
+    expect(listeners).toEqual([]);
+    expect(observers.size).toBe(0);
+  });
+
+  it('gives the tips of two apps different ids and anchors', () => {
+    document.body.insertAdjacentHTML('beforeend', page);
+    const stops = findAll('.sg-app').map((app) => startLookbooklet(app));
+    const tips = findAll('.sg-tip');
+    expect(tips).toHaveLength(4);
+    expect(new Set(tips.map((tip) => tip.id)).size).toBe(4);
+    const anchors = tips.map((tip) => tip.style.getPropertyValue('position-anchor'));
+    expect(new Set(anchors).size).toBe(4);
+    for (const stop of stops) stop();
   });
 });
 

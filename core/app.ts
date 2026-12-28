@@ -52,12 +52,18 @@ const READER_INPUT = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
 
 const SCROLL_KEYS = new Set(['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' ']);
 
+/** The run of each app that has started. */
+const runs = new WeakMap<HTMLElement, Run>();
+
 /**
  * Runs the app in `app`, and returns a function that takes out every listener and observer, and undoes
- * what the app did to the page, so that it can start there again.
+ * what the app did to the page, so that it can start there again. An app that's still running is
+ * stopped first, because a second run on top of it would take its changes for the page's own.
  */
 export function startLookbooklet(app: HTMLElement): () => void {
+  runs.get(app)?.stop();
   const run = new Run();
+  runs.set(app, run);
   fillContrastBadges(app, run);
   fillHexValues(app, run);
   initApp(app, run);

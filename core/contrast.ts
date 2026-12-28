@@ -89,9 +89,11 @@ function colorOf(el: Element, source: string): string {
   return color;
 }
 
+/** Counted for the whole page and not for each run, because two apps on it can't share an id. */
+let tips = 0;
+
 export function fillContrastBadges(root: ParentNode, run: Run): void {
   const attachTip = initTips(run);
-  let tips = 0;
   for (const badge of root.querySelectorAll<HTMLElement>('[data-contrast]')) {
     const bgColor = colorOf(badge, badge.dataset.bg ?? 'panel');
     const fgColor = colorOf(badge, badge.dataset.fg ?? '');

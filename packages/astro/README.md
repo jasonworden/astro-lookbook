@@ -249,7 +249,8 @@ The contrast ratio of two colors, and whether it passes. Hover, focus or tap it 
 | `min`   | `number` | Optional. The ratio the pair needs. It's 4.5 if you leave it out.                                                       |
 | `level` | `string` | Optional. What the pair is for: `AA` (any text), `AA large`, `Graphics` or `Decorative`. It's `AA` if you leave it out. |
 
-The ratio needs JavaScript. Without it, a badge shows only "–".
+The ratio needs JavaScript. Without it, a badge shows only "–". It works only inside a `StyleGuide`, as
+`HexValue` does.
 
 `level` only changes the words. For large text or graphics, set `min={3}` too. The exception is
 `Decorative`, which has no minimum: the badge shows the ratio with no pass or fail.
@@ -257,7 +258,7 @@ The ratio needs JavaScript. Without it, a badge shows only "–".
 ### `HexValue`
 
 A color's value as hex. Click it to copy. Its only prop is `token`, the custom property that holds the
-color. It needs JavaScript, and stays hidden without it.
+color. It needs JavaScript, and stays hidden without it, or outside a `StyleGuide`.
 
 ## Themes
 
