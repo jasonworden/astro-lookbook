@@ -20,3 +20,5 @@ The Astro package was called `astro-lookbook` before 0.4.0. See
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). MIT license.
+
+A line that only a test needs.
