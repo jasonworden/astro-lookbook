@@ -13,6 +13,12 @@ updates:
         patterns:
           - astro
           - '@astrojs/*'
+      vitepress:
+        patterns:
+          - vitepress
+          - vue
+          - vue-tsc
+          - '@vue/*'
       lint:
         patterns:
           - '*eslint*'
