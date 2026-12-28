@@ -158,6 +158,41 @@ Mobile buttons above it draw it at either width. It starts on Mobile.
 Add `plain` for text that has no themes to compare, such as writing rules. It's drawn once, with no
 panels, and its slot gets no `theme`.
 
+## Keeping to the style guide
+
+A style guide lays out your site's components, so that people and agents keep to the current design and
+can change it more easily.
+
+### Say when to use a component
+
+Use each story's `note` slot to say when to use the component, and when not to:
+
+```vue
+<Story title="Button">
+  <template #note>
+    <p>
+      Use it for the main action on a page, such as "Order". To go to another page, use a link
+      instead.
+    </p>
+  </template>
+  <button class="button" type="button">Order</button>
+</Story>
+```
+
+### Tell your agents
+
+Paste this into your project's `AGENTS.md`. If your files or addresses differ, change the two paths.
+
+```md
+## UI
+
+- Style guide source: `.vitepress/theme/StyleGuidePage.vue`
+- Style guide page: `/style-guide`
+
+Before you add UI, check the style guide, and reuse what's there. When you add or change a component,
+update the style guide in the same change.
+```
+
 ## Components
 
 Import them from `vitepress-lookbooklet`, with the types `Theme` and `Themes`. In a template, a prop can
