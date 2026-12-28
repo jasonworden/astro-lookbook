@@ -9,7 +9,7 @@ export default defineConfig({
   // Let the knob of the theme toggle slide. VitePress turns transitions off as the theme changes.
   appearance: { disableTransition: false },
   // No link beside each heading: they need styles that this layout doesn't have.
-  markdown: { anchor: { permalink: false } },
+  markdown: { anchor: { permalink: () => {} } },
   // Out of sight of Git, Prettier and ESLint.
   cacheDir: './node_modules/.vitepress',
   vite: { plugins: [lookbooklet()] },

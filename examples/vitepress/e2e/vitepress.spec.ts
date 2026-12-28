@@ -631,7 +631,7 @@ test('a site that lives in a folder finds the stylesheet, and its links work', a
   await expectAt(page, 'uv-warning');
 });
 
-test('titles, notes and lists in the slots have room, as they do elsewhere', async ({ page }) => {
+test('a plain title in the introduction is larger than the text', async ({ page }) => {
   await open(page, '/test/live/');
   // VitePress sets every heading to the size of the text. This page's introduction has no class.
   const title = page.locator('.sg-intro h1');
