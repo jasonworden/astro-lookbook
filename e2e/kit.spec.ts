@@ -338,6 +338,12 @@ test.describe('a box of the site around the app', () => {
     });
   }
 
+  test('hides it with the `hidden` attribute on the page itself', async ({ page }) => {
+    await open(page, '/minimal/');
+    await page.evaluate(() => document.body.setAttribute('hidden', ''));
+    expect(await shows(page)).toBe(false);
+  });
+
   test('hides it while it is a closed dialog', async ({ page }) => {
     const box = await openBoxed(page, 'dialog');
     expect(await shows(page)).toBe(false);
@@ -833,7 +839,7 @@ for (const percent of [100, 125, 150, 200]) {
   }
 }
 
-test('a long title stays beside the logo and the actions', async ({ page }) => {
+test('a long title stays in its bar, beside the logo and the actions', async ({ page }) => {
   await open(page);
   const fit = (name: string) =>
     page.evaluate((name) => {
@@ -847,7 +853,8 @@ test('a long title stays beside the logo and the actions', async ({ page }) => {
       const box = text.getBoundingClientRect();
       const actions = document.querySelector('.sg-actions')!.getBoundingClientRect();
       const size = parseFloat(getComputedStyle(title).fontSize);
-      return { lines: Math.round(box.height / (size * 1.2)), gap: actions.left - box.right, size };
+      const { top, height } = title.getBoundingClientRect();
+      return { lines: Math.round(height / (size * 1.2)), gap: actions.left - box.right, size, top };
     }, name);
   expect(await fit('Nocturne')).toMatchObject({ lines: 1, size: 18 });
   const hyphen = await fit('mermaid-scenes');
@@ -856,6 +863,15 @@ test('a long title stays beside the logo and the actions', async ({ page }) => {
   const domain = await fit('jasonworden.github.io');
   expect(domain.lines).toBeLessThanOrEqual(2);
   expect(domain.gap).toBeGreaterThan(0);
+  const long = await fit('The design system of a shop with a very long name');
+  expect(long.lines).toBe(2);
+  expect(long.top).toBeGreaterThan(0);
+
+  // With no line under the title, the menu's arrow is beside it.
+  await page.locator('.sg-brand-subtitle').evaluate((subtitle) => subtitle.remove());
+  const alone = await fit('mermaid-scenes');
+  expect(alone.lines).toBe(1);
+  expect(alone.gap).toBeGreaterThan(0);
 });
 
 test('the sidebar is dark without JavaScript', async ({ browser, baseURL }) => {

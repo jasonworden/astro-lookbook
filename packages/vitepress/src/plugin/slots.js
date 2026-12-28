@@ -18,10 +18,10 @@ export const isBaseStyle = (id) =>
   /\/vitepress\/dist\/client\/theme-default\/styles\/base\.css(?:$|\?)/.test(id);
 
 /**
- * Keeps VitePress's reset away from headings, paragraphs, lists and links in the style guide's `intro`,
- * `note` and `footer` slots, so that they look as browsers draw them. A stylesheet that gave those looks back would
- * have to outweigh the reset, and then some of the site's own rules too. This way any rule of the site's
- * wins. Returns nothing if there's no such reset in it.
+ * Keeps VitePress's reset away from headings, paragraphs, lists and links in the style guide's named
+ * slots, so that they look as browsers draw them. A stylesheet that gave those looks back would have to
+ * outweigh the reset, and then some of the site's own rules too. This way any rule of the site's wins.
+ * Returns nothing if there's no such reset in it.
  *
  * @param {string} css
  */

@@ -86,7 +86,7 @@ html:has(.sg-app):not(#sg-raise) {
 /* Not a block, where white space between elements takes up lines when the site keeps it, as with
    `white-space: pre-line`. Only here: on a box around the app, this would beat a class in a cascade layer,
    such as Tailwind's `hidden`, and show a style guide that the site hides. */
-:where(body:has(.sg-app)) {
+:where(body:has(.sg-app):not([hidden])) {
   display: grid;
 }
 
@@ -378,13 +378,25 @@ html:has(.sg-app):not(#sg-raise) {
     display: block;
   }
 
+  /* No more than fit in the bar. */
+  .sg-brand-title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+
   .sg-brand-title {
     border-radius: 0.25rem;
     color: var(--sg-heading);
     font-family: var(--sg-font-heading);
-    /* A long title gets smaller to stay on one line, down to a size where it wraps instead. A bold letter
-       is about 0.62em wide. */
-    font-size: clamp(0.875rem, 100cqi / (var(--sg-title-length) * 0.62), 1.125rem);
+    /* A long title gets smaller to stay on one line, down to a size where it takes two instead. A bold
+       letter is about 0.62em wide. */
+    font-size: clamp(
+      0.875rem,
+      (100cqi - var(--sg-title-end, 0rem)) / (var(--sg-title-length) * 0.62),
+      1.125rem
+    );
     font-weight: 700;
     overflow-wrap: anywhere;
   }
@@ -433,6 +445,8 @@ html:has(.sg-app):not(#sg-raise) {
     min-height: 2.25rem;
 
     .sg-about-button {
+      --sg-title-end: 1.25rem; /* the arrow and the gap */
+
       display: flex;
       align-items: center;
       gap: 0.375rem;
@@ -1001,6 +1015,11 @@ html:has(.sg-app):not(#sg-raise) {
     .sg-brand-text {
       container-type: normal;
       flex: initial;
+    }
+
+    /* The bar grows here. */
+    .sg-brand-title {
+      display: block;
     }
   }
 

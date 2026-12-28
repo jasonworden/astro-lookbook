@@ -453,6 +453,8 @@ The build stops with an error that names the title when one of these goes wrong.
 - The kit's text also keeps a few styles that it takes from `<body>`, such as `direction`,
   `writing-mode`, `visibility` and `user-select`.
 - The kit is sized in `rem`. If your site changes the root font size, the kit scales with it.
+- If your `<body>` keeps line breaks, as `white-space: pre-line` does, a box around the `StyleGuide` can
+  leave a gap above it.
 
 ### Not tested yet
 
