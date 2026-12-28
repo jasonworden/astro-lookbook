@@ -384,7 +384,9 @@ light and dark values side by side. A value is the color at work, with the contr
 - A color with `on` is a block of the color with that text on it, and the ratio of the two.
 - A color with `level` is drawn on the page as what it's for (letters, big letters, an icon or a line),
   with its ratio against the page.
-- A color with both has both samples. One with neither is a bare block.
+- A color with both has both samples, joined like a group of buttons. One with neither is a bare block.
+- A color with `as: "text"` has a small block of the color joined to its letters, because thin letters
+  show little of a color.
 
 After the samples comes the value as hex. A ratio that passes is a quiet number, and one that fails is a
 solid mark. Hover over a number, focus it or tap it for the same explanation as a `ContrastBadge` gives.

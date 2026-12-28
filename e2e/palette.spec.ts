@@ -79,7 +79,7 @@ test("shows each theme's own value and measures it there", async ({ page }) => {
     await expect(blood.locator('.sg-ratio[data-pass="true"]')).toHaveCount(2);
   }
   const fill = cell(page, 'Blood', 'light').locator('.sg-swatch').first();
-  await expect(fill).toHaveCSS('background-color', 'rgb(163, 18, 42)');
+  await expect(fill).toHaveCSS('background-image', /rgb\(163, 18, 42\)/);
   await expect(fill).toHaveCSS('color', 'rgb(255, 255, 255)');
   await expect(cell(page, 'Blood', 'light').locator('.sg-swatch').last()).toHaveCSS(
     'color',
@@ -89,11 +89,7 @@ test("shows each theme's own value and measures it there", async ({ page }) => {
 
 test('draws a color as what it is used for', async ({ page }) => {
   await open(page);
-  // Text only: one sample, as wide as two.
-  const ink = cell(page, 'Ink', 'light');
-  await expect(ink.locator('.sg-swatch')).toHaveCount(1);
-  await expect(ink.locator('.sg-swatch-aa')).toHaveText('Aa');
-  // Side by side, two samples take the room that one does, and the value comes after them.
+  // A fill's two samples are one group, side by side, and the value comes after them.
   const [pair, hex] = [
     cell(page, 'Blood', 'light').locator('.sg-swatch'),
     cell(page, 'Blood', 'light').locator('.sg-swatch-hex'),
@@ -104,12 +100,28 @@ test('draws a color as what it is used for', async ({ page }) => {
     await boxOf(hex),
   ];
   expect(second.y).toBe(first.y);
+  expect(second.x - (first.x + first.width)).toBe(1);
   expect(value.x).toBeGreaterThan(second.x + second.width);
-  expect((await boxOf(ink.locator('.sg-swatch'))).width).toBeGreaterThan(first.width * 2);
+
+  // Text only: a bare block of the color, which thin letters show little of, joined to the letters.
+  const ink = cell(page, 'Ink', 'light');
+  await expect(ink.locator('.sg-swatch')).toHaveCount(2);
+  await expect(ink.locator('.sg-swatch-chip')).toHaveCSS('background-image', /rgb\(53, 33, 15\)/);
+  await expect(ink.locator('.sg-swatch-aa')).toHaveText('Aa');
+  await expect(ink.locator('.sg-swatch[data-as="text"]')).toHaveCSS('color', 'rgb(53, 33, 15)');
+  const [chip, letters] = [
+    await boxOf(ink.locator('.sg-swatch-chip')),
+    await boxOf(ink.locator('.sg-swatch[data-as="text"]')),
+  ];
+  expect(chip.width).toBe(44);
+  expect(letters.x - (chip.x + chip.width)).toBe(1);
+  expect(letters.y).toBe(chip.y);
+  await expect(ink.locator('.sg-swatch-group')).toHaveCSS('border-top-left-radius', '10px');
 
   // A bare fill has nothing to measure.
   const paper = cell(page, 'Paper', 'light');
-  await expect(paper.locator('.sg-swatch')).toHaveCSS('background-color', 'rgb(255, 246, 217)');
+  await expect(paper.locator('.sg-swatch')).toHaveCount(1);
+  await expect(paper.locator('.sg-swatch')).toHaveCSS('background-image', /rgb\(255, 246, 217\)/);
   await expect(paper.locator('.sg-ratio')).toHaveCount(0);
   await expect(paper.locator('.sg-swatch-hex')).toHaveText('#FFF6D9', { ignoreCase: true });
 
@@ -223,7 +235,7 @@ test('a color on a ground of its own is drawn and measured there', async ({ page
   await expect(muted.locator('.sg-ratio')).toHaveAttribute('data-bg', '--sg-page');
   await expect(muted.locator('.sg-swatch-aa')).toHaveAttribute('data-big', '');
   const mark = rowIn(table, 'Mark').locator('[data-sg-panel="light"]');
-  await expect(mark.locator('.sg-swatch')).toHaveCSS('background-color', accent);
+  await expect(mark.locator('.sg-swatch[data-as="text"]')).toHaveCSS('background-color', accent);
   await expect(mark.locator('.sg-ratio')).toHaveAttribute('data-bg', '--sg-accent');
   await expect(mark.locator('.sg-ratio')).toHaveAttribute('data-min', '2');
   await expect(mark.locator('.sg-swatch-glyph')).toBeVisible();
@@ -233,7 +245,7 @@ test('a color on a ground of its own is drawn and measured there', async ({ page
   // No title for the group, and nothing to measure on a text color with no level.
   await expect(table.locator('.sg-palette-title')).toHaveCount(0);
   const bare = rowIn(table, 'Unmeasured').locator('[data-sg-panel="light"]');
-  await expect(bare.locator('.sg-swatch')).toHaveCount(1);
+  await expect(bare.locator('.sg-swatch')).toHaveCount(2);
   await expect(bare.locator('.sg-ratio')).toHaveCount(0);
 });
 

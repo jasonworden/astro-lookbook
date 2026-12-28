@@ -226,18 +226,18 @@ describe('a palette', () => {
     expect(rows[2]!.match(/role="cell"/g)).toHaveLength(2);
   });
 
-  it('draws a fill with its text, measured on the fill, then the fill on its ground', () => {
+  it('joins a fill with its text, measured on the fill, to the fill drawn on its ground', () => {
     const style =
       '--sg-swatch:var(--pink);--sg-swatch-on:var(--white);--sg-swatch-ground:var(--card)';
     expect(rows[2]).toContain(
-      `<div class="sg-palette-swatch"><div class="sg-swatch" style="${style}">` +
+      `<div class="sg-palette-swatch"><div class="sg-swatch-group" style="${style}"><div class="sg-swatch">` +
         '<span class="sg-swatch-aa" aria-hidden="true">Aa</span><span class="sg-sr">Text on it</span>' +
         '<button type="button" class="sg-ratio" data-contrast data-short data-fg="--white" data-bg="--pink" data-level="AA" data-min="4.5">–</button>' +
         '<span class="sg-tip" role="tooltip" popover="manual"></span></div>' +
-        `<div class="sg-swatch" data-as="text" data-ground style="${style}">` +
+        '<div class="sg-swatch" data-as="text" data-ground>' +
         '<span class="sg-swatch-aa" aria-hidden="true">Aa</span><span class="sg-sr">As text</span>' +
         '<button type="button" class="sg-ratio" data-contrast data-short data-fg="--pink" data-bg="--card" data-level="AA" data-min="4.5">–</button>' +
-        '<span class="sg-tip" role="tooltip" popover="manual"></span></div>' +
+        '<span class="sg-tip" role="tooltip" popover="manual"></span></div></div>' +
         '<span class="sg-swatch-hex" data-hex-text="--pink" hidden></span></div>',
     );
   });
@@ -247,7 +247,10 @@ describe('a palette', () => {
     expect(rows[3]).toContain(
       'data-fg="--ink" data-bg="--card" data-level="AA large" data-min="3"',
     );
-    expect(rows[3]).not.toContain('<div class="sg-swatch" style');
+    // A bare block of it comes first, because thin letters show little of a color.
+    expect(rows[3]).toContain(
+      '<div class="sg-swatch sg-swatch-chip"></div><div class="sg-swatch" data-as="text" data-ground>',
+    );
 
     expect(rows[4]).toContain('<svg class="sg-swatch-glyph"');
     // Its own ground, not the palette's.
@@ -261,8 +264,8 @@ describe('a palette', () => {
 
   it('draws a bare fill with nothing to measure', () => {
     expect(rows[6]).toContain(
-      '<div class="sg-swatch" style="--sg-swatch:var(--page);--sg-swatch-ground:var(--card)"></div>' +
-        '<span class="sg-swatch-hex" data-hex-text="--page" hidden></span>',
+      '<div class="sg-swatch-group" style="--sg-swatch:var(--page);--sg-swatch-ground:var(--card)">' +
+        '<div class="sg-swatch"></div></div><span class="sg-swatch-hex" data-hex-text="--page" hidden></span>',
     );
     expect(rows[6]).not.toContain('data-contrast');
   });

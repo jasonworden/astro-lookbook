@@ -1552,19 +1552,32 @@ html:has(.sg-app):not(#sg-raise) {
     align-items: center;
   }
 
-  /* A sample of a color at work. A fill is a block of the color with the text that sits on it. */
+  /* The samples of one color, joined like a group of buttons: the color as a block, then the color as
+     it's drawn. The line between and around them is the group's own background. */
+  .sg-swatch-group {
+    display: flex;
+    flex: 1 1 5.25rem;
+    flex-wrap: wrap;
+    gap: 1px;
+    min-width: 0;
+    padding: 1px;
+    border-radius: 0.625rem;
+    overflow: hidden;
+    background: var(--sg-line);
+  }
+
+  /* A block of the color, with the text that sits on it if it has any. */
   .sg-swatch {
     display: flex;
+    flex: 1 1 5.25rem;
     gap: 0.5rem;
     align-items: flex-end;
     justify-content: space-between;
-    flex: 1 1 5.25rem;
     min-width: 0;
     height: 2.75rem;
     padding: 0.5rem 0.625rem;
-    border-radius: 0.625rem;
-    background: var(--sg-swatch);
-    box-shadow: inset 0 0 0 1px var(--sg-line);
+    /* Over the page's own, or a see-through color would show the group's line through it. */
+    background: linear-gradient(var(--sg-swatch), var(--sg-swatch)) var(--sg-page);
     color: var(--sg-swatch-on, var(--sg-text));
     font-size: 0.75rem;
     line-height: 1.35;
@@ -1572,8 +1585,14 @@ html:has(.sg-app):not(#sg-raise) {
 
   /* A color that's drawn: letters, an icon or a line, on the page or on its own ground. */
   .sg-swatch[data-as='text'] {
-    background: var(--sg-swatch-ground, none);
+    background: var(--sg-swatch-ground, var(--sg-page));
     color: var(--sg-swatch);
+  }
+
+  /* A bare block, for a color that's only ever drawn, which is hard to see in thin letters. */
+  .sg-swatch-chip {
+    flex: 0 0 2.75rem;
+    padding: 0;
   }
 
   .sg-swatch-aa {

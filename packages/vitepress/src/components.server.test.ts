@@ -342,17 +342,21 @@ describe('a palette', () => {
     expect(html).toContain('aria-label="Site colors"');
     expect(
       html.split(
-        `<div class="sg-palette-swatch"><div class="sg-swatch" style="${style}">` +
+        `<div class="sg-palette-swatch"><div class="sg-swatch-group" style="${style}"><div class="sg-swatch">` +
           '<span class="sg-swatch-aa" aria-hidden="true">Aa</span><span class="sg-sr">Text on it</span>' +
           '<button type="button" class="sg-ratio" data-contrast data-short data-fg="--white" data-bg="--pink" data-level="AA" data-min="4.5"> – </button>' +
           '<span class="sg-tip" role="tooltip" popover="manual"></span></div>' +
-          `<div class="sg-swatch" data-as="text" data-ground="" style="${style}">` +
+          '<div class="sg-swatch" data-as="text" data-ground="">' +
           '<span class="sg-swatch-aa" aria-hidden="true">Aa</span><span class="sg-sr">As text</span>' +
           '<button type="button" class="sg-ratio" data-contrast data-short data-fg="--pink" data-bg="--card" data-level="AA" data-min="4.5"> – </button>' +
-          '<span class="sg-tip" role="tooltip" popover="manual"></span></div>' +
+          '<span class="sg-tip" role="tooltip" popover="manual"></span></div></div>' +
           '<span class="sg-swatch-hex" data-hex-text="--pink" hidden></span></div>',
       ),
     ).toHaveLength(3);
+    // A color that's only drawn has a bare block of it first.
+    expect(html).toContain(
+      '<div class="sg-swatch sg-swatch-chip"></div><div class="sg-swatch" data-as="text" data-ground="">',
+    );
     expect(html).toContain('<svg class="sg-swatch-glyph"');
     expect(html).toContain('data-fg="--icon" data-bg="--card" data-level="Graphics" data-min="3"');
   });
