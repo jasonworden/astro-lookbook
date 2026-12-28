@@ -86,3 +86,22 @@ test("the sidebar has the site's links, and a toggle that Starlight's pages foll
   await links.first().click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 });
+
+test("the Examples control moves in the same time as the page's own toggle", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await open(page, 'light');
+  /** How the fill or knob of a control moves, just after a press. */
+  const timing = (control: string, press: string) =>
+    page.locator(control).evaluate((element, target) => {
+      document.querySelector<HTMLElement>(target)!.click();
+      return element
+        .getAnimations({ subtree: true })
+        .map(({ effect }) => effect as KeyframeEffect)
+        .filter(({ pseudoElement }) => pseudoElement === '::before')
+        .map((effect) => effect.getTiming())
+        .map(({ duration, easing }) => ({ duration, easing }));
+    }, press);
+  const toggle = await timing('.page-theme button', '.page-theme button');
+  expect(toggle).toHaveLength(1);
+  expect(await timing('.sg-choices', '[data-sg-choose="light"]')).toEqual(toggle);
+});

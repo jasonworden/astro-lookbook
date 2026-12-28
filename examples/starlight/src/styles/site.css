@@ -53,3 +53,9 @@
 .toggle[aria-checked='true']::before {
   translate: 1.25rem 0;
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .toggle::before {
+    transition: translate 0.15s;
+  }
+}

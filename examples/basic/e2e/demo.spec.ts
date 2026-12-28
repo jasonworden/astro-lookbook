@@ -50,6 +50,25 @@ test('each theme control has its name under it, and the two line up', async ({ p
   expect(toggle.y).toBeCloseTo(choices.y, 0);
 });
 
+test("the Examples control moves in the same time as the page's own toggle", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await open(page);
+  /** How the fill or knob of a control moves, just after a press. */
+  const timing = (control: string, press: string) =>
+    page.locator(control).evaluate((element, target) => {
+      document.querySelector<HTMLElement>(target)!.click();
+      return element
+        .getAnimations({ subtree: true })
+        .map(({ effect }) => effect as KeyframeEffect)
+        .filter(({ pseudoElement }) => pseudoElement === '::before')
+        .map((effect) => effect.getTiming())
+        .map(({ duration, easing }) => ({ duration, easing }));
+    }, press);
+  const toggle = await timing('.page-theme button', '.page-theme button');
+  expect(toggle).toHaveLength(1);
+  expect(await timing('.sg-choices', '[data-sg-choose="light"]')).toEqual(toggle);
+});
+
 test('a sample that is a function has something else to say in each theme', async ({ page }) => {
   await open(page);
   const samples = page.locator('[data-sg-id="uv-warning"] .uv');

@@ -399,28 +399,59 @@ test.describe('the control for which samples show', () => {
     });
   }
 
-  test('fills the chosen side, in forced colors too', async ({ page }) => {
-    await page.setViewportSize(NARROW);
-    await open(page);
-    const fills = () =>
-      page
-        .locator('.sg-switch .sg-choice')
-        .evaluateAll((sides) => sides.map((side) => getComputedStyle(side).backgroundColor));
-    for (const forcedColors of ['none', 'active'] as const) {
+  /** The choices that the control's fill is on, and whether it can be told from the page. */
+  const fill = (page: Page, control: string) =>
+    page.locator(control).evaluate((element) => {
+      const { left, width, backgroundColor } = getComputedStyle(element, '::before');
+      const near = (a: number, b: string) => Math.abs(a - parseFloat(b)) < 1;
+      return {
+        on: [...element.querySelectorAll<HTMLElement>('.sg-choice')]
+          .filter((side) => near(side.offsetLeft, left) && near(side.offsetWidth, width))
+          .map((side) => side.textContent.trim()),
+        shows: backgroundColor !== getComputedStyle(element.closest('.sg-app')!).backgroundColor,
+      };
+    });
+
+  for (const forcedColors of ['none', 'active'] as const) {
+    test(`fills the chosen side, with forced colors ${forcedColors}`, async ({ page }) => {
       await page.emulateMedia({ forcedColors });
-      const dark = await fills();
-      expect(dark[0], forcedColors).not.toBe(dark[1]);
-      await getSwitch(page).click();
-      expect(await fills(), forcedColors).toEqual(dark.toReversed());
-      await getSwitch(page).click();
-    }
-    await page.setViewportSize(JUST_WIDE);
-    await choice(page, 'Dark').click();
-    const [light, dark] = await page
-      .locator('.sg-choices .sg-choice')
-      .evaluateAll((sides) => sides.map((side) => getComputedStyle(side).backgroundColor));
-    expect(light).not.toBe(dark);
-  });
+      for (const viewport of [NARROW, PHONE]) {
+        await page.setViewportSize(viewport);
+        await open(page);
+        for (const name of ['Dark', 'Light', 'Dark']) {
+          await expect.poll(() => fill(page, '.sg-switch')).toEqual({ on: [name], shows: true });
+          await getSwitch(page).click();
+        }
+      }
+      await page.setViewportSize(JUST_WIDE);
+      for (const name of ['Dark', 'Both', 'Light']) {
+        await choice(page, name).click();
+        await expect.poll(() => fill(page, '.sg-choices')).toEqual({ on: [name], shows: true });
+      }
+    });
+  }
+
+  for (const [control, press, viewport] of [
+    ['.sg-switch', '.sg-switch', NARROW],
+    ['.sg-choices', '[data-sg-choose="light"]', JUST_WIDE],
+  ] as const) {
+    test(`slides the fill of ${control}, unless the reader wants less motion`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      /** What moves just after a press. */
+      const moving = async () => {
+        await open(page);
+        return page.locator(control).evaluate((element, target) => {
+          element.closest('.sg-app')!.querySelector<HTMLElement>(target)!.click();
+          return element
+            .getAnimations({ subtree: true })
+            .map(({ effect }) => (effect as KeyframeEffect).pseudoElement);
+        }, press);
+      };
+      expect(await moving()).toContain('::before');
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      expect(await moving()).toEqual([]);
+    });
+  }
 
   test('is one tab stop when narrow, which Space and Enter change', async ({ page }) => {
     await page.setViewportSize(PHONE);
