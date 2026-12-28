@@ -53,6 +53,14 @@ describe('transform', () => {
     });
   });
 
+  it("warns when VitePress's reset isn't what it knows", async () => {
+    warn.mockClear();
+    const id = '/x/vitepress/dist/client/theme-default/styles/base.css';
+    expect(await transform(id, ':is(h1, p) { margin: 0; }')).toBeUndefined();
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('resets text in another way'));
+  });
+
   it('leaves CSS with nothing to change alone', async () => {
     expect(await transform('/site/style.css', '.x { order: 1; }')).toBeUndefined();
   });

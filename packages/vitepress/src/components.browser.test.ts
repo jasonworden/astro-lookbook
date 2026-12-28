@@ -49,6 +49,8 @@ beforeEach(() => {
     };
   });
   warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+  // For the copy of the stylesheet. What that does is for the browser specs to show.
+  vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(null, { status: 404 }));
 });
 
 afterEach(() => {
@@ -112,6 +114,38 @@ describe('a page drawn as the site was built', () => {
     expect(find('#page').innerHTML).toBe(html);
     expect(log).toHaveLength(1);
   });
+});
+
+it('two style guides side by side each start with their own list', async () => {
+  const { Group, StyleGuide } = await import('./index');
+  const guide = (title: string) =>
+    h(StyleGuide, { title }, () =>
+      h(Group, { title }, () => h(Story, { title: `${title} story` })),
+    );
+  // A mismatch between the two lists and what the build drew would warn.
+  await load(() => h('div', [guide('One'), guide('Two')]));
+  const lists = () =>
+    findAll('.sg-app').map((app) =>
+      [...app.querySelectorAll('.sg-nav-link')].map((link) => link.textContent),
+    );
+  expect(lists()).toEqual([['One story'], ['Two story']]);
+  await settle();
+  expect(lists()).toEqual([['One story'], ['Two story']]);
+});
+
+it('each slot is looked at once a draw', async () => {
+  const { StyleGuide } = await import('./index');
+  const state = reactive({ hasIntro: false });
+  const intro = vi.fn(() => (state.hasIntro ? [h('h1', 'Welcome')] : []));
+  await arrive(() => h(StyleGuide, { title: 'Slots' }, { intro }));
+  await stylesheetLoads();
+  intro.mockClear();
+  state.hasIntro = true;
+  await settle();
+  // Once to look, and once to draw it.
+  expect(intro).toHaveBeenCalledTimes(2);
+  expect(find('.sg-intro').textContent).toBe('Welcome');
+  expect(listed()).toEqual(['Introduction']);
 });
 
 describe('a page that the reader comes to', () => {
@@ -263,6 +297,10 @@ describe('what the reader had', () => {
 
   it('stays when the page is drawn anew', async () => {
     expect(await drawAgain('#one')).toEqual(reader('one'));
+  });
+
+  it('stays when the address names no section, as on the way back to the first entry', async () => {
+    expect(await drawAgain('')).toEqual(reader('one'));
   });
 
   it('gives way to an address that names another section', async () => {

@@ -3,7 +3,14 @@
 // part with its own scroll. The page around it keeps its own <head>.
 //
 // The HTML is the same as astro-lookbook's (packages/astro/src/StyleGuide.astro), so change both.
-import { computed, defineComponent, getCurrentInstance, ref, useTemplateRef, watch } from 'vue';
+import {
+  computed,
+  defineComponent,
+  getCurrentInstance,
+  onBeforeUpdate,
+  useTemplateRef,
+  watch,
+} from 'vue';
 import { homepage, version } from '../package.json';
 import { contentsOf, INTRODUCTION, slug } from './core/contents';
 import { type Themes, themeRules } from './core/themes';
@@ -13,6 +20,7 @@ import SearchIcon from './SearchIcon.vue';
 import { isFilled } from './slots';
 import StoryList from './StoryList.vue';
 import stylesheet from './stylesheet';
+import { useStylesheet } from './use-stylesheet';
 
 const props = withDefaults(
   defineProps<{
@@ -31,7 +39,7 @@ const props = withDefaults(
   // How VitePress turns its own themes on.
   { themes: () => ({ light: {}, dark: { class: 'dark' } }), credit: true, backToTop: true },
 );
-defineSlots<{
+const slots = defineSlots<{
   default?(): unknown;
   logo?(): unknown;
   actions?(): unknown;
@@ -42,9 +50,11 @@ defineSlots<{
 
 stopBuildOnError();
 if (!stylesheet) {
+  // The line is in two pieces, or our own tests would take it for an import.
   throw new Error(
-    "VitePress Lookbooklet's plugin is missing. In .vitepress/config, import `lookbooklet` from " +
-      "'vitepress-lookbooklet/plugin' and add `lookbooklet()` to `vite.plugins`.",
+    "VitePress Lookbooklet's plugin is missing. In .vitepress/config, add `lookbooklet()` to " +
+      '`vite.plugins`, and this line at the top: import lookbooklet from ' +
+      "'vitepress-lookbooklet/plugin'",
   );
 }
 
@@ -61,6 +71,16 @@ const rules = computed(() => themeRules(props.themes));
 // The badges measure the colors of the theme's panels.
 watch(rules, () => page.changing());
 
+// The template asks more than once about some slots, and each answer draws the slot. So one lasts until
+// the next time that Vue draws the app.
+const answers = new Map<keyof typeof slots, boolean>();
+onBeforeUpdate(() => answers.clear());
+function has(name: keyof typeof slots): boolean {
+  const answer = answers.get(name) ?? isFilled(slots[name]);
+  answers.set(name, answer);
+  return answer;
+}
+
 /** Drawn after the stories, and the footer, which can't be known to hold none. */
 const TheEnd = defineComponent(() => {
   page.report?.finish();
@@ -68,20 +88,13 @@ const TheEnd = defineComponent(() => {
 });
 
 // On a page that was drawn as the site was built, Vue has its first node here before it draws anything.
-// The sidebar has to start with what's in it, which is there to read.
-const drawn = getCurrentInstance()?.vnode.el?.parentElement?.querySelector('.sg-app');
+// The sidebar has to start with what's in it, which is there to read. The app is one of the nodes after
+// that one. Another style guide may come before it.
+let drawn: Node | null | undefined = getCurrentInstance()?.vnode.el as Node | null | undefined;
+while (drawn && !(drawn instanceof Element && drawn.matches('.sg-app'))) drawn = drawn.nextSibling;
 if (drawn) page.groups.value = contentsOf(drawn);
 
-// For a reader who comes from another page, the app is hidden until its stylesheet has loaded. On a page
-// that they load, the browser itself waits for it, with or without JavaScript.
-const hidden = ref(!drawn && !page.report);
-let showApp = () => {};
-const styled = drawn ? Promise.resolve() : new Promise<void>((resolve) => (showApp = resolve));
-// One that doesn't load, too: a page with no style is better than none.
-const show = () => {
-  hidden.value = false;
-  showApp();
-};
+const { isHidden, styled, show } = useStylesheet(stylesheet, !!drawn || !!page.report);
 
 const app = useTemplateRef<HTMLElement>('app');
 runCore(app, page, styled);
@@ -94,19 +107,19 @@ runCore(app, page, styled);
   <!-- The kit's stylesheet, which leaves with the page. -->
   <link rel="stylesheet" :href="stylesheet" @load="show" @error="show" />
 
-  <div ref="app" class="sg-app sg-theme" :hidden="hidden">
+  <div ref="app" class="sg-app sg-theme" :hidden="isHidden">
     <a class="sg-skip vp-raw" href="#main">Skip to content</a>
 
     <!-- Beside the content on a wide window. On a narrow one it's a drawer: a native popover, so
       Escape and a click outside close it. -->
     <header id="sg-sidebar" class="sg-sidebar" popover>
       <div class="sg-brand">
-        <template v-if="isFilled($slots.logo)">
+        <template v-if="has('logo')">
           <a v-if="logoHref" class="sg-logo sg-logo-link" :href="logoHref" aria-label="Home">
             <slot name="logo" />
           </a>
           <!-- For a pointer only: a keyboard or a screen reader has the first link in the list. -->
-          <StoryList v-else v-slot="{ top }" :intro="isFilled($slots.intro)">
+          <StoryList v-else v-slot="{ top }" :intro="has('intro')">
             <a class="sg-logo sg-logo-link vp-raw" :href="top" tabindex="-1" aria-hidden="true">
               <slot name="logo" />
             </a>
@@ -125,13 +138,13 @@ runCore(app, page, styled);
             </span>
           </button>
           <template v-else>
-            <StoryList v-slot="{ top }" :intro="isFilled($slots.intro)">
+            <StoryList v-slot="{ top }" :intro="has('intro')">
               <a class="sg-brand-link sg-brand-title vp-raw" :href="top">{{ title }}</a>
             </StoryList>
             <span v-if="subtitle" class="sg-brand-subtitle">{{ subtitle }}</span>
           </template>
         </div>
-        <div v-if="isFilled($slots.actions)" class="sg-actions">
+        <div v-if="has('actions')" class="sg-actions">
           <slot name="actions" />
         </div>
       </div>
@@ -151,12 +164,12 @@ runCore(app, page, styled);
       </button>
 
       <nav class="sg-nav" :aria-label="title">
-        <ul v-if="isFilled($slots.intro)" class="sg-nav-list">
+        <ul v-if="has('intro')" class="sg-nav-list">
           <li class="sg-nav-item">
             <a class="sg-nav-link vp-raw" :href="`#${INTRODUCTION.id}`">{{ INTRODUCTION.title }}</a>
           </li>
         </ul>
-        <StoryList v-slot="{ groups }" :intro="isFilled($slots.intro)">
+        <StoryList v-slot="{ groups }" :intro="has('intro')">
           <template v-for="group in groups" :key="slug(group.title)">
             <p :id="`sg-nav-${slug(group.title)}`" class="sg-nav-group">
               <!-- Goes to the first story, which brings the group's banner along. -->
@@ -177,7 +190,7 @@ runCore(app, page, styled);
         </StoryList>
       </nav>
 
-      <nav v-if="isFilled($slots.links)" class="sg-links" aria-label="Site">
+      <nav v-if="has('links')" class="sg-links" aria-label="Site">
         <slot name="links" />
       </nav>
     </header>
@@ -233,7 +246,7 @@ runCore(app, page, styled);
         <!-- The section being read, which the sidebar already marks for assistive tech. -->
         <p class="sg-crumbs" aria-hidden="true">
           <span class="sg-crumb-group" data-sg-crumb-group></span>
-          <StoryList v-slot="{ first }" :intro="isFilled($slots.intro)">
+          <StoryList v-slot="{ first }" :intro="has('intro')">
             <!-- A new element for a new title, because the core writes in this one while it runs. -->
             <span :key="first?.title" class="sg-crumb-title" data-sg-crumb-title>{{
               first?.title
@@ -301,9 +314,9 @@ runCore(app, page, styled);
 
     <main id="main" class="sg-main" tabindex="-1">
       <!-- An introduction brings its own. The title in the sidebar is hidden on a narrow window. -->
-      <h1 v-if="!isFilled($slots.intro)" class="sg-sr">{{ title }}</h1>
+      <h1 v-if="!has('intro')" class="sg-sr">{{ title }}</h1>
       <div class="sg-content">
-        <div v-if="isFilled($slots.intro)" :id="INTRODUCTION.id" class="sg-intro">
+        <div v-if="has('intro')" :id="INTRODUCTION.id" class="sg-intro">
           <slot name="intro" />
         </div>
         <slot />
@@ -317,9 +330,9 @@ runCore(app, page, styled);
           <polyline class="sg-top-line" points="6 11 12 5 18 11" />
         </svg>
       </button>
-      <footer v-if="isFilled($slots.footer) || credit" class="sg-footer">
+      <footer v-if="has('footer') || credit" class="sg-footer">
         <div class="sg-footer-content">
-          <div v-if="isFilled($slots.footer)" class="sg-footer-site">
+          <div v-if="has('footer')" class="sg-footer-site">
             <slot name="footer" />
           </div>
           <p v-if="credit" class="sg-credit">

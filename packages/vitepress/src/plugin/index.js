@@ -91,7 +91,16 @@ export default function lookbooklet() {
       if (isServedKit(id)) return { code: await readFile(KIT, 'utf-8'), map: null };
       if (!CSS.test(id) || NOT_A_STYLE.test(id) || id.startsWith(KIT)) return undefined;
       try {
-        const css = isBaseStyle(id) ? forSlots(code) : code;
+        let css = code;
+        if (isBaseStyle(id)) {
+          const freed = forSlots(code);
+          if (freed) css = freed;
+          else {
+            this.warn(
+              "This version of VitePress resets text in another way than vitepress-lookbooklet knows. Headings, paragraphs, lists and links in the style guide's introduction and notes may look wrong.",
+            );
+          }
+        }
         const changed = forPanels(css) ?? css;
         return changed === code ? undefined : { code: changed, map: null };
       } catch (error) {

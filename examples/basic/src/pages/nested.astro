@@ -1,0 +1,34 @@
+---
+// Not a demo: a test page, whose sample is a style guide of its own. It has no styles of its own either,
+// so the links in its introduction and its note show the browser's look.
+import { Group, Story, StyleGuide } from 'astro-lookbook';
+import ThemeScript from '../components/ThemeScript.astro';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Nested style guide</title>
+    <ThemeScript />
+  </head>
+  <body>
+    <StyleGuide title="Outer">
+      <Fragment slot="intro">
+        <h1>A style guide in a sample</h1>
+        <p>With <a href="/faq/">a plain link</a>.</p>
+      </Fragment>
+      <Group title="Around">
+        <Story title="Style guide" plain>
+          <p slot="note">With <a href="/faq/">a plain link</a> too.</p>
+          <StyleGuide title="Inner">
+            <Group title="Inside">
+              <Story title="Button"><button type="button">Order</button></Story>
+            </Group>
+          </StyleGuide>
+        </Story>
+      </Group>
+    </StyleGuide>
+  </body>
+</html>

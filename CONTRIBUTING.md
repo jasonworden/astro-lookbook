@@ -42,8 +42,9 @@ first port in `E2E_PORT`, such as `E2E_PORT=4431 pnpm verify`.
 - `examples/`: three sites that use the packages. Their `e2e/` folders hold their own browser tests.
   In `examples/basic` and `examples/vitepress`, `/stress/` styles bare elements as heavily as it can, to
   check that the kit ignores it, `/minimal/` has the least a style guide can have, plus a theme toggle,
-  and `/props/` has the combinations of props that no other page uses. They aren't for show, and nothing
-  links to them. `examples/vitepress/test/` holds more pages for its browser tests.
+  `/props/` has the combinations of props that no other page uses, and `/nested/` has a style guide in a
+  sample of another. They aren't for show, and nothing links to them. `examples/vitepress/test/` holds
+  more pages for its browser tests.
 - `e2e/`: browser tests of the kit itself. `playwright.config.ts` lists the examples they run against.
 - `scripts/`: what packing and the tests above need.
 

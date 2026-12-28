@@ -5,6 +5,7 @@ import { homepage, version } from '../package.json';
 import './core/kit.css';
 import { INTRODUCTION, readContents, slug } from './core/contents';
 import { DEFAULT_THEMES, themeRules, type Themes } from './core/themes';
+import { drawSlot } from './draw-slot';
 import { provideThemes } from './page-themes';
 import SearchIcon from './SearchIcon.astro';
 
@@ -33,20 +34,15 @@ const {
 
 // The stories need the themes, and the sidebar is made from the stories, so they're drawn first.
 provideThemes(Astro.locals, themes);
-const stories = await Astro.slots.render('default');
+// With none yet, there's no slot to draw.
+const stories = (await Astro.slots.render('default')) ?? '';
 const groups = readContents(stories);
 
-// `slots.has` is also true for a slot that a layout passes on and nobody filled, so these are drawn
-// to see whether there's anything in them.
-async function drawSlot(name: string): Promise<string | undefined> {
-  const html = await Astro.slots.render(name);
-  return html?.replace(/<!--.*?-->/gs, '').trim() ? html : undefined;
-}
-const logo = await drawSlot('logo');
-const actions = await drawSlot('actions');
-const links = await drawSlot('links');
-const intro = await drawSlot('intro');
-const footer = await drawSlot('footer');
+const logo = await drawSlot(Astro.slots, 'logo');
+const actions = await drawSlot(Astro.slots, 'actions');
+const links = await drawSlot(Astro.slots, 'links');
+const intro = await drawSlot(Astro.slots, 'intro');
+const footer = await drawSlot(Astro.slots, 'footer');
 
 const about = [
   ['Docs', homepage],

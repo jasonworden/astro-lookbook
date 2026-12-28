@@ -296,40 +296,44 @@ test.describe('coming and going', () => {
     }
   });
 
-  /**
-   * Holds back the kit's stylesheet, and notes in each frame whether the app shows. A frame counts as
-   * unstyled until a style that only the kit gives has reached the app.
-   */
-  async function watchApp(page: Page): Promise<() => Promise<{ frames: number; bare: number }>> {
+  interface Seen {
+    /** Frames with an app in the page. */
+    frames: number;
+    /** Ones where it showed, unstyled. */
+    bare: number;
+    /** Ones where it didn't show, or there was none. */
+    blank: number;
+  }
+
+  /** Notes in each frame whether the app shows, and whether a style that only the kit gives is there. */
+  async function watchApp(page: Page): Promise<() => Promise<Seen>> {
     await page.evaluate(() => {
-      const seen = { frames: 0, bare: 0 };
+      const seen = { frames: 0, bare: 0, blank: 0 };
       Object.assign(globalThis, { seen });
       const look = () => {
         const app = document.querySelector<HTMLElement>('.sg-app');
-        if (app) {
-          seen.frames++;
-          const isVisible = app.checkVisibility({
-            opacityProperty: true,
-            visibilityProperty: true,
-          });
-          const isStyled = getComputedStyle(app).display === 'grid';
-          if (isVisible && !isStyled) seen.bare++;
-        }
+        const isVisible = app?.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+        if (app) seen.frames++;
+        if (!isVisible) seen.blank++;
+        else if (getComputedStyle(app!).display !== 'grid') seen.bare++;
         requestAnimationFrame(look);
       };
       look();
     });
-    return () =>
-      page.evaluate(
-        () => (globalThis as unknown as { seen: { frames: number; bare: number } }).seen,
-      );
+    return () => page.evaluate(() => (globalThis as unknown as { seen: Seen }).seen);
   }
 
-  test('the app never shows before its stylesheet has loaded', async ({ page }) => {
-    await page.route(KIT, async (route) => {
+  /** Holds back the kit's stylesheet, which the browser has to ask for each time, as on some hosts. */
+  const slowDown = (page: Page) =>
+    page.route(KIT, async (route) => {
       await new Promise((done) => setTimeout(done, 700));
-      await route.continue();
+      const response = await route.fetch();
+      const headers = { ...response.headers(), 'cache-control': 'max-age=0, must-revalidate' };
+      await route.fulfill({ response, headers });
     });
+
+  test('the app never shows before its stylesheet has loaded', async ({ page }) => {
+    await slowDown(page);
     await page.goto('/');
     const seen = await watchApp(page);
     await arrive(page);
@@ -342,6 +346,53 @@ test.describe('coming and going', () => {
     await expect(app(page)).toHaveAttribute('data-sg-show', 'both');
     await navLinks(page).filter({ hasText: 'Text field' }).click();
     await expectAt(page, 'text-field');
+  });
+
+  test('Back to the first entry leaves the page in view, and the reader in place', async ({
+    page,
+  }) => {
+    await slowDown(page);
+    let answers = 0;
+    page.on('requestfinished', (request) => {
+      if (KIT.test(request.url())) answers++;
+    });
+    await open(page, '/style-guide/');
+    await navLinks(page).filter({ hasText: 'Writing' }).click();
+    await expect(page).toHaveURL(/#writing$/);
+    await expectAt(page, 'writing');
+    const before = await scrolled(page);
+    // The kit's own copy, which comes from the browser's cache on a page that no test is watching.
+    await expect.poll(() => answers).toBe(2);
+    await app(page).evaluate((el) => Object.assign(globalThis, { firstApp: el }));
+
+    const seen = await watchApp(page);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/style-guide\/$/);
+    // VitePress draws the page again. If it stops doing that, this test has nothing to show.
+    const isFirst = () =>
+      app(page).evaluate((el) => el === (globalThis as unknown as { firstApp: Element }).firstApp);
+    await expect.poll(isFirst).toBe(false);
+    await expectReady(page);
+    // Past the time that the stylesheet takes.
+    await page.waitForTimeout(1000);
+    const { frames, bare, blank } = await seen();
+    expect(frames).toBeGreaterThan(10);
+    expect({ bare, blank }).toEqual({ bare: 0, blank: 0 });
+    // As in Astro, where the browser leaves the content alone.
+    expect(await scrolled(page)).toBe(before);
+    await expect(current(page)).toHaveText('Writing');
+
+    // One stylesheet, and none once the reader leaves.
+    const sheets = () =>
+      page.evaluate(() => ({
+        links: [...document.styleSheets].flatMap(({ href }) => href ?? []),
+        copies: document.adoptedStyleSheets.length,
+      }));
+    expect((await sheets()).links.filter((href) => KIT.test(href))).toHaveLength(1);
+    expect((await sheets()).copies).toBe(0);
+    await leave(page);
+    expect((await sheets()).links.filter((href) => KIT.test(href))).toEqual([]);
+    expect((await sheets()).copies).toBe(0);
   });
 
   test.describe('with a stylesheet that fails to load', () => {
@@ -545,6 +596,46 @@ test.describe('stories that change on an open page', () => {
       expect((await page.locator('.sg-toolbar').boundingBox())!.y).toBe(0);
     });
   }
+});
+
+test.describe('what a <KeepAlive> brings back', () => {
+  const press = (page: Page, name: string) => page.getByRole('button', { name }).click();
+  const expectBadges = (page: Page) =>
+    expect(page.locator('.sg-badge')).toHaveText([/\d\.\d:1$/, /\d\.\d:1$/]);
+
+  test('a badge and a hex value are measured again', async ({ page }) => {
+    await open(page, '/test/kept/');
+    for (let round = 1; round <= 2; round++) {
+      await expectBadges(page);
+      await press(page, 'Swap');
+      await expect(page.locator('.sg-hex')).toHaveText([/^#35210f$/i, /^#ebe2f1$/i]);
+      await expect(page.locator('.sg-badge')).toHaveCount(0);
+      await press(page, 'Swap');
+    }
+    await expectBadges(page);
+  });
+
+  test('a whole style guide stops while it is away, and then goes on', async ({ page }) => {
+    await open(page, '/test/kept/');
+    await navLinks(page).filter({ hasText: 'Last' }).click();
+    await expectAt(page, 'last');
+    for (let round = 1; round <= 2; round++) {
+      await press(page, 'Close');
+      await expect(app(page)).toHaveCount(0);
+      // An error here, from a search that isn't in the page, fails the test.
+      await page.keyboard.press('ControlOrMeta+k');
+      await press(page, 'Open');
+      await expectReady(page);
+      await expect(app(page)).toHaveCSS('display', 'grid');
+      await expectBadges(page);
+      // The address still has the section.
+      await expectAt(page, 'last');
+      await expect(current(page)).toHaveText('Last');
+      await page.keyboard.press('ControlOrMeta+k');
+      await expect(page.getByRole('option')).toHaveText([/Value/, /Last/]);
+      await page.keyboard.press('Escape');
+    }
+  });
 });
 
 test.describe('stylesheets', () => {

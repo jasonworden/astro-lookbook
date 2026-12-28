@@ -3,6 +3,7 @@ import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { version } from '../package.json';
 import Blank from './fixtures/Blank.astro';
+import Empty from './fixtures/Empty.astro';
 import Filled from './fixtures/Filled.astro';
 import Layout from './fixtures/Layout.astro';
 import Samples from './fixtures/Samples.astro';
@@ -100,6 +101,7 @@ describe('the slots around the stories', () => {
     'class="sg-actions"',
     'class="sg-links"',
     'id="introduction"',
+    'class="sg-note"',
     'class="sg-footer-site"',
   ];
   const shown = (html: string) => parts.filter((part) => html.includes(part));
@@ -122,6 +124,13 @@ describe('the slots around the stories', () => {
     expect(html).not.toContain('#introduction');
     expect(html).toContain('<h1 class="sg-sr">Forwarded</h1>');
   });
+});
+
+it('a style guide with no stories yet is drawn', async () => {
+  const html = await draw(Empty);
+
+  expect(html).toContain('<h1 class="sg-sr">Empty</h1>');
+  expect(html).not.toContain('data-sg-story');
 });
 
 describe('the title', () => {
