@@ -656,6 +656,14 @@ html:has(.sg-app):not(#sg-raise) {
     }
   }
 
+  /* As high as the line with its margins, and narrow enough for a square key. */
+  .sg-key-icon {
+    display: block;
+    width: 0.875rem;
+    height: 0.875rem;
+    margin: 0.25rem -0.125rem;
+  }
+
   /* No keyboard to press them on. */
   @media (hover: none) {
     .sg-key {

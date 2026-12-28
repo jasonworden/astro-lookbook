@@ -4,6 +4,7 @@
 import { homepage, version } from '../package.json';
 import './kit.css';
 import { INTRODUCTION, readContents, slug } from './contents';
+import KeyIcon from './KeyIcon.astro';
 import SearchIcon from './SearchIcon.astro';
 import { DEFAULT_THEMES, provideThemes, themeRules, type Themes } from './themes';
 
@@ -370,9 +371,13 @@ const top = `#${first?.id ?? ''}`;
     <div class="sg-search-list" id="sg-search-list" role="listbox" aria-label="Sections"></div>
     <div class="sg-search-keys">
       <span class="sg-search-hint" aria-hidden="true">
-        <kbd class="sg-key">↑</kbd><kbd class="sg-key">↓</kbd> to move
+        <kbd class="sg-key"><KeyIcon name="up" /></kbd><kbd class="sg-key"
+          ><KeyIcon name="down" /></kbd
+        > to move
       </span>
-      <span class="sg-search-hint" aria-hidden="true"><kbd class="sg-key">↵</kbd> to open</span>
+      <span class="sg-search-hint" aria-hidden="true"
+        ><kbd class="sg-key"><KeyIcon name="enter" /></kbd> to open</span
+      >
       <button class="sg-search-hint sg-search-esc" type="button">
         <kbd class="sg-key">Esc</kbd> to close
       </button>

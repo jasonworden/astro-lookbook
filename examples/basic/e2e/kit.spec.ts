@@ -91,6 +91,7 @@ const PARTS = [
   '.sg-search-field-name',
   '.sg-search-button',
   '.sg-key',
+  '.sg-key-icon',
   '.sg-search',
   '.sg-search-bar',
   '.sg-search-input',
@@ -695,6 +696,27 @@ test.describe('the search', () => {
       }),
     );
     expect(gaps).toEqual([[4, 8], [8], [8]]);
+  });
+
+  test('centers each symbol in a square key', async ({ page }) => {
+    await open(page);
+    await page.keyboard.press('ControlOrMeta+k');
+    const keys = await page.locator('.sg-search-keys .sg-key:has(svg)').evaluateAll((keys) =>
+      keys.map((key) => {
+        const box = key.getBoundingClientRect();
+        const lines = [...key.querySelectorAll('polyline')].map((l) => l.getBoundingClientRect());
+        const top = Math.min(...lines.map((line) => line.top));
+        const bottom = Math.max(...lines.map((line) => line.bottom));
+        const left = Math.min(...lines.map((line) => line.left));
+        const right = Math.max(...lines.map((line) => line.right));
+        return {
+          square: box.width === box.height,
+          down: Math.abs((top + bottom) / 2 - (box.top + box.bottom) / 2) < 0.25,
+          across: Math.abs((left + right) / 2 - (box.left + box.right) / 2) < 0.25,
+        };
+      }),
+    );
+    expect(keys).toEqual(Array(3).fill({ square: true, down: true, across: true }));
   });
 
   test('opens and closes with the keys, and lists every section by group', async ({ page }) => {
