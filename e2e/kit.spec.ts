@@ -380,12 +380,14 @@ test.describe('a style guide in a sample of another', () => {
     expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(size.height);
   });
 
-  test('a plain link in the introduction or a note looks like one', async ({ page }) => {
+  test('a plain link in the introduction, a note or the footer looks like one', async ({
+    page,
+  }) => {
     await openNested(page);
     for (const theme of ['light', 'dark'] as const) {
       await setTheme(page, theme);
-      const links = page.locator('.sg-intro a, .sg-note a');
-      await expect(links).toHaveCount(2);
+      const links = page.locator('.sg-intro a, .sg-note a, .sg-footer-site a');
+      await expect(links).toHaveCount(3);
       const looks = await links.evaluateAll((all) =>
         all.map((link) => {
           // The browser's own, in the same place.

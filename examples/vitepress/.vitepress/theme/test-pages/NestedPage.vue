@@ -22,5 +22,8 @@ import { Group, Story, StyleGuide } from 'vitepress-lookbooklet';
         </StyleGuide>
       </Story>
     </Group>
+    <template #footer
+      ><p>See <a href="/faq/">a plain link</a>.</p></template
+    >
   </StyleGuide>
 </template>

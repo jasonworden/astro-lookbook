@@ -477,10 +477,10 @@ Your examples, and whatever you put in a slot, keep them. Text in both takes its
 `<body>`, but not its color. The background and the text color behind them are the kit's, in panels,
 slots and `plain` stories. A color that you set on an element itself still applies.
 
-VitePress's default theme makes every heading the size of its text, and takes the space from between
-paragraphs. In the `intro` and `note` slots, the plugin keeps that reset off headings, paragraphs and
-lists, so they have the browser's usual sizes and spacing. Any rule of yours wins over that. Examples are
-left alone: they show what your site has.
+VitePress's default theme makes every heading the size of its text, takes the space from between
+paragraphs, and makes links look like the text around them. In the `intro`, `note` and `footer` slots, the
+plugin keeps that reset off headings, paragraphs, lists and links, so they have the browser's usual look.
+Any rule of yours wins over that. Examples are left alone: they show what your site has.
 
 The app fills the window. So on this page the kit resets the size, spacing, border, position and layout
 of `<html>`, `<body>` and every other box around the app, and hides their `::before` and `::after`.
