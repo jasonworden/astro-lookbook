@@ -94,6 +94,7 @@ const PARTS = [
   '.sg-search-field-name',
   '.sg-search-button',
   '.sg-key',
+  '.sg-key-icon',
   '.sg-search',
   '.sg-search-bar',
   '.sg-search-input',
@@ -897,6 +898,52 @@ test.describe('the search', () => {
   const optionsOn = (page: Page) => dialogOn(page).getByRole('option');
   const activeOn = (page: Page) => dialogOn(page).getByRole('option', { selected: true });
 
+  test('leaves room between the keys and what they do', async ({ page }) => {
+    await open(page);
+    await page.keyboard.press('ControlOrMeta+k');
+    const gaps = await page.locator('.sg-search-hint').evaluateAll((hints) =>
+      hints.map((hint) => {
+        const words = document.createRange();
+        words.selectNodeContents(hint.lastChild!);
+        const boxes = [...hint.querySelectorAll('.sg-key'), words].map((part) =>
+          part.getBoundingClientRect(),
+        );
+        return boxes.slice(1).map((box, i) => Math.round(box.left - boxes[i]!.right));
+      }),
+    );
+    expect(gaps).toEqual([[4, 8], [8], [8]]);
+  });
+
+  test('a click on the line of keys leaves focus in the text box', async ({ page }) => {
+    await open(page);
+    await page.keyboard.press('ControlOrMeta+k');
+    await page.keyboard.type('b');
+    await page.locator('.sg-search-keys .sg-key').first().click();
+    await page.keyboard.type('u');
+    await expect(page.locator('.sg-search input')).toHaveValue('bu');
+  });
+
+  test('centers each symbol in a square key', async ({ page }) => {
+    await open(page);
+    await page.keyboard.press('ControlOrMeta+k');
+    const keys = await page.locator('.sg-search-keys .sg-key:has(svg)').evaluateAll((keys) =>
+      keys.map((key) => {
+        const box = key.getBoundingClientRect();
+        const lines = [...key.querySelectorAll('polyline')].map((l) => l.getBoundingClientRect());
+        const top = Math.min(...lines.map((line) => line.top));
+        const bottom = Math.max(...lines.map((line) => line.bottom));
+        const left = Math.min(...lines.map((line) => line.left));
+        const right = Math.max(...lines.map((line) => line.right));
+        return {
+          square: box.width === box.height,
+          down: Math.abs((top + bottom) / 2 - (box.top + box.bottom) / 2) < 0.25,
+          across: Math.abs((left + right) / 2 - (box.left + box.right) / 2) < 0.25,
+        };
+      }),
+    );
+    expect(keys).toEqual(Array(3).fill({ square: true, down: true, across: true }));
+  });
+
   test('opens and closes with the keys, and lists every section by group', async ({ page }) => {
     await open(page);
     await page.keyboard.press('ControlOrMeta+k');
@@ -965,7 +1012,30 @@ test.describe('the search', () => {
     await expect(optionsOn(page)).toHaveCount(5);
   });
 
-  test('a click outside or on the cross closes it, and focus goes back', async ({ page }) => {
+  test('a mouse at rest leaves the highlight where the keys put it', async ({ page }) => {
+    await open(page);
+    // Before the search opens, so it's there already when the list comes up under it.
+    const [x, y] = [640, 130];
+    await page.mouse.move(x, y);
+    await page.keyboard.press('ControlOrMeta+k');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    await expect(activeOn(page)).toHaveText('Writing');
+    // What WebKit sends when the list scrolls under a mouse that's still.
+    const [left, top] = await page.evaluate(() => [window.screenX, window.screenY] as const);
+    const at = { bubbles: true, pointerType: 'mouse', screenX: left + x, screenY: top + y };
+    await optionsOn(page).first().dispatchEvent('pointermove', at);
+    await expect(activeOn(page)).toHaveText('Writing');
+    // A touch in between doesn't count as the mouse moving.
+    const touch = { ...at, pointerType: 'touch', screenX: left };
+    await optionsOn(page).first().dispatchEvent('pointermove', touch);
+    await optionsOn(page).first().dispatchEvent('pointermove', at);
+    await expect(activeOn(page)).toHaveText('Writing');
+    await optionsOn(page).first().hover();
+    await expect(activeOn(page)).toHaveText('Introduction');
+  });
+
+  test('a click outside or on Esc closes it, and focus goes back', async ({ page }) => {
     await open(page);
     const button = page.getByRole('button', { name: 'Search', exact: true });
     await button.click();
@@ -973,8 +1043,32 @@ test.describe('the search', () => {
     await expect(dialogOn(page)).toBeHidden();
     await expect(button).toBeFocused();
     await button.click();
-    await dialogOn(page).getByRole('button', { name: 'Close search' }).click();
+    await dialogOn(page).getByRole('button', { name: 'Esc to close' }).click();
     await expect(dialogOn(page)).toBeHidden();
+    await expect(button).toBeFocused();
+  });
+
+  test('has one button to close it: Esc at the bottom with room, else a cross at the top', async ({
+    page,
+  }) => {
+    await open(page);
+    for (const [width, height, name] of [
+      [1280, 800, 'Esc to close'],
+      [640, 480, 'Esc to close'],
+      [639, 800, 'Close search'],
+      [1280, 479, 'Close search'],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      await page.keyboard.press('ControlOrMeta+k');
+      // Also when there's nothing to move through.
+      for (const query of ['', 'pizza']) {
+        await inputOn(page).fill(query);
+        await expect(dialogOn(page).getByRole('button'), `${width}x${height}`).toHaveCount(1);
+        await expect(dialogOn(page).getByRole('button', { name })).toBeInViewport({ ratio: 1 });
+      }
+      await dialogOn(page).getByRole('button', { name }).click();
+      await expect(dialogOn(page)).toBeHidden();
+    }
   });
 
   test('leaves the keys alone while another dialog is open', async ({ page }) => {

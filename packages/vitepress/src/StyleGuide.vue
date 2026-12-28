@@ -16,6 +16,7 @@ import { contentsOf, INTRODUCTION, slug } from './core/contents';
 import { type Themes, themeRules } from './core/themes';
 import { providePage, stopBuildOnError } from './page';
 import { runCore } from './run';
+import KeyIcon from './KeyIcon.vue';
 import SearchIcon from './SearchIcon.vue';
 import { isFilled } from './slots';
 import StoryList from './StoryList.vue';
@@ -369,8 +370,6 @@ runCore(app, page, styled);
         />
         <button class="sg-search-close" type="button">
           <span class="sg-sr">Close search</span>
-          <!-- One of these shows: the key where there's a mouse and room, else the X. -->
-          <kbd class="sg-search-esc">Esc</kbd>
           <svg class="sg-search-x" aria-hidden="true" viewBox="0 0 24 24">
             <line class="sg-search-line" x1="6" y1="6" x2="18" y2="18"></line>
             <line class="sg-search-line" x1="18" y1="6" x2="6" y2="18"></line>
@@ -379,12 +378,18 @@ runCore(app, page, styled);
       </div>
       <p class="sg-search-status" role="status"></p>
       <div id="sg-search-list" class="sg-search-list" role="listbox" aria-label="Sections"></div>
-      <p class="sg-search-keys" aria-hidden="true">
-        <span class="sg-search-hint"
-          ><kbd class="sg-key">↑</kbd> <kbd class="sg-key">↓</kbd> to move</span
+      <div class="sg-search-keys">
+        <span class="sg-search-hint" aria-hidden="true"
+          ><kbd class="sg-key"><KeyIcon name="up" /></kbd
+          ><kbd class="sg-key"><KeyIcon name="down" /></kbd> to move</span
         >
-        <span class="sg-search-hint"><kbd class="sg-key">↵</kbd> to open</span>
-      </p>
+        <span class="sg-search-hint" aria-hidden="true"
+          ><kbd class="sg-key"><KeyIcon name="enter" /></kbd> to open</span
+        >
+        <button class="sg-search-hint sg-search-esc" type="button">
+          <kbd class="sg-key">Esc</kbd> to close
+        </button>
+      </div>
     </dialog>
   </div>
 </template>
