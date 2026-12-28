@@ -44,3 +44,13 @@ The build stops with an error that names the title when one of these goes wrong.
 The page is written for browsers that have
 [Baseline 2026](https://web.dev/baseline) features, and lint checks that. An older browser may draw it
 with parts missing. That goes for the style guide page only: the kit adds nothing to your other pages.
+
+### Why 2026
+
+The contrast tips and the menu under the title are placed with
+[CSS anchor positioning](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_anchor_positioning), which
+became Baseline in 2026. With that target, they need no script to place them and no fallback.
+
+A year is a fixed list. A feature that becomes Baseline in 2027 is outside it, so what the kit asks of a
+browser doesn't change with each browser release. The plan is to stay on 2026.
+[Which Baseline?](https://jasonworden.com/blog/which-baseline/) has more on choosing a target.
