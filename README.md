@@ -214,8 +214,8 @@ sidebar is a drawer. On a phone with large text the button is in the drawer only
   Matching titles come first.
 - It reads only the examples that show. With the light ones picked, it won't find a dark theme's color.
 - It leaves ⌘K alone while another dialog is open.
-- Esc, a click outside or its button closes it. The button shows `Esc` where there's a mouse and room, and
-  an X otherwise.
+- Esc, a click outside or its button closes it. Where there's a mouse and room, the button is at the end of
+  the line of keys at the bottom. Otherwise it's an X at the top.
 
 There's nothing to set up, and no index to build. It needs JavaScript. Without it, its buttons stay
 hidden.

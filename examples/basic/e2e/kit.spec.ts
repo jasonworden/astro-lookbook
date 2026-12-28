@@ -694,7 +694,7 @@ test.describe('the search', () => {
         return boxes.slice(1).map((box, i) => Math.round(box.left - boxes[i]!.right));
       }),
     );
-    expect(gaps).toEqual([[4, 8], [8]]);
+    expect(gaps).toEqual([[4, 8], [8], [8]]);
   });
 
   test('opens and closes with the keys, and lists every section by group', async ({ page }) => {
@@ -765,7 +765,7 @@ test.describe('the search', () => {
     await expect(optionsOn(page)).toHaveCount(5);
   });
 
-  test('a click outside or on the cross closes it, and focus goes back', async ({ page }) => {
+  test('a click outside or on Esc closes it, and focus goes back', async ({ page }) => {
     await open(page);
     const button = page.getByRole('button', { name: 'Search', exact: true });
     await button.click();
@@ -773,8 +773,32 @@ test.describe('the search', () => {
     await expect(dialogOn(page)).toBeHidden();
     await expect(button).toBeFocused();
     await button.click();
-    await dialogOn(page).getByRole('button', { name: 'Close search' }).click();
+    await dialogOn(page).getByRole('button', { name: 'Esc to close' }).click();
     await expect(dialogOn(page)).toBeHidden();
+    await expect(button).toBeFocused();
+  });
+
+  test('has one button to close it: Esc at the bottom with room, else a cross at the top', async ({
+    page,
+  }) => {
+    await open(page);
+    for (const [width, height, name] of [
+      [1280, 800, 'Esc to close'],
+      [640, 480, 'Esc to close'],
+      [639, 800, 'Close search'],
+      [1280, 479, 'Close search'],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      await page.keyboard.press('ControlOrMeta+k');
+      // Also when there's nothing to move through.
+      for (const query of ['', 'pizza']) {
+        await inputOn(page).fill(query);
+        await expect(dialogOn(page).getByRole('button'), `${width}x${height}`).toHaveCount(1);
+        await expect(dialogOn(page).getByRole('button', { name })).toBeInViewport({ ratio: 1 });
+      }
+      await dialogOn(page).getByRole('button', { name }).click();
+      await expect(dialogOn(page)).toBeHidden();
+    }
   });
 
   test('leaves the keys alone while another dialog is open', async ({ page }) => {

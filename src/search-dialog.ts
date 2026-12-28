@@ -214,7 +214,9 @@ export function initSearch<T extends Section>(
   list.addEventListener('mousedown', (event) => event.preventDefault());
   list.addEventListener('click', (event) => choose(optionAt(event)));
 
-  dialog.querySelector('.sg-search-close')?.addEventListener('click', () => dialog.close());
+  for (const button of dialog.querySelectorAll('.sg-search-close, .sg-search-esc')) {
+    button.addEventListener('click', () => dialog.close());
+  }
   // What's in the dialog covers it, so a click on the dialog itself is one outside.
   dialog.addEventListener('click', (event) => {
     if (event.target === dialog) dialog.close();
