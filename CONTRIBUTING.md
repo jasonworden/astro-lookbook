@@ -126,6 +126,10 @@ There is no npm token. npm trusts this repository's `release.yml` instead
    npm trust github vitepress-lookbooklet --file release.yml --repo jasonworden/lookbooklet --env npm --allow-publish
    ```
 
+   ```bash
+   npm trust github lookbooklet --file release.yml --repo jasonworden/lookbooklet --env npm --allow-publish
+   ```
+
    npm can't trust a package that doesn't exist yet, so publish a new one's first version by hand.
    `lookbooklet` installs the kit at its own version, so never publish it ahead of the other two.
 
