@@ -2,7 +2,7 @@
   "extends": "astro/tsconfigs/strictest",
   "include": [".astro/types.d.ts", "**/*"],
   // Each `src/core` is a link to core/, which is already included.
-  // What has .vue files is checked by packages/vitepress/tsconfig.json.
+  // What has .vue files is checked by the two in packages/vitepress/.
   // The templates import the kits, which their package doesn't depend on. `test:packed` builds them.
   "exclude": [
     "**/node_modules",
@@ -11,6 +11,7 @@
     "packages/vitepress",
     "packages/lookbooklet/templates",
     "examples/vitepress",
+    "examples/vitepress-2",
     ".worktrees"
   ]
 }

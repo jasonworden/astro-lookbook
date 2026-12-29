@@ -4,13 +4,14 @@ import { defineConfig, devices } from '@playwright/test';
 // running dev server is never tested by mistake.
 // E2E_PORT is the first example's port, and the next examples take the ports after it.
 const firstPort = Number(process.env.E2E_PORT || 4331);
-const examples = ['basic', 'starlight', 'vitepress'].map((name, index) => ({
+const examples = ['basic', 'starlight', 'vitepress', 'vitepress-2'].map((name, index) => ({
   name,
   port: firstPort + index,
   url: `http://localhost:${firstPort + index}`,
 }));
+const isVitePress = (name: string) => name.startsWith('vitepress');
 /** The examples that the tests in e2e/ run against, besides their own. */
-const SHARED = examples.filter(({ name }) => name === 'basic' || name === 'vitepress');
+const SHARED = examples.filter(({ name }) => name !== 'starlight');
 /** The one that reads both of those, so it runs once. */
 const PARITY = '**/parity.spec.ts';
 
@@ -33,14 +34,16 @@ export default defineConfig({
   webServer: examples.map(({ name, port, url }) => ({
     // Astro 7 moves `astro preview` to the background when it detects a coding agent, which makes the
     // command exit at once. `--ignore-lock` keeps it in the foreground, where Playwright can stop it.
-    command: `pnpm build && pnpm preview --port ${port}${name === 'vitepress' ? '' : ' --ignore-lock'}`,
+    command: `pnpm build && pnpm preview --port ${port}${isVitePress(name) ? '' : ' --ignore-lock'}`,
     cwd: `examples/${name}`,
     url: `${url}/`,
     // A server that's already running would show an older build.
     reuseExistingServer: false,
   })),
   projects: [
-    ...examples.map(({ name, url }) => project(name, `examples/${name}/e2e`, url)),
+    ...examples.map(({ name, url }) =>
+      project(name, `examples/${isVitePress(name) ? 'vitepress' : name}/e2e`, url),
+    ),
     ...SHARED.map(({ name, url }) => ({
       ...project(`${name}-shared`, 'e2e', url),
       testIgnore: PARITY,

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 // The site's style guide, which uses all of the kit. The samples are the components that its pages use.
+import { withBase } from 'vitepress';
 import { StyleGuide } from 'vitepress-lookbooklet';
 import Logo from '../components/Logo.vue';
 import PageTheme from '../components/PageTheme.vue';
@@ -9,10 +10,10 @@ import FoundationStories from './FoundationStories.vue';
 
 <template>
   <div class="nocturne">
-    <StyleGuide title="Nocturne" subtitle="Style guide" logo-href="/">
+    <StyleGuide title="Nocturne" subtitle="Style guide" :logo-href="withBase('/')">
       <template #logo><Logo /></template>
       <template #actions><PageTheme /></template>
-      <template #links><a href="/">Home</a></template>
+      <template #links><a :href="withBase('/')">Home</a></template>
 
       <template #intro>
         <h1>Style guide</h1>

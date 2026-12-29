@@ -9,7 +9,7 @@
   },
   "scripts": {
     "build:examples": "pnpm --filter \"./examples/*\" build",
-    "check": "astro check && vue-tsc --noEmit -p packages/vitepress",
+    "check": "astro check && vue-tsc --noEmit -p packages/vitepress && vue-tsc --noEmit -p packages/vitepress/tsconfig.vitepress-2.json",
     "format": "prettier . --write",
     "format:check": "prettier . --check",
     "lint": "pnpm lint:code && pnpm lint:spelling && pnpm lint:unused && pnpm lint:workflows",

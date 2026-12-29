@@ -49,10 +49,13 @@ Part of the [vitepress-lookbooklet docs](../README.md#docs).
 
 ## VitePress limits
 
-- VitePress 2 isn't supported.
+- VitePress 2 is an alpha, and the kit is tested with one version of it: 2.0.0-alpha.21. A later one can
+  break the style guide. If it changes the reset that [the plugin keeps off your
+  slots](./styling.md#your-css-and-the-kits), the build warns you.
 - In MPA mode (`mpa: true`), VitePress leaves the scripts out. So there's no Examples control and no
   search, and badges show "–".
-- A relative `base`, such as `./`, doesn't work. VitePress doesn't support one.
+- A relative `base`, such as `./`, doesn't work with VitePress 1, which doesn't support one. It works with
+  VitePress 2.
 - Going Back to the first page that was opened can make VitePress draw it again. It ends in the right
   place.
 

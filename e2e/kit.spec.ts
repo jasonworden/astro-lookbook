@@ -27,15 +27,18 @@ async function setTextSize(page: Page, percent: number): Promise<void> {
 async function removeSiteStyles(page: Page): Promise<void> {
   const removed = await page.evaluate(() => {
     let count = 0;
-    for (const sheet of document.styleSheets) {
-      for (let i = sheet.cssRules.length - 1; i >= 0; i--) {
+    const clear = (place: CSSStyleSheet | CSSGroupingRule) => {
+      for (let i = place.cssRules.length - 1; i >= 0; i--) {
+        const rule = place.cssRules[i]!;
+        // A layer of the site's can have both. VitePress 2's has a rule for the kit's slots in it.
+        if (rule instanceof CSSLayerBlockRule) clear(rule);
         // vitepress-lookbooklet's plugin writes the panels' attribute into the site's own rules.
-        const text = sheet.cssRules[i]!.cssText.replaceAll('data-sg-panel', '');
-        if (text.includes('sg-')) continue;
-        sheet.deleteRule(i);
+        if (rule.cssText.replaceAll('data-sg-panel', '').includes('sg-')) continue;
+        place.deleteRule(i);
         count++;
       }
-    }
+    };
+    for (const sheet of document.styleSheets) clear(sheet);
     return count;
   });
   expect(removed, 'rules of the site taken out').toBeGreaterThan(15);

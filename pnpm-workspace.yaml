@@ -10,4 +10,4 @@ minimumReleaseAge: 4320
 # VitePress 1 asks for Vite 5, which gets no more security fixes, so here it runs on Vite 6. The same
 # range is in packages/vitepress/package.json: see "Vite versions" in CONTRIBUTING.md.
 overrides:
-  'vitepress>vite': ^6.4.6
+  'vitepress@1>vite': ^6.4.6
