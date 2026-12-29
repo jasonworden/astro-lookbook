@@ -213,8 +213,8 @@ color. It needs JavaScript, and stays hidden without it, or outside a `StyleGuid
 
 ## `Palette`
 
-Up to 0.10, a `Palette` was the table that is now [`ColorTable`](#colortable). When you update, add a `ColorTable` with the same props to keep
-it, and take `label` and `ground` off the `Palette`.
+Up to 0.10, a `Palette` was the table that is now [`ColorTable`](#colortable). When you update, add a
+`ColorTable` with the same props to keep it, and take `label` and `ground` off the `Palette`.
 
 A site's colors at a glance: every color once, on each theme's page, with its name and its hex value. It
 measures nothing. For the contrast and where each color is used, give the same groups to a
