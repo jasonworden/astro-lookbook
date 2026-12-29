@@ -1,11 +1,15 @@
-// The two packages draw the same thing. Both examples have the same four style guides, so their HTML and
-// the look of the kit's parts have to be the same. A difference belongs in a package or an example, and
-// not in ALLOWED.
+// The two packages draw the same thing, and one of them does on two versions of VitePress. Each example
+// has the same four style guides, so their HTML and the look of the kit's parts have to be the same. A
+// difference belongs in a package or an example, and not in ALLOWED.
 import { readFile } from 'node:fs/promises';
 import { expect, type Page, test } from '@playwright/test';
 
-type Name = 'basic' | 'vitepress';
-const NAMES: Name[] = ['basic', 'vitepress'];
+/** The examples that are held to the first one, `basic`, which is Astro's. */
+const OTHERS = ['vitepress', 'vitepress-2'] as const;
+type Name = 'basic' | (typeof OTHERS)[number];
+const kitOf = (name: Name) => (name === 'basic' ? 'astro' : 'vitepress');
+/** Where a kit's words are in `ALLOWED.words`. */
+const sideOf = (name: Name) => (name === 'basic' ? 0 : 1);
 
 const urlOf = (name: Name, path: string) =>
   `${(test.info().project.metadata as Record<Name, string>)[name]}${path}`;
@@ -40,11 +44,11 @@ const ALLOWED = {
    */
   themes: {
     panel: {
-      basic: { light: 'data-theme="light"', dark: 'data-theme="dark"' },
+      astro: { light: 'data-theme="light"', dark: 'data-theme="dark"' },
       vitepress: { light: '', dark: 'class="dark"' },
     },
     rules: {
-      basic: { light: 'html[data-theme="light"] ', dark: 'html[data-theme="dark"] ' },
+      astro: { light: 'html[data-theme="light"] ', dark: 'html[data-theme="dark"] ' },
       vitepress: { light: 'html ', dark: 'html[class~="dark"] ' },
     },
   },
@@ -62,7 +66,7 @@ async function read(page: Page, name: Name, path: string): Promise<Drawn> {
   const response = await page.request.get(urlOf(name, path));
   expect(response.status(), urlOf(name, path)).toBe(200);
   return page.evaluate(
-    ({ html, allowed, name, hasOwnThemes }) => {
+    ({ html, allowed, name, kit, side, hasOwnThemes }) => {
       const document = new DOMParser().parseFromString(html, 'text/html');
       const apps = document.querySelectorAll('.sg-app');
       if (apps.length !== 1) throw new Error(`${apps.length} apps in ${name}`);
@@ -71,7 +75,6 @@ async function read(page: Page, name: Name, path: string): Promise<Drawn> {
       );
       if (own.length !== 1) throw new Error(`${own.length} color schemes in ${name}`);
 
-      const side = name === 'basic' ? 0 : 1;
       const neutral = (text: string) =>
         allowed.words.reduce((result, words) => result.replaceAll(words[side]!, words[2]), text);
 
@@ -90,7 +93,7 @@ async function read(page: Page, name: Name, path: string): Promise<Drawn> {
         if (node.matches(allowed.elements)) return;
 
         const panel = node.getAttribute('data-sg-panel') as 'light' | 'dark' | null;
-        const theme = panel && !hasOwnThemes ? allowed.themes.panel[name][panel] : '';
+        const theme = panel && !hasOwnThemes ? allowed.themes.panel[kit][panel] : '';
         const attributes = [...node.attributes]
           .filter((attribute) => !/^data-(?:v|astro-cid)-/.test(attribute.name))
           .flatMap(({ name: key, value }) => {
@@ -112,7 +115,7 @@ async function read(page: Page, name: Name, path: string): Promise<Drawn> {
       };
       walk(apps[0]!, 0);
 
-      const { light, dark } = allowed.themes.rules[name];
+      const { light, dark } = allowed.themes.rules[kit];
       const rules = own[0]!.textContent.trim();
       return {
         app: lines,
@@ -121,23 +124,30 @@ async function read(page: Page, name: Name, path: string): Promise<Drawn> {
           : rules.replace(dark, 'html{dark} ').replace(light, 'html{light} '),
       };
     },
-    { html: await response.text(), allowed: ALLOWED, name, hasOwnThemes: path === '/stress/' },
+    {
+      html: await response.text(),
+      allowed: ALLOWED,
+      name,
+      kit: kitOf(name),
+      side: sideOf(name),
+      hasOwnThemes: path === '/stress/',
+    } as const,
   );
 }
 
 for (const path of ['/style-guide/', '/stress/', '/minimal/', '/props/']) {
-  test(`${path} has the same HTML in both`, async ({ page }) => {
-    const drawn = {
-      basic: await read(page, 'basic', path),
-      vitepress: await read(page, 'vitepress', path),
-    };
-    expect(drawn.basic.app.length).toBeGreaterThan(80);
-    expect(drawn.vitepress.app).toEqual(drawn.basic.app);
-    expect(drawn.vitepress.rules).toBe(drawn.basic.rules);
-  });
+  for (const other of OTHERS) {
+    test(`${path} has the same HTML in basic and ${other}`, async ({ page }) => {
+      const basic = await read(page, 'basic', path);
+      const drawn = await read(page, other, path);
+      expect(basic.app.length).toBeGreaterThan(80);
+      expect(drawn.app).toEqual(basic.app);
+      expect(drawn.rules).toBe(basic.rules);
+    });
+  }
 }
 
-test('/stress/ has the same stylesheet in both', async () => {
+test('/stress/ has the same stylesheet in all', async () => {
   const [basic, copy] = await Promise.all(
     ['basic/src/styles', 'vitepress/public'].map((folder) =>
       readFile(new URL(`../examples/${folder}/stress.css`, import.meta.url), 'utf-8'),
@@ -148,7 +158,7 @@ test('/stress/ has the same stylesheet in both', async () => {
 
 /** What an element with no text of its own only passes on, to a slot or a sample, where it's the site's. */
 const TEXT =
-  /^(?:-webkit-font-smoothing|font|line-height|overflow-wrap|text-(?:rendering|size-adjust))/;
+  /^(?:-webkit-(?:font-smoothing|tap-highlight-color)|font|line-height|overflow-wrap|tab-size|text-(?:autospace|rendering|size-adjust))/;
 
 /** Each computed style of each of the kit's elements and pseudo-elements that shows. */
 async function look(
@@ -219,6 +229,11 @@ async function look(
             [...style]
               .filter((property) => !property.startsWith('--'))
               .filter((property) => hasText || !ofText.test(property))
+              // A reset gives everything a solid border with no width, and so nothing to see.
+              .filter((property) => {
+                const side = /^(border-.+)-style$/.exec(property)?.[1];
+                return !side || style.getPropertyValue(`${side}-width`) !== '0px';
+              })
               // Each build shortens `background: none` in its own way.
               .filter((property) => hasImage || !property.startsWith('background-position'))
               .map((property) => {
@@ -229,7 +244,7 @@ async function look(
         }),
       );
     },
-    { words: ALLOWED.words, side: NAMES.indexOf(name), text: TEXT },
+    { words: ALLOWED.words, side: sideOf(name), text: TEXT },
   );
 }
 
@@ -239,16 +254,21 @@ for (const path of ['/style-guide/', '/minimal/', '/props/']) {
       'wide window': { width: 1280, height: 800 },
       phone: { width: 375, height: 800 },
     })) {
-      test(`the kit's parts on ${path} look the same in both, ${theme} page, on a ${name}`, async ({
+      test(`the kit's parts on ${path} look the same in all, ${theme} page, on a ${name}`, async ({
         page,
       }) => {
         await page.setViewportSize(viewport);
         const basic = await look(page, 'basic', path, theme);
-        const vitepress = await look(page, 'vitepress', path, theme);
         expect(basic.length).toBeGreaterThan(10_000);
         const expected = new Set(basic);
-        expect(vitepress.filter((style) => !expected.has(style))).toEqual([]);
-        expect(vitepress).toHaveLength(basic.length);
+        for (const other of OTHERS) {
+          const styles = await look(page, other, path, theme);
+          expect(
+            styles.filter((style) => !expected.has(style)),
+            other,
+          ).toEqual([]);
+          expect(styles, other).toHaveLength(basic.length);
+        }
       });
     }
   }

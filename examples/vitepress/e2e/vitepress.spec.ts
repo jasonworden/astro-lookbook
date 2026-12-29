@@ -12,7 +12,10 @@ import { expect, type Page, test as base } from '@playwright/test';
 
 type Theme = 'light' | 'dark';
 const THEMES: Theme[] = ['light', 'dark'];
-const SITE = fileURLToPath(new URL('..', import.meta.url));
+/** The example that the test runs on. These run on VitePress 1's, and on VitePress 2's beside it. */
+const siteFolder = () =>
+  fileURLToPath(new URL(`../../${test.info().project.name}/`, import.meta.url));
+const isVitePress2 = () => test.info().project.name === 'vitepress-2';
 
 /** Messages that a test expects, because it makes something fail. */
 const test = base.extend<{ expectedErrors: RegExp[]; noErrors: void }>({
@@ -705,11 +708,12 @@ test('an edit in `vitepress dev` shows on the open page, and the reader stays th
   // With links of its own, because the dev server keeps a cache in node_modules.
   const site = await realpath(await mkdtemp(join(tmpdir(), 'lookbooklet-dev-')));
   for (const path of ['.vitepress/config.ts', '.vitepress/theme', 'test/live', 'package.json'])
-    await cp(join(SITE, path), join(site, path), { recursive: true });
+    // VitePress 2's example has links to parts of the other one's theme.
+    await cp(join(siteFolder(), path), join(site, path), { recursive: true, dereference: true });
   await mkdir(join(site, 'node_modules'));
   for (const name of ['vitepress', 'vitepress-lookbooklet', 'vue'])
     await symlink(
-      await realpath(join(SITE, 'node_modules', name)),
+      await realpath(join(siteFolder(), 'node_modules', name)),
       join(site, 'node_modules', name),
       'junction',
     );
@@ -785,7 +789,7 @@ for (const theme of THEMES) {
   }) => {
     // No page of the example imports it. It goes where a site's own CSS is: in the <head>, before the kit's.
     const css = await readFile(
-      join(SITE, 'node_modules/vitepress-lookbooklet/src/theme.css'),
+      join(siteFolder(), 'node_modules/vitepress-lookbooklet/src/theme.css'),
       'utf-8',
     );
     await page.emulateMedia({ colorScheme: theme });
@@ -824,37 +828,88 @@ for (const theme of THEMES) {
   });
 }
 
-test('a site that lives in a folder finds the stylesheet, and its links work', async ({
-  page,
-}, testInfo) => {
-  const folder = testInfo.outputPath('dist');
-  // The one site that's served has no `base`, so this builds another and answers for it below.
-  await promisify(execFile)('pnpm', ['build', '--base', '/nocturne/', '--outDir', folder], {
-    cwd: SITE,
-  });
-  await page.route('**/*', (route) => {
-    const { pathname } = new URL(route.request().url());
-    if (!pathname.startsWith('/nocturne/')) return route.fulfill({ status: 404 });
-    const path = pathname.slice('/nocturne/'.length);
-    return route.fulfill({ path: join(folder, path.replace(/(^|\/)$/, '$1index.html')) });
-  });
+test.describe('a site that lives in a folder', () => {
+  // One after the other: both build the example, and VitePress has one folder for its working files.
+  test.describe.configure({ mode: 'default' });
 
-  // A page's own address, then the same page through a link.
-  await open(page, '/nocturne/style-guide/');
-  await expect(app(page)).toHaveCSS('display', 'grid');
-  await leave(page);
-  await arrive(page);
-  await expect(page).toHaveURL(/\/nocturne\/style-guide\/$/);
-  await expect(app(page)).toHaveCSS('display', 'grid');
-  const sheets = await page.evaluate(() =>
-    [...document.styleSheets].flatMap(({ href }) => (href ? [new URL(href).pathname] : [])),
-  );
-  expect(sheets.filter((path) => KIT.test(path))).toEqual([
-    expect.stringMatching(/^\/nocturne\/assets\//),
-  ]);
-  await navLinks(page).filter({ hasText: 'UV warning' }).click();
-  await expect(page).toHaveURL(/\/nocturne\/style-guide\/#uv-warning$/);
-  await expectAt(page, 'uv-warning');
+  for (const base of ['/nocturne/', './']) {
+    test(`finds the stylesheet, and its links work, with the base ${base}`, async ({
+      page,
+    }, testInfo) => {
+      test.skip(base === './' && !isVitePress2(), 'VitePress 1 has no relative base');
+      const folder = testInfo.outputPath('dist');
+      // The one site that's served has no `base`, so this builds another and answers for it below.
+      await promisify(execFile)('pnpm', ['build', '--base', base, '--outDir', folder], {
+        cwd: siteFolder(),
+      });
+      await page.route('**/*', (route) => {
+        const { pathname } = new URL(route.request().url());
+        if (!pathname.startsWith('/nocturne/')) return route.fulfill({ status: 404 });
+        const path = pathname.slice('/nocturne/'.length);
+        return route.fulfill({ path: join(folder, path.replace(/(^|\/)$/, '$1index.html')) });
+      });
+
+      // A page's own address, then the same page through a link.
+      await open(page, '/nocturne/style-guide/');
+      await expect(app(page)).toHaveCSS('display', 'grid');
+      await leave(page);
+      await arrive(page);
+      await expect(page).toHaveURL(/\/nocturne\/style-guide\/$/);
+      await expect(app(page)).toHaveCSS('display', 'grid');
+      const sheets = await page.evaluate(() =>
+        [...document.styleSheets].flatMap(({ href }) => (href ? [new URL(href).pathname] : [])),
+      );
+      expect(sheets.filter((path) => KIT.test(path))).toEqual([
+        expect.stringMatching(/^\/nocturne\/assets\//),
+      ]);
+      await navLinks(page).filter({ hasText: 'UV warning' }).click();
+      await expect(page).toHaveURL(/\/nocturne\/style-guide\/#uv-warning$/);
+      await expectAt(page, 'uv-warning');
+    });
+  }
+});
+
+test("text in a slot has the browser's own look, unless the site gives it another", async ({
+  page,
+}) => {
+  await open(page, '/test/live/');
+  const looks = await page
+    .locator('.sg-note')
+    .first()
+    .evaluate((slot) => {
+      // Nothing here that the example's own CSS is about.
+      const html =
+        '<h3>Three</h3><h4>Four</h4><ul><li>A</li></ul><ol><li>B</li></ol><dl><dt>C</dt><dd>D</dd></dl>' +
+        '<pre>E</pre><hr>';
+      const { fontSize } = getComputedStyle(slot);
+      const read = (box: Element) =>
+        [...box.querySelectorAll('*')].map((element) => {
+          const style = element.ownerDocument.defaultView!.getComputedStyle(element);
+          const sides = ['top', 'right', 'bottom', 'left'];
+          const names = [
+            'list-style-type',
+            ...(/^h\d$/.test(element.localName) ? ['font-size', 'font-weight', 'line-height'] : []),
+            ...sides.flatMap((side) => [
+              `margin-${side}`,
+              `padding-${side}`,
+              `border-${side}-width`,
+            ]),
+          ];
+          const values = names.map((name) => `${name}: ${style.getPropertyValue(name)}`);
+          return `${element.localName} { ${values.join('; ')} }`;
+        });
+
+      slot.innerHTML = html;
+      // A page with no CSS at all.
+      const frame = document.createElement('iframe');
+      document.body.append(frame);
+      const { body } = frame.contentDocument!;
+      body.style.fontSize = fontSize;
+      body.innerHTML = html;
+      return { slot: read(slot), plain: read(body) };
+    });
+  expect(looks.plain[0]).toContain('font-weight: 700');
+  expect(looks.slot).toEqual(looks.plain);
 });
 
 test('a plain title in the introduction is larger than the text', async ({ page }) => {

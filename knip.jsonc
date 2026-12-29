@@ -4,6 +4,8 @@
   "workspaces": {
     ".": {},
     "packages/*": {},
+    // Its tests read files from this one, and never import it.
+    "packages/vitepress": { "ignoreDependencies": ["vitepress-2"] },
     // The files that `init` writes into a site. Nothing here imports them.
     "packages/lookbooklet": { "ignore": ["templates/**"] },
     "examples/*": {},

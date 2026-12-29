@@ -18,6 +18,7 @@ const examples = {
   basic: { uses: 'astro-lookbooklet', page: 'dist/style-guide/index.html' },
   starlight: { uses: 'astro-lookbooklet', page: 'dist/style-guide/index.html' },
   vitepress: { uses: 'vitepress-lookbooklet', page: '.vitepress/dist/style-guide/index.html' },
+  'vitepress-2': { uses: 'vitepress-lookbooklet', page: '.vitepress/dist/style-guide/index.html' },
 };
 
 /** Each package's folder. */
@@ -50,16 +51,19 @@ async function example(tarballs, [name, { uses, page }]) {
   const site = join(dir, name);
   await cp(join(root, 'examples', name), site, {
     recursive: true,
+    // The example for VitePress 2 has links to parts of the other one's theme.
+    dereference: true,
     filter: (path) => !/[\\/](node_modules|dist|cache|\.temp|\.astro|e2e)$/.test(path),
   });
   const manifest = JSON.parse(await readFile(join(site, 'package.json'), 'utf-8'));
   const field = manifest.devDependencies?.[uses] ? 'devDependencies' : 'dependencies';
   manifest[field] = { ...manifest[field], [uses]: `file:${tarballs[uses]}` };
   await writeFile(join(site, 'package.json'), JSON.stringify(manifest));
-  if (name === 'vitepress') await addThemeCss(site);
+  const isVitePress = uses === 'vitepress-lookbooklet';
+  if (isVitePress) await addThemeCss(site);
   await npmInstall(site);
   await build(name, site, page);
-  if (name === 'vitepress') await checkThemeCss(site);
+  if (isVitePress) await checkThemeCss(name, site);
 }
 
 /** Imports the package's optional stylesheet in a site's theme, as its README says to. */
@@ -69,22 +73,22 @@ async function addThemeCss(site) {
   await writeFile(theme, `import 'vitepress-lookbooklet/theme.css';\n${source}`);
 }
 
-async function checkThemeCss(site) {
+async function checkThemeCss(name, site) {
   const assets = join(site, '.vitepress/dist/assets');
   const sheets = (await readdir(assets)).filter((file) => file.endsWith('.css'));
   const css = await Promise.all(sheets.map((file) => readFile(join(assets, file), 'utf-8')));
   // A rule of theme.css that the kit's own stylesheet doesn't have.
   if (!/--sg-accent:\s*var\(--vp-c-brand-1\)/.test(css.join(''))) {
-    throw new Error('vitepress: theme.css isn’t in the built CSS');
+    throw new Error(`${name}: theme.css isn’t in the built CSS`);
   }
-  console.log('vitepress: theme.css reaches the built CSS');
+  console.log(`${name}: theme.css reaches the built CSS`);
 }
 
 /**
  * Checks a site's types with Vue's standard tsconfig. The package ships as TypeScript source, so a site
  * checks the kit's files too, with its own settings. `pnpm check` uses this repository's.
  */
-async function typeCheck(site) {
+async function typeCheck(name, site) {
   const tsconfig = {
     extends: '@vue/tsconfig/tsconfig.dom.json',
     // A folder that starts with a dot has to be named.
@@ -92,7 +96,7 @@ async function typeCheck(site) {
   };
   await writeFile(join(site, 'tsconfig.json'), JSON.stringify(tsconfig));
   await run('npx', ['--no-install', 'vue-tsc', '--noEmit'], { cwd: site });
-  console.log('init, VitePress: passes a type check with Vue’s tsconfig');
+  console.log(`${name}: passes a type check with Vue’s tsconfig`);
 }
 
 /** This repository's own version of a dependency. */
@@ -103,10 +107,27 @@ async function versionOf(manifest, name) {
   return { ...dependencies, ...devDependencies }[name];
 }
 
+/** A new VitePress site, with the version of VitePress that one of this repository's packages has. */
+const vitepress = async (manifest) => ({
+  kit: 'vitepress-lookbooklet',
+  dependencies: {
+    vitepress: await versionOf(manifest, 'vitepress'),
+    vue: await versionOf(packages['vitepress-lookbooklet'], 'vue'),
+  },
+  devDependencies: {
+    '@vue/tsconfig': '^0.9.1',
+    typescript: await versionOf('.', 'typescript'),
+    'vue-tsc': await versionOf('.', 'vue-tsc'),
+  },
+  build: 'vitepress build',
+  page: '.vitepress/dist/style-guide.html',
+  files: { 'index.md': '# Home\n' },
+});
+
 /**
  * Each kind of site, before `init`: its dependencies, the files that it starts with, and its built
  * style guide. `init` doesn't change a config, so the Starlight site has the plugin already. The
- * VitePress site has no config, so that `init` writes the README's.
+ * VitePress sites have no config, so that `init` writes the README's.
  */
 const newSites = {
   Astro: async () => ({
@@ -141,27 +162,14 @@ const newSites = {
       'src/content/docs/index.md': '---\ntitle: Docs\n---\n\nHello.\n',
     },
   }),
-  VitePress: async () => ({
-    kit: 'vitepress-lookbooklet',
-    // The versions of VitePress and Vue that the package asks for.
-    dependencies: JSON.parse(
-      await readFile(join(root, packages['vitepress-lookbooklet'], 'package.json'), 'utf-8'),
-    ).peerDependencies,
-    devDependencies: {
-      '@vue/tsconfig': '^0.9.1',
-      typescript: await versionOf('.', 'typescript'),
-      'vue-tsc': await versionOf('.', 'vue-tsc'),
-    },
-    build: 'vitepress build',
-    page: '.vitepress/dist/style-guide.html',
-    files: { 'index.md': '# Home\n' },
-  }),
+  VitePress: () => vitepress(packages['vitepress-lookbooklet']),
+  'VitePress 2': () => vitepress('examples/vitepress-2'),
 };
 
 /** A new site of one kind, which `lookbooklet init` then sets up, from the tarballs. */
 async function init(tarballs, [kind, describe]) {
   const name = `init, ${kind}`;
-  const site = join(dir, `init-${kind.toLowerCase()}`);
+  const site = join(dir, `init-${kind.toLowerCase().replace(' ', '-')}`);
   const { kit, dependencies, devDependencies, build: script, page, files } = await describe();
   files['package.json'] = JSON.stringify({
     private: true,
@@ -186,7 +194,7 @@ async function init(tarballs, [kind, describe]) {
     throw new Error(`${name}: unexpected output:\n${stdout}`);
   }
   await build(name, site, page);
-  if (kind === 'VitePress') await typeCheck(site);
+  if (kit === 'vitepress-lookbooklet') await typeCheck(name, site);
 }
 
 try {

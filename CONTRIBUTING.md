@@ -21,11 +21,12 @@ brew bundle # typos, actionlint and zizmor, which aren't on npm
 | `pnpm format`      | Prettier. `pnpm format:check` only reports.                                            |
 
 `test:packed` also runs `lookbooklet init` from its tarball in a new Astro site, a new Starlight site
-and a new VitePress site, and builds each. The files that `init` writes are the "A complete page"
-samples of the two READMEs, and a unit test fails when they differ. So change a sample in both places:
-the README, and `packages/lookbooklet/templates/`.
+and a new site of each VitePress, 1 and 2, and builds each. The files that `init` writes are the "A
+complete page" samples of the two READMEs, and a unit test fails when they differ. So change a sample in
+both places: the README, and `packages/lookbooklet/templates/`.
 
-To see a change, run `pnpm dev` in `examples/basic`, `examples/starlight` or `examples/vitepress`.
+To see a change, run `pnpm dev` in `examples/basic`, `examples/starlight`, `examples/vitepress` or
+`examples/vitepress-2`.
 
 The browser tests serve the examples on ports 4331 and up. If something else is using one, give the
 first port in `E2E_PORT`, such as `E2E_PORT=4431 pnpm verify`.
@@ -45,12 +46,13 @@ first port in `E2E_PORT`, such as `E2E_PORT=4431 pnpm verify`.
   JavaScript with no dependencies, because people run it through `npx` without pinning a version. It
   never changes a file that a site has already: it prints the lines for the user to add.
   `templates/` holds the files that it writes, one folder for each kind of site.
-- `examples/`: three sites that use the packages. Their `e2e/` folders hold their own browser tests.
+- `examples/`: four sites that use the packages. Their `e2e/` folders hold their own browser tests.
   In `examples/basic` and `examples/vitepress`, `/stress/` styles bare elements as heavily as it can, to
   check that the kit ignores it, `/minimal/` has the least a style guide can have, plus a theme toggle,
   `/props/` has the combinations of props that no other page uses, and `/nested/` has a style guide in a
   sample of another. They aren't for show, and nothing links to them. `examples/vitepress/test/` holds
-  more pages for its browser tests.
+  more pages for its browser tests. `examples/vitepress-2` is the same site on VitePress 2: see
+  [VitePress 1 and 2](#vitepress-1-and-2).
 - `e2e/`: browser tests of the kit itself. `playwright.config.ts` lists the examples they run against.
 - `scripts/`: what packing and the tests above need.
 - `packages/*/docs/`: each package's guides. Its README is the short version that npm shows: what it
@@ -103,24 +105,68 @@ prose: the unit tests and the packed install build its "A complete page" sample,
 `core/` is in both kits through a link, and `e2e/parity.spec.ts` compares the two kits, so a change
 to either kit runs all of the browser tests.
 
+## VitePress 1 and 2
+
+One package, `vitepress-lookbooklet`, works on both VitePress 1 and the alpha of VitePress 2, so a site
+that moves up keeps its style guide and changes nothing. There's no package, branch or npm tag for
+VitePress 2. What the package does for one of them only, such as in `src/plugin/slots.js`, says so in a
+comment.
+
+`examples/vitepress` runs on VitePress 1, and `examples/vitepress-2` on VitePress 2. They're the same
+site. Most of the second one's theme is links to the first one's, so change it there. Its pages and its
+config are copies, because VitePress 2 takes a page's address from where the file really is. A unit test,
+`scripts/examples.test.ts`, fails when they differ.
+
+The checks run on both: `pnpm check`, `test:packed`, `test:fail`, and `test:e2e`, where the second example
+has the first one's tests. `e2e/parity.spec.ts` holds both to the Astro example's look. The plugin's unit
+tests run on the Vite of each.
+
+Both versions are pinned, VitePress 2 to one alpha, because the next one can change anything. To move to
+the newest of each, in the `package.json` files and in the docs that name one:
+
+```bash
+pnpm vitepress:update
+```
+
+Then run `pnpm install`, `pnpm dedupe` and the checks. A new VitePress can ask for a newer Vite, and
+without `pnpm dedupe` the old one stays beside it.
+
+Dependabot is told to skip version updates of `vitepress`, because it puts one version in both examples.
+`scripts/vite-versions.test.ts` fails if anything does, or if the places that name a version differ.
+
+A site can install a newer VitePress before this repository moves to it. So each Monday the `vitepress`
+workflow does the same update, then runs the type checks and every test, without changing anything here.
+If it fails, a new VitePress broke the kit, and GitHub emails you. GitHub turns a schedule off after 60
+days without a commit to the repository. You can also start it by hand:
+
+```bash
+gh workflow run vitepress.yml
+```
+
+Once VitePress 2 has a stable release, the same command moves to it, and no longer to a prerelease. The
+docs then need new words by hand. After that, it leaves the oldest version that the package allows alone.
+
 ## Vite versions
 
 There are two Vites in this repository, and they don't have to match.
 
-- **The root's `vite`** is the one that Vitest and Astro run on. It follows what they need.
-- **`vite` in `packages/vitepress/package.json`** is the one that VitePress runs on here, so the
+- **The root's `vite`** is the one that Vitest, Astro and VitePress 2 run on. It follows what they need.
+  `vite-8` in `packages/vitepress/package.json` is the same one, for the plugin's unit tests. Keep those
+  two ranges the same.
+- **`vite` in `packages/vitepress/package.json`** is the one that VitePress 1 runs on here, so the
   plugin's unit tests and its types are checked against it. An override in `pnpm-workspace.yaml`,
-  `vitepress>vite`, makes VitePress use it. Keep those two ranges the same. A unit test,
-  `scripts/vite-versions.test.ts`, fails when they differ.
+  `vitepress@1>vite`, makes VitePress 1 use it. Keep those two ranges the same too.
+
+A unit test, `scripts/vite-versions.test.ts`, fails when either pair differs.
 
 VitePress 1 asks for Vite 5, which gets no more security fixes, and its development server has known
-holes. So VitePress runs on Vite 6 here, which it doesn't ask for but works on: every test passes.
+holes. So VitePress 1 runs on Vite 6 here, which it doesn't ask for but works on: every test passes.
 People's own sites still get Vite 5 with VitePress 1. `pnpm test:packed` is the check for that: it
 installs from npm, outside this workspace, where the override doesn't apply, and builds the
 VitePress example and the README's page on Vite 5.
 
-When the kit moves to VitePress 2, which asks for a current Vite, delete the override, and give
-`packages/vitepress` the Vite that VitePress 2 asks for.
+When the kit drops VitePress 1, delete the override and `vite-8`, and give `packages/vitepress` the Vite
+that VitePress 2 asks for.
 
 Dependabot treats `vite` as one dependency, and puts one version in both `package.json` files. That
 is wrong here: it once lowered the root's from 8 to 6 to raise the other from 5 to 6. Put the

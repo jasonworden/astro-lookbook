@@ -27,7 +27,9 @@ See [what it does](https://github.com/jasonworden/lookbooklet/blob/main/packages
 npm install vitepress-lookbooklet
 ```
 
-It needs VitePress 1.6, Vue 3.5.13 or later, and Node 22.12 or later.
+It needs VitePress 1.6, Vue 3.5.13 or later, and Node 22.12 or later. It also runs on the alpha of
+VitePress 2, from 2.0.0-alpha.21. [Known limits](https://github.com/jasonworden/lookbooklet/blob/main/packages/vitepress/docs/limits.md#vitepress-limits)
+says what to expect of that.
 
 A style guide takes three things:
 

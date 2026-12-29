@@ -1,0 +1,19 @@
+{
+  // The same files as in tsconfig.json, with VitePress 2 in place of VitePress 1.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "vitepress": ["./node_modules/vitepress-2"],
+      "vitepress/*": ["./node_modules/vitepress-2/*"],
+      "vite": ["./node_modules/vite-8"],
+      "vite/*": ["./node_modules/vite-8/*"]
+    }
+  },
+  "include": [
+    "src/**/*",
+    "../../examples/vitepress-2/**/*",
+    "../../examples/vitepress-2/.vitepress/**/*"
+  ],
+  // The last one has both of the Vites, whose types don't mix. tsconfig.json checks it.
+  "exclude": ["src/core", "**/node_modules", "**/dist", "**/cache", "src/plugin/index.test.ts"]
+}

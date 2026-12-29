@@ -46,9 +46,25 @@ export default function lookbooklet() {
    * VitePress's own settings. It doesn't pass `assetsDir` on to Vite's, and Vite changes a relative
    * `base` in the build for Node, so the two builds would disagree.
    *
-   * @type {import('vitepress').SiteConfig}
+   * @type {import('vitepress').SiteConfig & { assetsBase?: string }}
    */
   let vitepress;
+
+  /**
+   * What the module at `ADDRESS` has in a build: the stylesheet's address, as VitePress gives its own
+   * files one.
+   */
+  const addressModule = async () => {
+    const path = await fileName();
+    const { assetsBase, site } = vitepress;
+    // Both of these are new in VitePress 2. The first is for files on another host.
+    if (assetsBase) return `export default ${JSON.stringify(assetsBase + path)};`;
+    // The address differs from page to page, and only VitePress knows how deep each one is.
+    if (site.base === './') {
+      return `import { withBase } from 'vitepress';\nexport default withBase(${JSON.stringify(`/${path}`)});`;
+    }
+    return `export default ${JSON.stringify(site.base + path)};`;
+  };
 
   /** The stylesheet's path in the built site. Its hash is of what's in it, as in Vite's own names. */
   const fileName = async () => {
@@ -85,7 +101,7 @@ export default function lookbooklet() {
       if (config.command === 'serve') {
         return `export { default } from ${JSON.stringify(`${KIT}?url`)};`;
       }
-      return `export default ${JSON.stringify(vitepress.site.base + (await fileName()))};`;
+      return addressModule();
     },
     async transform(code, id) {
       if (isServedKit(id)) return { code: await readFile(KIT, 'utf-8'), map: null };

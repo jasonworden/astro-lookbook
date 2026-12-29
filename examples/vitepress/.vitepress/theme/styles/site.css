@@ -39,7 +39,7 @@
   --sg-font-heading: Georgia, serif;
 }
 
-/* VitePress sets 16px, whatever size the reader has asked the browser for. */
+/* VitePress 1 sets 16px, whatever size the reader has asked the browser for. */
 html {
   font-size: 100%;
 }

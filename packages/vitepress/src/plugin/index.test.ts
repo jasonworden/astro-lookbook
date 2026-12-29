@@ -4,8 +4,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import type { Plugin } from 'postcss';
-import { build, createServer, type CSSOptions, type InlineConfig, type Rollup } from 'vite';
+import * as vite6 from 'vite';
+import type { CSSOptions, InlineConfig, Rollup } from 'vite';
+import * as vite8 from 'vite-8';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { SiteConfig } from 'vitepress';
 import lookbooklet from './index.js';
 
 const KIT = fileURLToPath(new URL('../../../../core/kit.css', import.meta.url));
@@ -100,7 +103,13 @@ it('gives the address to the package in node_modules, where dev adds a version t
   expect(await load(`${STYLESHEET}x`)).toBeUndefined();
 });
 
-describe('the stylesheet', () => {
+// The Vite of each VitePress. The plugin uses only what they have in common, so the types of one will do.
+describe.each([
+  ['Vite 6', vite6],
+  ['Vite 8', vite8 as unknown as typeof vite6],
+])('the stylesheet, on %s', (name, { build, createServer, version }) => {
+  it('is on that Vite', () => expect(`Vite ${version.split('.')[0]}`).toBe(name));
+
   let site: string;
   beforeEach(() => {
     site = mkdtempSync(join(tmpdir(), 'lookbooklet-'));
@@ -112,16 +121,30 @@ describe('the stylesheet', () => {
   });
   afterEach(() => rmSync(site, { recursive: true, force: true }));
 
+  /** In place of VitePress's own, which knows the page that's being drawn. It has an alias for that name. */
+  const pages = {
+    name: 'pages',
+    enforce: 'pre' as const,
+    resolveId: (id: string) => (id === 'vitepress' ? '\0vitepress' : undefined),
+    load: (id: string) =>
+      id === '\0vitepress'
+        ? 'export const withBase = (path) => `from the page: ${path}`;'
+        : undefined,
+  };
+
   /** Vite's own build, set up as VitePress does it. */
-  async function buildSite(options: InlineConfig = {}, assetsDir = 'assets', mpa = false) {
-    const { base = '/' } = options;
+  async function buildSite(
+    options: InlineConfig = {},
+    { assetsDir = 'assets', ...vitepress }: Partial<SiteConfig & { assetsBase: string }> = {},
+  ) {
+    const { base = '/', plugins = [lookbooklet()] } = options;
     const config = {
       root: site,
       configFile: false,
       logLevel: 'silent',
-      plugins: [lookbooklet()],
       ...options,
-      vitepress: { site: { base }, assetsDir, outDir: join(site, 'dist'), mpa },
+      plugins: [pages, ...plugins],
+      vitepress: { site: { base }, assetsDir, outDir: join(site, 'dist'), ...vitepress },
       build: {
         cssCodeSplit: false,
         rollupOptions: {
@@ -143,10 +166,9 @@ describe('the stylesheet', () => {
   it.each([
     ['/', 'assets'],
     ['/sub/', 'assets'],
-    ['./', 'assets'],
     ['/sub/', 'static/files'],
   ])('has an address under base %s and in %s', async (base, assetsDir) => {
-    const { output, address } = await buildSite({ base }, assetsDir);
+    const { output, address } = await buildSite({ base }, { assetsDir });
     expect(address.startsWith(`${base}${assetsDir}/`)).toBe(true);
     const file = address.slice(base.length + assetsDir.length + 1);
     expect(file).toMatch(/^lookbooklet\.[\da-f]{8}\.css$/);
@@ -159,23 +181,35 @@ describe('the stylesheet', () => {
     expect(stylesheets[0]).toMatchObject({ source: expect.stringContaining('.site') });
   });
 
-  it.each(['/', './'])(
-    'is only written for browsers, but Node has its address: %s',
-    async (base) => {
-      // VitePress passes the same plugin to both builds, one after the other.
-      const plugins = [lookbooklet()];
-      const client = await buildSite({ base, plugins });
-      const server = await buildSite({ base, plugins, build: { ssr: true, outDir: 'server' } });
-      expect(server.address).toBe(client.address);
-      expect(existsSync(join(site, 'dist', client.address))).toBe(true);
-      const files = readdirSync(join(site, 'server'), { recursive: true }).map(String);
-      expect(files).toContain('main.js');
-      expect(files.filter((file) => file.includes('lookbooklet'))).toEqual([]);
-    },
-  );
+  it('is only written for browsers, but Node has its address', async () => {
+    // VitePress passes the same plugin to both builds, one after the other.
+    const plugins = [lookbooklet()];
+    const client = await buildSite({ plugins });
+    const server = await buildSite({ plugins, build: { ssr: true, outDir: 'server' } });
+    expect(server.address).toBe(client.address);
+    expect(existsSync(join(site, 'dist', client.address))).toBe(true);
+    const files = readdirSync(join(site, 'server'), { recursive: true }).map(String);
+    expect(files).toContain('main.js');
+    expect(files.filter((file) => file.includes('lookbooklet'))).toEqual([]);
+  });
+
+  it('has an address that VitePress works out for each page, under a relative base', async () => {
+    const { address } = await buildSite({ base: './' });
+    expect(address).toMatch(/^from the page: \/assets\/lookbooklet\.[\da-f]{8}\.css$/);
+  });
+
+  it('has an address on the host that the site’s files are on', async () => {
+    const assetsBase = 'https://cdn.example.com/x/';
+    for (const base of ['/sub/', './']) {
+      const { address } = await buildSite({ base }, { assetsBase });
+      expect(address.startsWith(`${assetsBase}assets/lookbooklet.`), base).toBe(true);
+      // Still with the site's other files, to go where they go.
+      expect(existsSync(join(site, 'dist', address.slice(assetsBase.length)))).toBe(true);
+    }
+  });
 
   it('is written by the only build there is in MPA mode, which is for Node', async () => {
-    const { address } = await buildSite({ build: { ssr: true, outDir: 'server' } }, 'assets', true);
+    const { address } = await buildSite({ build: { ssr: true, outDir: 'server' } }, { mpa: true });
     expect(readFileSync(join(site, 'dist', address))).toEqual(readFileSync(KIT));
   });
 

@@ -1,7 +1,7 @@
 // Builds small VitePress sites whose style guides have a mistake, and checks that each build stops with
 // the error that says what's wrong. Vue only logs an error thrown while a page is built, so a build
 // could pass with a broken style guide. One good site, under a `base`, shows that the others fail for
-// their mistake alone.
+// their mistake alone. All of it runs on both versions of VitePress.
 import { execFile } from 'node:child_process';
 import {
   mkdir,
@@ -110,9 +110,11 @@ const failures = {
   },
 };
 
-/** Links the workspace's package, VitePress and Vue, which every site below `dir` then finds. */
-async function link(dir) {
-  const vitepress = await realpath(join(pkg, 'node_modules/vitepress'));
+/**
+ * Links the workspace's package, a version of VitePress and Vue, which every site below `dir` then finds.
+ */
+async function link(dir, version) {
+  const vitepress = await realpath(join(pkg, 'node_modules', version));
   const vue = await realpath(join(pkg, 'node_modules/vue'));
   await mkdir(join(dir, 'node_modules'));
   const links = { 'vitepress-lookbooklet': pkg, vitepress, vue };
@@ -172,18 +174,22 @@ async function mustBuild(dir, bin) {
   console.log(`${name}: builds, with its stylesheet at ${BASE}assets/`);
 }
 
-const dir = await mkdtemp(join(tmpdir(), 'lookbooklet-fail-'));
-try {
-  const bin = await link(dir);
-  const results = await Promise.allSettled([
-    mustBuild(dir, bin),
-    ...Object.entries(failures).map(([name, mistake]) => mustFail(dir, bin, name, mistake)),
-  ]);
-  for (const { reason } of results) {
-    if (!reason) continue;
-    console.error(reason.message);
-    process.exitCode = 1;
+// The names that packages/vitepress/package.json has them under.
+for (const version of ['vitepress', 'vitepress-2']) {
+  console.log(`${version}:`);
+  const dir = await mkdtemp(join(tmpdir(), 'lookbooklet-fail-'));
+  try {
+    const bin = await link(dir, version);
+    const results = await Promise.allSettled([
+      mustBuild(dir, bin),
+      ...Object.entries(failures).map(([name, mistake]) => mustFail(dir, bin, name, mistake)),
+    ]);
+    for (const { reason } of results) {
+      if (!reason) continue;
+      console.error(reason.message);
+      process.exitCode = 1;
+    }
+  } finally {
+    await rm(dir, { recursive: true, force: true });
   }
-} finally {
-  await rm(dir, { recursive: true, force: true });
 }

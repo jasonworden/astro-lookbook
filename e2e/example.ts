@@ -11,6 +11,13 @@ interface Example {
   clearTheme: () => void;
 }
 
+const vitepress: Example = {
+  kit: 'VitePress Lookbooklet',
+  // VitePress itself has no class for light, but /stress/ does.
+  setTheme: (theme) => (document.documentElement.className = theme),
+  clearTheme: () => document.documentElement.classList.remove('dark'),
+};
+
 /** What the tests in this folder need to know of each example, by the project that runs them on it. */
 const EXAMPLES: Record<string, Example> = {
   'basic-shared': {
@@ -22,12 +29,8 @@ const EXAMPLES: Record<string, Example> = {
     },
     clearTheme: () => document.documentElement.removeAttribute('data-theme'),
   },
-  'vitepress-shared': {
-    kit: 'VitePress Lookbooklet',
-    // VitePress itself has no class for light, but /stress/ does.
-    setTheme: (theme) => (document.documentElement.className = theme),
-    clearTheme: () => document.documentElement.classList.remove('dark'),
-  },
+  'vitepress-shared': vitepress,
+  'vitepress-2-shared': vitepress,
 };
 
 /** The example that the running test is about. */

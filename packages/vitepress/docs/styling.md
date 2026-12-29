@@ -62,8 +62,9 @@ Any rule of yours wins over that. Examples are left alone: they show what your s
 The app fills the window. So on this page the kit resets the size, spacing, border, position and layout
 of `<html>`, `<body>` and every other box around the app, and hides their `::before` and `::after`.
 
-VitePress's default theme sets the text size of `<html>` to `16px`, so a reader's own text size is
-ignored. The kit is sized in `rem`, so it ignores it too. To use the reader's size on the style guide:
+The default theme of VitePress 1 sets the text size of `<html>` to `16px`, so a reader's own text size is
+ignored. The kit is sized in `rem`, so it ignores it too. VitePress 2 leaves that size alone. To use the
+reader's size on the style guide with VitePress 1:
 
 ```css
 html:has(.sg-app) {

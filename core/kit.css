@@ -237,6 +237,7 @@ html:has(.sg-app):not(#sg-raise) {
     -webkit-text-size-adjust: 100%;
     -webkit-text-fill-color: currentcolor;
     -webkit-text-stroke: 0 currentcolor;
+    -webkit-tap-highlight-color: initial;
     cursor: auto;
   }
 
