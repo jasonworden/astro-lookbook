@@ -1,6 +1,26 @@
 /* The style guide's own look. A site sets the tokens below on .sg-theme and styles its samples and
    whatever it puts in a slot. The rest is the kit's, and the site's own CSS doesn't reach it. */
 
+/* Lengths by type, because the kit adds them up. So `0` works with no unit, and a value that isn't a
+   length counts as the default. These can't be in rem, so they're the defaults below at its usual size. */
+@property --sg-band-edge-width {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 4px;
+}
+
+@property --sg-band-height {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 72px;
+}
+
+@property --sg-band-padding {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 12px;
+}
+
 /* Defaults. They have no specificity, so a site's own always win. Every text pair passes AA. */
 :where(.sg-theme) {
   --sg-page: light-dark(#fff, #15171b);
@@ -25,7 +45,10 @@
   );
   --sg-band-text: var(--sg-heading);
   --sg-band-edge: linear-gradient(90deg, transparent, var(--sg-mark) 1.25rem, transparent);
+  --sg-band-edge-width: 4px;
   --sg-band-handle: none; /* `block` draws a square on the line */
+  --sg-band-height: 4.5rem; /* at least; a title that wraps makes it taller */
+  --sg-band-padding: 0.75rem; /* over and under its title */
 }
 
 /* A look for plain links in the sidebar's `links` slot, so that they fit in with nothing set. No
@@ -1150,10 +1173,10 @@ html:has(.sg-app):not(#sg-raise) {
     display: flex;
     position: relative;
     align-items: center;
-    min-height: 4.5rem;
+    min-height: var(--sg-band-height);
     margin: 0 -1.25rem 2.5rem;
-    padding: 0.75rem 1.25rem;
-    border-bottom: 4px solid var(--sg-mark);
+    padding: var(--sg-band-padding) 1.25rem;
+    border-bottom: var(--sg-band-edge-width) solid var(--sg-mark);
     border-image: var(--sg-band-edge) 1;
     background: var(--sg-band);
     color: var(--sg-band-text);
@@ -1164,12 +1187,13 @@ html:has(.sg-app):not(#sg-raise) {
   }
 
   /* Off unless a site asks for it: a square handle on the line, centered under the title's left edge, as
-     on a selected object in a design tool or a node in a diagram. */
+     on a selected object in a design tool or a node in a diagram. `bottom` counts from the line's top, so
+     it goes down by half the line and half the square. */
   .sg-group-title::before {
     content: '';
     display: var(--sg-band-handle);
     position: absolute;
-    bottom: -9px;
+    bottom: calc(var(--sg-band-edge-width) / -2 - 7px);
     inset-inline-start: calc(1.25rem - 7px);
     box-sizing: border-box;
     width: 14px;
@@ -1178,10 +1202,11 @@ html:has(.sg-app):not(#sg-raise) {
     background: var(--sg-page);
   }
 
-  /* A contrast theme recolors the title but keeps gradients, so take them away behind it. */
+  /* A contrast theme recolors the title but keeps gradients, so take them away behind it. Not with
+     `border-image`, because Astro's minifier writes its `none` as nothing, which browsers skip. */
   @media (forced-colors: active) {
     .sg-group-title {
-      border-image: none;
+      border-image-source: none;
       background: none;
     }
   }
@@ -1304,9 +1329,17 @@ html:has(.sg-app):not(#sg-raise) {
     line-height: 1.2;
   }
 
-  /* A group's first section brings the banner along: its height and the space under it. */
+  /* A group's first section brings the banner along: its height and the space under it. The height is
+     the setting's, or that of a title on one line (2.4rem) with what's around it. */
   .sg-group-title + .sg-story .sg-title {
-    scroll-margin-top: calc(var(--sg-landing) + 7rem);
+    scroll-margin-top: calc(
+      var(--sg-landing) +
+        max(
+          var(--sg-band-height),
+          2.4rem + 2 * var(--sg-band-padding) + var(--sg-band-edge-width)
+        ) +
+        2.5rem
+    );
   }
 
   .sg-note {
@@ -2130,7 +2163,7 @@ html:has(.sg-app):not(#sg-raise) {
       position: absolute;
       inset-inline-end: 100%;
       padding-inline-end: 0.5rem;
-      color: var(--sg-muted);
+      color: var(--sg-hash, var(--sg-muted)); /* a decoration, so a site may make it paler */
       font-family: var(--sg-font);
       font-weight: 400;
       transition: color 0.15s ease;

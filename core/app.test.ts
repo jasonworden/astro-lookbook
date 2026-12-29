@@ -18,6 +18,12 @@ describe('currentHeading', () => {
     expect(currentHeading([{ id: 'introduction', top: 300 }], 200)?.id).toBe('introduction');
   });
 
+  it('is a heading that a link leaves below the line, under a tall banner', () => {
+    const under = (top: number) => [...headings, { id: 'cards', top, landing: 260 }];
+    expect(currentHeading(under(260.5), 200)?.id).toBe('cards');
+    expect(currentHeading(under(270), 200)?.id).toBe('palette');
+  });
+
   it('is nothing on a page without headings', () => {
     expect(currentHeading([], 200)).toBeUndefined();
   });
