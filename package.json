@@ -21,6 +21,7 @@
     "test:e2e": "playwright test",
     "test:packed": "node scripts/packed-install.mjs",
     "test:fail": "node scripts/failing-builds.mjs",
+    "vitepress:update": "node scripts/update-vitepress.mjs",
     "verify": "pnpm format:check && pnpm lint && pnpm check && pnpm test && pnpm test:packed && pnpm test:fail && pnpm test:e2e"
   },
   "devDependencies": {

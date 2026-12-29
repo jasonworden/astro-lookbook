@@ -121,12 +121,27 @@ The checks run on both: `pnpm check`, `test:packed`, `test:fail`, and `test:e2e`
 has the first one's tests. `e2e/parity.spec.ts` holds both to the Astro example's look. The plugin's unit
 tests run on the Vite of each.
 
-VitePress 2 is pinned to one alpha, because the next one can change anything. To move to a newer one,
-change it in `examples/vitepress-2/package.json`, and twice in `packages/vitepress/package.json`: as
-`vitepress-2`, and in the peer range. Then change it in that package's README and `docs/limits.md`.
-`scripts/vite-versions.test.ts` fails when the three in the `package.json` files differ.
+Both versions are pinned, VitePress 2 to one alpha, because the next one can change anything. To move to
+the newest of each, in the `package.json` files and in the docs that name one:
 
-When VitePress 2 is stable, pin it no longer: put `^2.0.0` in the peer range.
+```bash
+pnpm vitepress:update
+```
+
+Then run `pnpm install` and the checks. Dependabot leaves `vitepress` alone, because it would put one
+version in both examples. `scripts/vite-versions.test.ts` fails if anything does, or if the places that
+name the alpha differ.
+
+A site can install a newer VitePress before this repository moves to it. So each Monday the `vitepress`
+workflow does the same update and runs every check on it, without changing anything here. If it fails, a
+new VitePress broke the kit, and GitHub emails you. GitHub turns a schedule off after 60 days without a
+commit to the repository. You can also start it by hand:
+
+```bash
+gh workflow run vitepress.yml
+```
+
+Once VitePress 2 has a stable release, the same command moves to it, and no longer to a prerelease.
 
 ## Vite versions
 

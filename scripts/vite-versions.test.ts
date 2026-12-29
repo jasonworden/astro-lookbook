@@ -43,6 +43,16 @@ it('tests the package with the Vite of VitePress 2 too', () => {
   expect(kit['vite-8']).toBe(`npm:vite@${root['vite']}`);
 });
 
+// An update that puts one version everywhere would drop the tests on the other, and still pass them.
+it('runs one example on VitePress 1 and the other on VitePress 2', () => {
+  const example = (name: string) =>
+    major(manifest(`examples/${name}/package.json`).dependencies['vitepress']!);
+  expect(example('vitepress')).toBe(1);
+  expect(example('vitepress-2')).toBe(2);
+  expect(major(kit['vitepress']!)).toBe(1);
+  expect(installed('vitepress').map(major).sort()).toEqual([1, 2]);
+});
+
 // Each alpha can change what the package depends on, so all of them move together.
 it('has one version of VitePress 2, which is the oldest that the package allows', () => {
   const version = manifest('examples/vitepress-2/package.json').dependencies['vitepress'];

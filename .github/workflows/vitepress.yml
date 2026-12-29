@@ -1,0 +1,73 @@
+name: vitepress
+
+# Runs every check on the newest VitePress 1 and the newest VitePress 2, each week. ci.yml tests the
+# versions that this repository pins, and a site can install a newer one before the pins move. When this
+# fails, a new VitePress broke the kit: GitHub emails whoever last changed the schedule. See "VitePress 1
+# and 2" in CONTRIBUTING.md.
+on:
+  schedule:
+    - cron: '23 14 * * 1'
+  workflow_dispatch:
+
+# It only checks out the repository and runs builds and tests.
+permissions:
+  contents: read
+
+concurrency:
+  group: vitepress
+  cancel-in-progress: true
+
+# Actions are pinned to commit SHAs, with the version in a comment.
+
+jobs:
+  newest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup
+
+      - name: Move to the newest versions
+        id: update
+        run: |
+          pnpm vitepress:update
+          pnpm install --no-frozen-lockfile
+          git diff --stat
+
+      # One step per check, each run even if an earlier one failed, so one run reports every failure.
+      - name: Types
+        if: ${{ !cancelled() && steps.update.outcome == 'success' }}
+        run: pnpm check
+
+      - name: Unit tests
+        if: ${{ !cancelled() && steps.update.outcome == 'success' }}
+        run: pnpm test
+
+      - name: Packed install
+        if: ${{ !cancelled() && steps.update.outcome == 'success' }}
+        run: pnpm test:packed
+
+      - name: Builds that should fail
+        if: ${{ !cancelled() && steps.update.outcome == 'success' }}
+        run: pnpm test:fail
+
+      - name: Install Chromium
+        id: chromium
+        if: ${{ !cancelled() && steps.update.outcome == 'success' }}
+        run: pnpm exec playwright install --with-deps --only-shell chromium
+
+      - name: Browser tests
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
+        run: pnpm test:e2e
+
+      - name: Upload traces
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-traces
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7
