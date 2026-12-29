@@ -1580,6 +1580,113 @@ test('titles show as written', async ({ page }) => {
     .toBeLessThan(165);
 });
 
+test.describe("the settings for a group's banner and the # beside a title", () => {
+  // `hazards` is the first section of its group, so its banner comes along when a link goes to it.
+  const BANNER = '.sg-group-title:has(+ .sg-story #hazards)';
+
+  const set = (page: Page, settings: string) =>
+    page.addStyleTag({ content: `.sg-theme { ${settings} }` });
+
+  /** The banner's height, its line's, and how far the handle's middle is below the line's top. */
+  const measure = (page: Page) =>
+    page.locator(BANNER).evaluate((banner) => {
+      const handle = getComputedStyle(banner, '::before');
+      return {
+        height: banner.getBoundingClientRect().height,
+        line: parseFloat(getComputedStyle(banner).borderBottomWidth),
+        middle: -parseFloat(handle.bottom) - parseFloat(handle.height) / 2,
+      };
+    });
+
+  test('start as the look the kit has without them', async ({ page }) => {
+    await open(page);
+    await set(page, '--sg-band-handle: block');
+    expect(await measure(page)).toEqual({ height: 72, line: 4, middle: 2 });
+    await expect(page.locator(BANNER)).toHaveCSS('padding', '12px 20px');
+    // 3rem under the toolbar, then the banner and the 2.5rem under it.
+    await expect(page.locator('#hazards')).toHaveCSS('scroll-margin-top', '160px');
+  });
+
+  for (const width of [1, 3, 8]) {
+    test(`a line of ${width}px has the handle at its middle`, async ({ page }) => {
+      await open(page);
+      await set(page, `--sg-band-handle: block; --sg-band-edge-width: ${width}px`);
+      expect(await measure(page)).toEqual({ height: 72, line: width, middle: width / 2 });
+    });
+  }
+
+  for (const [name, settings, height] of [
+    ['as it is', '', 72],
+    // The title's line is 2.4rem, with 0.6rem on both sides.
+    [
+      'low',
+      '--sg-band-height: 0rem; --sg-band-padding: 0.6rem; --sg-band-edge-width: 3px',
+      38.4 + 19.2 + 3,
+    ],
+    // Its section lands below where a heading otherwise counts as being read.
+    ['tall', '--sg-band-height: 10rem', 160],
+  ] as const) {
+    test(`a link to a group's first section shows its banner, ${name}`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await open(page);
+      await set(page, settings);
+      expect((await measure(page)).height).toBeCloseTo(height, 1);
+      // The title keeps its place over the sections' titles.
+      const left = (selector: string) =>
+        page.locator(selector).evaluate((el) => {
+          const { left } = el.getBoundingClientRect();
+          return left + parseFloat(getComputedStyle(el).paddingLeft);
+        });
+      expect(await left(BANNER)).toBe(await left('#hazards'));
+
+      const entry = page.locator('.sg-nav-link[href="#hazards"]');
+      await entry.click();
+      const underToolbar = () =>
+        page
+          .locator(BANNER)
+          .evaluate(
+            (banner) =>
+              banner.getBoundingClientRect().top -
+              document.querySelector('.sg-main')!.getBoundingClientRect().top,
+          );
+      await expect.poll(async () => Math.abs((await underToolbar()) - 48)).toBeLessThanOrEqual(1);
+      // Still the section being read once the reader takes over, and not the one before it.
+      await page.locator('.sg-main').dispatchEvent('pointerdown');
+      await page.locator('.sg-main').dispatchEvent('scrollend');
+      await expect(entry).toHaveAttribute('aria-current', 'true');
+    });
+  }
+
+  test('the # has its own color until it is pointed at or focused', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await open(page);
+    await set(page, '--sg-muted: rgb(1, 2, 3); --sg-accent: rgb(4, 5, 6)');
+    const link = page.locator('#hazards .sg-title-link');
+    const hash = () => link.evaluate((el) => getComputedStyle(el, '::before').color);
+    await expect.poll(hash).toBe('rgb(1, 2, 3)');
+    await set(page, '--sg-hash: rgb(7, 8, 9)');
+    await expect.poll(hash).toBe('rgb(7, 8, 9)');
+    await link.hover();
+    await expect.poll(hash).toBe('rgb(4, 5, 6)');
+    await page.mouse.move(0, 0);
+    await expect.poll(hash).toBe('rgb(7, 8, 9)');
+    // A key first, so that the focus counts as the keyboard's.
+    await page.keyboard.press('Tab');
+    await link.focus();
+    await expect.poll(hash).toBe('rgb(4, 5, 6)');
+  });
+
+  test('with forced colors, the line keeps its width and is one color', async ({ page }) => {
+    await page.emulateMedia({ forcedColors: 'active' });
+    await open(page);
+    await set(page, '--sg-band-edge-width: 3px; --sg-band-height: 0rem');
+    const banner = page.locator(BANNER);
+    await expect(banner).toHaveCSS('border-bottom-width', '3px');
+    await expect(banner).toHaveCSS('border-image-source', 'none');
+    await expect(banner).toHaveCSS('background-image', 'none');
+  });
+});
+
 test('a minimal style guide', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
   await open(page, '/minimal/');

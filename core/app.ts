@@ -24,12 +24,18 @@ import { initSampleWidths, type Widths } from './sample-width';
 import { initSearch } from './search-dialog';
 import { initSidebar } from './sidebar';
 
-/** The heading being read: the last one at or above `line`, or the first one. In page order. */
-export function currentHeading<T extends { top: number }>(
+/**
+ * The heading being read: the last one at or above `line`, or the first one. In page order. One that a
+ * link leaves lower than the line, at `landing`, counts from there.
+ */
+export function currentHeading<T extends { top: number; landing?: number }>(
   headings: readonly T[],
   line: number,
 ): T | undefined {
-  return headings.findLast(({ top }) => top <= line) ?? headings[0];
+  // A scroll can end part of a pixel short.
+  return (
+    headings.findLast(({ top, landing = 0 }) => top <= Math.max(line, landing + 1)) ?? headings[0]
+  );
 }
 
 /** How far below the content's top edge a heading counts as reached, in pixels. */
@@ -146,6 +152,8 @@ function initApp(app: HTMLElement, run: Run, earlier?: Reader): () => Reader {
     return entries.map((entry) => ({
       entry,
       top: entry.heading.getBoundingClientRect().top - edge,
+      // The first of a group lands under its banner, which a site can make taller.
+      landing: parseFloat(getComputedStyle(entry.heading).scrollMarginTop) || 0,
     }));
   };
   const reading = () => currentHeading(headingTops(), READING_LINE)?.entry;
