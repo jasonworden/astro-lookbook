@@ -124,14 +124,14 @@ On a real site, import your stylesheet instead of writing the `<style>` block.
 
 ## Docs
 
-| Guide                                                                                                               | What's in it                                                                       |
-| ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| [Components](https://github.com/jasonworden/lookbooklet/blob/main/packages/astro/docs/components.md)                | Every component, prop and slot. Examples, the sidebar, the search and `Palette`.   |
-| [Themes](https://github.com/jasonworden/lookbooklet/blob/main/packages/astro/docs/themes.md)                        | How the kit turns on one theme for part of a page, and what your CSS needs for it. |
-| [On a Starlight site](https://github.com/jasonworden/lookbooklet/blob/main/packages/astro/docs/starlight.md)        | The plugin and `StarlightHead`.                                                    |
-| [Colors, fonts and CSS](https://github.com/jasonworden/lookbooklet/blob/main/packages/astro/docs/styling.md)        | The `--sg-*` tokens, and how your CSS and the kit's meet.                          |
-| [Known limits](https://github.com/jasonworden/lookbooklet/blob/main/packages/astro/docs/limits.md)                  | What doesn't work, what isn't tested yet, and browser support.                     |
-| [Moving from astro-lookbook](https://github.com/jasonworden/lookbooklet/blob/main/packages/astro/docs/migrating.md) | For sites on the package's name before 0.4.0.                                      |
+| Guide                                                                                                               | What's in it                                                                                   |
+| ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| [Components](https://github.com/jasonworden/lookbooklet/blob/main/packages/astro/docs/components.md)                | Every component, prop and slot. Examples, the sidebar, the search, `Palette` and `ColorTable`. |
+| [Themes](https://github.com/jasonworden/lookbooklet/blob/main/packages/astro/docs/themes.md)                        | How the kit turns on one theme for part of a page, and what your CSS needs for it.             |
+| [On a Starlight site](https://github.com/jasonworden/lookbooklet/blob/main/packages/astro/docs/starlight.md)        | The plugin and `StarlightHead`.                                                                |
+| [Colors, fonts and CSS](https://github.com/jasonworden/lookbooklet/blob/main/packages/astro/docs/styling.md)        | The `--sg-*` tokens, and how your CSS and the kit's meet.                                      |
+| [Known limits](https://github.com/jasonworden/lookbooklet/blob/main/packages/astro/docs/limits.md)                  | What doesn't work, what isn't tested yet, and browser support.                                 |
+| [Moving from astro-lookbook](https://github.com/jasonworden/lookbooklet/blob/main/packages/astro/docs/migrating.md) | For sites on the package's name before 0.4.0.                                                  |
 
 Two demo sites sell sunscreen to vampires, who care more than most about light and dark.
 [`examples/basic/`](https://github.com/jasonworden/lookbooklet/tree/main/examples/basic) is a small shop that uses all of the kit, and

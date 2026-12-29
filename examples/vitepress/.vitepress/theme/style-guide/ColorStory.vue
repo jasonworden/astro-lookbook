@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Palette, Story, type PaletteGroup } from 'vitepress-lookbooklet';
+import { ColorTable, Palette, Story, type PaletteGroup } from 'vitepress-lookbooklet';
 
 const colors: PaletteGroup[] = [
   {
@@ -28,7 +28,7 @@ const colors: PaletteGroup[] = [
 </script>
 
 <template>
-  <Story title="Colors" plain>
+  <Story title="Palette" plain>
     <template #note>
       <p>
         Blood sells, Moon marks, and the rest stays out of the way. Dust is for small print, which
@@ -36,5 +36,8 @@ const colors: PaletteGroup[] = [
       </p>
     </template>
     <Palette :groups="colors" />
+  </Story>
+  <Story title="Color tokens" plain>
+    <ColorTable :groups="colors" />
   </Story>
 </template>

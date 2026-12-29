@@ -1,4 +1,6 @@
-// What a site says about each color in a Palette, and the contrast checks that follow from it.
+// What a site says about each color in a Palette and a ColorTable, and the contrast checks that follow from it.
+
+import type { Theme } from './themes';
 
 /** How a color is used where it's drawn, which sets the contrast it needs there. */
 export type PaletteLevel = 'AA' | 'AA large' | 'Graphics' | 'Decorative';
@@ -26,6 +28,10 @@ export interface PaletteGroup {
   title?: string | undefined;
   colors: PaletteColor[];
 }
+
+/** How a Palette is drawn: overlapping chips, a lead group over an index, ladders of bands with the names
+ * on them, or pans in a tray. */
+export type PaletteLook = 'chips' | 'cover' | 'ladders' | 'tray';
 
 /** One measurement, with what a screen reader says before its number. */
 export interface PaletteCheck {
@@ -87,6 +93,31 @@ export function swatchStyle(color: PaletteColor): string {
     .filter(Boolean)
     .map((declaration) => `${declaration};`)
     .join('');
+}
+
+/** The columns of a ColorTable: both themes, or one for colors that are the same in both. */
+export function columnsOf(only: Theme | undefined): { theme: Theme; heading: string }[] {
+  if (only) return [{ theme: only, heading: 'light and dark' }];
+  return [
+    { theme: 'light', heading: 'light' },
+    { theme: 'dark', heading: 'dark' },
+  ];
+}
+
+/** What's said above a ColorTable: that its colors are the same in both themes, if they are, and what
+ * was measured, if anything was. */
+export function introOf(groups: PaletteGroup[], only: Theme | undefined): string {
+  const measured = groups.some(({ colors }) => colors.some((color) => captionsOf(color).length));
+  const how = 'Hover over a number, or select it, for what it was measured against.';
+  if (!only) {
+    return measured
+      ? `Every color is measured against the WCAG contrast that its job needs, in light and in dark. ${how}`
+      : '';
+  }
+  const same = 'These colors are the same in light and in dark.';
+  return measured
+    ? `${same} Each is measured against the WCAG contrast that its job needs. ${how}`
+    : same;
 }
 
 /** The groups, with the palette's own ground on each color that names none. */

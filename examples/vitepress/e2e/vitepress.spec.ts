@@ -90,7 +90,8 @@ async function leave(page: Page): Promise<void> {
 
 const SECTIONS = [
   'Introduction',
-  'Colors',
+  'Palette',
+  'Color tokens',
   'Type',
   'Writing',
   'Buttons',

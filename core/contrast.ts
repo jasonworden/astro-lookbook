@@ -76,17 +76,28 @@ function paint(layers: string[]): Rgb | undefined {
   return [r ?? 0, g ?? 0, b ?? 0];
 }
 
-// A custom property's computed color, or the panel's background for "panel".
-function colorOf(el: Element, source: string): string {
-  const panel = el.closest('.sg-theme') ?? document.documentElement;
-  if (source === 'panel') return getComputedStyle(panel).backgroundColor;
-  const probe = document.createElement('span');
-  probe.style.color = `var(${source})`;
-  // Next to the badge, so that it reads a token set on the sample itself, not only on the panel.
-  (el.parentElement ?? panel).append(probe);
-  const color = getComputedStyle(probe).color;
-  probe.remove();
-  return color;
+/** What to read: a custom property's color where an element is, or its panel's background for "panel". */
+type Ask = [el: Element, source: string];
+
+/**
+ * The computed color of each. All the probes go in before any is read, and come out after the last: a
+ * change between two reads has the browser work out the whole page's styles again, for each color.
+ */
+function colorsOf(asks: Ask[]): string[] {
+  const probes: Element[] = [];
+  const reads = asks.map(([el, source]) => {
+    const panel = el.closest('.sg-theme') ?? document.documentElement;
+    if (source === 'panel') return () => getComputedStyle(panel).backgroundColor;
+    const probe = document.createElement('span');
+    probe.style.color = `var(${source})`;
+    // Next to the badge, so that it reads a token set on the sample itself, not only on the panel.
+    (el.parentElement ?? panel).append(probe);
+    probes.push(probe);
+    return () => getComputedStyle(probe).color;
+  });
+  const colors = reads.map((read) => read());
+  for (const probe of probes) probe.remove();
+  return colors;
 }
 
 /** Counted for the whole page and not for each run, because two apps on it can't share an id. */
@@ -94,11 +105,21 @@ let tips = 0;
 
 export function fillContrastBadges(root: ParentNode, run: Run): void {
   const attachTip = initTips(run);
-  for (const badge of root.querySelectorAll<HTMLElement>('[data-contrast]')) {
-    const bgColor = colorOf(badge, badge.dataset.bg ?? 'panel');
-    const fgColor = colorOf(badge, badge.dataset.fg ?? '');
-    // The panel goes underneath, so a see-through background is measured as it looks on the page.
-    const panelColor = colorOf(badge, 'panel');
+  const badges = [...root.querySelectorAll<HTMLElement>('[data-contrast]')];
+  // The panel goes underneath, so a see-through background is measured as it looks on the page.
+  const colors = colorsOf(
+    badges.flatMap((badge): Ask[] => [
+      [badge, 'panel'],
+      [badge, badge.dataset.bg ?? 'panel'],
+      [badge, badge.dataset.fg ?? ''],
+    ]),
+  );
+  for (const [index, badge] of badges.entries()) {
+    const [panelColor, bgColor, fgColor] = colors.slice(index * 3, index * 3 + 3) as [
+      string,
+      string,
+      string,
+    ];
     const bg = paint([panelColor, bgColor]);
     const fg = paint([panelColor, bgColor, fgColor]);
     if (!fg || !bg) continue;
@@ -107,7 +128,7 @@ export function fillContrastBadges(root: ParentNode, run: Run): void {
     const hint = contrastHint(ratio, min, badge.dataset.level ?? 'AA');
     run.keepContent(badge);
     run.keepAttributes(badge, 'data-pass', 'aria-describedby');
-    // With `data-short` it's the bare number, as in a Palette.
+    // With `data-short` it's the bare number, as in a ColorTable.
     badge.textContent = 'short' in badge.dataset ? hint.ratio.replace(/:1$/, '') : hint.badge;
     badge.dataset.pass = String(hint.pass);
     const tip = badge.nextElementSibling;
@@ -247,8 +268,12 @@ export function toHex([r, g, b]: Rgb, alpha = 255): string {
  * is only the value, as text.
  */
 export function fillHexValues(root: ParentNode, run: Run): void {
-  for (const button of root.querySelectorAll<HTMLElement>('[data-hex], [data-hex-text]')) {
-    const color = colorOf(button, button.dataset.hex ?? button.dataset.hexText ?? '');
+  const buttons = [...root.querySelectorAll<HTMLElement>('[data-hex], [data-hex-text]')];
+  const colors = colorsOf(
+    buttons.map((button): Ask => [button, button.dataset.hex ?? button.dataset.hexText ?? '']),
+  );
+  for (const [index, button] of buttons.entries()) {
+    const color = colors[index]!;
     canvasContext ??= document.createElement('canvas').getContext?.('2d', {
       willReadFrequently: true,
     });

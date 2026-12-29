@@ -1,6 +1,6 @@
 ---
 // A palette with each kind of color.
-import { Group, Palette, Story, StyleGuide, type PaletteGroup } from '../index';
+import { ColorTable, Group, Palette, Story, StyleGuide, type PaletteGroup } from '../index';
 
 const groups: PaletteGroup[] = [
   {
@@ -20,8 +20,17 @@ const groups: PaletteGroup[] = [
 
 <StyleGuide title="Colors">
   <Group title="Foundations">
-    <Story title="Colors" plain>
-      <Palette groups={groups} label="Site colors" ground="--card" />
+    <Story title="Palette" plain>
+      <Palette groups={groups} />
+    </Story>
+    <Story title="Tray" plain>
+      <Palette groups={groups} look="tray" hex={false} />
+    </Story>
+    <Story title="Color tokens" plain>
+      <ColorTable groups={groups} label="Site colors" ground="--card" />
+    </Story>
+    <Story title="One column" plain>
+      <ColorTable groups={groups} label="The same in both" theme="dark" />
     </Story>
   </Group>
 </StyleGuide>

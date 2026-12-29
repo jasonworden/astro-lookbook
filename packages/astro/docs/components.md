@@ -175,8 +175,51 @@ color. It needs JavaScript, and stays hidden without it, or outside a `StyleGuid
 
 ## `Palette`
 
-A site's colors. First comes every color once, as touching blocks on each theme's page, a run for each
-group. Then a table: each color has one row, with its name, where it's used and its custom property
+Up to 0.10, a `Palette` was the table that is now [`ColorTable`](#colortable). When you update, add a `ColorTable` with the same props to keep
+it, and take `label` and `ground` off the `Palette`.
+
+A site's colors at a glance: every color once, on each theme's page, with its name and its hex value. It
+measures nothing. For the contrast and where each color is used, give the same groups to a
+[`ColorTable`](#colortable), in a story of its own so that the sidebar lists both:
+
+```astro
+---
+import { ColorTable, Palette, Story } from "astro-lookbooklet";
+import { colors } from "../colors";
+---
+
+<Story title="Palette" plain>
+  <Palette groups={colors} />
+</Story>
+<Story title="Color tokens" plain>
+  <ColorTable groups={colors} />
+</Story>
+```
+
+It draws both themes itself, so put it in a `plain` story. At widths where one panel fits, it shows the
+theme that the reader picked. It works only inside a `StyleGuide`.
+
+| Prop     | Type             | What it does                                                                             |
+| -------- | ---------------- | ---------------------------------------------------------------------------------------- |
+| `groups` | `PaletteGroup[]` | The colors, in groups, as [`ColorTable`](#colortable) describes.                         |
+| `look`   | `string`         | Optional. One of the four below. It's `chips` if you leave it out.                       |
+| `hex`    | `boolean`        | Optional. Whether each color has its value on it. It does unless you pass `hex={false}`. |
+
+The looks:
+
+- `chips`: paint chips, each lapping the one before. It suits any set of colors.
+- `cover`: the first group is big, and the rest are a numbered index under it. Use it when the first group
+  is the one that matters, such as the brand's colors.
+- `ladders`: bands with their names on them, and the first group as tall as the others together.
+- `tray`: pans of pressed powder in a case, which is light in the light theme and dark in the dark one. To
+  make it your own, set [`--sg-tray`](styling.md#colors-and-fonts) and the two tokens after it.
+
+A value is a faint shade of its color, so that the colors come first, and screen readers skip it. The
+`ColorTable` has the same value as plain text. It needs JavaScript, and stays hidden without it.
+
+## `ColorTable`
+
+A site's colors, measured. Each color has one row, with its name, where it's used and its custom property
 once, and its light and dark values side by side. A group's title has the group's colors together on its
 line. A value is the hex, then the color at work, and under each sample the contrast it was measured at:
 
@@ -194,7 +237,7 @@ explanation as a `ContrastBadge` gives. A line above the table says so.
 
 ```astro
 ---
-import { Palette, Story, type PaletteGroup } from "astro-lookbooklet";
+import { ColorTable, Story, type PaletteGroup } from "astro-lookbooklet";
 
 const colors: PaletteGroup[] = [
   {
@@ -214,8 +257,8 @@ const colors: PaletteGroup[] = [
 ];
 ---
 
-<Story title="Colors" plain>
-  <Palette groups={colors} />
+<Story title="Color tokens" plain>
+  <ColorTable groups={colors} />
 </Story>
 ```
 
@@ -223,11 +266,16 @@ It draws both themes itself, so put it in a `plain` story. At widths where one p
 theme that the reader picked. It lays itself out by its own width: where a name doesn't fit beside its
 values, it goes over them.
 
-| Prop     | Type             | What it does                                                                                  |
-| -------- | ---------------- | --------------------------------------------------------------------------------------------- |
-| `groups` | `PaletteGroup[]` | The colors, in groups. A group has `colors` and an optional `title`.                          |
-| `label`  | `string`         | Optional. The table's name for a screen reader. It's "Colors" if you leave it out.            |
-| `ground` | `string`         | Optional. The custom property of what every color here is drawn on, when that isn't the page. |
+Some parts look the same in both themes, such as a footer that's always dark. Give their table a `theme`,
+so that it lists each value once and not in two matching columns. It stays in view whichever theme the
+reader picked.
+
+| Prop     | Type             | What it does                                                                                                                                |
+| -------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `groups` | `PaletteGroup[]` | The colors, in groups. A group has `colors` and an optional `title`.                                                                        |
+| `label`  | `string`         | Optional. The table's name for a screen reader. It's "Color tokens" if you leave it out.                                                    |
+| `ground` | `string`         | Optional. The custom property of what every color here is drawn on, when that isn't the page.                                               |
+| `theme`  | `string`         | Optional. For colors that are the same in both themes: `light` or `dark`, whichever they should be drawn in. The table then has one column. |
 
 Each color has these:
 
@@ -242,5 +290,5 @@ Each color has these:
 | `ground` | `string` | Optional. The custom property of what this color is drawn on, when that isn't the page, such as a card. |
 | `use`    | `string` | Optional. A sentence on where it's used, under its name.                                                |
 
-The ratios and the hex values need JavaScript. Without it the samples still show. A `Palette` works only
-inside a `StyleGuide`.
+The ratios and the hex values need JavaScript. Without it the samples still show. A `ColorTable` works
+only inside a `StyleGuide`.

@@ -44,6 +44,9 @@ any `@layer`. The defaults win over a rule in a layer.
 | `--sg-band-text`    | The title on it.                                                                             |
 | `--sg-band-edge`    | The line under it, as a gradient.                                                            |
 | `--sg-band-handle`  | `block` draws a small square on that line, like a node in a diagram. It's `none` by default. |
+| `--sg-tray`         | The case of a [`Palette`](components.md#palette) with the `tray` look.                       |
+| `--sg-tray-text`    | The names on it.                                                                             |
+| `--sg-tray-rim`     | The metal around it and around each pan.                                                     |
 
 The default colors pass WCAG AA. Check your own, because the kit doesn't.
 
