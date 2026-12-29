@@ -457,6 +457,11 @@ test("has a group's colors together on the line of its title, in each theme", as
     await expect(set).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
   }
   await expect(brand.locator('[data-sg-panel="light"]')).toHaveCSS('border-top-width', '0px');
+
+  // On a phone they'd be in a box of their own, so there's only the title over the first color.
+  await page.setViewportSize(PHONE);
+  await expect(brand.locator('.sg-palette-title')).toBeVisible();
+  for (const set of await brand.locator('.sg-palette-set').all()) await expect(set).toBeHidden();
 });
 
 test('the columns read as one panel each, with no gaps between rows', async ({ page }) => {

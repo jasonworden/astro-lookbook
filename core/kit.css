@@ -2871,7 +2871,7 @@ html:has(.sg-app):not(#sg-raise) {
     }
 
     .sg-palette-title {
-      padding: 2rem 0 0.75rem;
+      padding: 2rem 0 0;
     }
 
     .sg-palette-row:nth-child(2) > .sg-palette-title {
@@ -2889,8 +2889,9 @@ html:has(.sg-app):not(#sg-raise) {
       border-radius: 0.75rem;
     }
 
+    /* A group's colors would be a box of their own here, nearly empty, over the first color's. */
     .sg-palette-title ~ .sg-palette-cell {
-      padding: 0.625rem;
+      display: none;
     }
 
     /* With both themes, one box of two, and each half says which it is. */

@@ -220,8 +220,9 @@ A value is a faint shade of its color, so that the colors come first, and screen
 ## `ColorTable`
 
 A site's colors, measured. Each color has one row, with its name, where it's used and its custom property
-once, and its light and dark values side by side. A group's title has the group's colors together on its
-line. A value is the hex, then the color at work, and under each sample the contrast it was measured at:
+once, and its light and dark values side by side. On a wide screen, a group's title has the group's
+colors together on its line. A value is the hex, then the color at work, and under each sample the
+contrast it was measured at:
 
 - A color with `on` is a block of the color with that text on it. Under it, "As a fill" is the ratio of
   the two.
