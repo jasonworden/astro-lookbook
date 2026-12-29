@@ -52,8 +52,12 @@ any `@layer`. The defaults win over a rule in a layer.
 The default colors pass WCAG AA. Check your own, because the kit doesn't. The `#` is only a decoration,
 because the link's name is the title, so it can be paler than text.
 
-Give the banner's sizes a unit, even for zero: `0rem`, not `0`. The kit adds them up to leave the banner
-in view when a link goes to the group's first section.
+The banner's three sizes are lengths, such as `3px` or `0`. Any other value, such as `thin` or `10%`,
+counts as the default. Use `px` or `rem`, because `em` goes by the text size of the `.sg-theme` element, not
+the title's.
+
+A link to a group's first section leaves room for a banner with a title on one line. When a title wraps,
+the top of the banner can end up under the toolbar.
 
 For example, this takes the background away, and draws a thin line close under the title. It starts at
 a square, and fades out to the end:
@@ -64,11 +68,15 @@ a square, and fades out to the end:
   --sg-band-edge: linear-gradient(90deg, transparent 1.25rem, var(--sg-mark) 1.25rem, transparent);
   --sg-band-edge-width: 3px;
   --sg-band-handle: block;
-  --sg-band-height: 0rem;
+  --sg-band-height: 0;
   --sg-band-padding: 0.6rem;
   --sg-hash: color-mix(in srgb, var(--sg-muted) 40%, transparent);
 }
 ```
+
+That's for text that goes from left to right. The square moves to the other side in right-to-left text,
+but a gradient doesn't, so use `270deg` there. The default `--sg-band` and `--sg-band-edge` are `90deg`
+gradients too.
 
 ## Your CSS and the kit's
 

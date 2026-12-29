@@ -1615,6 +1615,36 @@ test.describe("the settings for a group's banner and the # beside a title", () =
     });
   }
 
+  // The banner's height is its padding and its line around the title's 2.4rem, or --sg-band-height.
+  for (const [settings, { height, line, landing }] of [
+    ['--sg-band-height: 0', { height: 66.4, line: 4, landing: 154.4 }],
+    ['--sg-band-padding: 0', { height: 72, line: 4, landing: 160 }],
+    // The handle is then at the middle of the banner's bottom edge.
+    ['--sg-band-edge-width: 0', { height: 72, line: 0, landing: 160 }],
+    [
+      '--sg-band-height: 0; --sg-band-padding: 0; --sg-band-edge-width: 0',
+      { height: 38.4, line: 0, landing: 126.4 },
+    ],
+    // Not lengths, so the defaults.
+    [
+      '--sg-band-height: none; --sg-band-padding: 10%; --sg-band-edge-width: thin',
+      { height: 72, line: 4, landing: 160 },
+    ],
+  ] as const) {
+    test(`the sizes can be anything: ${settings}`, async ({ page }) => {
+      await open(page);
+      await set(page, `--sg-band-handle: block; ${settings}`);
+      const banner = await measure(page);
+      expect(banner.height).toBeCloseTo(height, 1);
+      expect(banner.line).toBe(line);
+      expect(banner.middle).toBe(line / 2);
+      const margin = await page
+        .locator('#hazards')
+        .evaluate((el) => parseFloat(getComputedStyle(el).scrollMarginTop));
+      expect(margin).toBeCloseTo(landing, 1);
+    });
+  }
+
   for (const [name, settings, height] of [
     ['as it is', '', 72],
     // The title's line is 2.4rem, with 0.6rem on both sides.
@@ -1664,6 +1694,9 @@ test.describe("the settings for a group's banner and the # beside a title", () =
     const link = page.locator('#hazards .sg-title-link');
     const hash = () => link.evaluate((el) => getComputedStyle(el, '::before').color);
     await expect.poll(hash).toBe('rgb(1, 2, 3)');
+    // It takes the quieter text's color from where it is, not from .sg-theme.
+    await page.addStyleTag({ content: '#hazards { --sg-muted: rgb(3, 2, 1) }' });
+    await expect.poll(hash).toBe('rgb(3, 2, 1)');
     await set(page, '--sg-hash: rgb(7, 8, 9)');
     await expect.poll(hash).toBe('rgb(7, 8, 9)');
     await link.hover();

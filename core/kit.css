@@ -1,6 +1,26 @@
 /* The style guide's own look. A site sets the tokens below on .sg-theme and styles its samples and
    whatever it puts in a slot. The rest is the kit's, and the site's own CSS doesn't reach it. */
 
+/* Lengths by type, because the kit adds them up. So `0` works with no unit, and a value that isn't a
+   length counts as the default. These can't be in rem, so they're the defaults below at its usual size. */
+@property --sg-band-edge-width {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 4px;
+}
+
+@property --sg-band-height {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 72px;
+}
+
+@property --sg-band-padding {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 12px;
+}
+
 /* Defaults. They have no specificity, so a site's own always win. Every text pair passes AA. */
 :where(.sg-theme) {
   --sg-page: light-dark(#fff, #15171b);
@@ -29,7 +49,6 @@
   --sg-band-handle: none; /* `block` draws a square on the line */
   --sg-band-height: 4.5rem; /* at least; a title that wraps makes it taller */
   --sg-band-padding: 0.75rem; /* over and under its title */
-  --sg-hash: var(--sg-muted); /* the # beside a section's title, a decoration */
 }
 
 /* A look for plain links in the sidebar's `links` slot, so that they fit in with nothing set. No
@@ -2144,7 +2163,7 @@ html:has(.sg-app):not(#sg-raise) {
       position: absolute;
       inset-inline-end: 100%;
       padding-inline-end: 0.5rem;
-      color: var(--sg-hash);
+      color: var(--sg-hash, var(--sg-muted)); /* a decoration, so a site may make it paler */
       font-family: var(--sg-font);
       font-weight: 400;
       transition: color 0.15s ease;
