@@ -1,12 +1,13 @@
 <script setup lang="ts">
 // Not a demo: a test page, with the props and combinations of them that no other page has.
 import {
+  ColorTable,
   ContrastBadge,
   Group,
   HexValue,
-  Palette,
   Story,
   StyleGuide,
+  Palette,
   type PaletteGroup,
 } from 'vitepress-lookbooklet';
 
@@ -45,6 +46,29 @@ const onAccent: PaletteGroup[] = [
     ],
   },
 ];
+
+// Seven, which in threes would leave one alone, then a group with no title, and a group of one.
+const scale: PaletteGroup[] = [
+  {
+    title: 'A scale of seven',
+    colors: [
+      { name: 'Accent', token: '--sg-accent' },
+      { name: 'On the accent', token: '--sg-on-accent' },
+      { name: 'Mark', token: '--sg-mark' },
+      { name: 'Fail', token: '--sg-fail' },
+      { name: 'Heading', token: '--sg-heading' },
+      { name: 'Text', token: '--sg-text' },
+      { name: 'Muted', token: '--sg-muted' },
+    ],
+  },
+  {
+    colors: [
+      { name: 'Page', token: '--sg-page' },
+      { name: 'Line, which is see-through', token: '--sg-line' },
+    ],
+  },
+  { title: 'One', colors: [{ name: 'Mark', token: '--sg-mark' }] },
+];
 </script>
 
 <template>
@@ -71,9 +95,21 @@ const onAccent: PaletteGroup[] = [
       <Story title="Decorative badge">
         <ContrastBadge fg="--sg-muted" level="Decorative" /> <HexValue token="--sg-muted" />
       </Story>
-      <Story title="Palette on a ground" plain>
+      <Story title="Colors on a ground" plain>
         <p>Bad on purpose: every color here is drawn on the accent, and Mark fails there.</p>
-        <Palette :groups="onAccent" label="On the accent" ground="--sg-accent" />
+        <ColorTable :groups="onAccent" label="On the accent" ground="--sg-accent" />
+      </Story>
+      <Story title="One column" plain>
+        <ColorTable :groups="scale" label="The same in both" theme="dark" />
+      </Story>
+      <Story title="Cover" plain>
+        <Palette :groups="scale" look="cover" />
+      </Story>
+      <Story title="Ladders" plain>
+        <Palette :groups="scale" look="ladders" />
+      </Story>
+      <Story title="Tray" plain>
+        <Palette :groups="scale" look="tray" :hex="false" />
       </Story>
     </Group>
   </StyleGuide>

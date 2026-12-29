@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { blockStyle, captionsOf, checksOf, groupsOn, swatchStyle } from './palette';
+import {
+  blockStyle,
+  captionsOf,
+  checksOf,
+  columnsOf,
+  groupsOn,
+  introOf,
+  swatchStyle,
+} from './palette';
 
 describe('checksOf', () => {
   it('measures the text on a fill against the fill, as text of any size', () => {
@@ -43,6 +51,38 @@ describe('swatchStyle', () => {
     expect(swatchStyle({ name: 'Pink', token: '--pink', on: '--on', ground: '--card' })).toBe(
       '--sg-swatch:var(--pink);--sg-swatch-on:var(--on);--sg-swatch-ground:var(--card);',
     );
+  });
+});
+
+describe('columnsOf', () => {
+  it('is both themes', () => {
+    expect(columnsOf(undefined)).toEqual([
+      { theme: 'light', heading: 'light' },
+      { theme: 'dark', heading: 'dark' },
+    ]);
+  });
+
+  it('is one column, for colors that are the same in both', () => {
+    expect(columnsOf('dark')).toEqual([{ theme: 'dark', heading: 'light and dark' }]);
+  });
+});
+
+describe('introOf', () => {
+  const text = [{ colors: [{ name: 'Ink', token: '--ink', level: 'AA' as const }] }];
+  const shapes = [{ colors: [{ name: 'Pink', token: '--pink' }] }];
+
+  it('says what was measured, and whether the colors are the same in both themes', () => {
+    expect(introOf(text, undefined)).toMatch(
+      /^Every color is measured .* in light and in dark\. Hover/,
+    );
+    expect(introOf(text, 'dark')).toMatch(
+      /^These colors are the same in light and in dark\. Each is/,
+    );
+  });
+
+  it('says nothing of measuring when nothing was', () => {
+    expect(introOf(shapes, undefined)).toBe('');
+    expect(introOf(shapes, 'dark')).toBe('These colors are the same in light and in dark.');
   });
 });
 

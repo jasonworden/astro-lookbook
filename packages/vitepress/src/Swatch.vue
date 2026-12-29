@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// One color in one theme, in a Palette: its value, then the color as a block joined to the color as
+// One color in one theme, in a ColorTable: its value, then the color as a block joined to the color as
 // it's drawn, and under each of the two what was measured there. A fill's block has the text that goes
 // on it. A color that's drawn, as text, an icon or a line, is that on the page, beside a bare block of it.
 import { computed } from 'vue';

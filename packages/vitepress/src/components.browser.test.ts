@@ -4,6 +4,7 @@ import { type App, type Component, createApp, createSSRApp, h, nextTick, reactiv
 import { renderToString } from 'vue/server-renderer';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { type Reader, startLookbooklet } from './core/app';
+import type { PaletteGroup } from './core/palette';
 import Filled from './fixtures/Filled.vue';
 import Live, { type LivePage } from './fixtures/Live.vue';
 import Samples from './fixtures/Samples.vue';
@@ -349,5 +350,28 @@ describe("links to the page's own sections", () => {
     await settle();
     expect(isLeft('#changes')).toEqual([false, false]);
     expect(isLeft('#own')).toEqual([true, true]);
+  });
+});
+
+describe('a Palette on an open page', () => {
+  const groups = (name: string, token: string): PaletteGroup[] => [{ colors: [{ name, token }] }];
+
+  it.each<[string, (props: { groups: PaletteGroup[]; hex: boolean }) => void]>([
+    ['its colors change', (props) => (props.groups = groups('Two', '--two'))],
+    ['its values are turned on', (props) => (props.hex = true)],
+  ])('has its values filled in again when %s', async (_, change) => {
+    const { Group, Palette, StyleGuide } = await import('./index');
+    const props = reactive({ groups: groups('One', '--one'), hex: false });
+    const palette = () => h(Palette, { groups: props.groups, hex: props.hex });
+    await load(() =>
+      h(StyleGuide, { title: 'Guide' }, () =>
+        h(Group, { title: 'Group' }, () => h(Story, { title: 'Palette', plain: true }, palette)),
+      ),
+    );
+    await settle();
+    log = [];
+    change(props);
+    await settle();
+    expect(log.map((entry) => entry.split(':')[0])).toEqual(['stop', 'start']);
   });
 });

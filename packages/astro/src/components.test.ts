@@ -196,14 +196,17 @@ describe('the credit', () => {
   });
 });
 
-describe('a palette', () => {
+describe('a palette and a color table', () => {
   let html = '';
-  /** The rows of the table, with the space at the edges of elements taken out. */
+  /** Up to the table with one column. */
+  let first = '';
+  /** The rows of the first table, with the space at the edges of elements taken out. */
   let rows: string[] = [];
 
   beforeAll(async () => {
     html = (await draw(Colors)).replace(/>\s+/g, '>').replace(/\s+</g, '<');
-    rows = html.split('<div class="sg-palette-row" role="row">').slice(1);
+    first = html.split('aria-label="The same in both"')[0]!;
+    rows = first.split('<div class="sg-palette-row" role="row">').slice(1);
   });
 
   it('is a table with a column for each theme, under a line on what it measures', () => {
@@ -216,25 +219,39 @@ describe('a palette', () => {
     );
   });
 
-  it('has every color once above the table, on each theme, where a screen reader skips it', () => {
-    const strips = html.split('<div class="sg-palette-strips" aria-hidden="true">')[1]!;
-    const [light, dark] = strips
-      .split('<div class="sg-palette" role="table"')[0]!
-      .split(/(?=<div class="sg-panel sg-palette-strip sg-theme" data-sg-panel="dark")/);
-
-    expect(html).toContain(
-      '</p><div class="sg-palette-box"><div class="sg-palette-strips" aria-hidden="true">',
+  it('is every color once, on each theme, in a list for each group', () => {
+    const palette = html
+      .split('<div class="sg-palette-strips" data-look="chips">')[1]!
+      .split('</section>')[0]!;
+    const [light, dark] = palette.split(
+      /(?=<div class="sg-panel sg-palette-strip sg-theme" data-sg-panel="dark")/,
     );
+
+    // In a story of its own, with no table and nothing measured.
+    expect(palette).not.toContain('role="table"');
+    expect(palette).not.toContain('data-contrast');
     expect(light).toMatch(
       /^<div class="sg-panel sg-palette-strip sg-theme" data-sg-panel="light"[^>]*><span class="sg-palette-strip-label">light<\/span>/,
     );
-    // A run of blocks for each group.
-    expect(light!.match(/<div class="sg-palette-run">/g)).toHaveLength(2);
+    // The second group has no title.
+    expect(light!.match(/<div class="sg-palette-run" role="list"/g)).toHaveLength(2);
+    expect(light!.match(/class="sg-palette-group-title"/g)).toHaveLength(1);
     expect(light).toContain(
-      '<span class="sg-palette-block" style="--sg-swatch:var(--pink)"><i></i>' +
-        '<span class="sg-palette-block-name">Pink</span></span>',
+      '<span class="sg-palette-group-title">Brand</span><div class="sg-palette-run" role="list" style="--sg-count:1">' +
+        '<span class="sg-palette-block" role="listitem" style="--sg-swatch:var(--pink)"><i></i>' +
+        '<span class="sg-palette-block-name">Pink</span>' +
+        '<span class="sg-palette-block-hex" data-hex-text="--pink" aria-hidden="true" hidden></span></span>',
     );
+    // How many groups there are after the first.
+    expect(light).toContain('<div class="sg-palette-runs" style="--sg-rest:1">');
     expect(dark!.match(/class="sg-palette-block"/g)).toHaveLength(5);
+  });
+
+  it('has another look, and no values, if asked', () => {
+    const tray = html.split('<div class="sg-palette-strips" data-look="tray">')[1]!;
+    const palette = tray.split('</section>')[0]!;
+    expect(palette.match(/class="sg-palette-block"/g)).toHaveLength(10);
+    expect(palette).not.toContain('data-hex-text');
   });
 
   it('has a row for each group with a title, and one for each color', () => {
@@ -255,7 +272,7 @@ describe('a palette', () => {
         '<span class="sg-palette-set" aria-hidden="true"><i style="--sg-swatch:var(--pink)"></i>',
     );
     // The second group has no title, so no row for its colors.
-    expect(html.match(/class="sg-palette-set"/g)).toHaveLength(2);
+    expect(first.match(/class="sg-palette-set"/g)).toHaveLength(2);
   });
 
   it('joins a fill with its text to the fill drawn on its ground, over what each measures', () => {
@@ -293,13 +310,26 @@ describe('a palette', () => {
     );
 
     expect(rows[4]).toContain('<svg class="sg-swatch-glyph"');
-    // Its own ground, not the palette's.
+    // Its own ground, not the table's.
     expect(rows[4]).toContain(
       'data-fg="--icon" data-bg="--banner" data-level="Graphics" data-min="3"',
     );
 
     expect(rows[5]).toContain('<span class="sg-swatch-rule" aria-hidden="true"></span>');
     expect(rows[5]).toContain('data-level="Decorative" data-min="1.5"');
+  });
+
+  it('has one column, in the theme that was picked, for colors that are the same in both', () => {
+    const one = html.split('aria-label="The same in both" data-one')[1]!.split('</section>')[0]!;
+    const lines = one.split('<div class="sg-palette-row" role="row">').slice(1);
+    expect(lines).toHaveLength(7);
+    expect(lines[0]).toMatch(
+      /role="columnheader" data-sg-panel="dark"[^>]*>light and dark<\/span>/,
+    );
+    expect(lines[0]!.match(/role="columnheader"/g)).toHaveLength(2);
+    for (const line of lines.slice(1)) expect(line.match(/role="cell"/g)).toHaveLength(1);
+    expect(one).not.toContain('data-sg-panel="light"');
+    expect(html).toContain('These colors are the same in light and in dark.');
   });
 
   it('draws a bare fill with nothing to measure', () => {

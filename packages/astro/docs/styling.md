@@ -37,6 +37,9 @@ any `@layer`. The defaults win over a rule in a layer.
 | `--sg-band-height`     | The least height of the banner. `4.5rem` by default.                                         |
 | `--sg-band-padding`    | The space over and under the title in it. `0.75rem` by default.                              |
 | `--sg-hash`            | The `#` beside a section's title, until you point at it. `--sg-muted` by default.            |
+| `--sg-tray`            | The case of a [`Palette`](components.md#palette) with the `tray` look.                       |
+| `--sg-tray-text`       | The names on it.                                                                             |
+| `--sg-tray-rim`        | The metal around it and around each pan.                                                     |
 
 The default colors pass WCAG AA. Check your own, because the kit doesn't. The `#` is only a decoration,
 because the link's name is the title, so it can be paler than text.

@@ -1,6 +1,7 @@
 ---
 // The site's style guide, which uses all of the kit. The samples are the components that its pages use.
 import {
+  ColorTable,
   Group,
   Palette,
   Story,
@@ -64,12 +65,15 @@ const colors: PaletteGroup[] = [
       <p class="small" slot="footer">Nocturne. Not tested on humans.</p>
 
       <Group title="Foundations">
-        <Story title="Colors" plain>
+        <Story title="Palette" plain>
           <p slot="note">
             Blood sells, Moon marks, and the rest stays out of the way. Dust is for small print,
             which nobody reads.
           </p>
           <Palette groups={colors} />
+        </Story>
+        <Story title="Color tokens" plain>
+          <ColorTable groups={colors} />
         </Story>
         <Story title="Type">
           <h2 class="sample-heading">Outlive the summer</h2>

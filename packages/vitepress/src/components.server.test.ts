@@ -9,7 +9,15 @@ import Deep from './fixtures/Deep.vue';
 import Filled from './fixtures/Filled.vue';
 import Layout from './fixtures/Layout.vue';
 import Samples from './fixtures/Samples.vue';
-import { ContrastBadge, Group, Palette, type PaletteGroup, Story, StyleGuide } from './index';
+import {
+  ColorTable,
+  ContrastBadge,
+  Group,
+  Palette,
+  type PaletteGroup,
+  Story,
+  StyleGuide,
+} from './index';
 
 const address = vi.hoisted(() => ({ default: '/kit.css' as string | undefined }));
 vi.mock('./stylesheet', () => address);
@@ -303,23 +311,22 @@ it('draws a badge outside a style guide, as astro-lookbooklet does', async () =>
   expect(await draw(ContrastBadge, { fg: '--link' })).toContain('class="sg-badge"');
 });
 
-describe('a palette', () => {
+describe('a palette and a color table', () => {
   const groups: PaletteGroup[] = [
     { title: 'Brand', colors: [{ name: 'Pink', token: '--pink', on: '--white', level: 'AA' }] },
     { colors: [{ name: 'Icon', token: '--icon', as: 'text', level: 'Graphics', use: 'Icons.' }] },
   ];
-  const palette = (props = {}) =>
+  const foundations = (sample: () => unknown) =>
     guide(() =>
-      h(Group, { title: 'Foundations' }, () =>
-        h(Story, { title: 'Colors', plain: true }, () => h(Palette, { groups, ...props })),
-      ),
+      h(Group, { title: 'Foundations' }, () => h(Story, { title: 'Colors', plain: true }, sample)),
     );
+  const table = (props = {}) => foundations(() => h(ColorTable, { groups, ...props }));
 
   it('is a table with a row for each group title and each color', async () => {
-    const html = await draw(palette());
+    const html = await draw(table());
     const rows = html.split('<div class="sg-palette-row" role="row">').slice(1);
 
-    expect(html).toContain('<div class="sg-palette" role="table" aria-label="Colors">');
+    expect(html).toContain('<div class="sg-palette" role="table" aria-label="Color tokens">');
     expect(html).toMatch(/<p class="sg-palette-intro"> ?Every color is measured against the WCAG/);
     expect(rows).toHaveLength(4);
     expect(rows[0]).toBe(
@@ -335,31 +342,63 @@ describe('a palette', () => {
     );
   });
 
-  it('has every color once above the table, and the colors of a group by its title', async () => {
-    const html = await draw(palette());
+  it("has a group's colors by its title", async () => {
+    const html = await draw(table());
     const rows = html.split('<div class="sg-palette-row" role="row">').slice(1);
 
-    expect(html).toContain(
-      '<div class="sg-palette-box"><div class="sg-palette-strips" aria-hidden="true">',
-    );
-    expect(html).toContain(
-      '<div class="sg-panel sg-palette-strip sg-theme dark" data-sg-panel="dark">' +
-        '<span class="sg-palette-strip-label">dark</span>',
-    );
-    expect(html.match(/<div class="sg-palette-run">/g)).toHaveLength(4);
-    expect(html.match(/class="sg-palette-block"/g)).toHaveLength(4);
-    expect(html).toContain(
-      '<span class="sg-palette-block" style="--sg-swatch:var(--pink)"><i></i>' +
-        '<span class="sg-palette-block-name">Pink</span></span>',
-    );
+    expect(html).not.toContain('sg-palette-strips');
     expect(rows[1]).toContain(
       '<span class="sg-palette-theme" aria-hidden="true">light</span>' +
         '<span class="sg-palette-set" aria-hidden="true"><i style="--sg-swatch:var(--pink)"></i></span>',
     );
   });
 
+  it('is every color once, on each theme, in a list for each group', async () => {
+    const html = await draw(foundations(() => h(Palette, { groups })));
+
+    expect(html).not.toContain('role="table"');
+    expect(html).not.toContain('data-contrast');
+    expect(html).toContain(
+      '<div class="sg-panel sg-palette-strip sg-theme dark" data-sg-panel="dark">' +
+        '<span class="sg-palette-strip-label">dark</span>',
+    );
+    expect(html.match(/<div class="sg-palette-run" role="list"/g)).toHaveLength(4);
+    expect(html.match(/class="sg-palette-block"/g)).toHaveLength(4);
+    // The second group has no title.
+    expect(html.match(/class="sg-palette-group-title"/g)).toHaveLength(2);
+    expect(html).toContain(
+      '<span class="sg-palette-group-title">Brand</span><div class="sg-palette-run" role="list" style="--sg-count:1">' +
+        '<span class="sg-palette-block" role="listitem" style="--sg-swatch:var(--pink)"><i></i>' +
+        '<span class="sg-palette-block-name">Pink</span>' +
+        '<span class="sg-palette-block-hex" data-hex-text="--pink" aria-hidden="true" hidden></span></span>',
+    );
+    expect(html).toContain('<div class="sg-palette-strips" data-look="chips">');
+    // How many groups there are after the first.
+    expect(html).toContain('<div class="sg-palette-runs" style="--sg-rest:1">');
+  });
+
+  it('has another look, and no values, if asked', async () => {
+    const html = await draw(foundations(() => h(Palette, { groups, look: 'tray', hex: false })));
+    expect(html).toContain('<div class="sg-palette-strips" data-look="tray">');
+    expect(html.match(/class="sg-palette-block"/g)).toHaveLength(4);
+    expect(html).not.toContain('data-hex-text');
+  });
+
+  it('has one column, in the theme that was picked, for colors that are the same in both', async () => {
+    const html = await draw(table({ theme: 'dark' }));
+    const rows = html.split('<div class="sg-palette-row" role="row">').slice(1);
+
+    expect(html).toContain('role="table" aria-label="Color tokens" data-one="">');
+    expect(html).toMatch(/> ?These colors are the same in light and in dark\./);
+    expect(rows[0]).toContain(
+      '<span class="sg-panel sg-palette-cell sg-palette-label sg-theme dark" role="columnheader" data-sg-panel="dark">light and dark</span>',
+    );
+    for (const row of rows.slice(1)) expect(row.match(/role="cell"/g)).toHaveLength(1);
+    expect(html).not.toContain('data-sg-panel="light"');
+  });
+
   it('draws each check on a sample of its own, in each theme', async () => {
-    const html = await draw(palette({ label: 'Site colors', ground: '--card' }));
+    const html = await draw(table({ label: 'Site colors', ground: '--card' }));
     const style =
       '--sg-swatch:var(--pink);--sg-swatch-on:var(--white);--sg-swatch-ground:var(--card);';
 
@@ -390,8 +429,11 @@ describe('a palette', () => {
     expect(html).toContain('data-fg="--icon" data-bg="--card" data-level="Graphics" data-min="3"');
   });
 
-  it('has to be in a style guide, for its themes', async () => {
-    const app = createSSRApp(defineComponent({ render: () => h(Palette, { groups }) }));
-    await expect(renderToString(app)).rejects.toThrow('A Palette is not inside a StyleGuide.');
+  it.each([
+    ['A Palette', Palette],
+    ['A ColorTable', ColorTable],
+  ])('%s has to be in a style guide, for its themes', async (name, component) => {
+    const app = createSSRApp(defineComponent({ render: () => h(component, { groups }) }));
+    await expect(renderToString(app)).rejects.toThrow(`${name} is not inside a StyleGuide.`);
   });
 });

@@ -160,12 +160,12 @@ VitePress loads a `<style>` block's rules on every page.
 
 ## Docs
 
-| Guide                                                                                                            | What's in it                                                                             |
-| ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| [Components](https://github.com/jasonworden/lookbooklet/blob/main/packages/vitepress/docs/components.md)         | Every component, prop and slot. Examples, the sidebar, the search and `Palette`.         |
-| [Themes](https://github.com/jasonworden/lookbooklet/blob/main/packages/vitepress/docs/themes.md)                 | How the kit turns on one theme for part of a page, and what the plugin does to your CSS. |
-| [Colors, fonts and CSS](https://github.com/jasonworden/lookbooklet/blob/main/packages/vitepress/docs/styling.md) | The `--sg-*` tokens, VitePress's own colors, and how your CSS and the kit's meet.        |
-| [Known limits](https://github.com/jasonworden/lookbooklet/blob/main/packages/vitepress/docs/limits.md)           | What doesn't work, what isn't tested yet, and browser support.                           |
+| Guide                                                                                                            | What's in it                                                                                   |
+| ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| [Components](https://github.com/jasonworden/lookbooklet/blob/main/packages/vitepress/docs/components.md)         | Every component, prop and slot. Examples, the sidebar, the search, `Palette` and `ColorTable`. |
+| [Themes](https://github.com/jasonworden/lookbooklet/blob/main/packages/vitepress/docs/themes.md)                 | How the kit turns on one theme for part of a page, and what the plugin does to your CSS.       |
+| [Colors, fonts and CSS](https://github.com/jasonworden/lookbooklet/blob/main/packages/vitepress/docs/styling.md) | The `--sg-*` tokens, VitePress's own colors, and how your CSS and the kit's meet.              |
+| [Known limits](https://github.com/jasonworden/lookbooklet/blob/main/packages/vitepress/docs/limits.md)           | What doesn't work, what isn't tested yet, and browser support.                                 |
 
 [`examples/vitepress/`](https://github.com/jasonworden/lookbooklet/tree/main/examples/vitepress) is a demo site that sells sunscreen to
 vampires, who care more than most about light and dark.

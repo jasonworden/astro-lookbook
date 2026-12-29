@@ -1,9 +1,10 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
   contrastHint,
   contrastRatio,
   fillContrastBadges,
+  fillHexValues,
   parseAlpha,
   parseRgb,
   toHex,
@@ -115,6 +116,38 @@ describe('fillContrastBadges', () => {
     expect(document.querySelector('.sg-tip')!.textContent).toContain(
       "Measured 4.5:1, above the 4.5:1 normal text needs, so it's safe for body copy and small labels.",
     );
+  });
+});
+
+describe('reading the colors', () => {
+  it('changes nothing on the page between the first read and the last', () => {
+    // A change there has the browser work out every style on the page again, once for each color.
+    const run = new Run();
+    document.body.innerHTML =
+      '<div class="sg-theme">' +
+      '<span><button data-contrast data-fg="--a" data-bg="--b">–</button></span>'.repeat(3) +
+      '<span><span data-hex-text="--a" hidden></span></span>'.repeat(3) +
+      '</div>';
+    const pages: string[] = [];
+    const read = window.getComputedStyle.bind(window);
+    const spy = vi.spyOn(window, 'getComputedStyle').mockImplementation((el) => {
+      pages.push(document.body.innerHTML);
+      return read(el);
+    });
+    try {
+      fillContrastBadges(document, run);
+      expect(pages).toHaveLength(9);
+      expect(new Set(pages).size).toBe(1);
+      pages.length = 0;
+      fillHexValues(document, run);
+      expect(pages).toHaveLength(3);
+      expect(new Set(pages).size).toBe(1);
+    } finally {
+      spy.mockRestore();
+      run.stop();
+    }
+    // The probes are gone.
+    expect(document.querySelectorAll('.sg-theme > span > *')).toHaveLength(6);
   });
 });
 

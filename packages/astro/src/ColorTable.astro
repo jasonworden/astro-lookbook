@@ -1,0 +1,107 @@
+---
+// A site's colors, measured: a row for each color, with its name and token once and its light and dark
+// values side by side. Each value is the color at work, with the contrast it was measured at. A Palette
+// shows the same groups at a glance.
+//
+//   <Story title="Color tokens" plain>
+//     <ColorTable groups={[{ title: 'Brand', colors: [{ name: 'Pink', token: '--pink', on: '--white' }] }]} />
+//   </Story>
+//
+// It draws both themes itself, so it goes in a `plain` Story.
+import { blockStyle, columnsOf, groupsOn, introOf, type PaletteGroup } from './core/palette';
+import type { Theme } from './core/themes';
+import { themesOf } from './page-themes';
+import Swatch from './Swatch.astro';
+
+interface Props {
+  groups: PaletteGroup[];
+  /** The table's name, for a screen reader. */
+  label?: string;
+  /** The token of what every color here is drawn on, when that isn't the page. */
+  ground?: string;
+  /** For colors that are the same in both themes: the theme to draw them in, in one column. */
+  theme?: Theme;
+}
+
+const { label = 'Color tokens', ground, theme: only } = Astro.props;
+const groups = groupsOn(Astro.props.groups, ground);
+const intro = introOf(groups, only);
+const themes = themesOf(Astro.locals);
+const cells = columnsOf(only).map(({ theme, heading }) => {
+  const { class: themeClass, ...attributes } = themes[theme];
+  return { theme, heading, themeClass, attributes };
+});
+---
+
+{intro && <p class="sg-palette-intro">{intro}</p>}
+<div class="sg-palette-box">
+  <div class="sg-palette" role="table" aria-label={label} data-one={only && ''}>
+    <div class="sg-palette-row" role="row">
+      <span role="columnheader"><span class="sg-sr">Color</span></span>
+      {
+        cells.map(({ theme, heading, themeClass, attributes }) => (
+          <span
+            class:list={['sg-panel sg-palette-cell sg-palette-label sg-theme', themeClass]}
+            role="columnheader"
+            data-sg-panel={theme}
+            {...attributes}
+          >
+            {heading}
+          </span>
+        ))
+      }
+    </div>
+    {
+      groups.map(({ title, colors }) => (
+        <>
+          {title && (
+            <div class="sg-palette-row" role="row">
+              <span class="sg-palette-title" role="rowheader">
+                {title}
+              </span>
+              {cells.map(({ theme, themeClass, attributes }) => (
+                <span
+                  class:list={['sg-panel sg-palette-cell sg-theme', themeClass]}
+                  role="cell"
+                  data-sg-panel={theme}
+                  {...attributes}
+                >
+                  <span class="sg-palette-theme" aria-hidden="true">
+                    {theme}
+                  </span>
+                  <span class="sg-palette-set" aria-hidden="true">
+                    {colors.map((color) => (
+                      <i style={blockStyle(color.token)} />
+                    ))}
+                  </span>
+                </span>
+              ))}
+            </div>
+          )}
+          {colors.map((color) => (
+            <div class="sg-palette-row" role="row">
+              <div class="sg-palette-head" role="rowheader">
+                <span class="sg-palette-name">{color.name}</span>
+                {color.use && <span class="sg-palette-use">{color.use}</span>}
+                <code class="sg-palette-token">{color.token}</code>
+              </div>
+              {cells.map(({ theme, themeClass, attributes }) => (
+                <div
+                  class:list={['sg-panel sg-palette-cell sg-theme', themeClass]}
+                  role="cell"
+                  data-sg-panel={theme}
+                  {...attributes}
+                >
+                  <span class="sg-palette-theme" aria-hidden="true">
+                    {theme}
+                  </span>
+                  <Swatch color={color} />
+                </div>
+              ))}
+            </div>
+          ))}
+        </>
+      ))
+    }
+  </div>
+</div>
