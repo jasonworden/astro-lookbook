@@ -154,7 +154,7 @@ importers:
         specifier: npm:vite@^8.4.6
         version: vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)
       vitepress:
-        specifier: ^1.6.4
+        specifier: 1.6.4
         version: 1.6.4(@algolia/client-search@5.68.0)(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(postcss@8.5.35)(search-insights@2.17.3)(typescript@6.0.3)(yaml@2.9.1)
       vitepress-2:
         specifier: npm:vitepress@2.0.0-alpha.21

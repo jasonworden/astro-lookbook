@@ -21,9 +21,9 @@ brew bundle # typos, actionlint and zizmor, which aren't on npm
 | `pnpm format`      | Prettier. `pnpm format:check` only reports.                                            |
 
 `test:packed` also runs `lookbooklet init` from its tarball in a new Astro site, a new Starlight site
-and a new site of each VitePress, 1 and 2, and builds each. The files that `init` writes are the "A complete page"
-samples of the two READMEs, and a unit test fails when they differ. So change a sample in both places:
-the README, and `packages/lookbooklet/templates/`.
+and a new site of each VitePress, 1 and 2, and builds each. The files that `init` writes are the "A
+complete page" samples of the two READMEs, and a unit test fails when they differ. So change a sample in
+both places: the README, and `packages/lookbooklet/templates/`.
 
 To see a change, run `pnpm dev` in `examples/basic`, `examples/starlight`, `examples/vitepress` or
 `examples/vitepress-2`.
@@ -128,14 +128,16 @@ the newest of each, in the `package.json` files and in the docs that name one:
 pnpm vitepress:update
 ```
 
-Then run `pnpm install` and the checks. Dependabot is told to skip version updates of `vitepress`,
-because it puts one version in both examples. `scripts/vite-versions.test.ts` fails if anything
-does, or if the places that name the alpha differ.
+Then run `pnpm install`, `pnpm dedupe` and the checks. A new VitePress can ask for a newer Vite, and
+without `pnpm dedupe` the old one stays beside it.
+
+Dependabot is told to skip version updates of `vitepress`, because it puts one version in both examples.
+`scripts/vite-versions.test.ts` fails if anything does, or if the places that name a version differ.
 
 A site can install a newer VitePress before this repository moves to it. So each Monday the `vitepress`
-workflow does the same update and runs every check on it, without changing anything here. If it fails, a
-new VitePress broke the kit, and GitHub emails you. GitHub turns a schedule off after 60 days without a
-commit to the repository. You can also start it by hand:
+workflow does the same update, then runs the type checks and every test, without changing anything here.
+If it fails, a new VitePress broke the kit, and GitHub emails you. GitHub turns a schedule off after 60
+days without a commit to the repository. You can also start it by hand:
 
 ```bash
 gh workflow run vitepress.yml

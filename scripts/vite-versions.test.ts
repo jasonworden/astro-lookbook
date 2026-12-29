@@ -50,8 +50,14 @@ it('runs one example on VitePress 1 and the other on VitePress 2', () => {
     major(manifest(`examples/${name}/package.json`).dependencies['vitepress']!);
   expect(example('vitepress')).toBe(1);
   expect(example('vitepress-2')).toBe(2);
-  expect(major(kit['vitepress']!)).toBe(1);
   expect(installed('vitepress').map(major).sort()).toEqual([1, 2]);
+});
+
+// With a range, the lockfile would keep the package on the old one when the example moves.
+it('has one version of VitePress 1', () => {
+  const version = manifest('examples/vitepress/package.json').dependencies['vitepress']!;
+  expect(version).toMatch(/^1\.\d+\.\d+$/);
+  expect(kit['vitepress']).toBe(version);
 });
 
 // Each alpha can change what the package depends on, so all of them move together.

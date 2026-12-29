@@ -12,7 +12,7 @@ const examples = ['basic', 'starlight', 'vitepress', 'vitepress-2'].map((name, i
 const isVitePress = (name: string) => name.startsWith('vitepress');
 /** The examples that the tests in e2e/ run against, besides their own. */
 const SHARED = examples.filter(({ name }) => name !== 'starlight');
-/** The one that reads both of those, so it runs once. */
+/** The one that reads all of those, so it runs once. */
 const PARITY = '**/parity.spec.ts';
 
 const project = (name: string, testDir: string, baseURL: string) => ({

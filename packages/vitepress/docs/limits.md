@@ -50,7 +50,7 @@ Part of the [vitepress-lookbooklet docs](../README.md#docs).
 ## VitePress limits
 
 - VitePress 2 is an alpha, and the kit is tested with one version of it: 2.0.0-alpha.21. A later one can
-  break the style guide. If it changes the reset that [the plugin keeps off your
+  break the style guide. If it resets margins in a way that the plugin can't [keep off your
   slots](./styling.md#your-css-and-the-kits), the build warns you.
 - In MPA mode (`mpa: true`), VitePress leaves the scripts out. So there's no Examples control and no
   search, and badges show "–".

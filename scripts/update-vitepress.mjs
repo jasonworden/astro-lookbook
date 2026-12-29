@@ -1,7 +1,7 @@
 // Moves this repository to the newest VitePress 1 and the newest VitePress 2: the versions that the
-// examples and the tests run on, and the ones that the docs name. Run `pnpm install` after it. The
-// `vitepress` workflow does the same every week, to test them. See "VitePress 1 and 2" in
-// CONTRIBUTING.md.
+// examples and the tests run on, and the ones that the docs name. Run `pnpm install` and
+// `pnpm dedupe` after it. The `vitepress` workflow does the same every week, to test them. See
+// "VitePress 1 and 2" in CONTRIBUTING.md.
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';

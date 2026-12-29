@@ -1,8 +1,8 @@
 name: vitepress
 
-# Runs every check on the newest VitePress 1 and the newest VitePress 2, each week. ci.yml tests the
-# versions that this repository pins, and a site can install a newer one before the pins move. When this
-# fails, a new VitePress broke the kit: GitHub emails whoever last changed the schedule. See "VitePress 1
+# Runs the type checks and every test on the newest VitePress 1 and the newest VitePress 2, each week.
+# ci.yml tests the versions that this repository pins, and a site can install a newer one before the
+# pins move. When this fails, a new VitePress broke the kit: GitHub emails whoever last changed the schedule. See "VitePress 1
 # and 2" in CONTRIBUTING.md.
 on:
   schedule:
@@ -35,6 +35,8 @@ jobs:
         run: |
           pnpm vitepress:update
           pnpm install --no-frozen-lockfile
+          # A new VitePress can ask for a newer Vite, and the lockfile would keep the old one beside it.
+          pnpm dedupe
           git diff --stat
 
       # One step per check, each run even if an earlier one failed, so one run reports every failure.
