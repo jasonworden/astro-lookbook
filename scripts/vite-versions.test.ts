@@ -2,6 +2,7 @@
 // "Vite versions" in CONTRIBUTING.md has the rules that these hold.
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
+import { byVersion } from './update-vitepress.mjs';
 
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf-8');
 type Versions = Record<string, string>;
@@ -54,11 +55,15 @@ it('runs one example on VitePress 1 and the other on VitePress 2', () => {
 });
 
 // Each alpha can change what the package depends on, so all of them move together.
-it('has one version of VitePress 2, which is the oldest that the package allows', () => {
-  const version = manifest('examples/vitepress-2/package.json').dependencies['vitepress'];
+it('has one version of VitePress 2, which the package allows', () => {
+  const version = manifest('examples/vitepress-2/package.json').dependencies['vitepress']!;
   expect(version).toMatch(/^2\.\d+\.\d+/);
   expect(kit['vitepress-2']).toBe(`npm:vitepress@${version}`);
-  expect(peers['vitepress']!.split(' || ')).toContain(`^${version}`);
+  const [first, oldest, ...others] = peers['vitepress']!.split(' || ^');
+  expect([first, others]).toEqual(['^1.6.0', []]);
+  // An alpha can break the next one, so the only one tested is the oldest allowed.
+  if (version.includes('-')) expect(oldest).toBe(version);
+  else expect(byVersion(oldest!, version)).toBeLessThanOrEqual(0);
 });
 
 // Dependabot once lowered the root's to raise the other.
