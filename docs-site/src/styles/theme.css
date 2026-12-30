@@ -170,7 +170,7 @@ html:has(.bar),
 html:has(.bar):not([data-has-sidebar]) {
   --sl-content-width: 44.25rem;
 }
-@media (max-width: 71.99rem) {
+@media (width < 72rem) {
   html:has(.bar)[data-has-toc] {
     --sl-mobile-toc-height: 2.75rem;
   }
@@ -337,7 +337,7 @@ copy-command button:focus-visible {
 }
 /* Room for the command on one line, so the button is its icon only. A message lies over the end of the
    command for as long as it shows. */
-@container (max-width: 19.6rem) {
+@container (width <= 19.6rem) {
   copy-command button {
     position: relative;
     width: 2.75rem;

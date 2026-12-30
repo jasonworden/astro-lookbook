@@ -121,7 +121,7 @@
 }
 
 /* The smallest phones have the logo and four icons in one line too. */
-@media (max-width: 22.99rem) {
+@media (width < 23rem) {
   html:not([data-has-sidebar]) .bar :is(.icon-button, button[data-open-modal]) {
     width: 2.25rem;
   }
@@ -135,7 +135,7 @@
 }
 
 /* A page with no sidebar. */
-@media (max-width: 49.99rem) {
+@media (width < 50rem) {
   html:has(.bar):not([data-has-sidebar]) {
     --sl-nav-height: 0rem;
   }
@@ -173,7 +173,7 @@ html[data-has-sidebar] .page > .header {
   padding: 0;
 }
 /* Room for the links between the logo and the icons. */
-@media (min-width: 36rem) and (max-width: 49.99rem) {
+@media (36rem <= width < 50rem) {
   html:not([data-has-sidebar]) .bar {
     flex-wrap: nowrap;
   }

@@ -32,6 +32,14 @@ it('sends every file with the two headers for safety', () => {
   }
 });
 
+// Cloudflare has the right type for each file. A rule's type also goes out with the 404 page, for an
+// address like /gone.md, and the browser then shows that page's HTML as text.
+it('leaves the type of a file to Cloudflare', () => {
+  const names = rules.flatMap(({ headers }) => headers.map(([name]) => name.toLowerCase()));
+  expect(names).toContain('cache-control');
+  expect(names).not.toContain('content-type');
+});
+
 it('keeps a file for a year only if its name changes with it', () => {
   // Not the folders, which have no extension.
   const files = distFiles.filter((file) => /\.\w+$/.test(file));

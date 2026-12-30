@@ -4,13 +4,8 @@
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
 
-# Text goes out without its encoding, and a browser would guess wrong.
-/*.md
-  Content-Type: text/markdown; charset=utf-8
-/*.txt
-  Content-Type: text/plain; charset=utf-8
-
 # A new version of these files has a new name.
+# A missing one's 404 is kept too: a rule can't see the status, and a deploy has all that its pages load.
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
 /examples/:demo/_astro/*

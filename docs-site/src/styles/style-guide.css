@@ -233,7 +233,7 @@
 .sample-header .site-nav {
   padding-inline-start: 0.75rem;
 }
-@media (max-width: 22.99rem) {
+@media (width < 23rem) {
   .sample-header .bar-tools .icon-button {
     width: 2.25rem;
   }

@@ -466,7 +466,7 @@
   color: #ffffff;
 }
 /* The three names in one line on the smallest phones. */
-@media (max-width: 23.99rem) {
+@media (width < 24rem) {
   .file-tabs .icon {
     display: none;
   }
@@ -544,7 +544,7 @@
   font-family: var(--lb-mono);
 }
 /* The longest name in one line with "added". */
-@media (max-width: 22.49rem) {
+@media (width < 22.5rem) {
   .files ul {
     padding-inline: 0.25rem;
     font-size: 0.75rem;
@@ -730,7 +730,7 @@
   background-color: var(--lb-lilac);
   color: var(--lb-ink);
 }
-@media (max-width: 68.74rem) {
+@media (width < 68.75rem) {
   .for-themes {
     gap: 1.125rem;
   }

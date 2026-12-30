@@ -427,7 +427,7 @@ site-search button[data-close-modal]:focus-visible {
   }
 }
 
-@media (max-width: 49.99rem) {
+@media (width < 50rem) {
   /* From edge to edge, so the corners of a rounded screen don't cut into the last row. */
   site-search dialog {
     --sl-search-cancel-space: 5.25rem;

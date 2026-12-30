@@ -18,3 +18,18 @@ it('keeps its CSS in .css files, not in <style> blocks', () => {
   );
   expect(withStyles).toEqual([]);
 });
+
+// `(max-width: 49.99rem)` beside `(min-width: 50rem)` leaves widths between the two, which a zoomed
+// page can have, with neither.
+it('ends one range of widths where the next starts', () => {
+  const files = readdirSync(join(src, 'styles')).filter((file) => file.endsWith('.css'));
+  expect(files).toContain('header.css');
+  const gaps = files.flatMap((file) =>
+    [
+      ...readFileSync(join(src, 'styles', file), 'utf8').matchAll(
+        /@(?:media|container)[^{]*max-width:\s*\d+\.\d[^{]*/g,
+      ),
+    ].map(([rule]) => `${file}: ${rule.trim()}`),
+  );
+  expect(gaps).toEqual([]);
+});
