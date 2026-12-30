@@ -179,3 +179,31 @@ test.describe('without JavaScript', () => {
     });
   }
 });
+
+for (const width of [390, 1440]) {
+  test(`each example is one card, in line with its heading, at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/examples/');
+    for (const [title, cards] of [
+      ['Real sites', page.locator('.live-site')],
+      ['Demo sites', page.locator('.demo-cards > li')],
+    ] as const) {
+      const heading = await boxOf(page.getByRole('heading', { name: title }));
+      expect((await boxOf(cards.first())).x).toBeCloseTo(heading.x, 0);
+      for (const card of await cards.all()) {
+        const box = await boxOf(card);
+        const picture = await boxOf(card.locator('img'));
+        // The picture fills the top, inside the card's line.
+        expect(picture.y - box.y).toBeCloseTo(1, 0);
+        expect(box.width - picture.width).toBeCloseTo(2, 0);
+        // The text is below it, with room to the card's edges.
+        for (const part of await card.locator('.live-name, .live-kind, h3, p, .demo-links').all()) {
+          const text = await boxOf(part);
+          expect(text.y).toBeGreaterThan(picture.y + picture.height + 2);
+          expect(text.y + text.height).toBeLessThan(box.y + box.height);
+        }
+        await expect(card).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+      }
+    }
+  });
+}
