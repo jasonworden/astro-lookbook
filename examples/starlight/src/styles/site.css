@@ -16,7 +16,7 @@
 }
 
 /* The style guide's theme toggle: a sun and a moon in a track, with a knob over the
-   one that's on and a word beside it. */
+   one that's on and a word beside it. Starlight has a `.toggle` too, in its menu on phones. */
 .page-theme {
   display: flex;
   gap: 0.5rem;
@@ -26,7 +26,7 @@
   line-height: 1.5rem;
 }
 
-.toggle {
+.page-theme .toggle {
   display: flex;
   position: relative;
   box-sizing: border-box;
@@ -41,7 +41,7 @@
   cursor: pointer;
 }
 
-.toggle::before {
+.page-theme .toggle::before {
   content: '';
   position: absolute;
   top: 0.125rem;
@@ -52,11 +52,11 @@
   background: var(--sl-color-text-accent);
 }
 
-.toggle[aria-checked='true']::before {
+.page-theme .toggle[aria-checked='true']::before {
   translate: 1.5rem 0;
 }
 
-.toggle svg {
+.page-theme .toggle svg {
   position: relative;
   width: 1.125rem;
   height: 1.125rem;
@@ -67,13 +67,13 @@
   stroke-width: 2;
 }
 
-.toggle[aria-checked='false'] svg:first-child,
-.toggle[aria-checked='true'] svg:last-child {
+.page-theme .toggle[aria-checked='false'] svg:first-child,
+.page-theme .toggle[aria-checked='true'] svg:last-child {
   color: var(--sl-color-text-invert);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .toggle::before {
+  .page-theme .toggle::before {
     transition: translate 0.15s;
   }
 }
