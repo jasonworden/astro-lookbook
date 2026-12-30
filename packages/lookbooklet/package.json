@@ -1,6 +1,6 @@
 {
   "name": "lookbooklet",
-  "version": "0.13.1",
+  "version": "0.13.2",
   "description": "Sets up a lookbooklet style guide in an Astro, Starlight or VitePress site: npx lookbooklet init.",
   "keywords": [
     "lookbooklet",
