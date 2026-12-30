@@ -31,6 +31,9 @@
   /* Code is on a dark ground in both themes. */
   --lb-code: #0c0911;
   --lb-code-line: #362d45;
+  /* The theme button's icon: the theme that shows. */
+  --lb-sun: none;
+  --lb-moon: block;
 
   --lb-display: 'Gabarito Variable', system-ui, sans-serif;
   --lb-body: 'Figtree Variable', system-ui, sans-serif;
@@ -93,6 +96,8 @@
   --lb-shade: #d9d1c1;
   --lb-code: #1c1a17;
   --lb-code-line: #1c1a17;
+  --lb-sun: block;
+  --lb-moon: none;
 
   /* Starlight sets these again for its light theme. */
   --sl-color-white: var(--lb-fg);
@@ -223,9 +228,11 @@ copy-command code {
 theme-toggle {
   display: contents;
 }
-[data-theme='light'] theme-toggle .moon,
-[data-theme='dark'] theme-toggle .sun {
-  display: none;
+theme-toggle .sun {
+  display: var(--lb-sun);
+}
+theme-toggle .moon {
+  display: var(--lb-moon);
 }
 
 /* A button that shows a tick once it has copied. */
@@ -242,6 +249,7 @@ copy-command {
   --command-ground: var(--lb-code);
   --command-text: var(--lb-cream);
 
+  container-type: inline-size;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -253,9 +261,12 @@ copy-command {
   background-color: var(--command-ground);
   color: var(--command-text);
 }
-copy-command code {
+copy-command pre {
   min-width: 0;
   margin: 0;
+}
+copy-command code {
+  display: block;
   padding: 0;
   background: none;
   font-family: var(--lb-mono);
@@ -313,7 +324,7 @@ copy-command button:focus-visible {
 }
 /* Room for the command on one line, so the button is its icon only. A message lies over the end of the
    command for as long as it shows. */
-@media (max-width: 23.99rem) {
+@container (max-width: 19.8rem) {
   copy-command button {
     position: relative;
     width: 2.75rem;

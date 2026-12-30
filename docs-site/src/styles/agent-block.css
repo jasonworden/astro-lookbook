@@ -1,4 +1,4 @@
-/* The commands that install the skill (src/components/home/AgentBlock.astro). */
+/* The commands that install the skill (src/components/AgentBlock.astro). */
 
 .agent-block > p {
   margin: 0 0 0.625rem;
@@ -16,13 +16,15 @@
   --command-text: var(--lb-ink);
 
   min-height: 4rem;
+  padding-block: 0.75rem;
   border: 0;
   border-radius: 0;
 }
-.agent-block copy-command + copy-command {
+/* Not `copy-command + copy-command`: the first one's script can be between them. */
+.agent-block copy-command:not(:first-child) {
   border-block-start: 1px solid #e5e0d6;
 }
-.agent-block copy-command > code {
+.agent-block copy-command code {
   /* The second line of a command that wraps is set in, so it doesn't look like another one. */
   padding-inline-start: 1.5ch;
   font-size: 0.96875rem;
@@ -38,7 +40,7 @@
   }
 }
 @media (max-width: 30rem) {
-  .agent-block copy-command > code {
+  .agent-block copy-command code {
     font-size: 0.84375rem;
   }
 }

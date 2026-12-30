@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
+import { INIT_COMMAND, SKILL_COMMANDS } from '../src/lib/commands';
 import { markdownPath, pageMarkdown } from '../src/lib/page-markdown';
 import { SITE } from '../src/site';
 
@@ -16,7 +17,13 @@ describe('markdownPath', () => {
     expect(markdownPath('docs/astro/themes')).toBe('/docs/astro/themes.md');
   });
 
-  it.each(['index', '404', 'agents'])('is nothing for %s', (id) => {
+  it('is not /agents.md, which on many disks is the same file as /AGENTS.md', () => {
+    expect(markdownPath('agents')).toBe('/agents/index.md');
+    expect(markdownPath('theme-authors')).toBe('/theme-authors.md');
+    expect(markdownPath('examples')).toBe('/examples.md');
+  });
+
+  it.each(['index', '404'])('is nothing for %s', (id) => {
     expect(markdownPath(id)).toBeUndefined();
   });
 });
@@ -54,5 +61,42 @@ describe('pageMarkdown', () => {
   it('leaves code alone', () => {
     const code = '```md\n[a](/a/)\n```\n\n`[b](/b/)` and ``[c](/c/)``';
     expect(markdown(code)).toContain(code);
+  });
+});
+
+describe('pageMarkdown of a page with components', () => {
+  const fromMdx = (body: string) =>
+    pageMarkdown({ id: 'agents', filePath: 'agents.mdx', body, data: { title: 'Agents' } });
+
+  it('leaves out the imports, the comments and the tags around the text', () => {
+    const text = fromMdx(
+      [
+        "import Band from '../../components/Band.astro';",
+        "import Opening from '../../components/Opening.astro';",
+        '<Opening title={frontmatter.title}>\n\nText.\n\n<Fragment slot="side">',
+        '{/* Not for readers. */}',
+        'Beside it.\n\n</Fragment>\n\n</Opening>',
+        '<Band\n  color="ink"\n  isSplit\n>\n\n## A heading\n\n- One\n\n</Band>',
+      ].join('\n\n'),
+    );
+    expect(text).toBe('# Agents\n\nText.\n\nBeside it.\n\n## A heading\n\n- One\n');
+  });
+
+  it('has each command in a block of its own', () => {
+    const [first, second] = SKILL_COMMANDS;
+    expect(fromMdx('<AgentBlock />')).toContain(
+      `\`\`\`text\n${first}\n\`\`\`\n\n\`\`\`text\n${second}\n\`\`\``,
+    );
+    expect(fromMdx('<InitCommand />')).toContain(`\`\`\`bash\n${INIT_COMMAND}\n\`\`\``);
+  });
+
+  it('leaves code that looks like a tag', () => {
+    const code =
+      '```astro\nimport a from "a";\n<StyleGuide title="Style guide" theme="dark" />\n```';
+    expect(fromMdx(code)).toContain(code);
+  });
+
+  it('stops at a component that it has no text for', () => {
+    expect(() => fromMdx('Text.\n\n<Chart />')).toThrow('Chart');
   });
 });

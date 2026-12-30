@@ -7,16 +7,11 @@ import starlightLlmsTxt from 'starlight-llms-txt';
 import { contentSync } from './src/content-sync/integration';
 import { FIRST_PAGE, sidebar } from './src/content-sync/manifest';
 import { CODE_THEME } from './src/lib/code-theme';
+import { HEAD_TAGS } from './src/lib/head-tags';
+import { DOCS_LIST, SITE_PAGES_LIST } from './src/lib/page-list';
 import { rehypeExternalLinks } from './src/lib/rehype-external-links';
-import { SITE, SITE_NAME } from './src/site';
-
-const DESCRIPTION =
-  "A style guide page for your Astro or VitePress site, with your site's own colors, type and buttons.";
-
-const SHARE_CARD = {
-  url: `${SITE}/og-card.png`,
-  alt: 'The lookbooklet logo, with the words "A style guide for your Astro or VitePress site."',
-};
+import { DEMO_SITES, demoLinks } from './src/lib/showcase';
+import { DESCRIPTION, SITE, SITE_NAME } from './src/site';
 
 export default defineConfig({
   site: SITE,
@@ -64,16 +59,7 @@ export default defineConfig({
         Sidebar: './src/components/Sidebar.astro',
         ThemeProvider: './src/components/ThemeProvider.astro',
       },
-      head: [
-        { tag: 'link', attrs: { rel: 'icon', href: '/favicon.ico', sizes: '32x32' } },
-        { tag: 'link', attrs: { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' } },
-        { tag: 'link', attrs: { rel: 'manifest', href: '/site.webmanifest' } },
-        { tag: 'meta', attrs: { name: 'theme-color', content: '#ffd02e' } },
-        { tag: 'meta', attrs: { property: 'og:image', content: SHARE_CARD.url } },
-        { tag: 'meta', attrs: { property: 'og:image:width', content: '1200' } },
-        { tag: 'meta', attrs: { property: 'og:image:height', content: '630' } },
-        { tag: 'meta', attrs: { property: 'og:image:alt', content: SHARE_CARD.alt } },
-      ],
+      head: HEAD_TAGS,
       expressiveCode: {
         themes: [CODE_THEME],
         // One command needs no window drawn around it.
@@ -113,14 +99,20 @@ export default defineConfig({
       routeMiddleware: './src/lib/route-data.ts',
       plugins: [
         // Stops the build at a link that leads to no page or heading.
-        starlightLinksValidator(),
+        starlightLinksValidator({
+          // The demos are built after this looks. test/built/links.test.ts checks these.
+          exclude: DEMO_SITES.flatMap((demo) => [demoLinks(demo).open, demoLinks(demo).guide]),
+        }),
         // /llms.txt, /llms-full.txt and /llms-small.txt.
         starlightLlmsTxt({
           description: DESCRIPTION,
           details: [
-            `- [AGENTS.md](${SITE}/AGENTS.md) lists every page of the docs as Markdown.`,
-            `- [skill.md](${SITE}/skill.md) tells an agent how to build the style guide of a site that's designed already.`,
-          ].join('\n'),
+            `[skill.md](${SITE}/skill.md) tells an agent how to build the style guide of a site that's designed already.`,
+            '## Docs',
+            DOCS_LIST,
+            '## The other pages',
+            SITE_PAGES_LIST,
+          ].join('\n\n'),
           promote: [
             'docs/init',
             'docs/astro',
@@ -140,8 +132,11 @@ export default defineConfig({
               paths: ['docs/init', 'docs/vitepress', 'docs/vitepress/**'],
             },
           ],
-          // The "Section titled" link beside each heading.
-          customSelectors: { all: ['.sl-anchor-link'] },
+          // The "Section titled" link beside each heading, a page's title, which this adds by itself,
+          // and what's only for a screen: buttons that copy, what they say, and pictures.
+          customSelectors: {
+            all: ['.sl-anchor-link', 'h1', 'button', '[role="status"]', 'picture'],
+          },
         }),
         // Last, so it reads the styles that the others add.
         starlightLookbooklet(),

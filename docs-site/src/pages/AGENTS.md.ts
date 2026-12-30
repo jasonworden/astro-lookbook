@@ -1,15 +1,6 @@
 import type { APIRoute } from 'astro';
-import { type Kit, PAGES } from '../content-sync/manifest';
-import { markdownPath } from '../lib/page-markdown';
+import { DOCS_LIST, SITE_PAGES_LIST } from '../lib/page-list';
 import { REPO, SITE } from '../site';
-
-const list = (kit?: Kit) =>
-  PAGES.filter((page) => page.kit === kit)
-    .map(
-      ({ slug, title, description }) =>
-        `- [${title}](${SITE}${markdownPath(slug)}): ${description}`,
-    )
-    .join('\n');
 
 const text = `# lookbooklet, for agents
 
@@ -33,15 +24,11 @@ To write the whole style guide of a site that's designed already, follow [skill.
 Each page of the docs has a Markdown version, at its address with \`.md\` for the last slash. Read those of
 the site's own kit.
 
-${list()}
+${DOCS_LIST}
 
-### Astro and Starlight: \`astro-lookbooklet\`
+## The other pages
 
-${list('astro')}
-
-### VitePress: \`vitepress-lookbooklet\`
-
-${list('vitepress')}
+${SITE_PAGES_LIST}
 
 The source is at <${REPO}>.
 `;

@@ -1,0 +1,58 @@
+// The text of the components in src/content/docs/*.mdx, for the Markdown versions of those pages.
+import { AGENT_PROMPT, INIT_COMMAND, SKILL_COMMANDS } from './commands';
+import { DEMO_SITES, demoLinks, REAL_SITES } from './showcase';
+
+/** A command in a block of its own, or two in a row would read as one. */
+const block = (command: string, language: string) => `\`\`\`${language}\n${command}\n\`\`\``;
+
+const COMPONENTS: Record<string, () => string> = {
+  AgentBlock: () =>
+    ['In Claude Code:', ...SKILL_COMMANDS.map((command) => block(command, 'text'))].join('\n\n'),
+  AgentPrompt: () => block(AGENT_PROMPT, 'text'),
+  InitCommand: () => block(INIT_COMMAND, 'bash'),
+  SiteCards: () =>
+    REAL_SITES.map(({ name, href, label }) => `- [${name}](${href}): ${label}`).join('\n'),
+  DemoCards: () =>
+    DEMO_SITES.map((demo) => {
+      const { open, guide, code } = demoLinks(demo);
+      return `### ${demo.label}\n\n${demo.line}\n\n- [Open](${open})\n- [Style guide](${guide})\n- [Code](${code})`;
+    }).join('\n\n'),
+  DemoLinks: () =>
+    DEMO_SITES.filter(({ name, kind }) => name === kind)
+      .map((demo) => `- [${demo.label}](${demoLinks(demo).guide})`)
+      .join('\n'),
+  // A picture says nothing that the text doesn't.
+  DemoPicture: () => '',
+};
+/** The ones that go around Markdown. Only their tags go. */
+const WRAPPERS = ['Band', 'Opening', 'Fragment'];
+
+const CODE_BLOCK = /^(`{3,}|~{3,})[^\n]*\n[\s\S]*?^\1[ \t]*$/gm;
+const COMMENT = /\{\/\*[\s\S]*?\*\/\}/g;
+const IMPORT = /^import .*;$/gm;
+const TAG = /^[ \t]*<(\/?)([A-Z]\w*)[^>]*>[ \t]*$/gm;
+
+const FILE = 'src/lib/component-markdown.ts';
+
+function plain(mdx: string, source: string): string {
+  return mdx
+    .replace(COMMENT, '')
+    .replace(IMPORT, '')
+    .replace(TAG, (_tag, closing: string, name: string) => {
+      if (WRAPPERS.includes(name)) return '';
+      const text = COMPONENTS[name];
+      if (!text || closing) throw new Error(`${source}: <${name}> has no text in ${FILE}`);
+      return text();
+    });
+}
+
+/** The Markdown in an MDX page, with text in place of its components. Blocks of code stay as they are. */
+export function mdxToMarkdown(mdx: string, source: string): string {
+  let out = '';
+  let end = 0;
+  for (const { 0: code, index } of mdx.matchAll(CODE_BLOCK)) {
+    out += plain(mdx.slice(end, index), source) + code;
+    end = index + code.length;
+  }
+  return (out + plain(mdx.slice(end), source)).replace(/\n{3,}/g, '\n\n');
+}

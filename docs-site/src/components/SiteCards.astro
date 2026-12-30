@@ -1,0 +1,50 @@
+---
+// Style guides of real sites. The pictures are of the pages at 1280 by 860 pixels, in their light
+// theme, with their palette in view.
+import type { ImageMetadata } from 'astro';
+import { Picture } from 'astro:assets';
+import jasonworden from '../assets/live/jasonworden.png';
+import mermaidScenes from '../assets/live/mermaid-scenes.png';
+import mermaidlint from '../assets/live/mermaidlint.png';
+import { REAL_SITES } from '../lib/showcase';
+import Icon from './Icon.astro';
+
+const PICTURES: Record<string, ImageMetadata> = {
+  'jasonworden.com': jasonworden,
+  'mermaidlint.com': mermaidlint,
+  'Mermaid Scenes': mermaidScenes,
+};
+const pictureOf = (name: string) => {
+  const picture = PICTURES[name];
+  if (!picture) throw new Error(`${name} has no picture.`);
+  return picture;
+};
+---
+
+{/* The role: Safari takes it from a list with no bullets. */}
+<ul class="site-cards" role="list">
+  {
+    REAL_SITES.map(({ name, href, kind, label }) => (
+      <li>
+        {/* The name is first for a screen reader, and under the picture on the screen. */}
+        <a class="live-site" {href} target="_blank" rel="noopener">
+          <span class="live-name">{name}</span>{' '}
+          <span class="live-kind">
+            <Icon name={kind} />
+            {label}
+          </span>
+          <Picture
+            src={pictureOf(name)}
+            alt={`The style guide of ${name}, open at its palette`}
+            formats={['avif', 'webp']}
+            fallbackFormat="webp"
+            widths={[400, 800, 1200]}
+            sizes="(min-width: 80rem) 24rem, (min-width: 47.5rem) 31vw, calc(100vw - 2.5rem)"
+            loading="lazy"
+            decoding="async"
+          />
+        </a>
+      </li>
+    ))
+  }
+</ul>

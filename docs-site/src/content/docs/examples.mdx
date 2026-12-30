@@ -1,0 +1,37 @@
+---
+title: Examples
+description: 'Style guides made with lookbooklet: three real sites, and four demo sites with their code.'
+template: splash
+editUrl: false
+hero: {}
+---
+
+import Band from '../../components/pages/Band.astro';
+import DemoCards from '../../components/pages/DemoCards.astro';
+import Opening from '../../components/pages/Opening.astro';
+import SiteCards from '../../components/SiteCards.astro';
+
+<Opening title={frontmatter.title}>
+
+<Fragment slot="side">
+
+Three real sites. Then four demos, with their code.
+
+</Fragment>
+</Opening>
+
+<Band color="panel">
+
+## Real sites
+
+<SiteCards />
+
+</Band>
+
+<Band color="ink">
+
+## Demo sites
+
+<DemoCards />
+
+</Band>

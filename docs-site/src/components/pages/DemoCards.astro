@@ -1,0 +1,36 @@
+---
+// The four demos, each with its picture and its three links. The picture leads to the style guide too:
+// pages.css lays that link over it.
+import { DEMO_SITES, demoLinks } from '../../lib/showcase';
+import Icon from '../Icon.astro';
+import DemoPicture from './DemoPicture.astro';
+---
+
+<ul class="demo-cards" role="list">
+  {
+    DEMO_SITES.map((demo) => {
+      const { open, guide, code } = demoLinks(demo);
+      return (
+        <li>
+          <DemoPicture name={demo.name} />
+          <h3>
+            <Icon name={demo.kind} />
+            {demo.label}
+          </h3>
+          <p>{demo.line}</p>
+          <div class="demo-links">
+            <a href={open} aria-label={`Open the site: ${demo.label}`}>
+              Open
+            </a>{' '}
+            <a class="demo-guide" href={guide} aria-label={`Style guide: ${demo.label}`}>
+              Style guide
+            </a>{' '}
+            <a href={code} target="_blank" rel="noopener" aria-label={`Code: ${demo.label}`}>
+              Code
+            </a>
+          </div>
+        </li>
+      );
+    })
+  }
+</ul>

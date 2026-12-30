@@ -1,0 +1,31 @@
+---
+// A band of color around some of a page's Markdown: src/content/docs/{agents,theme-authors,examples}.mdx.
+// What's in the slot `side` goes beside the rest where there's room, and under it where there isn't.
+import '../../styles/pages.css';
+
+interface Props {
+  color: 'panel' | 'ink' | 'lilac' | 'pale';
+  /** How pages.css draws the lists at the side: as steps, two columns, a sheet of paper or big words. */
+  look?: 'steps' | 'columns' | 'sheet' | 'words';
+}
+
+const { color, look } = Astro.props;
+const hasSide = Astro.slots.has('side');
+---
+
+<section class:list={['band not-content', `is-${color}`, hasSide ? 'two-sides' : 'band-room']}>
+  {
+    hasSide ? (
+      <Fragment>
+        <div>
+          <slot />
+        </div>
+        <div class:list={['band-side', look && `has-${look}`]}>
+          <slot name="side" />
+        </div>
+      </Fragment>
+    ) : (
+      <slot />
+    )
+  }
+</section>

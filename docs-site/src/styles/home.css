@@ -1,66 +1,7 @@
-/* The home page (src/pages/index.astro): bands of color from edge to edge, one idea in each. The page
-   loads this file by itself. What's in more than one section comes first, then each section in the
-   page's order. */
-
-.band {
-  line-height: 1.5;
-}
-/* Any rule with a class wins over these. */
-:where(.band) :where(h1, h2, p, ul) {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.band h2 {
-  font-size: clamp(2.375rem, 4.7vw, 3.75rem);
-  line-height: 1.02;
-  letter-spacing: -0.015em;
-  /* eslint-disable-next-line css/use-baseline -- Where it's missing, lines break as usual. */
-  text-wrap: balance;
-}
-.band p {
-  /* eslint-disable-next-line css/use-baseline -- Where it's missing, lines break as usual. */
-  text-wrap: pretty;
-}
-
-/* A heading and its text, with something to look at beside them. */
-.two-sides,
-.live {
-  padding: 3.75rem var(--lb-edge);
-}
-.two-sides {
-  display: grid;
-  gap: 2rem;
-}
-.two-sides p {
-  max-width: 27em;
-  font-size: 1.125rem;
-}
-.two-sides h2 + p {
-  margin-block-start: 1.125rem;
-}
-.two-sides p + p {
-  margin-block-start: 0.875rem;
-}
-@media (min-width: 47.5rem) {
-  .two-sides,
-  .live {
-    padding-block: 5.5rem;
-  }
-  .two-sides p {
-    font-size: 1.25rem;
-  }
-}
-/* Where the header is in two colors too. */
-@media (min-width: 68.75rem) {
-  .hero,
-  .two-sides {
-    display: grid;
-    grid-template-columns: clamp(26rem, 36.8vw, 29.5rem) minmax(0, 1fr);
-    gap: 3rem;
-    align-items: center;
-  }
-}
+/* The home page (src/pages/index.astro), section by section in the page's order. The page loads this
+   file by itself. What it has in common with the other pages with no sidebar is in bands.css, which
+   comes first, so that a rule here wins. */
+@import './bands.css';
 
 /* A choice in a switch. The radio button lies over its label, and can't be seen. */
 .choice {
@@ -185,6 +126,10 @@
 }
 @media (min-width: 68.75rem) {
   .hero {
+    display: grid;
+    grid-template-columns: clamp(26rem, 36.8vw, 29.5rem) minmax(0, 1fr);
+    gap: 3rem;
+    align-items: center;
     padding: 1.625rem var(--lb-edge) 1.125rem;
     background-image: linear-gradient(90deg, transparent 50%, var(--lb-violet) 50%);
   }
@@ -785,60 +730,6 @@
   background-color: var(--lb-panel);
   color: var(--lb-fg);
 }
-.live ul {
-  display: grid;
-  gap: 2.25rem;
-  margin-block-start: 2.5rem;
-}
-.live-site {
-  display: grid;
-  color: inherit;
-  border-radius: 0.25rem;
-  text-decoration: none;
-}
-.live-site picture {
-  order: -1;
-  margin-block-end: 1.125rem;
-}
-.live-site img {
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: 0.75rem;
-  background-color: var(--lb-line);
-  box-shadow: 0 0 0 4px var(--lb-fg);
-}
-.live-name {
-  font: 700 1.4375rem/1.2 var(--lb-display);
-}
-.live-kind {
-  display: flex;
-  align-items: center;
-  gap: 0.4375rem;
-  margin-block-start: 0.3125rem;
-  color: var(--lb-mute);
-  font-weight: 500;
-}
-.live-kind .icon {
-  width: 1.125rem;
-  height: 1.125rem;
-}
-.live-site:focus-visible {
-  outline-offset: 0.625rem;
-}
-@media (hover: hover) {
-  .live-site:hover .live-name {
-    text-decoration: underline;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.25rem;
-  }
-}
-@media (min-width: 47.5rem) {
-  .live ul {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1.75rem;
-  }
-}
 
 /* Agents, and people who make themes. */
 .for-agents {
@@ -854,28 +745,6 @@
     gap: 1.125rem;
   }
 }
-.big-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.625rem;
-  min-height: 3.375rem;
-  margin-block-start: 1.375rem;
-  padding-inline: 1.5rem;
-  border-radius: var(--lb-radius-big);
-  background-color: var(--lb-ink);
-  color: #ffffff;
-  font-weight: 600;
-  text-decoration: none;
-}
-.big-button:focus-visible {
-  outline-color: var(--lb-ink);
-}
-@media (hover: hover) {
-  .big-button:hover {
-    background-color: var(--lb-violet);
-  }
-}
-
 /* Without the switch, on paper too, all three lists show under their names. */
 @media print, (scripting: none) {
   .file-tabs {

@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { PAGES } from '../../src/content-sync/manifest';
 import { parse, walk } from '../../src/lib/markdown';
+import { SITE_PAGES } from '../../src/lib/site-pages';
 import { SITE } from '../../src/site';
 import { fileOf, htmlFiles, isBuilt, parseBuilt, readBuilt } from './dist';
 
@@ -42,7 +43,10 @@ describe.each(htmlFiles)('%s', (file) => {
 /** The links to this site in a text file, wherever they are in it. */
 const siteLinks = (text: string) => text.match(new RegExp(`${SITE}[^\\s)>"\`]*`, 'g')) ?? [];
 
-const markdownFiles = PAGES.map(({ slug }) => `${slug}.md`);
+const markdownFiles = [
+  ...PAGES.map(({ slug }) => `${slug}.md`),
+  ...SITE_PAGES.map(({ markdown }) => markdown.slice(1)),
+];
 
 it.each(['llms.txt', 'AGENTS.md', 'skill.md', 'recipes.md', ...markdownFiles])(
   '%s has no link that leads nowhere on this site',

@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from 'vitest';
 import { PAGES } from '../../src/content-sync/manifest';
+import { SITE_PAGES } from '../../src/lib/site-pages';
 import { REPO, SITE } from '../../src/site';
 import { isBuilt, parseBuilt, readBuilt } from './dist';
 
@@ -41,6 +42,35 @@ describe.each(PAGES)('$slug', ({ slug, title, browserTitle = title, description,
     const text = parseBuilt(file).querySelectorAll('.sl-markdown-content :is(p, li, td)');
     expect(text.length).toBeGreaterThan(0);
     for (const { textContent } of text) expect(textContent).not.toMatch(/[‘’“”]/);
+  });
+});
+
+describe.each(SITE_PAGES)('$slug', ({ slug, title, description, markdown }) => {
+  const file = `${slug}/index.html`;
+
+  it('has one heading, a title, a description and its address', () => {
+    const page = parseBuilt(file);
+    expect([...page.querySelectorAll('h1')].map((h1) => h1.textContent?.trim())).toEqual([title]);
+    expect(page.querySelector('title')?.textContent).toBe(`${title} | lookbooklet`);
+    expect(attribute(page, 'meta[name="description"]', 'content')).toBe(description);
+    expect(attribute(page, 'link[rel="canonical"]', 'href')).toBe(`${SITE}/${slug}/`);
+  });
+
+  it('has a Markdown version with the same text, and links to it', () => {
+    const text = readBuilt(markdown.slice(1));
+    expect(text.startsWith(`# ${title}\n\n> ${description}\n\n`)).toBe(true);
+    // No component is left, apart from one in a block of code.
+    expect(text.replace(/^```[^]*?^```$/gm, '')).not.toMatch(/^(?:import |<|\{)/m);
+    expect(attribute(parseBuilt(file), 'link[type="text/markdown"]', 'href')).toBe(
+      `${SITE}${markdown}`,
+    );
+    const plain = text.replace(/\[([^\]]*)\]\([^)]*\)|[`*]/g, '$1').replace(/\s+/g, ' ');
+    const parts = parseBuilt(file).querySelectorAll('.band :is(h2, h3, p, li, code)');
+    expect(parts.length).toBeGreaterThan(5);
+    for (const part of parts) {
+      if (part.querySelector('p, li, code, picture, a')) continue;
+      expect(plain).toContain(part.textContent?.trim().replace(/\s+/g, ' '));
+    }
   });
 });
 

@@ -1,0 +1,36 @@
+---
+// The style guide of a demo, at 1280 by 860 pixels. Take a new one from the built site when a demo's
+// look changes. VitePress's has the dark page around it, or it would be the same picture as Astro's.
+import { Picture } from 'astro:assets';
+import astro from '../../assets/demos/astro.png';
+import oneTheme from '../../assets/demos/one-theme.png';
+import starlight from '../../assets/demos/starlight.png';
+import vitepress from '../../assets/demos/vitepress.png';
+import type { DemoSite } from '../../lib/showcase';
+
+interface Props {
+  name: DemoSite['name'];
+  /** On the first screen. */
+  eager?: boolean;
+}
+
+const { name, eager = false } = Astro.props;
+const { src, alt } = {
+  astro: { src: astro, alt: 'the Astro demo, with its palette in light and dark' },
+  starlight: { src: starlight, alt: 'the Starlight demo, with a button in light and dark' },
+  vitepress: { src: vitepress, alt: 'the VitePress demo, on a dark page' },
+  'one-theme': { src: oneTheme, alt: 'a site that’s only dark, with each part drawn once' },
+}[name];
+---
+
+<Picture
+  class="shot"
+  {src}
+  alt={`The style guide of ${alt}`}
+  formats={['avif', 'webp']}
+  fallbackFormat="webp"
+  widths={[400, 800, 1200]}
+  sizes="(min-width: 80rem) 37rem, (min-width: 47.5rem) 46vw, calc(100vw - 2.5rem)"
+  loading={eager ? 'eager' : 'lazy'}
+  decoding="async"
+/>

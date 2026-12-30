@@ -1,5 +1,5 @@
 ---
-// A command to run, with a button that copies it.
+// A command to run, with a button that copies it. The slot is for the same text with `<wbr>`s in it.
 import Icon from './Icon.astro';
 
 interface Props {
@@ -13,7 +13,8 @@ const { command, label } = Astro.props;
 ---
 
 <copy-command>
-  <code>{command}</code>
+  {/* In a `<pre>`, so that each one is a block of its own in /llms-full.txt. */}
+  <pre><code><slot>{command}</slot></code></pre>
   <button type="button" aria-label={label}>
     <Icon name="copy" class="when-ready" />
     <Icon name="check" class="when-copied" />

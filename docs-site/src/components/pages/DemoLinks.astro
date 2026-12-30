@@ -1,0 +1,21 @@
+---
+// The style guide of the demo for each kind of site.
+import { DEMO_SITES, demoLinks } from '../../lib/showcase';
+import Icon from '../Icon.astro';
+
+const demos = DEMO_SITES.filter(({ name, kind }) => name === kind);
+---
+
+<ul class="demo-rows" role="list">
+  {
+    demos.map((demo) => (
+      <li>
+        <a class="demo-row" href={demoLinks(demo).guide}>
+          <Icon name={demo.kind} />
+          {demo.label}
+          <Icon name="right" />
+        </a>
+      </li>
+    ))
+  }
+</ul>

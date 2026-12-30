@@ -1,14 +1,7 @@
 ---
-// Starlight's, and the two fonts that every page starts with, so that its text is drawn in them from
-// the start.
-import figtree from '@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2?url';
-import gabarito from '@fontsource-variable/gabarito/files/gabarito-latin-wght-normal.woff2?url';
 import Default from '@astrojs/starlight/components/Head.astro';
+import FontPreload from './FontPreload.astro';
 ---
 
 <Default />
-{
-  [gabarito, figtree].map((href) => (
-    <link rel="preload" as="font" type="font/woff2" {href} crossorigin />
-  ))
-}
+<FontPreload />

@@ -1,0 +1,13 @@
+---
+import { AGENT_PROMPT } from '../../lib/commands';
+import CopyCommand from '../CopyCommand.astro';
+
+// Where the address in it can go on to a second line.
+const parts = AGENT_PROMPT.split(/(?=jasonworden|\/skill)/);
+---
+
+<div class="agent-prompt">
+  <CopyCommand command={AGENT_PROMPT} label="Copy the line for your agent"
+    >{parts.map((part, index) => [index > 0 && <wbr />, part])}</CopyCommand
+  >
+</div>

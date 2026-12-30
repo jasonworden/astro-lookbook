@@ -1,0 +1,104 @@
+---
+title: Have your agent write it
+description: Have a coding agent write the style guide of your Astro, Starlight or VitePress site, from the colors, type and parts that it really uses.
+template: splash
+editUrl: false
+hero: {}
+---
+
+import AgentBlock from '../../components/AgentBlock.astro';
+import AgentPrompt from '../../components/pages/AgentPrompt.astro';
+import Band from '../../components/pages/Band.astro';
+import Opening from '../../components/pages/Opening.astro';
+
+<Opening title={frontmatter.title}>
+
+The lookbooklet skill reads your site, then builds its style guide from what’s really there.
+
+It works on Astro 7, Starlight 0.43 and VitePress 1.6, or later.
+
+<Fragment slot="side">
+
+<AgentBlock />
+
+Then ask for a style guide in your site’s folder, or run `/lookbooklet:lookbooklet-style-guide`.
+
+</Fragment>
+</Opening>
+
+<Band color="panel" look="steps">
+
+## What it does
+
+<Fragment slot="side">
+
+1. **Takes stock.** It lists the colors, type and parts that your code uses, and looks at the running site.
+2. **Checks your old notes.** The code is right. A design doc that disagrees gets corrected.
+3. **Builds the page.** Your own parts, imported from your code, in each of your themes.
+4. **Lists what’s broken.** You decide what to fix.
+
+</Fragment>
+</Band>
+
+<Band color="lilac" look="sheet">
+
+## The list is called “Known gaps”
+
+Each line says what’s wrong, where it is, and what to use instead.
+
+<Fragment slot="side">
+
+**To fix**
+
+- **Muted text is too pale in the light theme.** `--muted` is 2.7:1 on the page, and text needs 4.5:1.
+- **“Send a copy” is a hand-made button.** It’s in `contact.astro`. Use `Button`.
+- **Nothing uses `Carousel`.** Don’t build on it.
+
+**To decide**
+
+- Should a page have only one solid button?
+
+</Fragment>
+</Band>
+
+<Band color="ink" look="columns">
+
+## Your site looks the same after
+
+It compares screenshots of your pages from before and after. A design problem goes on the list, and isn’t changed.
+
+<Fragment slot="side">
+
+### It leaves alone
+
+- How your pages look
+- Parts that nobody uses
+- The address of your old style guide, which still works
+
+### It changes
+
+- The style guide page, which is new
+- `package.json`, the lockfile and your config, for the kit
+- Old design docs that don’t match the code
+- `AGENTS.md`, so the next agent finds the guide
+- A theme’s CSS selector, if the page needs it to show that theme
+
+</Fragment>
+</Band>
+
+<Band color="pale">
+
+## Another agent?
+
+Give it this line, in your site’s folder.
+
+<Fragment slot="side">
+
+<AgentPrompt />
+
+[skill.md](/skill.md) is the whole skill. [recipes.md](/recipes.md), beside it, is for the hard cases.
+
+To keep the skill, copy [its folder](https://github.com/jasonworden/lookbooklet/tree/main/skills/lookbooklet-style-guide) to where your agent keeps its skills.
+
+</Fragment>
+</Band>

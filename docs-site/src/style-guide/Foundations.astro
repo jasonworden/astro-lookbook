@@ -1,0 +1,69 @@
+---
+import { ColorTable, Group, Palette, Story } from 'astro-lookbooklet';
+import Icon from '../components/Icon.astro';
+import { FILLED, STROKED } from '../lib/icons';
+import { BRAND, BY_THEME } from './colors';
+
+const names = <T extends object>(drawings: T) => Object.keys(drawings) as (keyof T)[];
+const icons = [...names(STROKED), ...names(FILLED)];
+---
+
+<Group title="Foundations">
+  <Story title="Palette" plain>
+    <p slot="note">Yellow and violet lead. Ink is for reading.</p>
+    <Palette groups={[...BRAND, ...BY_THEME]} />
+  </Story>
+  <Story title="Brand colors" plain>
+    <p slot="note">The same in both themes.</p>
+    <ColorTable groups={BRAND} label="Brand colors" theme="light" />
+  </Story>
+  <Story title="Theme colors" plain>
+    <p slot="note">
+      These change with the theme. Links are violet in the light one, and yellow in the dark one.
+    </p>
+    <ColorTable groups={BY_THEME} label="Theme colors" />
+  </Story>
+  <Story title="Type">
+    <p slot="note">Gabarito for titles, Figtree for reading, JetBrains Mono for code.</p>
+    <div class="sample-type">
+      <p class="sample-title">See it in light and dark</p>
+      <p class="sample-heading">Put your colors in</p>
+      <p class="sample-subheading">Run the command</p>
+      <p class="sample-body">
+        Body text, as on a docs page. A short line under a big title is larger.
+      </p>
+      <p class="sample-small">Small text, for what’s under a table or a picture.</p>
+      <p class="sample-code">npx lookbooklet init</p>
+    </div>
+  </Story>
+  <Story title="Corners">
+    <div class="sample-corners">
+      <p>
+        <span class="sample-corner"></span>
+        <code>--lb-radius</code>
+        Switches and small buttons.
+      </p>
+      <p>
+        <span class="sample-corner is-big"></span>
+        <code>--lb-radius-big</code>
+        Code, cards and the big button.
+      </p>
+    </div>
+  </Story>
+  <Story title="Icons">
+    <p slot="note">
+      One stroke for all, except for the marks of other projects. An icon alone needs a label for
+      screen readers.
+    </p>
+    <ul class="sample-icons" role="list">
+      {
+        icons.map((name) => (
+          <li>
+            <Icon {name} />
+            {name}
+          </li>
+        ))
+      }
+    </ul>
+  </Story>
+</Group>
