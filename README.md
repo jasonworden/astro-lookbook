@@ -14,7 +14,7 @@ light theme and your dark theme, or once if your site has one theme. There are t
 npx lookbooklet init
 ```
 
-The docs, with a search and live demos, are at [lookbooklet.jasonworden.com](https://lookbooklet.jasonworden.com/).
+The docs, with a search and live demos, are at [lookbooklet.jasonworden.com](https://lookbooklet.jasonworden.com).
 
 The Astro package was called `astro-lookbook` before 0.4.0. See
 [Moving from astro-lookbook](packages/astro/docs/migrating.md).

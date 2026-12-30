@@ -11,17 +11,17 @@ const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta
 it.each([
   ['packages/astro/package.json', FIRST_PAGE.astro],
   ['packages/vitepress/package.json', FIRST_PAGE.vitepress],
-  ['packages/lookbooklet/package.json', '/'],
+  ['packages/lookbooklet/package.json', ''],
   ['.claude-plugin/plugin.json', '/agents/'],
 ])('%s has the site as its homepage', (file, page) => {
   expect(JSON.parse(read(file)).homepage).toBe(`${SITE}${page}`);
 });
 
 it.each([
-  ['README.md', '/'],
+  ['README.md', ''],
   ['packages/astro/README.md', FIRST_PAGE.astro],
   ['packages/vitepress/README.md', FIRST_PAGE.vitepress],
-  ['packages/lookbooklet/README.md', '/'],
+  ['packages/lookbooklet/README.md', ''],
 ])('%s links to the site', (file, page) => {
   expect(read(file)).toContain(`](${SITE}${page})`);
 });
