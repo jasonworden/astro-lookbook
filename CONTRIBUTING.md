@@ -46,6 +46,11 @@ first port in `E2E_PORT`, such as `E2E_PORT=4431 pnpm verify`.
   JavaScript with no dependencies, because people run it through `npx` without pinning a version. It
   never changes a file that a site has already: it prints the lines for the user to add.
   `templates/` holds the files that it writes, one folder for each kind of site.
+- `skills/`: a skill for coding agents, which assesses an existing site and builds its style guide. It
+  tells the agent to read the kit's guides at the installed version, so keep props and options in those,
+  and only what they don't say in the skill. `scripts/skill.test.ts` checks the names that it uses.
+  `.claude-plugin/` makes this repository a Claude Code plugin with the skill in it. The plugin has no
+  version, so each commit on `main` counts as a new one, and a release isn't needed.
 - `examples/`: four sites that use the packages. Their `e2e/` folders hold their own browser tests.
   In `examples/basic` and `examples/vitepress`, `/stress/` styles bare elements as heavily as it can, to
   check that the kit ignores it, `/minimal/` has the least a style guide can have, plus a theme toggle,
@@ -87,7 +92,7 @@ Pull request titles follow [Conventional Commits](https://www.conventionalcommit
 | A pull request that changes only                                                                          | Runs                 |
 | --------------------------------------------------------------------------------------------------------- | -------------------- |
 | Markdown in the root, the root `LICENSE` and `THIRD-PARTY-LICENSES`, or `logo/`                           | `quality`            |
-| Those, a package's README, `docs/` or licenses, or `packages/lookbooklet/`                                | `quality` and `test` |
+| Those, a package's README, `docs/` or licenses, `packages/lookbooklet/`, `skills/` or `.claude-plugin/`   | `quality` and `test` |
 | Anything else: `core/`, a kit's code, `examples/`, `e2e/`, `scripts/`, a config, the lockfile, a workflow | Everything           |
 
 - `changes` reads the changed files and decides. The rules are in `scripts/ci-scope.mjs`, with the

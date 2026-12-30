@@ -1,0 +1,12 @@
+{
+  "name": "lookbooklet",
+  "description": "Assesses an existing Astro, Starlight or VitePress site's design and builds its lookbooklet style guide.",
+  "author": {
+    "name": "Jason Worden",
+    "url": "https://github.com/jasonworden"
+  },
+  "homepage": "https://github.com/jasonworden/lookbooklet#readme",
+  "repository": "https://github.com/jasonworden/lookbooklet",
+  "license": "MIT",
+  "keywords": ["style-guide", "design-system", "astro", "starlight", "vitepress"]
+}

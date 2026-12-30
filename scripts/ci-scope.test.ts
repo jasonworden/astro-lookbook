@@ -103,6 +103,12 @@ it('runs the tests, but no browser, for the command', () => {
   ).toEqual(NO_BROWSER);
 });
 
+it('runs the tests, but no browser, for the skill', () => {
+  expect(
+    pr('skills/lookbooklet-style-guide/SKILL.md', '.claude-plugin/plugin.json', 'README.md'),
+  ).toEqual(NO_BROWSER);
+});
+
 it('runs everything on main, whatever changed', () => {
   for (const paths of [['README.md'], ['packages/astro/docs/themes.md'], ['core/kit.css'], []]) {
     expect(scope(paths, { main: true }), paths.join()).toEqual(EVERYTHING);
@@ -122,6 +128,8 @@ it('names only files and folders that exist', () => {
     'THIRD-PARTY-LICENSES',
     'logo',
     'packages/lookbooklet',
+    'skills',
+    '.claude-plugin',
     'packages/astro/README.md',
     'packages/astro/docs',
     'packages/vitepress/docs',
