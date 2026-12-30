@@ -3,6 +3,7 @@
 
 .band {
   line-height: 1.5;
+  background-color: var(--lb-ground);
 }
 /* Any rule with a class wins over these. */
 :where(.band) :where(h1, h2, p, ul) {
@@ -20,6 +21,29 @@
 .band p {
   /* eslint-disable-next-line css/use-baseline -- Where it's missing, lines break as usual. */
   text-wrap: pretty;
+}
+
+/* The colors. A table's edges need the ground too (content.css). */
+.is-panel {
+  --lb-ground: var(--lb-panel);
+
+  color: var(--lb-fg);
+}
+/* Darker still in the dark theme, where the page is nearly the color of ink. */
+.is-ink {
+  --lb-ground: var(--lb-code);
+
+  color: #ffffff;
+}
+.is-lilac {
+  --lb-ground: var(--lb-lilac);
+
+  color: var(--lb-ink);
+}
+.is-pale {
+  --lb-ground: var(--lb-pale);
+
+  color: var(--lb-ink);
 }
 
 /* A heading and its text, with something to look at beside them. */

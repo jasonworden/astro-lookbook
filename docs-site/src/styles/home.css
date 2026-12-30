@@ -692,11 +692,10 @@
 }
 @media (min-width: 50rem) {
   .feature:first-child {
-    /* `--lb-edge` is a share of the page, and this is half of it. */
-    padding-inline-start: max(2.5rem, calc(100% - 38.75rem));
+    padding-inline-start: var(--lb-edge-half);
   }
   .feature:last-child {
-    padding-inline-end: max(2.5rem, calc(100% - 38.75rem));
+    padding-inline-end: var(--lb-edge-half);
   }
 }
 @media (min-width: 68.75rem) {
@@ -715,20 +714,10 @@
   }
 }
 
-/* Real sites. */
-.live {
-  background-color: var(--lb-panel);
-  color: var(--lb-fg);
-}
-
 /* Agents, and people who make themes. */
 .for-agents {
   background-color: var(--lb-violet);
   color: #ffffff;
-}
-.for-themes {
-  background-color: var(--lb-lilac);
-  color: var(--lb-ink);
 }
 @media (width < 68.75rem) {
   .for-themes {
@@ -740,8 +729,7 @@
   .file-tabs {
     display: none;
   }
-  .files,
-  .files + .files {
+  .files {
     grid-area: auto;
     visibility: visible;
   }
@@ -749,12 +737,8 @@
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    color: #ffffff;
-    font-weight: 700;
-  }
-  .not-another-app .files .files-name {
     padding: 1rem 1.125rem 0;
-    color: #ffffff;
+    font-weight: 700;
   }
   /* The lists are taller than the screen. */
   .not-another-app {
@@ -765,7 +749,7 @@
   }
 }
 @media (min-width: 47.5rem) {
-  .not-another-app .files .files-name {
+  .files-name {
     padding-inline: 1.5rem;
   }
 }

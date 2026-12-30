@@ -95,9 +95,6 @@ html:has(.bar[data-layout='site']) {
   & .sl-markdown-content :is(.band + .band, .band:first-child) {
     margin-block-start: 0;
   }
-  & .sl-markdown-content :is(.band + :not(.band), :not(.band) + .band) {
-    margin-block-start: 4rem;
-  }
   & .band :is(h1, h2, h3, h4, a:not([class])) {
     color: inherit;
   }

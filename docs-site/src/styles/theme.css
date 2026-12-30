@@ -42,6 +42,9 @@
   --lb-radius: 0.625rem;
   --lb-radius-big: 0.875rem;
 
+  /* `--lb-edge` from 50rem (below), for something that is half as wide as the page. */
+  --lb-edge-half: max(2.5rem, calc(100% - 38.75rem));
+
   /* Starlight's, from those. */
   --sl-font: 'Figtree Variable';
   --sl-font-mono: 'JetBrains Mono Variable';
@@ -100,32 +103,6 @@
   --lb-code-line: #1c1a17;
   --lb-sun: block;
   --lb-moon: none;
-
-  /* Starlight sets these again for its light theme. */
-  --sl-color-white: var(--lb-fg);
-  --sl-color-gray-1: var(--lb-fg);
-  --sl-color-gray-2: var(--lb-fg);
-  --sl-color-gray-3: var(--lb-mute);
-  --sl-color-gray-4: var(--lb-mute);
-  --sl-color-gray-5: var(--lb-line);
-  --sl-color-gray-6: var(--lb-panel);
-  --sl-color-gray-7: var(--lb-panel);
-  --sl-color-black: var(--lb-bg);
-  --sl-color-accent-low: var(--lb-mark);
-  --sl-color-accent: var(--lb-accent);
-  --sl-color-accent-high: var(--lb-accent);
-  --sl-color-text-accent: var(--lb-accent);
-  --sl-color-text-invert: var(--lb-on-accent);
-  --sl-color-bg-nav: var(--lb-panel);
-  --sl-color-bg-sidebar: var(--lb-panel);
-  --sl-color-bg-inline-code: var(--lb-panel);
-  --sl-color-bg-accent: var(--lb-accent);
-  --sl-color-hairline: var(--lb-line);
-  --sl-color-hairline-light: var(--lb-line);
-  --sl-color-hairline-shade: var(--lb-line);
-  --sl-shadow-sm: none;
-  --sl-shadow-md: none;
-  --sl-shadow-lg: none;
 }
 
 @media (min-width: 40rem) {
@@ -142,8 +119,6 @@
   :root {
     --sl-text-h1: 3.75rem;
     --sl-text-h2: 1.875rem;
-    --sl-text-h3: 1.3125rem;
-    --sl-text-h4: 1.125rem;
   }
 }
 /* Where the first screen is in two colors, side by side. */
@@ -215,7 +190,9 @@ copy-command code {
   height: 1.25rem;
 }
 
-.icon-button {
+/* Also the button that opens search, which header.css makes a box over the docs. */
+.icon-button,
+.bar button[data-open-modal] {
   display: grid;
   flex: none;
   place-items: center;
@@ -228,12 +205,14 @@ copy-command code {
   color: inherit;
   cursor: pointer;
 }
-.icon-button:focus-visible {
+.icon-button:focus-visible,
+.bar button[data-open-modal]:focus-visible {
   outline-color: currentcolor;
   outline-offset: -4px;
 }
 @media (hover: hover) {
-  .icon-button:hover {
+  .icon-button:hover,
+  .bar button[data-open-modal]:hover {
     background-color: color-mix(in srgb, currentcolor 14%, transparent);
   }
 }

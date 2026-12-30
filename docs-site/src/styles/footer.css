@@ -101,8 +101,7 @@ look-eyes {
     padding: 3.5rem 3rem 2rem;
   }
   .site-footer-half:first-child {
-    /* `--lb-edge` is a share of the page, and this is half of it. */
-    padding-inline-start: max(2.5rem, calc(100% - 38.75rem));
+    padding-inline-start: var(--lb-edge-half);
   }
   .site-footer look-eyes {
     --eye: 15.625rem;
@@ -122,9 +121,7 @@ look-eyes {
   }
 }
 @media (forced-colors: active) {
-  .eye {
-    border: 2px solid;
-  }
+  .eye,
   .pupil {
     border: 2px solid;
   }

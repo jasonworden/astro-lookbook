@@ -20,7 +20,7 @@
 .band-room .sl-heading-wrapper:not(:last-child) h2 {
   margin-block-end: 2.5rem;
 }
-.band :is(p, li) {
+.band li {
   /* eslint-disable-next-line css/use-baseline -- Where it's missing, lines break as usual. */
   text-wrap: pretty;
 }
@@ -43,38 +43,10 @@
   overflow-wrap: anywhere;
 }
 
-/* The colors. A table's edges need them too (content.css). */
-.is-panel {
-  --lb-ground: var(--lb-panel);
-
-  background-color: var(--lb-ground);
-  color: var(--lb-fg);
-}
-/* Darker still in the dark theme, where the page is nearly the color of ink. */
-.is-ink {
-  --lb-ground: var(--lb-code);
-
-  background-color: var(--lb-ground);
-  color: #ffffff;
-}
-.is-lilac {
-  --lb-ground: var(--lb-lilac);
-
-  background-color: var(--lb-ground);
-  color: var(--lb-ink);
-}
-.is-pale {
-  --lb-ground: var(--lb-pale);
-
-  background-color: var(--lb-ground);
-  color: var(--lb-ink);
-}
-
 /* The first screen. */
 .opening {
   --lb-ground: var(--lb-yellow);
 
-  background-color: var(--lb-ground);
   color: var(--lb-ink);
 }
 .opening-text {
@@ -150,12 +122,11 @@
     justify-content: center;
     padding-block: 4rem 4.5rem;
   }
-  /* `--lb-edge` is a share of the page, and this is half of it. */
   .opening-text {
-    padding-inline: max(2.5rem, calc(100% - 38.75rem)) 3rem;
+    padding-inline: var(--lb-edge-half) 3rem;
   }
   .opening-side {
-    padding-inline: 3rem max(2.5rem, calc(100% - 38.75rem));
+    padding-inline: 3rem var(--lb-edge-half);
     background: none;
   }
 }
