@@ -86,17 +86,6 @@ test('the eyes stay still for someone who wants less motion', async ({ page }) =
   expect(await pupils(page)).toEqual(before);
 });
 
-test('the page about the command ends with the docs of both kits', async ({ page }) => {
-  await page.goto('/docs/init/');
-  const more = page.getByRole('navigation', { name: 'More docs' });
-  for (const [name, href] of [
-    ['Getting started with Astro', '/docs/astro/'],
-    ['Getting started with VitePress', '/docs/vitepress/'],
-  ] as const) {
-    await expect(more.getByRole('link', { name, exact: true })).toHaveAttribute('href', href);
-  }
-});
-
 test('a docs page ends with the next page, and the links about this one', async ({ page }) => {
   await page.goto(DOCS);
   await expect(footer(page)).toHaveCount(0);

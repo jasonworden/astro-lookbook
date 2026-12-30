@@ -4,8 +4,10 @@
 // (src/scripts/search-start.ts). And with a mouse and a keyboard, the arrow keys move through the
 // results (src/scripts/search-keys.ts), with a line at the bottom that says so.
 import Default from '@astrojs/starlight/components/Search.astro';
-import { FIRST_PAGE } from '../content-sync/manifest';
+import { FIRST_PAGE, pageOf, twin } from '../content-sync/manifest';
 import Icon from './Icon.astro';
+
+const kit = pageOf(Astro.locals.starlightRoute.id)?.kit ?? 'astro';
 
 const START = [
   { href: FIRST_PAGE.astro, title: 'Getting started with Astro', text: 'And with Starlight' },
@@ -14,7 +16,7 @@ const START = [
     title: 'Getting started with VitePress',
     text: 'Version 1.6, or the alpha of 2',
   },
-  { href: '/docs/init/', title: 'The command', text: 'npx lookbooklet init' },
+  { href: twin('docs/astro/init', kit), title: 'The command', text: 'npx lookbooklet init' },
   { href: '/agents/', title: 'Let an agent write it', text: 'From your site as it is' },
 ];
 ---

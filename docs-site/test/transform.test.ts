@@ -165,7 +165,7 @@ describe('a link', () => {
       '/docs/astro/themes/#a-site-with-one-theme',
     ],
     ['../../vitepress/docs/limits.md#vitepress-limits', '/docs/vitepress/limits/#vitepress-limits'],
-    ['../../lookbooklet/README.md#options', '/docs/init/#options'],
+    ['../../lookbooklet/README.md#options', '/docs/astro/init/#options'],
     ['#here', '#here'],
   ])('%s leads to the page made from that file', (href, address) => {
     expect(link(href)).toBe(address);
@@ -182,7 +182,7 @@ describe('a link', () => {
   });
 
   it("to the README's part about agents leads to the page about them", () => {
-    const init = page('docs/init');
+    const init = page('docs/astro/init');
     const body = renderPage(readFileSync(join(root, init.source), 'utf8'), init, root);
     expect(body).toContain('[the skill](/agents/)');
     expect(link(`${GITHUB}#let-an-agent-build-it`)).toBe('/agents/');

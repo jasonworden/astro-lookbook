@@ -183,7 +183,9 @@ function resolveLink(
   }
 
   const onDisk = posix.join(repoRoot, file);
-  const target = PAGES.find(({ source }) => source === file);
+  // The command has a page in the docs of each kit. A link stays in the docs that it's in.
+  const made = PAGES.filter(({ source }) => source === file);
+  const target = made.find(({ kit }) => kit === page.kit) ?? made[0];
   if (!target) {
     const view = statSync(onDisk).isDirectory() ? 'tree' : isImage ? 'raw' : 'blob';
     const address = `${REPO}/${view}/main${file === '.' ? '' : `/${file}`}`;

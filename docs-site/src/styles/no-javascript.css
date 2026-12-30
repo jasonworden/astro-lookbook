@@ -3,6 +3,7 @@
 
 @media (scripting: none) {
   theme-toggle,
+  :is(.bar-tools, .menu-tools) theme-toggle,
   page-actions button,
   copy-command button,
   .bar[data-layout] button[data-open-modal] {

@@ -25,14 +25,6 @@
   }
 }
 @media (min-width: 72rem) {
-  /* The docs page with no sidebar has its text where the others have it, or as near as its width and
-     the list of its headings (16rem, below) leave room for. */
-  html:has(.bar[data-layout='docs']):not([data-has-sidebar]) .main-frame {
-    padding-inline-start: min(
-      var(--sl-sidebar-width),
-      100% - var(--sl-content-width) - 2 * var(--sl-content-pad-x) - 16rem
-    );
-  }
   html[data-has-toc] .main-frame > div {
     justify-content: center;
   }
@@ -280,7 +272,7 @@ page-actions :is(a, button):focus-visible {
   min-width: 8.5rem;
 }
 @media (width < 52rem) {
-  /* Three columns fit a phone, and four a tablet. */
+  /* Three columns fit a phone. */
   .page .sl-markdown-content table {
     font-size: 0.875rem;
   }
@@ -290,6 +282,19 @@ page-actions :is(a, button):focus-visible {
 }
 .page .sl-markdown-content td code {
   white-space: nowrap;
+}
+/* Four columns fit beside the sidebar: they're closer, and a path goes on in the next line. */
+@media (min-width: 48rem) {
+  .page .sl-markdown-content table:has(th:nth-child(4)) {
+    font-size: 0.875rem;
+
+    & :is(th, td) {
+      padding-inline-end: 0.75rem;
+    }
+    & td code {
+      white-space: normal;
+    }
+  }
 }
 
 /* Notes. */

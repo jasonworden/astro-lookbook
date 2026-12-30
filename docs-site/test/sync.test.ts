@@ -48,7 +48,7 @@ it('deletes a page that it no longer makes, and nothing outside docs/', () => {
 
 it('leaves a page alone when its text is the same', () => {
   syncContent({ repoRoot, outDir });
-  const path = join(outDir, 'docs/init.md');
+  const path = join(outDir, 'docs/astro/init.md');
   utimesSync(path, 1, 1);
   syncContent({ repoRoot, outDir });
   expect(statSync(path).mtimeMs).toBe(1000);

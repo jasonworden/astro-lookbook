@@ -99,12 +99,9 @@ describe('the sidebar', () => {
     }
   });
 
-  it.each(['docs/init/index.html', 'index.html', 'agents/index.html', '404.html'])(
-    "isn't on %s",
-    (file) => {
-      expect(parseBuilt(file).querySelector('nav.sidebar')).toBeNull();
-    },
-  );
+  it.each(['index.html', 'agents/index.html', '404.html'])("isn't on %s", (file) => {
+    expect(parseBuilt(file).querySelector('nav.sidebar')).toBeNull();
+  });
 });
 
 it.each(['astro', 'vitepress'] as const)(

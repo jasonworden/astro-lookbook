@@ -48,13 +48,14 @@ test('tables with three columns fit a phone', async ({ page }) => {
   }
 });
 
-test('the tables about the command show whole on everything wider than a phone', async ({
+test('the tables about the command show whole where there is room for four columns', async ({
   page,
 }) => {
-  // On both sides of where the text, the column and the list of headings change.
-  for (const width of [768, 799, 800, 831, 832, 1024, 1151, 1152, 1280, 1440]) {
+  // On both sides of where the text, the column and the list of headings change. Just after the sidebar
+  // comes in, and again after the list of headings does, the first table scrolls.
+  for (const width of [768, 799, 920, 1024, 1151, 1280, 1440, 1920]) {
     await page.setViewportSize({ width, height: 800 });
-    await page.goto('/docs/init/');
+    await page.goto('/docs/astro/init/');
     await expect(tables(page)).toHaveCount(2);
     for (const table of await tables(page).all()) {
       expect(await isWide(table), `${width}px: ${await table.innerText()}`).toBe(false);
@@ -67,7 +68,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
   test(`a table that goes on has a shade on that side, ${colorScheme} theme`, async ({ page }) => {
     await page.emulateMedia({ colorScheme });
     await page.setViewportSize(PHONE);
-    await page.goto('/docs/init/');
+    await page.goto('/docs/astro/init/');
     const ground = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
     const table = tables(page).first();
     expect(await isWide(table)).toBe(true);
@@ -118,7 +119,7 @@ test('a table that is wider than the page scrolls by itself, from the keyboard t
   page,
 }) => {
   await page.setViewportSize(PHONE);
-  await page.goto('/docs/init/');
+  await page.goto('/docs/astro/init/');
   // Once the script has run.
   await expect(tables(page).first()).toHaveAttribute('tabindex', '0');
   const wide = await tables(page).evaluateAll((all) =>

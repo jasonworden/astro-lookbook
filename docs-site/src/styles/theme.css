@@ -143,10 +143,6 @@ html:has(.bar) {
 html:has(.bar) {
   --sl-content-width: 44.25rem;
 }
-/* The docs page with no sidebar, whose first table is this wide. */
-html:has(.bar):not([data-has-sidebar]) {
-  --sl-content-width: 46.5rem;
-}
 @media (width < 72rem) {
   html:has(.bar)[data-has-toc] {
     --sl-mobile-toc-height: 2.75rem;

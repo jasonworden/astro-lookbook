@@ -15,7 +15,8 @@ import { DESCRIPTION, SITE, SITE_NAME } from './src/site';
 
 export default defineConfig({
   site: SITE,
-  redirects: { '/docs': FIRST_PAGE.astro },
+  // The command's page was at /docs/init/ when the site opened.
+  redirects: { '/docs': FIRST_PAGE.astro, '/docs/init': '/docs/astro/init/' },
   vite: {
     build: {
       // The browser target. ESLint holds the source to it too.
@@ -114,23 +115,17 @@ export default defineConfig({
             '## The other pages',
             SITE_PAGES_LIST,
           ].join('\n\n'),
-          promote: [
-            'docs/init',
-            'docs/astro',
-            'docs/astro/**',
-            'docs/vitepress',
-            'docs/vitepress/**',
-          ],
+          promote: ['docs/astro', 'docs/astro/**', 'docs/vitepress', 'docs/vitepress/**'],
           customSets: [
             {
               label: 'Astro',
               description: 'the docs for Astro and Starlight sites',
-              paths: ['docs/init', 'docs/astro', 'docs/astro/**'],
+              paths: ['docs/astro', 'docs/astro/**'],
             },
             {
               label: 'VitePress',
               description: 'the docs for VitePress sites',
-              paths: ['docs/init', 'docs/vitepress', 'docs/vitepress/**'],
+              paths: ['docs/vitepress', 'docs/vitepress/**'],
             },
           ],
           // The "Section titled" link beside each heading, a page's title, which this adds by itself,
