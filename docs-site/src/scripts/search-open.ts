@@ -9,9 +9,13 @@ let focus: FocusReturn | undefined;
 // A link in the dialog was followed, so the reader is at its page or heading now.
 let isFollowed = false;
 
-// Starlight names the button "Search". Its name should have all that it shows.
-const shortcut = button?.querySelector('kbd')?.textContent.trim();
-if (shortcut) button?.setAttribute('aria-label', `Search ${shortcut}`);
+// Starlight names the button "Search". Its name should have all that it shows, as separate words, which
+// Starlight writes with no space between them. The button is a flexbox, so the spaces don't show.
+const words = [...(button?.querySelectorAll('span, kbd kbd') ?? [])];
+for (const word of words) word.after(' ');
+if (words.length > 0) {
+  button?.setAttribute('aria-label', words.map((word) => word.textContent.trim()).join(' '));
+}
 
 /** Ahead of Starlight's own listeners, which open the dialog. */
 const opening = (opener?: HTMLElement) => {

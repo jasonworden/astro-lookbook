@@ -67,3 +67,19 @@ for (const colorScheme of ['light', 'dark'] as const) {
     });
   });
 }
+
+// The search button shows the keys of the reader's computer, which its name has to have as well.
+for (const [platform, name] of [
+  ['MacIntel', 'Search ⌘ K'],
+  ['Win32', 'Search Ctrl K'],
+] as const) {
+  test(`axe finds nothing where the platform is ${platform}`, async ({ page }) => {
+    await page.addInitScript((value) => {
+      Object.defineProperty(navigator, 'platform', { get: () => value });
+    }, platform);
+    await openPage(page, DOCS);
+    await codeIsReady(page);
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await expect(searchButton(page)).toHaveAccessibleName(name);
+  });
+}
