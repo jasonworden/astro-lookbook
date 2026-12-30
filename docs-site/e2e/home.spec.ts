@@ -279,13 +279,18 @@ for (const [what, clipboard, userAgent, message] of [
         await page.evaluate(() => document.fonts.ready);
         await expect(page.locator('copy-command')).toHaveCount(3);
         for (const own of await page.locator('copy-command').all()) {
-          const parts = [own, own.locator('code'), own.getByRole('button')];
-          // From the box's own corner, because the page scrolls to the button for the click.
-          const sizes = async () => {
-            const { x, y } = await boxOf(own);
-            const boxes = await Promise.all(parts.map(boxOf));
-            return boxes.map((box) => [box.x - x, box.y - y, box.width, box.height]);
-          };
+          // From the box's own corner, because the page scrolls to the button for the click. And all at
+          // one moment, because a scroll that has just ended still moves the page by part of a pixel.
+          const sizes = () =>
+            own.evaluate((box) => {
+              const { x, y } = box.getBoundingClientRect();
+              return [box, ...box.querySelectorAll('code, button')].map((part) => {
+                const rect = part.getBoundingClientRect();
+                return [rect.x - x, rect.y - y, rect.width, rect.height].map((size) =>
+                  size.toFixed(2),
+                );
+              });
+            });
           await own.scrollIntoViewIfNeeded();
           const before = await sizes();
           await own.getByRole('button').click();
