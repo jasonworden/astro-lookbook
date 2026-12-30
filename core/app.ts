@@ -21,6 +21,7 @@ import { INTRODUCTION } from './contents';
 import { fillContrastBadges, fillHexValues } from './contrast';
 import { initFocusReturn } from './focus-return';
 import { Run } from './lifecycle';
+import { separateRadios } from './sample-radios';
 import { initSampleTheme, type Shown } from './sample-theme';
 import { initSampleWidths, type Widths } from './sample-width';
 import { initSearch } from './search-dialog';
@@ -98,6 +99,7 @@ export function startLookbooklet(app: HTMLElement, earlier?: Reader): () => Read
   runs.get(app)?.stop();
   const run = new Run();
   runs.set(app, run);
+  separateRadios(app);
   fillContrastBadges(app, run);
   fillHexValues(app, run);
   const readerNow = initApp(app, run, earlier);

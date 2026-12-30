@@ -5,11 +5,12 @@ import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import type { Plugin } from 'postcss';
 import * as vite6 from 'vite';
-import type { CSSOptions, InlineConfig, Rollup } from 'vite';
+import type { CSSOptions, InlineConfig, Plugin as VitePlugin, Rollup } from 'vite';
 import * as vite8 from 'vite-8';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SiteConfig } from 'vitepress';
 import lookbooklet from './index.js';
+import { forPanels } from './panels.js';
 
 const KIT = fileURLToPath(new URL('../../../../core/kit.css', import.meta.url));
 /** What StyleGuide.vue has the stylesheet's address from. */
@@ -219,6 +220,52 @@ describe.each([
       'vitepress-lookbooklet works only in VitePress. Add it to `vite.plugins` in .vitepress/config.',
     );
   });
+
+  /** As UnoCSS does in a build: its CSS goes to the plugin that collects it, once the modules are done. */
+  const late = (css: string): VitePlugin => {
+    let collector: VitePlugin;
+    return {
+      name: 'late',
+      configResolved({ plugins }) {
+        collector = plugins.find((plugin) => plugin.name === 'vite:css-post')!;
+      },
+      resolveId: (id) => (id === 'late.css' ? '/late.css' : undefined),
+      load: (id) => (id === '/late.css' ? '.placeholder { color: red; }' : undefined),
+      renderChunk: {
+        order: 'pre',
+        async handler() {
+          const { transform } = collector;
+          const collect = typeof transform === 'function' ? transform : transform!.handler;
+          await collect.call(this as never, css, '/late.css');
+          return null;
+        },
+      },
+    };
+  };
+  it.each([
+    ['before', (css: string) => [late(css), lookbooklet()]],
+    ['after', (css: string) => [lookbooklet(), late(css)]],
+  ])(
+    'changes CSS that comes once the modules are done, with its plugin %s',
+    async (_name, plugins) => {
+      writeFileSync(
+        join(site, 'main.js'),
+        `import './site.css'; import 'late.css'; export { default } from ${JSON.stringify(STYLESHEET)};`,
+      );
+      writeFileSync(join(site, 'site.css'), '.dark .early { order: 1; }');
+      const { output } = await buildSite({ plugins: plugins('.dark .late { order: 2; }') });
+      const css = String(
+        (output.find(({ fileName }) => fileName.endsWith('.css')) as Rollup.OutputAsset).source,
+      );
+      expect(css).not.toContain('placeholder');
+      // Both are changed, and neither of them twice.
+      const selectors = (name: string) => css.split(`.${name}`).length - 1;
+      expect(selectors('early')).toBe(
+        forPanels('.dark .early { order: 1; }')!.split('.early').length - 1,
+      );
+      expect(selectors('late')).toBe(selectors('early'));
+    },
+  );
 
   // A site's CSS tools are set up for the site, and could break the kit.
   const rename: Plugin = {
