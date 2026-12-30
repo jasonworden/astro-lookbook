@@ -1,5 +1,5 @@
 ---
-import { FIRST_PAGE } from '../content-sync/manifest';
+import { docsFrom } from '../content-sync/manifest';
 import { ISSUES, NPM, REPO } from '../site';
 import Eyes from './Eyes.astro';
 ---
@@ -7,7 +7,7 @@ import Eyes from './Eyes.astro';
 <footer class="site-footer">
   <div class="site-footer-half">
     <ul>
-      <li><a href={FIRST_PAGE.astro}>Docs</a></li>
+      <li><a href={docsFrom(Astro.url.pathname)}>Docs</a></li>
       <li><a href="/examples/">Examples</a></li>
       <li><a href="/agents/">Agents</a></li>
       <li><a href="/style-guide/">Style guide</a></li>

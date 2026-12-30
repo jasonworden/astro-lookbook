@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { twin } from '../src/content-sync/manifest';
-import { boxOf, DESKTOP } from './helpers';
+import { boxOf, DESKTOP, PHONE } from './helpers';
 
 // At the top of the sidebar: two links, between the docs for Astro and the ones for VitePress.
 
@@ -29,3 +29,26 @@ for (const [slug, own, other] of [
     expect(await boxOf(kits)).toEqual(before);
   });
 }
+
+// The switch is in the menu there.
+test('on a phone, the name of the kit is over the title', async ({ page }) => {
+  for (const [path, kit] of [
+    ['/docs/astro/themes/', 'Astro'],
+    ['/docs/vitepress/themes/', 'VitePress'],
+  ] as const) {
+    await page.setViewportSize(PHONE);
+    await page.goto(path);
+    const name = page.getByRole('main').locator('.page-kit');
+    const title = page.getByRole('heading', { level: 1, name: 'Themes', exact: true });
+    await expect(name).toHaveText(kit);
+    await expect(name).toBeInViewport({ ratio: 1 });
+    expect((await boxOf(name)).bottom).toBeLessThanOrEqual((await boxOf(title)).y);
+    // Search would have it in the page's text.
+    await expect(name).toHaveAttribute('data-pagefind-ignore');
+    await page.setViewportSize(DESKTOP);
+    await expect(name).toBeHidden();
+  }
+  await page.setViewportSize(PHONE);
+  await page.goto('/docs/init/');
+  await expect(page.locator('.page-kit')).toHaveCount(0);
+});

@@ -3,7 +3,7 @@ import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { FIRST_PAGE, PAGES, sidebar, twin } from '../src/content-sync/manifest';
+import { docsFrom, FIRST_PAGE, PAGES, sidebar, twin } from '../src/content-sync/manifest';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
 
@@ -62,6 +62,18 @@ describe('twin', () => {
     ['docs/init', 'astro'],
   ] as const)('of %s for %s, which has none, is the first page', (slug, kit) => {
     expect(twin(slug, kit)).toBe(FIRST_PAGE[kit]);
+  });
+});
+
+describe('docsFrom', () => {
+  it.each([
+    ['/docs/vitepress/', '/docs/vitepress/'],
+    ['/docs/vitepress/themes/', '/docs/vitepress/'],
+    ['/docs/astro/starlight/', '/docs/astro/'],
+    ['/docs/init/', '/docs/astro/'],
+    ['/', '/docs/astro/'],
+  ])('from %s leads to %s', (pathname, address) => {
+    expect(docsFrom(pathname)).toBe(address);
   });
 });
 

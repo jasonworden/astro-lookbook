@@ -85,15 +85,43 @@ for (const { width } of [DESKTOP, PHONE]) {
     const main = page.getByRole('main');
     const names = main.getByRole('list', { name: 'Works with' });
     await expect(names.getByRole('listitem')).toHaveText(['Astro', 'Starlight', 'VitePress']);
+    const versions = main.getByText('Needs Astro 7, Starlight 0.43 or VitePress 1.6.');
     for (const part of [
       main.getByRole('heading', { level: 1 }),
       main.locator('copy-command').first(),
+      versions,
       names,
     ]) {
       expect((await boxOf(part)).bottom).toBeLessThanOrEqual(800);
     }
   });
 }
+
+test('each name leads to its docs, and is tall enough for a thumb', async ({ page }) => {
+  for (const viewport of [DESKTOP, PHONE, { width: 320, height: 700 }]) {
+    await page.setViewportSize(viewport);
+    await page.goto(HOME);
+    const names = page.getByRole('list', { name: 'Works with' });
+    const links = [];
+    for (const [name, href] of [
+      ['Astro', '/docs/astro/'],
+      ['Starlight', '/docs/astro/starlight/'],
+      ['VitePress', '/docs/vitepress/'],
+    ] as const) {
+      const link = names.getByRole('link', { name, exact: true });
+      await expect(link).toHaveAttribute('href', href);
+      links.push(link);
+    }
+    links.push(page.getByRole('link', { name: 'Or have your agent write it' }));
+    const boxes = await Promise.all(links.map(boxOf));
+    for (const [index, box] of boxes.entries()) {
+      expect(box.height).toBeGreaterThanOrEqual(44);
+      // Clear of the next one.
+      const next = boxes[index + 1];
+      if (next) expect(next.x >= box.right || next.y >= box.bottom).toBe(true);
+    }
+  }
+});
 
 test('leads to the other pages and the real style guides', async ({ page }) => {
   await page.goto(HOME);

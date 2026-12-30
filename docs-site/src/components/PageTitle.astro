@@ -2,6 +2,7 @@
 // A page's heading, with the links to its Markdown version under it on a docs page.
 import { KIT_NAMES, pageOf } from '../content-sync/manifest';
 import { markdownPath } from '../lib/page-markdown';
+import Icon from './Icon.astro';
 import PageActions from './PageActions.astro';
 
 const { entry, id } = Astro.locals.starlightRoute;
@@ -11,6 +12,15 @@ const kit = pageOf(id)?.kit;
 const { title } = entry.data;
 ---
 
+{/* On a phone, where the kit switch is in the menu. Search has the kit from the title below. */}
+{
+  kit && (
+    <p class="page-kit" data-pagefind-ignore>
+      <Icon name={kit} />
+      {KIT_NAMES[kit]}
+    </p>
+  )
+}
 {/* Starlight's id: "Skip to content" and the list of headings lead to it. */}
 <h1 id="_top" data-pagefind-meta={kit ? `title:${title} (${KIT_NAMES[kit]})` : undefined}>
   {title}

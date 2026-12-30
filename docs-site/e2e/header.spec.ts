@@ -36,6 +36,24 @@ for (const path of [HOME, DOCS, '/docs/init/', '/agents/', '/no-such-page/']) {
   });
 }
 
+test('"Docs" leads to the docs of the kit that the page is about', async ({ page }) => {
+  for (const [path, docs] of [
+    ['/docs/vitepress/', '/docs/vitepress/'],
+    ['/docs/vitepress/themes/', '/docs/vitepress/'],
+    ['/docs/astro/themes/', '/docs/astro/'],
+    ['/docs/init/', '/docs/astro/'],
+    ['/examples/', '/docs/astro/'],
+  ] as const) {
+    await page.goto(path);
+    // In the header, and in the phone's menu or the footer.
+    const links = page
+      .locator('header.header, .menu-end, footer.site-footer')
+      .getByRole('link', { name: 'Docs', exact: true, includeHidden: true });
+    expect(await links.count(), path).toBe(path === '/docs/init/' ? 1 : 2);
+    for (const link of await links.all()) await expect(link).toHaveAttribute('href', docs);
+  }
+});
+
 test('marks the part of the site that the page is in', async ({ page }) => {
   await page.goto(DOCS);
   await expect(page.locator('header.header [aria-current]')).toHaveText('Docs');

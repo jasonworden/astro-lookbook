@@ -167,6 +167,10 @@ export const FIRST_PAGE: Record<Kit, string> = {
   vitepress: '/docs/vitepress/',
 };
 
+/** Where "Docs" leads from the page at `pathname`: to the docs of its kit, or to Astro's if it has none. */
+export const docsFrom = (pathname: string) =>
+  FIRST_PAGE[pageOf(pathname.replace(/^\/|\/$/g, ''))?.kit ?? 'astro'];
+
 /** The address of the same page in `kit`'s docs, or of that kit's first page if it has none. */
 export function twin(slug: string, kit: Kit): string {
   const wanted = slug.replace(/^docs\/(astro|vitepress)(?=\/|$)/, `docs/${kit}`);

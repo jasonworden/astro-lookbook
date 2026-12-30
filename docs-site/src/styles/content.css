@@ -162,6 +162,27 @@ html:has(.bar[data-layout='site']) {
   }
 }
 
+/* Over the title: the kit that the page is about, where the sidebar doesn't show it. */
+.page-kit {
+  display: flex;
+  align-items: center;
+  gap: 0.4375rem;
+  margin-block-end: 0.625rem;
+  color: var(--lb-mute);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.page-kit .icon {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+@media (min-width: 50rem) {
+  .page-kit {
+    display: none;
+  }
+}
+
 /* Under the title. */
 page-actions {
   display: flex;
@@ -316,7 +337,7 @@ page-actions :is(a, button):focus-visible {
   font: 700 1.25rem/1.2 var(--lb-display);
   text-decoration: none;
 }
-.page-turn [rel='next'] {
+.page-turn a:not([rel='prev']) {
   justify-content: space-between;
 }
 @media (hover: hover) {

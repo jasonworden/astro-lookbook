@@ -1,9 +1,12 @@
 ---
 // The first screen: what it is, the command, and a style guide to look at.
+import { FIRST_PAGE } from '../../content-sync/manifest';
 import { FILE_LISTS } from '../../lib/file-lists';
 import Icon from '../Icon.astro';
 import InitCommand from '../pages/InitCommand.astro';
 import StyleGuideWindow from './StyleGuideWindow.astro';
+
+const DOCS = { ...FIRST_PAGE, starlight: '/docs/astro/starlight/' };
 ---
 
 <section class="band hero not-content">
@@ -19,8 +22,10 @@ import StyleGuideWindow from './StyleGuideWindow.astro';
       {
         FILE_LISTS.map(({ kind, label }) => (
           <li>
-            <Icon name={kind} />
-            {label}
+            <a href={DOCS[kind]}>
+              <Icon name={kind} />
+              {label}
+            </a>
           </li>
         ))
       }

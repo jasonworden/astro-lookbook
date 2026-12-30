@@ -1,7 +1,7 @@
 ---
 // A docs page ends with the pages before and after it, and the links about the page itself. The other
 // pages end with the site's footer.
-import { pageOf } from '../content-sync/manifest';
+import { FIRST_PAGE, pageOf } from '../content-sync/manifest';
 import { ISSUES } from '../site';
 import BackToTop from './BackToTop.astro';
 import Icon from './Icon.astro';
@@ -9,13 +9,26 @@ import SiteFooter from './SiteFooter.astro';
 
 const { editUrl, id, pagination } = Astro.locals.starlightRoute;
 const { prev, next } = pagination;
+// The page about the command is for both kits.
+const KITS = [
+  { href: FIRST_PAGE.astro, label: 'Getting started with Astro' },
+  { href: FIRST_PAGE.vitepress, label: 'Getting started with VitePress' },
+];
+const page = pageOf(id);
 ---
 
 {
-  pageOf(id) ? (
+  page ? (
     <footer class="page-end">
-      {(prev ?? next) && (
+      {(prev ?? next ?? !page.kit) && (
         <nav class="page-turn" aria-label="More docs">
+          {!page.kit &&
+            KITS.map(({ href, label }) => (
+              <a {href}>
+                {label}
+                <Icon name="right" />
+              </a>
+            ))}
           {prev && (
             <a href={prev.href} rel="prev">
               <Icon name="left" />
