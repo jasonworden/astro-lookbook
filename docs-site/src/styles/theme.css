@@ -26,6 +26,8 @@
   /* Behind notes, and the page you're on in the sidebar. */
   --lb-mark: #3b2a63;
   --lb-on-mark: #ffffff;
+  /* At the edge of a table that goes on. */
+  --lb-shade: #5a4a78;
   /* Code is on a dark ground in both themes. */
   --lb-code: #0c0911;
   --lb-code-line: #362d45;
@@ -88,6 +90,7 @@
   --lb-on-accent: #ffffff;
   --lb-mark: #ffe88f;
   --lb-on-mark: #1c1a17;
+  --lb-shade: #d9d1c1;
   --lb-code: #1c1a17;
   --lb-code-line: #1c1a17;
 
@@ -223,15 +226,6 @@ theme-toggle {
 [data-theme='light'] theme-toggle .moon,
 [data-theme='dark'] theme-toggle .sun {
   display: none;
-}
-@media (scripting: none) {
-  /* They do nothing without JavaScript. */
-  theme-toggle,
-  page-actions button,
-  copy-command button,
-  button[data-open-modal] {
-    display: none;
-  }
 }
 
 /* A button that shows a tick once it has copied. */

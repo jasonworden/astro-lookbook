@@ -188,12 +188,7 @@ function searchKeys(dialog: HTMLDialogElement): void {
   dialog.addEventListener(
     'click',
     (event) => {
-      const target = event.target as Element;
-      if (target.closest(MORE)) more ??= list()?.children.length;
-      // Starlight closes the dialog on a link, also one opened in a new tab.
-      if (target.closest(RESULT) && (event.metaKey || event.ctrlKey || event.shiftKey)) {
-        event.stopPropagation();
-      }
+      if ((event.target as Element).closest(MORE)) more ??= list()?.children.length;
     },
     true,
   );

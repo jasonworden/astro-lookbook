@@ -29,6 +29,21 @@ const contrast = (one: string, other: string) => {
   return (bright + 0.05) / (dim + 0.05);
 };
 
+/** `top` over `ground`, where `top` lets through all but `share` of it. */
+const mix = (top: string, ground: string, share: number) =>
+  [1, 3, 5].reduce((color, at) => {
+    const [over = 0, under = 0] = [top, ground].map((each) => parseInt(each.slice(at, at + 2), 16));
+    const part = Math.round(over * share + under * (1 - share));
+    return color + part.toString(16).padStart(2, '0');
+  }, '#');
+
+/** How much white is in the search box, from its rule in header.css. */
+const tint = Number(
+  /\.bar\[data-layout='docs'\] button\[data-open-modal\] \{[^}]*background-color: rgb\(255 255 255 \/ ([\d.]+)\)/.exec(
+    readFileSync(join(import.meta.dirname, '../src/styles/header.css'), 'utf8'),
+  )?.[1] ?? 0,
+);
+
 describe.each(Object.entries({ light, dark }))('the %s theme', (_, theme) => {
   it.each([
     ['fg', 'bg'],
@@ -37,6 +52,8 @@ describe.each(Object.entries({ light, dark }))('the %s theme', (_, theme) => {
     ['mute', 'panel'],
     ['accent', 'bg'],
     ['accent', 'panel'],
+    ['fg', 'shade'],
+    ['accent', 'shade'],
     ['on-accent', 'accent'],
     ['on-mark', 'mark'],
     ['ink', 'yellow'],
@@ -58,6 +75,7 @@ describe.each(Object.entries({ light, dark }))('the %s theme', (_, theme) => {
 
 it('has white text that reads well on violet, also in the search box', () => {
   expect(contrast('#ffffff', dark['violet'] ?? '')).toBeGreaterThanOrEqual(4.5);
-  // Violet with 12% white, as in header.css.
-  expect(contrast('#ffffff', '#8a55e4')).toBeGreaterThanOrEqual(4.5);
+  expect(tint).toBeGreaterThan(0);
+  const box = mix('#ffffff', dark['violet'] ?? '', tint);
+  expect(contrast('#ffffff', box)).toBeGreaterThanOrEqual(4.5);
 });

@@ -15,3 +15,7 @@ import { THEME_KEY } from '../scripts/theme-key';
   theme ??= matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
   document.documentElement.dataset.theme = theme === 'light' ? 'light' : 'dark';
 </script>
+
+<script>
+  import '../scripts/theme';
+</script>

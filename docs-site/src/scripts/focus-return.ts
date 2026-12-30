@@ -1,47 +1,63 @@
-// Dialogs and menus give focus back when they close. A browser shows it with a ring if a key was
-// pressed last, so Escape would leave a ring on a button that a pointer pressed. This keeps the ring
-// for those who had one before.
+// Gives focus back after a dialog or a menu closes. A browser does it by itself, and then shows focus
+// as if the keyboard had moved it, also to someone who opened it with a mouse or a finger. Here it
+// shows only where it did before.
 
-/** Set on an element that has focus and shouldn't show it (src/styles/theme.css). */
+// Set while focus is back on something that shouldn't show it. Chrome has no `focusVisible` option,
+// and takes every focus after a key press, like Escape, as the keyboard's. theme.css hides the outline.
 const QUIET = 'quietFocus';
 
+export interface FocusReturn {
+  /** For when it has closed. */
+  giveBack: () => void;
+  /** For when it closed because the reader went on to something else. */
+  drop: () => void;
+}
+
+/** Takes the attribute away at the next key or once focus moves on. */
+let listeners: AbortController | undefined;
+
 /**
- * Call it just before something opens, with the control that opens it, or with none for a keyboard
- * shortcut. Call what it returns once that has closed.
+ * Call it before the dialog or menu opens. `opener` is the button that opens it, for a browser that
+ * doesn't focus a button when it's pressed. Without it, it's what has focus now.
  */
-export function rememberFocus(opener?: HTMLElement): () => void {
+export function rememberFocus(opener?: HTMLElement): FocusReturn {
   const from = opener ?? document.activeElement;
-  if (!(from instanceof HTMLElement) || from === document.body) return () => {};
+  if (!(from instanceof HTMLElement) || from === document.body) {
+    return { giveBack: () => {}, drop: () => {} };
+  }
   const isQuiet = QUIET in from.dataset || !from.matches(':focus-visible');
   // Safari leaves focus where it was when a button is pressed.
   if (isQuiet && from !== document.activeElement) from.focus({ preventScroll: true });
+  // Those of the last return would hear focus move into what opens now, and show it too early.
+  listeners?.abort();
   // From now on, because the browser gives focus back before it says that it closed.
   if (isQuiet) from.dataset[QUIET] = '';
 
-  return () => {
+  const drop = () => {
+    delete from.dataset[QUIET];
+  };
+  const giveBack = () => {
     const { activeElement } = document;
     // Focus went elsewhere: a click on another control closed it.
-    if (activeElement !== from && activeElement !== document.body) {
-      delete from.dataset[QUIET];
-      return;
-    }
-    if (!isQuiet) {
-      from.focus({ preventScroll: true });
-      return;
-    }
+    if (activeElement !== from && activeElement !== document.body) return drop();
+    if (!isQuiet) return from.focus({ preventScroll: true });
     from.dataset[QUIET] = '';
     from.blur();
-    // `focusVisible` tells browsers that know it. The attribute is for the rest.
     from.focus({ preventScroll: true, focusVisible: false });
-    const listeners = new AbortController();
-    for (const type of ['blur', 'keydown'])
+    // It's gone from the page, or hidden.
+    if (document.activeElement !== from) return drop();
+    const waiting = new AbortController();
+    listeners = waiting;
+    for (const type of ['blur', 'keydown']) {
       from.addEventListener(
         type,
         () => {
-          delete from.dataset[QUIET];
-          listeners.abort();
+          drop();
+          waiting.abort();
         },
-        { signal: listeners.signal },
+        { signal: waiting.signal },
       );
+    }
   };
+  return { giveBack, drop };
 }

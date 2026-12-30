@@ -173,6 +173,109 @@ test('back and forward after a result', async ({ page }) => {
   await expect(dialog(page)).toBeHidden();
 });
 
+for (const how of ['a click', 'Enter']) {
+  test(`${how} on a result on the same page moves on to its heading`, async ({ page }) => {
+    await search(page, 'ContrastBadge');
+    const result = options(page).and(page.locator(`[href^="${DOCS}#contrastbadge"]`));
+    if (how === 'a click') await result.click();
+    else {
+      await result.hover();
+      await expect(lit(page)).toHaveAttribute('href', /#contrastbadge$/);
+      await page.keyboard.press('Enter');
+    }
+    await expect(page).toHaveURL(`${DOCS}#contrastbadge`);
+    await expect(dialog(page)).toBeHidden();
+    await expect(page.locator('#contrastbadge')).toBeInViewport();
+    await expect(page.locator('body')).toBeFocused();
+    await expect(opener(page)).not.toHaveAttribute('data-quiet-focus');
+    // The next stop is after the heading, not after the button.
+    await page.keyboard.press('Tab');
+    const isAfter = await page.evaluate(() => {
+      const heading = document.querySelector('#contrastbadge');
+      const place = heading?.compareDocumentPosition(document.activeElement ?? document.body) ?? 0;
+      return (place & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+    });
+    expect(isAfter).toBe(true);
+  });
+}
+
+test('closed and opened again at once, it still gives focus back quietly', async ({ page }) => {
+  await openPage(page, DOCS);
+  await opener(page).click();
+  await page.keyboard.press('Escape');
+  await expect(opener(page)).toBeFocused();
+  await opener(page).click();
+  await expect(field(page)).toBeFocused();
+  // It's what keeps the ring away as the browser gives focus back, before the page can.
+  await expect(opener(page)).toHaveAttribute('data-quiet-focus');
+});
+
+test('the shortcut three times at once leaves it open, and a click outside closes it', async ({
+  page,
+}) => {
+  await openPage(page, DOCS);
+  await page.evaluate(() => {
+    for (let i = 0; i < 3; i++) {
+      document.body.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true, cancelable: true }),
+      );
+    }
+  });
+  await expect(dialog(page)).toBeVisible();
+  // Until the first close has been heard of.
+  await page.waitForTimeout(100);
+  await expect(page.locator('body')).toHaveAttribute('data-search-modal-open');
+  await page.mouse.click(8, 700);
+  await expect(dialog(page)).toBeHidden();
+});
+
+test('the shortcut held down opens it once', async ({ page }) => {
+  await openPage(page, DOCS);
+  await page.evaluate(() => {
+    const closings = { times: 0 };
+    Object.assign(window, { closings });
+    document.querySelector('site-search dialog')?.addEventListener('close', () => closings.times++);
+  });
+  await page.keyboard.down('ControlOrMeta');
+  // Each "down" after the first is a repeat.
+  for (let i = 0; i < 4; i++) await page.keyboard.down('k');
+  await page.keyboard.up('k');
+  await page.keyboard.up('ControlOrMeta');
+  await expect(dialog(page)).toBeVisible();
+  expect(await page.evaluate(() => Reflect.get(window, 'closings'))).toEqual({ times: 0 });
+});
+
+for (const [part, files] of [
+  ["Pagefind's field", '**/_astro/ui-core*'],
+  ["Pagefind's search", '**/pagefind/pagefind.js*'],
+] as const) {
+  test(`says so when ${part} doesn't load`, async ({ page }) => {
+    await page.route(files, (route) => route.abort());
+    await openPage(page, DOCS);
+    await opener(page).click();
+    await page.keyboard.type(WORD);
+    await expect(dialog(page).getByRole('alert')).toHaveText(
+      "Search didn't load. Reload the page to try again.",
+    );
+    await expect(dialog(page).getByRole('alert')).toBeVisible();
+    await expect(page.locator('.pagefind-ui__message')).toBeHidden();
+    await expect(page.getByRole('navigation', { name: 'Start here' })).toBeVisible();
+  });
+}
+
+test('Enter pressed before Pagefind is there opens the first result', async ({ page }) => {
+  await search(page, 'moving');
+  const first = await options(page).first().getAttribute('href');
+  const release = await hold(page, '**/_astro/ui-core*');
+  await openPage(page, DOCS);
+  await page.keyboard.press(SHORTCUT);
+  await page.keyboard.type('moving');
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(DOCS);
+  release();
+  await expect(page).toHaveURL(first ?? 'no href');
+});
+
 // How it looks.
 
 for (const viewport of [DESKTOP, PHONE]) {
@@ -392,6 +495,17 @@ test('a click opens a result, and one with ⌘ or Ctrl opens it in a new tab', a
   const href = await options(page).nth(1).getAttribute('href');
   await options(page).nth(1).click();
   await expect(page).toHaveURL(href ?? 'no href');
+});
+
+test('a page to start from opens in a new tab with ⌘ or Ctrl too', async ({ page, context }) => {
+  await openPage(page, DOCS);
+  await opener(page).click();
+  const opened = context.waitForEvent('page');
+  const start = page.getByRole('navigation', { name: 'Start here' });
+  await start.getByRole('link', { name: 'The command' }).click({ modifiers: ['ControlOrMeta'] });
+  await (await opened).close();
+  await expect(dialog(page)).toBeVisible();
+  await expect(page).toHaveURL(DOCS);
 });
 
 test('the line of keys is for a mouse, and a phone has none', async ({ page }) => {

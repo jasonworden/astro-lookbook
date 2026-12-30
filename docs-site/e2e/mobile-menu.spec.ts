@@ -86,6 +86,45 @@ test('search opens over the menu, which is then gone', async ({ page }) => {
   expect(await showsFocus(page)).toBe(false);
 });
 
+for (const [name, narrow, wide] of [
+  ['a wider window', PHONE, { width: 1000, height: 844 }],
+  ['a turned phone', { width: 412, height: 915 }, { width: 915, height: 412 }],
+] as const) {
+  test(`${name} with the menu open leaves the page as it was`, async ({ page }) => {
+    await page.setViewportSize(narrow);
+    await openPage(page, DOCS);
+    await button(page).click();
+    await expect(page.locator('.main-frame')).toHaveAttribute('inert');
+    await page.setViewportSize(wide);
+    await expect(page.locator('.main-frame')).not.toHaveAttribute('inert');
+    await expect(page.locator('.sl-skip-link')).not.toHaveAttribute('inert');
+    // Its button is hidden now, and has a ring for the keyboard when it's back.
+    await expect(page.locator('[data-quiet-focus]')).toHaveCount(0);
+    await page.setViewportSize(narrow);
+    await expect(menu(page)).toBeHidden();
+    await expect(page.locator('.main-frame')).not.toHaveAttribute('inert');
+    await button(page).click();
+    await expect(menu(page)).toBeVisible();
+  });
+}
+
+test('the menu is closed when its page comes back', async ({ page }) => {
+  await openPage(page, DOCS);
+  await button(page).click();
+  await expect(page.locator('.main-frame')).toHaveAttribute('inert');
+  // A browser that keeps the page for "Back" keeps it as it is after this. The tests' browsers don't.
+  await page.evaluate(() =>
+    dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true })),
+  );
+  expect(
+    await page.evaluate(() => [
+      document.querySelector('#starlight__sidebar')?.matches(':popover-open'),
+      document.querySelector('.main-frame')?.hasAttribute('inert'),
+      document.querySelectorAll('[data-quiet-focus]').length,
+    ]),
+  ).toEqual([false, false, 0]);
+});
+
 test('a page with no sidebar has its links in the header, and no menu', async ({ page }) => {
   for (const width of [390, 320]) {
     await page.setViewportSize({ width, height: 800 });

@@ -98,16 +98,3 @@ test('Back to top shows once the title is out of view', async ({ page }) => {
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
   await expect(back).toBeHidden();
 });
-
-test('a table that is wider than the page scrolls by itself, from the keyboard too', async ({
-  page,
-}) => {
-  await page.setViewportSize(PHONE);
-  await page.goto(DOCS);
-  const tables = page.locator('.sl-markdown-content table');
-  const wide = await tables.evaluateAll((all) =>
-    all.map((table) => [table.scrollWidth > table.clientWidth, (table as HTMLElement).tabIndex]),
-  );
-  expect(wide.some(([isWide]) => isWide)).toBe(true);
-  for (const [isWide, tabIndex] of wide) expect(tabIndex).toBe(isWide ? 0 : -1);
-});

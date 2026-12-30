@@ -48,6 +48,33 @@ test("a theme picked in the Starlight demo doesn't change this site's", async ({
   await expect(html(page)).toHaveAttribute('data-theme', 'light');
 });
 
+test('a theme picked in another tab changes this one', async ({ page, context }) => {
+  await page.goto(DOCS);
+  const other = await context.newPage();
+  await other.setViewportSize(DESKTOP);
+  await other.goto(HOME);
+  await toggle(other).click();
+  await expect(html(page)).toHaveAttribute('data-theme', 'dark');
+  await expect(toggle(page)).toHaveAttribute('aria-checked', 'true');
+});
+
+for (const path of [DOCS, '/style-guide/']) {
+  test(`${path} has the theme of now when it comes back`, async ({ page }) => {
+    await page.goto(path);
+    // What a browser says to a page that it kept for "Back". The tests' browsers keep none.
+    const comeBack = () =>
+      page.evaluate(() => dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
+    // No `storage` event: a page that is kept hears nothing.
+    await page.evaluate(() => localStorage.setItem('lookbooklet-theme', 'dark'));
+    await expect(html(page)).toHaveAttribute('data-theme', 'light');
+    await comeBack();
+    await expect(html(page)).toHaveAttribute('data-theme', 'dark');
+    await page.evaluate(() => localStorage.removeItem('lookbooklet-theme'));
+    await comeBack();
+    await expect(html(page)).toHaveAttribute('data-theme', 'light');
+  });
+}
+
 test('works where the browser blocks storage', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));

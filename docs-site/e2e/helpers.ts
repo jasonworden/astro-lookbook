@@ -32,10 +32,11 @@ export const searchButton = (page: Page) => page.locator('button[data-open-modal
 export const searchDialog = (page: Page) => page.locator('site-search dialog');
 export const searchField = (page: Page) => page.locator('.pagefind-ui__search-input');
 
-/** Once the page's scripts have run: Starlight turns the button on. */
+/** Once the page's scripts have run: Starlight turns the button on, and search-open.ts names it. */
 export async function openPage(page: Page, path: string) {
   await page.goto(path);
   await expect(searchButton(page)).toBeEnabled();
+  await expect(searchButton(page)).toHaveAttribute('aria-label', /K$/);
 }
 
 /** The page doesn't scroll sideways. */

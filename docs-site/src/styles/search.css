@@ -276,6 +276,14 @@ site-search button[data-close-modal]:focus-visible {
   color: var(--lb-on-mark);
 }
 
+/* In place of the results, when Pagefind doesn't load. */
+.search-failed {
+  padding: 0.875rem var(--search-pad) 0;
+}
+.search-container:has(~ .search-failed) .pagefind-ui__drawer {
+  display: none;
+}
+
 /* The pages to start from. */
 .search-start {
   min-height: 0;
@@ -283,7 +291,8 @@ site-search button[data-close-modal]:focus-visible {
   overflow-y: auto;
 }
 /* Pagefind hides its drawer until something is typed. */
-.search-container:has(.pagefind-ui__drawer:not(.pagefind-ui__hidden)) ~ .search-start {
+.search-container:has(.pagefind-ui__drawer:not(.pagefind-ui__hidden))
+  ~ .search-start:not(.search-failed ~ *) {
   display: none;
 }
 .search-start p {

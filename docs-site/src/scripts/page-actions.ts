@@ -1,6 +1,5 @@
 // "Copy page", for src/components/PageActions.astro.
-
-const LABEL = 'Copy page';
+import { messageIn } from './button-message';
 
 /**
  * Copies text that is still loading. Safari allows it only in the click itself, so it's given the
@@ -14,7 +13,7 @@ async function write(text: Promise<string>) {
 }
 
 class PageActions extends HTMLElement {
-  #timer = 0;
+  #say = messageIn(this);
 
   connectedCallback() {
     this.querySelector('button')?.addEventListener('click', () => void this.#copy());
@@ -33,22 +32,6 @@ class PageActions extends HTMLElement {
     const response = await fetch(this.dataset['href'] ?? '');
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     return response.text();
-  }
-
-  /** Shows a message in the button for two seconds, and tells screen readers. */
-  #say(message: string, isCopied = false) {
-    const label = this.querySelector('[data-label]');
-    const status = this.querySelector('[role="status"]');
-    if (!label || !status) return;
-    label.textContent = message;
-    status.textContent = message;
-    this.toggleAttribute('data-copied', isCopied);
-    clearTimeout(this.#timer);
-    this.#timer = window.setTimeout(() => {
-      label.textContent = LABEL;
-      status.textContent = '';
-      this.removeAttribute('data-copied');
-    }, 2000);
   }
 }
 customElements.define('page-actions', PageActions);

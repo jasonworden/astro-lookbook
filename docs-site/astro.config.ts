@@ -52,6 +52,7 @@ export default defineConfig({
         './src/styles/sidebar.css',
         './src/styles/search.css',
         './src/styles/footer.css',
+        './src/styles/no-javascript.css',
       ],
       components: {
         Footer: './src/components/Footer.astro',
