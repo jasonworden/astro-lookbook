@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, type Page, test } from '@playwright/test';
 import { DEMOS } from '../scripts/demos.mjs';
-import { expectNoSidewaysScroll } from './helpers';
+import { boxOf, expectNoSidewaysScroll } from './helpers';
 
 const WIDTHS = [320, 390, 768, 1280];
 const NOWHERE = '/no-such-page/';
@@ -49,6 +49,17 @@ for (const path of [...pages, NOWHERE]) {
     expect(faults).toEqual([]);
   });
 }
+
+test('the sidebar covers none of the text beside it', async ({ page }) => {
+  await page.goto('/docs/astro/themes/');
+  // From the width where the sidebar comes in. The list of the page's headings needs room from 1152.
+  for (const width of [800, 1024, 1152, 1200, 1280, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 800 });
+    const sidebar = await boxOf(page.locator('.sidebar-pane'));
+    const title = await boxOf(page.getByRole('heading', { level: 1 }));
+    expect(title.x, `at ${width}`).toBeGreaterThanOrEqual(sidebar.right + 24);
+  }
+});
 
 for (const { name } of DEMOS) {
   test(`the ${name} demo loads everything it asks for`, async ({ page, baseURL }) => {

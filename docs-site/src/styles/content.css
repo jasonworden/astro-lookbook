@@ -27,7 +27,7 @@
 @media (min-width: 72rem) {
   /* The docs page with no sidebar has its text where the others have it, or as near as its width and
      the list of its headings (16rem, below) leave room for. */
-  html:has(.bar[data-layout='docs']) .main-frame {
+  html:has(.bar[data-layout='docs']):not([data-has-sidebar]) .main-frame {
     padding-inline-start: min(
       var(--sl-sidebar-width),
       100% - var(--sl-content-width) - 2 * var(--sl-content-pad-x) - 16rem
