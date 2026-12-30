@@ -5,6 +5,8 @@ packages:
 allowBuilds:
   esbuild: true
   sharp: true
+  # wrangler's. The script only checks its binary, which works without that.
+  workerd: false
 # Skip versions published in the last 3 days (in minutes): a compromised one is usually reported and
 # pulled within that. Dependabot waits 7 (.github/dependabot.yml).
 minimumReleaseAge: 4320

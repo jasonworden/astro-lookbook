@@ -1,0 +1,4 @@
+# The same as `redirects` in astro.config.ts, which makes a page that sends people on. With this,
+# Cloudflare does it before any page loads.
+/docs /docs/astro/ 301
+/docs/ /docs/astro/ 301

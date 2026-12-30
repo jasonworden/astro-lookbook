@@ -1,0 +1,23 @@
+# Cloudflare adds these to what it serves. docs-site/test/built/headers.test.ts reads this file too.
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+# Text goes out without its encoding, and a browser would guess wrong.
+/*.md
+  Content-Type: text/markdown; charset=utf-8
+/*.txt
+  Content-Type: text/plain; charset=utf-8
+
+# A new version of these files has a new name.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+/examples/:demo/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+/examples/vitepress/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# The demos aren't for search engines.
+/examples/:demo/*
+  X-Robots-Tag: noindex
