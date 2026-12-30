@@ -1,0 +1,50 @@
+---
+// The logo with its name beside it, which takes the color of the text around it. `mono` is for a
+// yellow or violet ground, where one half of the mark in color would be lost. The drawings are from
+// logo/ in the repository's root: test/logo.test.ts compares them.
+interface Props {
+  mono?: boolean;
+}
+
+const { mono = false } = Astro.props;
+---
+
+<span class="lockup">
+  {
+    mono ? (
+      <svg class="lockup-mark" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">
+        <path
+          fill-rule="evenodd"
+          d="M3 14Q3 7 9.87 8.36L29.23 12.19Q30.8 12.5 30.8 14.1L30.8 49.9Q30.8 51.5 29.23 51.81L9.87 55.64Q3 57 3 50ZM7.4 14.35Q7.4 11.75 9.92 12.39L25.82 16.4Q26.4 16.55 26.4 17.15L26.4 46.85Q26.4 47.45 25.82 47.6L9.92 51.61Q7.4 52.25 7.4 49.65ZM61 14Q61 7 54.13 8.36L34.77 12.19Q33.2 12.5 33.2 14.1L33.2 49.9Q33.2 51.5 34.77 51.81L54.13 55.64Q61 57 61 50ZM38.1 31a8.6 8.6 0 1 0 17.2 0a8.6 8.6 0 1 0 -17.2 0M44.9 29.1a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0"
+        />
+        <path d="M13.5 30.2a5 5 0 1 0 10 0a5 5 0 1 0 -10 0" />
+      </svg>
+    ) : (
+      <svg class="lockup-mark" viewBox="0 0 64 64" fill-rule="evenodd" aria-hidden="true">
+        <path
+          fill="#ffd02e"
+          d="M3 14Q3 7 9.87 8.36L29.23 12.19Q30.8 12.5 30.8 14.1L30.8 49.9Q30.8 51.5 29.23 51.81L9.87 55.64Q3 57 3 50ZM8.7 31a8.6 8.6 0 1 0 17.2 0a8.6 8.6 0 1 0 -17.2 0M15.5 29.1a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0"
+        />
+        <path
+          fill="#7a3ee0"
+          d="M61 14Q61 7 54.13 8.36L34.77 12.19Q33.2 12.5 33.2 14.1L33.2 49.9Q33.2 51.5 34.77 51.81L54.13 55.64Q61 57 61 50ZM38.1 31a8.6 8.6 0 1 0 17.2 0a8.6 8.6 0 1 0 -17.2 0M44.9 29.1a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0"
+        />
+      </svg>
+    )
+  }
+  <svg
+    class="lockup-word"
+    viewBox="72 6 282 46"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="8"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <path
+      transform="translate(74.85 8.2) scale(0.7)"
+      d="M8.5 8V56M23.3 40a16 16 0 1 0 32 0a16 16 0 1 0-32 0M67.9 40a16 16 0 1 0 32 0a16 16 0 1 0-32 0M114.7 8V56M131.2 24L114.7 42.5M121.3 35.1L132.2 56M145.2 8V56M145.2 40a16 16 0 1 0 32 0a16 16 0 1 0-32 0M189.8 40a16 16 0 1 0 32 0a16 16 0 1 0-32 0M234.4 40a16 16 0 1 0 32 0a16 16 0 1 0-32 0M281.2 8V56M297.7 24L281.2 42.5M287.8 35.1L298.7 56M311.7 8V56M326.5 40H358.5A16 16 0 1 0 354.1 50.8M377.2 10V47a9 9 0 0 0 9 9h2M369.2 24H387.2"
+    ></path>
+  </svg>
+</span>

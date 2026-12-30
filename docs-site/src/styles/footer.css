@@ -1,0 +1,135 @@
+/* The footer of a page with no sidebar (src/components/SiteFooter.astro): the logo's two halves, and
+   its eyes, which the bottom of the page cuts off. */
+
+.site-footer {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  background-color: var(--lb-yellow);
+  color: var(--lb-ink);
+}
+.site-footer-half {
+  padding: 2.5rem 1.25rem 1.5rem;
+}
+.site-footer-half + .site-footer-half {
+  background-color: var(--lb-violet);
+  color: #ffffff;
+}
+.site-footer ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.625rem;
+  padding: 0;
+  font-weight: 600;
+  list-style: none;
+}
+.site-footer ul a {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  text-decoration: none;
+}
+.site-footer a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+.site-footer a:focus-visible {
+  outline-color: currentcolor;
+  outline-offset: 2px;
+}
+.site-footer p {
+  margin-block-start: 0.5rem;
+  font-size: 0.9375rem;
+}
+@media (hover: hover) {
+  .site-footer ul a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.3125rem;
+  }
+  .site-footer p a:hover {
+    text-decoration-thickness: 2px;
+  }
+}
+
+look-eyes {
+  --eye: 10.625rem;
+
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: 10.625rem;
+  overflow: hidden;
+  background-image: linear-gradient(90deg, var(--lb-yellow) 50%, var(--lb-violet) 50%);
+}
+.eye {
+  position: relative;
+  justify-self: center;
+  width: var(--eye);
+  height: var(--eye);
+  margin-block-start: calc(var(--eye) * 0.25);
+  border-radius: 50%;
+  background-color: #ffffff;
+}
+.pupil {
+  position: absolute;
+  inset: 24%;
+  border-radius: 50%;
+  background-color: var(--lb-ink);
+  /* Looking up at the page, until the pointer moves. */
+  transform: translate(
+    calc(var(--look-x, 0.35) * var(--eye) * 0.18),
+    calc(var(--look-y, -0.35) * var(--eye) * 0.18)
+  );
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pupil {
+    transition: transform 0.12s ease-out;
+  }
+}
+
+@media (min-width: 40rem) {
+  .site-footer {
+    grid-template-columns: 1fr 1fr;
+  }
+  .site-footer look-eyes {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 50rem) {
+  .site-footer-half {
+    padding: 3.5rem 3rem 2rem;
+  }
+  .site-footer-half:first-child {
+    /* `--lb-edge` is a share of the page, and this is half of it. */
+    padding-inline-start: max(2.5rem, calc(100% - 38.75rem));
+  }
+  .site-footer look-eyes {
+    --eye: 15.625rem;
+
+    height: 16.875rem;
+  }
+  .site-footer .eye {
+    margin-block-start: 5.125rem;
+  }
+  .site-footer .eye:first-child {
+    justify-self: end;
+    margin-inline-end: 12%;
+  }
+  .site-footer .eye:last-child {
+    justify-self: start;
+    margin-inline-start: 12%;
+  }
+}
+@media (forced-colors: active) {
+  .eye {
+    border: 2px solid;
+  }
+  .pupil {
+    border: 2px solid;
+  }
+}
+@media print {
+  .site-footer look-eyes {
+    display: none;
+  }
+}

@@ -1,0 +1,51 @@
+---
+// A docs page ends with the pages before and after it, and the links about the page itself. The other
+// pages end with the site's footer.
+import { ISSUES } from '../site';
+import BackToTop from './BackToTop.astro';
+import Icon from './Icon.astro';
+import SiteFooter from './SiteFooter.astro';
+
+const { editUrl, id, pagination } = Astro.locals.starlightRoute;
+const { prev, next } = pagination;
+---
+
+{
+  id.startsWith('docs/') ? (
+    <footer class="page-end">
+      {(prev ?? next) && (
+        <nav class="page-turn" aria-label="More docs">
+          {prev && (
+            <a href={prev.href} rel="prev">
+              <Icon name="left" />
+              <span>
+                <span class="sr-only">Previous: </span>
+                {prev.label}
+              </span>
+            </a>
+          )}
+          {next && (
+            <a href={next.href} rel="next">
+              <span>
+                <span class="sr-only">Next: </span>
+                {next.label}
+              </span>
+              <Icon name="right" />
+            </a>
+          )}
+        </nav>
+      )}
+      <p class="page-links">
+        {editUrl && <a href={editUrl}>Edit this page</a>}
+        <a href={ISSUES}>Report an issue</a>
+      </p>
+      <BackToTop />
+    </footer>
+  ) : (
+    <SiteFooter />
+  )
+}
+
+<script>
+  import '../scripts/wide-blocks';
+</script>

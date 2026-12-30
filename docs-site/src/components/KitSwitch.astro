@@ -1,0 +1,29 @@
+---
+// Two links, between the docs for Astro and the same page for VitePress.
+import { type Kit, twin } from '../content-sync/manifest';
+import Icon from './Icon.astro';
+
+interface Props {
+  /** The kit whose docs these are. */
+  kit: Kit;
+  /** The page's address, with no slash at either end. */
+  slug: string;
+}
+
+const { kit, slug } = Astro.props;
+const KITS: { id: Kit; label: string }[] = [
+  { id: 'astro', label: 'Astro' },
+  { id: 'vitepress', label: 'VitePress' },
+];
+---
+
+<div class="kit-switch" role="group" aria-label="Docs for">
+  {
+    KITS.map(({ id, label }) => (
+      <a href={twin(slug, id)} aria-current={id === kit ? 'true' : undefined}>
+        <Icon name={id} />
+        {label}
+      </a>
+    ))
+  }
+</div>

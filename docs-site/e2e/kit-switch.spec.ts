@@ -1,0 +1,31 @@
+import { expect, test } from '@playwright/test';
+import { twin } from '../src/content-sync/manifest';
+import { boxOf, DESKTOP } from './helpers';
+
+// At the top of the sidebar: two links, between the docs for Astro and the ones for VitePress.
+
+for (const [slug, own, other] of [
+  ['docs/astro', 'Astro', 'VitePress'],
+  ['docs/astro/themes', 'Astro', 'VitePress'],
+  // It has no page like it in the other docs.
+  ['docs/astro/starlight', 'Astro', 'VitePress'],
+  ['docs/vitepress/styling', 'VitePress', 'Astro'],
+] as const) {
+  test(`leads from /${slug}/ to the same page for ${other}`, async ({ page }) => {
+    await page.setViewportSize(DESKTOP);
+    await page.goto(`/${slug}/`);
+    const kits = page.getByRole('group', { name: 'Docs for' });
+    await expect(kits.getByRole('link')).toHaveCount(2);
+    await expect(kits.locator('[aria-current]')).toHaveText(own);
+    const link = kits.getByRole('link', { name: other });
+    const address = twin(slug, other === 'Astro' ? 'astro' : 'vitepress');
+    await expect(link).toHaveAttribute('href', address);
+    const before = await boxOf(kits);
+    await link.click();
+    await expect(page).toHaveURL(address);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(kits.locator('[aria-current]')).toHaveText(other);
+    // It stays under the pointer.
+    expect(await boxOf(kits)).toEqual(before);
+  });
+}

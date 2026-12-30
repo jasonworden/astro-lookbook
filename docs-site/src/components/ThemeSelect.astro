@@ -1,0 +1,22 @@
+---
+// One button that flips between the light and the dark theme, in place of Starlight's menu. Someone
+// who never presses it keeps following their system. ThemeProvider.astro sets the theme on load.
+import Icon from './Icon.astro';
+---
+
+<theme-toggle>
+  <button
+    type="button"
+    class="icon-button"
+    role="switch"
+    aria-checked="false"
+    aria-label="Dark theme"
+  >
+    <Icon name="sun" class="sun" />
+    <Icon name="moon" class="moon" />
+  </button>
+</theme-toggle>
+
+<script>
+  import '../scripts/theme-select';
+</script>

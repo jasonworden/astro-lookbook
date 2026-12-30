@@ -1,0 +1,22 @@
+---
+// The site's own links, in the header and in the phone's menu.
+import { FIRST_PAGE } from '../content-sync/manifest';
+
+const LINKS = [
+  { label: 'Docs', href: FIRST_PAGE.astro, section: '/docs/' },
+  { label: 'Examples', href: '/examples/', section: '/examples/' },
+  { label: 'Agents', href: '/agents/', section: '/agents/' },
+];
+
+const { pathname } = Astro.url;
+---
+
+<div class="site-nav">
+  {
+    LINKS.map(({ label, href, section }) => (
+      <a {href} aria-current={pathname.startsWith(section) ? 'true' : undefined}>
+        {label}
+      </a>
+    ))
+  }
+</div>

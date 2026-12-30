@@ -46,7 +46,7 @@ describe.each(PAGES)('$slug', ({ slug, title, browserTitle = title, description,
 
 describe('the sidebar', () => {
   const links = (file: string) =>
-    [...parseBuilt(file).querySelectorAll('nav.sidebar a[href^="/"]')].map((link) =>
+    [...parseBuilt(file).querySelectorAll('.page-list a[href^="/"]')].map((link) =>
       link.getAttribute('href'),
     );
 
@@ -63,9 +63,9 @@ describe('the sidebar', () => {
         found.filter((href) => href?.startsWith(`/docs/${other}/`)),
         slug,
       ).toEqual([]);
-      expect(
-        attribute(parseBuilt(`${slug}/index.html`), 'nav.sidebar [aria-current]', 'href'),
-      ).toBe(`/${slug}/`);
+      expect(attribute(parseBuilt(`${slug}/index.html`), '.page-list [aria-current]', 'href')).toBe(
+        `/${slug}/`,
+      );
     }
   });
 

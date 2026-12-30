@@ -8,6 +8,8 @@ export const isBuilt = (file: string) => existsSync(join(dist, file));
 
 export const readBuilt = (file: string) => readFileSync(join(dist, file), 'utf8');
 
+export const bytesOf = (file: string) => readFileSync(join(dist, file));
+
 /** Everything in the built site, such as `docs/astro/index.html`. */
 export const distFiles = readdirSync(dist, { recursive: true, encoding: 'utf8' }).sort();
 

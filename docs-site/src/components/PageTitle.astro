@@ -1,0 +1,15 @@
+---
+// A page's heading, with the links to its Markdown version under it on a docs page.
+import { markdownPath } from '../lib/page-markdown';
+import PageActions from './PageActions.astro';
+
+const { entry, id } = Astro.locals.starlightRoute;
+const markdown = markdownPath(id);
+// Most pages are there twice with one title, so in the search results it says whose docs it's from.
+const kit = id.startsWith('docs/astro') ? 'Astro' : id.startsWith('docs/vitepress') && 'VitePress';
+const { title } = entry.data;
+---
+
+{/* Starlight's id: "Skip to content" and the list of headings lead to it. */}
+<h1 id="_top" data-pagefind-meta={kit ? `title:${title} (${kit})` : undefined}>{title}</h1>
+{markdown && <PageActions href={markdown} />}

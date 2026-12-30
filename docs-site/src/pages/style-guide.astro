@@ -1,6 +1,7 @@
 ---
 import { Group, Story, StyleGuide } from 'astro-lookbooklet';
 import { StarlightHead } from 'astro-lookbooklet/starlight/components';
+import ThemeProvider from '../components/ThemeProvider.astro';
 ---
 
 <!doctype html>
@@ -10,6 +11,8 @@ import { StarlightHead } from 'astro-lookbooklet/starlight/components';
     <meta name="viewport" content="width=device-width" />
     <title>Style guide | lookbooklet</title>
     <StarlightHead />
+    {/* After it, because it picks the theme with Starlight's own script, from Starlight's key. */}
+    <ThemeProvider />
   </head>
   <body>
     <StyleGuide title="lookbooklet" subtitle="Style guide">

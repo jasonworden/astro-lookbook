@@ -1,0 +1,22 @@
+---
+// The header of every page but the style guide. A docs page has a box to search from beside the logo.
+// The other pages have a button for it, among the icons.
+import Search from './Search.astro';
+import SiteNav from './SiteNav.astro';
+import SiteTitle from './SiteTitle.astro';
+import SocialIcons from './SocialIcons.astro';
+import ThemeSelect from './ThemeSelect.astro';
+
+const isDocs = Astro.locals.starlightRoute.id.startsWith('docs/');
+---
+
+<div class="bar" data-layout={isDocs ? 'docs' : 'site'}>
+  <SiteTitle />
+  {isDocs && <Search />}
+  <nav aria-label="Site"><SiteNav /></nav>
+  <div class="bar-tools">
+    {!isDocs && <Search />}
+    <SocialIcons />
+    <ThemeSelect />
+  </div>
+</div>

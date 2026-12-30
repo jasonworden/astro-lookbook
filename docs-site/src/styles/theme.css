@@ -1,0 +1,315 @@
+/* The site's colors, type and page layout. The other files here have one part of the page each.
+
+   Starlight's own styles are in cascade layers, so everything here wins over them. The style guide
+   (src/pages/style-guide.astro) loads these files too: it repeats the custom properties that are set
+   on `:root` and `:root[data-theme='light']` in each of its panels, so set colors nowhere else, and
+   give every other rule a class or a page's own element to stay out of that page. */
+
+:root {
+  /* The brand, the same in both themes. */
+  --lb-yellow: #ffd02e;
+  --lb-violet: #7a3ee0;
+  --lb-ink: #1c1a17;
+  --lb-cream: #f5f1e8;
+  --lb-lilac: #dccbfa;
+  --lb-pale: #ffe88f;
+
+  /* The dark theme. */
+  --lb-bg: #15111c;
+  --lb-fg: #f5f1e8;
+  --lb-mute: #b8afc4;
+  --lb-line: #362d45;
+  --lb-panel: #201a2b;
+  /* Links, and buttons with `--lb-on-accent` on them. */
+  --lb-accent: #ffd02e;
+  --lb-on-accent: #1c1a17;
+  /* Behind notes, and the page you're on in the sidebar. */
+  --lb-mark: #3b2a63;
+  --lb-on-mark: #ffffff;
+  /* Code is on a dark ground in both themes. */
+  --lb-code: #0c0911;
+  --lb-code-line: #362d45;
+
+  --lb-display: 'Gabarito Variable', system-ui, sans-serif;
+  --lb-body: 'Figtree Variable', system-ui, sans-serif;
+  --lb-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+
+  --lb-radius: 0.625rem;
+  --lb-radius-big: 0.875rem;
+
+  /* Starlight's, from those. */
+  --sl-font: 'Figtree Variable';
+  --sl-font-mono: 'JetBrains Mono Variable';
+  --sl-color-white: var(--lb-fg);
+  --sl-color-gray-1: var(--lb-fg);
+  --sl-color-gray-2: var(--lb-fg);
+  --sl-color-gray-3: var(--lb-mute);
+  --sl-color-gray-4: var(--lb-mute);
+  --sl-color-gray-5: var(--lb-line);
+  --sl-color-gray-6: var(--lb-panel);
+  --sl-color-gray-7: var(--lb-panel);
+  --sl-color-black: var(--lb-bg);
+  --sl-color-accent-low: var(--lb-mark);
+  --sl-color-accent: var(--lb-accent);
+  --sl-color-accent-high: var(--lb-accent);
+  --sl-color-text: var(--lb-fg);
+  --sl-color-text-accent: var(--lb-accent);
+  --sl-color-text-invert: var(--lb-on-accent);
+  --sl-color-bg: var(--lb-bg);
+  --sl-color-bg-nav: var(--lb-panel);
+  --sl-color-bg-sidebar: var(--lb-panel);
+  --sl-color-bg-inline-code: var(--lb-panel);
+  --sl-color-bg-accent: var(--lb-accent);
+  --sl-color-hairline: var(--lb-line);
+  --sl-color-hairline-light: var(--lb-line);
+  --sl-color-hairline-shade: var(--lb-line);
+  --sl-shadow-sm: none;
+  --sl-shadow-md: none;
+  --sl-shadow-lg: none;
+  --sl-line-height: 1.6;
+  --sl-line-height-headings: 1.15;
+  --sl-text-body: 1.0625rem;
+  --sl-text-code: 0.90625rem;
+  --sl-text-code-sm: 0.88em;
+  --sl-text-h1: 2.5rem;
+  --sl-text-h2: 1.75rem;
+  --sl-text-h3: 1.3125rem;
+  --sl-text-h4: 1.125rem;
+  --sl-text-h5: 1.0625rem;
+}
+
+:root[data-theme='light'] {
+  --lb-bg: #ffffff;
+  --lb-fg: #1c1a17;
+  --lb-mute: #5f594f;
+  --lb-line: #e5e0d6;
+  --lb-panel: #f7f4ed;
+  --lb-accent: #6a2fd0;
+  --lb-on-accent: #ffffff;
+  --lb-mark: #ffe88f;
+  --lb-on-mark: #1c1a17;
+  --lb-code: #1c1a17;
+  --lb-code-line: #1c1a17;
+
+  /* Starlight sets these again for its light theme. */
+  --sl-color-white: var(--lb-fg);
+  --sl-color-gray-1: var(--lb-fg);
+  --sl-color-gray-2: var(--lb-fg);
+  --sl-color-gray-3: var(--lb-mute);
+  --sl-color-gray-4: var(--lb-mute);
+  --sl-color-gray-5: var(--lb-line);
+  --sl-color-gray-6: var(--lb-panel);
+  --sl-color-gray-7: var(--lb-panel);
+  --sl-color-black: var(--lb-bg);
+  --sl-color-accent-low: var(--lb-mark);
+  --sl-color-accent: var(--lb-accent);
+  --sl-color-accent-high: var(--lb-accent);
+  --sl-color-text-accent: var(--lb-accent);
+  --sl-color-text-invert: var(--lb-on-accent);
+  --sl-color-bg-nav: var(--lb-panel);
+  --sl-color-bg-sidebar: var(--lb-panel);
+  --sl-color-bg-inline-code: var(--lb-panel);
+  --sl-color-bg-accent: var(--lb-accent);
+  --sl-color-hairline: var(--lb-line);
+  --sl-color-hairline-light: var(--lb-line);
+  --sl-color-hairline-shade: var(--lb-line);
+  --sl-shadow-sm: none;
+  --sl-shadow-md: none;
+  --sl-shadow-lg: none;
+}
+
+@media (min-width: 40rem) {
+  :root {
+    --sl-text-h1: 3rem;
+  }
+}
+@media (min-width: 50rem) {
+  :root {
+    --sl-text-h1: 3.75rem;
+    --sl-text-h2: 1.875rem;
+    --sl-text-h3: 1.3125rem;
+    --sl-text-h4: 1.125rem;
+  }
+}
+
+/* Page layout: Starlight's names, for its own pages. */
+html:has(.bar) {
+  --sl-nav-height: 3.75rem;
+  --sl-nav-pad-x: 1.25rem;
+  --sl-menu-button-size: 2.75rem;
+  --sl-sidebar-width: 15rem;
+  --sl-content-pad-x: 1.25rem;
+  --sl-main-pad: 0;
+  /* What a page with no sidebar has at its sides. A band of color from edge to edge has it as its own
+     padding, so its text lines up with the rest. */
+  --lb-edge: 1.25rem;
+}
+/* The same without a sidebar, which Starlight makes room for longer lines on. */
+html:has(.bar),
+html:has(.bar):not([data-has-sidebar]) {
+  --sl-content-width: 44.25rem;
+}
+@media (max-width: 71.99rem) {
+  html:has(.bar)[data-has-toc] {
+    --sl-mobile-toc-height: 2.75rem;
+  }
+}
+@media (min-width: 50rem) {
+  html:has(.bar) {
+    --sl-nav-height: 4.25rem;
+    --sl-content-pad-x: 2.5rem;
+    --lb-edge: max(2.5rem, calc(50% - 38.75rem));
+  }
+}
+@media (min-width: 72rem) {
+  html:has(.bar) {
+    --sl-sidebar-width: 17.5rem;
+    --sl-content-pad-x: 3.5rem;
+  }
+}
+
+/* The keyboard's ring, in the color of the text around it. */
+:where(:focus-visible) {
+  outline: 3px solid var(--lb-accent);
+  outline-offset: 3px;
+}
+/* On something that a pointer opened: src/scripts/focus-return.ts. */
+[data-quiet-focus]:focus-visible {
+  outline: none;
+}
+/* The title has focus only after "Back to top" or "Skip to content", which lead to it. */
+#_top:focus {
+  outline: none;
+}
+
+/* `=>` and `</` stay the characters that they are. */
+.page :is(code, pre, kbd),
+copy-command code {
+  font-variant-ligatures: none;
+}
+
+.icon {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.icon-button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.5rem;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.icon-button:focus-visible {
+  outline-color: currentcolor;
+  outline-offset: -4px;
+}
+@media (hover: hover) {
+  .icon-button:hover {
+    background-color: color-mix(in srgb, currentcolor 14%, transparent);
+  }
+}
+
+theme-toggle {
+  display: contents;
+}
+[data-theme='light'] theme-toggle .moon,
+[data-theme='dark'] theme-toggle .sun {
+  display: none;
+}
+@media (scripting: none) {
+  /* They do nothing without JavaScript. */
+  theme-toggle,
+  page-actions button,
+  copy-command button,
+  button[data-open-modal] {
+    display: none;
+  }
+}
+
+/* A button that shows a tick once it has copied. */
+.when-copied,
+[data-copied] .when-ready {
+  display: none;
+}
+[data-copied] .when-copied {
+  display: block;
+}
+
+copy-command {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 3.875rem;
+  padding: 0.5rem 0.5rem 0.5rem 1.25rem;
+  border: 1px solid var(--lb-code-line);
+  border-radius: var(--lb-radius-big);
+  background-color: var(--lb-code);
+  color: var(--lb-cream);
+}
+copy-command code,
+.sl-markdown-content copy-command code {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  background: none;
+  font-family: var(--lb-mono);
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+copy-command button {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  /* The width of "Copied", so nothing moves. */
+  min-width: 6.5rem;
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: none;
+  color: inherit;
+  font: 600 0.9375rem/1.2 var(--lb-body);
+  cursor: pointer;
+}
+copy-command button:focus-visible {
+  outline-color: var(--lb-yellow);
+  outline-offset: -3px;
+}
+@media (hover: hover) {
+  copy-command button:hover {
+    background-color: rgb(255 255 255 / 0.14);
+  }
+}
+@media (max-width: 30rem) {
+  copy-command {
+    gap: 0.5rem;
+    padding-inline-start: 1rem;
+  }
+  copy-command code,
+  .sl-markdown-content copy-command code {
+    font-size: 0.9375rem;
+  }
+}
+/* Room for the command on one line, so the button is its icon only. */
+@media (max-width: 23.99rem) {
+  copy-command button {
+    min-width: 2.75rem;
+    padding: 0;
+  }
+  copy-command [data-label] {
+    display: none;
+  }
+}
