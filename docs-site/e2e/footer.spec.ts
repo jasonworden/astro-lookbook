@@ -74,6 +74,97 @@ test('the eyes follow the pointer', async ({ page }) => {
   }
 });
 
+test.describe('on a phone', () => {
+  test.use({ viewport: PHONE, hasTouch: true, isMobile: true });
+
+  /** Scrolls until this much of the eyes is in view, and says where the pupils are in them. */
+  const lookAfterScroll = async (page: Page, part: number) => {
+    await page.evaluate((part) => {
+      const { top, height } = document.querySelector('look-eyes')!.getBoundingClientRect();
+      const by = top + height * part - document.documentElement.clientHeight;
+      scrollBy({ top: by, behavior: 'instant' });
+    }, part);
+    await page.waitForTimeout(300);
+    return page.locator('look-eyes .eye').evaluateAll((eyes) =>
+      eyes.map((eye) => {
+        const [outer, inner] = [eye, eye.firstElementChild!].map((part) => {
+          const { x, y, width, height } = part.getBoundingClientRect();
+          return { x: x + width / 2, y: y + height / 2 };
+        });
+        return { x: inner!.x - outer!.x, y: inner!.y - outer!.y };
+      }),
+    );
+  };
+
+  test('the eyes roll from left to right as the page scrolls, and back', async ({ page }) => {
+    await page.goto(HOME);
+    await lookAfterScroll(page, 0.1);
+    const start = await lookAfterScroll(page, 0.2);
+    const middle = await lookAfterScroll(page, 0.7);
+    const end = await lookAfterScroll(page, 1);
+    expect(start).toHaveLength(2);
+    for (const index of start.keys()) {
+      expect(start[index]!.x).toBeLessThan(-15);
+      expect(middle[index]!.y).toBeLessThan(-20);
+      expect(end[index]!.x).toBeGreaterThan(15);
+      expect(end[index]!.y).toBeLessThan(-15);
+    }
+    expect((await lookAfterScroll(page, 0.2))[0]!.x).toBeCloseTo(start[0]!.x, 0);
+  });
+
+  test('the eyes look at a tap', async ({ page }) => {
+    await page.goto(HOME);
+    await lookAfterScroll(page, 0.5);
+    const end = await lookAfterScroll(page, 1);
+    // Beside the text, where there's nothing to press.
+    await page.touchscreen.tap(5, 400);
+    await expect
+      .poll(async () => (await lookAfterScroll(page, 1))[1]!.x)
+      .toBeLessThan(end[1]!.x - 15);
+  });
+
+  test('the eyes stay still while scrolling for someone who wants less motion', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(HOME);
+    const before = await lookAfterScroll(page, 0.2);
+    expect((await lookAfterScroll(page, 1))[0]!.x).toBeCloseTo(before[0]!.x, 0);
+  });
+});
+
+for (const [width, scale] of [
+  [412, 2.625],
+  [1280, 1.5],
+] as const) {
+  test.describe(`at ${width}px, on a screen of ${scale}x`, () => {
+    test.use({ viewport: { width, height: 800 }, deviceScaleFactor: scale });
+
+    // Where a part of the footer ends within a pixel, what's under it can show.
+    test('no line shows between the violet half and the eye below it', async ({ page }) => {
+      await page.goto(HOME);
+      await page.evaluate(() => scrollTo({ top: 1e6, behavior: 'instant' }));
+      const { y } = await boxOf(page.locator('look-eyes'));
+      const clip = { x: width - 8, y: Math.floor(y) - 4, width: 6, height: 8 };
+      const picture = (await page.screenshot({ clip })).toString('base64');
+      const colors = await page.evaluate(async (data) => {
+        const image = new Image();
+        image.src = `data:image/png;base64,${data}`;
+        await image.decode();
+        const canvas = document.createElement('canvas');
+        canvas.width = image.width;
+        canvas.height = image.height;
+        const context = canvas.getContext('2d')!;
+        context.drawImage(image, 0, 0);
+        return Array.from({ length: image.height }, (_, row) =>
+          context.getImageData(2, row, 1, 1).data.join(),
+        );
+      }, picture);
+      expect(new Set(colors).size).toBe(1);
+    });
+  });
+}
+
 test('the eyes stay still for someone who wants less motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize(DESKTOP);
