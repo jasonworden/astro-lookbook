@@ -192,6 +192,8 @@ site-search button[data-close-modal]:focus-visible {
 #starlight__search
   .pagefind-ui__result-inner
   > :is(.pagefind-ui__result-nested:has([href$='#_top']), .pagefind-ui__result-excerpt) {
+  /* In front of that row, whose color would cover it. */
+  position: relative;
   grid-row: 2;
   margin: 0;
   padding: 0 0.75rem 0.5rem;

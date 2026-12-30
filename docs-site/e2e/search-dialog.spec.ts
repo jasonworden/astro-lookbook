@@ -1,3 +1,4 @@
+import { gunzipSync, gzipSync } from 'node:zlib';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Locator, type Page, test } from '@playwright/test';
 import {
@@ -495,6 +496,37 @@ for (const colorScheme of ['light', 'dark'] as const) {
     });
   }
 }
+
+test('a match before the first heading shows its text on the highlight too', async ({ page }) => {
+  // On this site the title is a heading for Pagefind, so take it out of what Pagefind knows. It draws
+  // the text straight under the result then.
+  const START = 'pagefind_dcd';
+  await page.route('**/pagefind/fragment/**', async (route) => {
+    const response = await route.fetch();
+    const data = JSON.parse(
+      gunzipSync(await response.body())
+        .toString()
+        .slice(START.length),
+    );
+    data.anchors = data.anchors.filter(({ id }: { id: string }) => id !== '_top');
+    await route.fulfill({ response, body: gzipSync(START + JSON.stringify(data)) });
+  });
+  await search(page, 'themes');
+  await expectLit(page, 0);
+  const row = results(page).first();
+  const excerpt = row.locator('.pagefind-ui__result-inner > .pagefind-ui__result-excerpt');
+  const box = await boxOf(excerpt);
+  const mark = await boxOf(row.locator('.pagefind-ui__result-title').first());
+  expect(box.y).toBeGreaterThan(mark.y);
+  expect(box.bottom).toBeLessThanOrEqual(mark.bottom);
+  // In front of the row, and not behind its color. It takes no clicks, so let it for a moment.
+  const isInFront = await excerpt.evaluate((element) => {
+    element.style.pointerEvents = 'auto';
+    const { x, y, width, height } = element.getBoundingClientRect();
+    return element.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+  });
+  expect(isInFront).toBe(true);
+});
 
 test('the text under a page’s title is a part of its row for the mouse too', async ({ page }) => {
   await search(page, 'themes');
