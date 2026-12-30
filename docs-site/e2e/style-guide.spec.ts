@@ -10,6 +10,7 @@ const STORIES = {
   Foundations: ['Palette', 'Brand colors', 'Theme colors', 'Type', 'Corners', 'Icons'],
   Components: [
     'Logo',
+    'App icon',
     'Links',
     'Buttons',
     'Copy command',

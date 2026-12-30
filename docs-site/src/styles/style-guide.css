@@ -160,6 +160,19 @@
   color: var(--lb-ink);
 }
 
+/* As logo/icon.svg, which goes by the device's theme and not by the panel's. */
+.sample-app-icon {
+  display: grid;
+  place-items: center;
+  width: 6rem;
+  height: 6rem;
+  border-radius: 21.875%;
+  background-color: color-mix(in srgb, var(--lb-ink) calc(var(--lb-dark) * 100%), var(--lb-cream));
+}
+.sample-app-icon svg {
+  width: 84%;
+}
+
 /* On the color that the site has it on. */
 .sample-buttons {
   display: grid;
