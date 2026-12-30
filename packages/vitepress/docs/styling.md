@@ -52,7 +52,9 @@ any `@layer`. The defaults win over a rule in a layer.
 | `--sg-tray-text`       | The names on it.                                                                             |
 | `--sg-tray-rim`        | The metal around it and around each pan.                                                     |
 
-The default colors pass WCAG AA. Check your own, because the kit doesn't. The `#` is only a decoration,
+The default colors pass WCAG AA. Check your own on `--sg-page`, because the kit doesn't. Where it puts
+`--sg-accent`, `--sg-mark` or `--sg-fail` on a tint, such as a badge, it moves the color toward `--sg-text` so
+that it still passes. The `#` is only a decoration,
 because the link's name is the title, so it can be paler than text.
 
 The banner's three sizes are lengths, such as `3px` or `0`. Any other value, such as `thin` or `10%`,

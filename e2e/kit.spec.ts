@@ -1657,6 +1657,57 @@ test.describe('the "Back to top" button', () => {
   }
 });
 
+for (const theme of ['light', 'dark'] as const) {
+  test(`its own text passes AA in colors that only just do on the page, ${theme} page`, async ({
+    page,
+  }) => {
+    // axe skips what's scrolled out of view.
+    await page.setViewportSize({ width: 1280, height: 6000 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await open(page);
+    await setTheme(page, theme);
+    // Each of these is between 4.5:1 and 4.7:1 on the page. The links are in the site's color.
+    await page.addStyleTag({
+      content: `
+        .sg-theme.sg-theme {
+          --sg-page: light-dark(#fbfaf6, #181c16);
+          --sg-text: light-dark(#22281f, #eceee6);
+          --sg-heading: var(--sg-text);
+          --sg-muted: var(--sg-text);
+          --sg-accent: light-dark(#3f7d58, #4f9068);
+          --sg-mark: var(--sg-accent);
+          --sg-fail: light-dark(#cc4036, #dc594f);
+        }
+        .sg-links a {
+          color: var(--sg-accent) !important;
+          -webkit-text-fill-color: currentcolor;
+          -webkit-text-stroke: 0; /* axe takes the page's outline for the color */
+        }
+      `,
+    });
+    await page.locator('.sg-nav-link').last().click();
+    await expect(page.locator('.sg-nav-link').last()).toHaveAttribute('aria-current', 'true');
+    const tooFaint = async () => {
+      const { violations } = await new AxeBuilder({ page })
+        .withRules(['color-contrast'])
+        .include('.sg-sidebar')
+        .include('.sg-badge')
+        .include('.sg-tip')
+        .analyze();
+      return violations.flatMap(({ nodes }) => nodes.map((node) => node.target.join(' ')));
+    };
+    expect(await tooFaint()).toEqual([]);
+    await page.locator('.sg-nav-link').first().hover();
+    expect(await tooFaint(), 'a section that the pointer is on').toEqual([]);
+    for (const pass of ['true', 'false']) {
+      const badge = page.locator(`.sg-badge[data-pass='${pass}']`).first();
+      await badge.click();
+      await expect(page.locator('.sg-tip:popover-open .sg-tip-chip')).toBeVisible();
+      expect(await tooFaint(), 'a tip').toEqual([]);
+    }
+  });
+}
+
 test('titles show as written', async ({ page }) => {
   await open(page);
   const entry = page.locator('.sg-nav-link[href="#hazards"]');
