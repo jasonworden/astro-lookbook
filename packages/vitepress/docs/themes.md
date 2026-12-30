@@ -45,6 +45,33 @@ export default defineConfig({
 
 [`examples/vitepress-one-theme/`](../../../examples/vitepress-one-theme) is a site that's only dark.
 
+## With a theme from npm
+
+Import the theme and its CSS as its own docs say. The kit's plugin and `theme.css` go in as they do on any
+site.
+
+These are tested: Carbon, Catppuccin, Lando, Neptu Landing, onyx, Sugarat, Teek, VoidZero and YunLeFun. So
+are Tailwind 3, Tailwind 4 and UnoCSS. Examples look in each panel as they do on a page of its theme, apart
+from what a theme does outside them:
+
+- **Text color.** Panels use `--vp-c-text-1`. If the text on your pages is another color, as with Neptu
+  Landing and VoidZero, give the kit that one:
+
+  ```css
+  .sg-theme {
+    --sg-text: var(--ln-c-text-1); /* Neptu Landing's. */
+  }
+  ```
+
+- **What a script adds to the theme's own pages.** Teek draws the bar over a code block that way, so an
+  example has VitePress's code block.
+- **A font that changes with the theme.** Both panels have the page's. YunLeFun has other fallback fonts in
+  the dark, for Chinese text.
+
+A theme that isn't built on VitePress's default one may have no `--vp-c-*` colors, and `theme.css` is made
+of those. Leave it out, and [set the kit's own tokens](styling.md). The theme also has to leave a page with
+`layout: false` alone. vuejs.org's `@vue/theme` doesn't, so its header and sidebar stay around the style guide.
+
 ## What the plugin does to your CSS
 
 A site's CSS is mostly written for a whole page: light colors on `:root`, and dark ones under `.dark` on
@@ -59,7 +86,8 @@ own PostCSS or Sass.
 | The same with `data-theme`                  | The same.                                                  |
 
 - Nothing changes outside the panels. A selector keeps its specificity, and rules keep their order.
-- It reaches Vue's `<style scoped>`, and Tailwind's `dark:` styles when they use the class `dark`.
+- It reaches Vue's `<style scoped>`, and the `dark:` styles of Tailwind and UnoCSS when they use the class
+  `dark`.
 - It adds a cascade layer named `lookbooklet`, which every other layer and every rule outside a layer
   beats.
 - The rules that it adds go on every page, because VitePress has one CSS file. On a trial site with the

@@ -19,6 +19,8 @@ Part of the [astro-lookbooklet docs](../README.md#docs).
   the theme in it with [a function](components.md#examples), as in
   ``{(theme: Theme) => <nav aria-label={`Pages, ${theme}`}>…</nav>}``. A component that names itself, such as
   Starlight's note, can't have two names.
+- Radio buttons get names and ids of their own in each panel, so tabs that are made of them work in both.
+  That takes JavaScript.
 
 ## Title and id limits
 

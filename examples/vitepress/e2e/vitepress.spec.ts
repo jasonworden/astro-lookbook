@@ -943,3 +943,25 @@ for (const theme of THEMES) {
     }
   }
 }
+
+test("VitePress's code groups have a choice of their own in each panel", async ({ page }) => {
+  await open(page, '/test/tabs/');
+  const panel = (theme: Theme) => page.locator(`[data-sg-panel="${theme}"]`);
+  const choose = (theme: Theme, tab: string) =>
+    panel(theme).locator('label').getByText(tab, { exact: true }).click();
+  const expectChosen = async (theme: Theme, tab: string) => {
+    await expect(panel(theme).locator('input:checked + label')).toHaveText(tab);
+    await expect(panel(theme).locator('.blocks > .active')).toContainText(`${tab} `);
+  };
+  await expectChosen('light', 'npm');
+  await expectChosen('dark', 'npm');
+
+  await choose('dark', 'pnpm');
+  await expectChosen('light', 'npm');
+  await expectChosen('dark', 'pnpm');
+
+  await choose('light', 'pnpm');
+  await choose('dark', 'npm');
+  await expectChosen('light', 'pnpm');
+  await expectChosen('dark', 'npm');
+});
