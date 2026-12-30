@@ -146,21 +146,63 @@
   container-type: inline-size;
   overflow: hidden;
   border-radius: var(--lb-radius-big);
-  /* The frame's color, or the page's own would show through at the round corners. */
-  background-color: var(--lb-ink);
-  box-shadow: 0 0 0 5px var(--lb-ink);
+  /* The toolbar's color, or the page's own would show through at the round corners. */
+  background-color: var(--lb-line);
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.35),
+    0 1.25rem 2.5rem -0.5rem rgb(0 0 0 / 0.45);
   color: var(--lb-fg);
   font-size: 0.875rem;
   line-height: 1.4;
 }
+/* The browser's toolbar: a Mac's three window buttons, and the address. */
+.guide-browser {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.875rem;
+  align-items: center;
+  padding: 0.625rem 0.75rem 0.625rem 0.875rem;
+  background-color: var(--lb-line);
+}
+.guide-lights {
+  display: flex;
+  gap: 0.5rem;
+}
+.guide-lights i {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background-color: #ff5f57;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.14);
+}
+.guide-lights i:nth-child(2) {
+  background-color: #febc2e;
+}
+.guide-lights i:nth-child(3) {
+  background-color: #28c840;
+}
 .guide-address {
-  padding: 0.5rem 1rem 0.6875rem;
-  background-color: var(--lb-ink);
-  color: #ffffff;
-  font: 500 0.9375rem/1.4 var(--lb-mono);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 2.125rem;
+  padding-inline: 0.75rem;
+  border-radius: 0.5rem;
+  background-color: var(--lb-bg);
+  color: var(--lb-mute);
+  font-size: 0.9375rem;
 }
 .guide-address span {
-  color: var(--lb-yellow);
+  white-space: nowrap;
+}
+.guide-address .icon {
+  width: 0.9375rem;
+  height: 0.9375rem;
+}
+.guide-address b {
+  color: var(--lb-fg);
+  font-weight: 600;
 }
 .guide-page {
   overflow: hidden;
@@ -320,8 +362,15 @@
   .guide-buttons {
     padding-block-end: 1.125rem;
   }
+  .guide-address {
+    font-size: 0.875rem;
+  }
 }
 @container (min-width: 32rem) {
+  /* The address is in the middle of the window. */
+  .guide-browser {
+    grid-template-columns: 1fr minmax(0, 23rem) 1fr;
+  }
   .guide-top,
   .guide-part {
     padding-inline: 1.125rem;
@@ -769,6 +818,7 @@
     /* eslint-disable-next-line css/use-baseline -- Where it's missing, the browser changes no colors. */
     forced-color-adjust: none;
   }
+  .guide-lights i,
   .guide-panel,
   .ratios > div {
     /* eslint-disable-next-line css/use-baseline -- As above. */

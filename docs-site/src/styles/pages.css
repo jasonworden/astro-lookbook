@@ -131,13 +131,27 @@
   }
 }
 
+/* The pictures are 1280 pixels wide, so past 40rem they'd blur on a screen with two pixels to each of
+   CSS's. From 42.5rem, where they'd get there, they're beside their text or two in a row. */
 .shot {
   display: block;
   width: 100%;
+  max-width: 40rem;
+  margin-inline: auto;
   height: auto;
   border-radius: 0.75rem;
   background-color: var(--lb-line);
   box-shadow: 0 0 0 4px currentcolor;
+}
+
+@media (min-width: 42.5rem) {
+  .two-sides:has(.shot) {
+    grid-template-columns: minmax(0, 1fr) min(50%, 40rem);
+    align-items: center;
+  }
+  .demo-cards {
+    grid-template-columns: 1fr 1fr;
+  }
 }
 
 /* The side of a band. */
@@ -362,7 +376,6 @@
     margin-block-start: 0;
   }
   .demo-cards {
-    grid-template-columns: 1fr 1fr;
     gap: 2rem;
   }
 }

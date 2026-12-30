@@ -29,8 +29,9 @@ const { src, alt } = {
   alt={`The style guide of ${alt}`}
   formats={['avif', 'webp']}
   fallbackFormat="webp"
-  widths={[400, 800, 1200]}
-  sizes="(min-width: 80rem) 37rem, (min-width: 47.5rem) 46vw, calc(100vw - 2.5rem)"
+  widths={[400, 800, 1280]}
+  sizes="(min-width: 42.5rem) 40rem, calc(100vw - 2.5rem)"
+  quality={90}
   loading={eager ? 'eager' : 'lazy'}
   decoding="async"
 />

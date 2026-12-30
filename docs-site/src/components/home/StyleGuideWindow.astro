@@ -1,8 +1,8 @@
 ---
-// A style guide page, drawn small. It isn't the real page, which needs more room than this for its
-// sidebar and for both themes side by side. It copies that page's layout and words, with this site's
-// own colors, type and buttons. Its two switches work. The rest is a picture: its titles aren't
-// headings of this page, and its buttons aren't buttons.
+// A style guide page, drawn small, in a browser's window. It isn't the real page, which needs more
+// room than this for its sidebar and for both themes side by side. It copies that page's layout and
+// words, with this site's own colors, type and buttons. Its two switches work. The rest is a picture:
+// its titles aren't headings of this page, and its buttons aren't buttons.
 import { colorOf, type ThemeName, themeStyle } from '../../lib/palette';
 import Icon from '../Icon.astro';
 import Logo from '../Logo.astro';
@@ -23,7 +23,13 @@ const SWATCHES = [
   aria-label="An example of a style guide page"
   data-pagefind-ignore=""
 >
-  <p class="guide-address">yoursite.com<span>/style-guide/</span></p>
+  <div class="guide-browser">
+    <span class="guide-lights" aria-hidden="true"><i></i><i></i><i></i></span>
+    <p class="guide-address">
+      <Icon name="lock" />
+      <span>yoursite.com<b>/style-guide</b></span>
+    </p>
+  </div>
   <div class="guide-page">
     <div class="guide-side">
       <p class="guide-name"><Logo />Style guide</p>
