@@ -9,9 +9,12 @@
     "starlight",
     "starlight-plugin",
     "style-guide",
+    "styleguide",
     "design-system",
+    "design-tokens",
     "component-library",
-    "dark-mode"
+    "dark-mode",
+    "ui"
   ],
   "type": "module",
   "license": "MIT",
@@ -19,7 +22,7 @@
     "name": "Jason Worden",
     "url": "https://github.com/jasonworden"
   },
-  "homepage": "https://github.com/jasonworden/lookbooklet/tree/main/packages/astro#readme",
+  "homepage": "https://lookbooklet.jasonworden.com/docs/astro/",
   "bugs": "https://github.com/jasonworden/lookbooklet/issues",
   "repository": {
     "type": "git",

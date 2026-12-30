@@ -1,8 +1,12 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from 'vitest';
 import { DEMOS } from '../../scripts/demos.mjs';
+import { FIRST_PAGE } from '../../src/content-sync/manifest';
 import { SITE } from '../../src/site';
 import { fileOf, htmlFiles, isBuilt, parseBuilt, readBuilt } from './dist';
+
+/** Where the kit's own "Docs" link leads, in a new tab. site-links.test.ts holds it to these. */
+const KIT_DOCS = Object.values(FIRST_PAGE).map((page) => SITE + page);
 
 /** All that each demo has. An example's other pages are only for the browser tests. */
 const PAGES: Record<string, string[]> = {
@@ -41,14 +45,16 @@ describe.each(DEMOS)('the $name demo', ({ name }) => {
     expect(readBuilt('sitemap-0.xml')).not.toContain(`/${folder}`);
   });
 
-  it('has no link or file that leads out of it, or nowhere', () => {
+  it("has no link or file that leads out of it, but for the kit's docs, or nowhere", () => {
     const wrong = pages.flatMap((page) => {
       const address = new URL(page.replace(/index\.html$/, ''), SITE);
       return [...parseBuilt(page).querySelectorAll('[href], [src]')].flatMap((element) => {
         const href = element.getAttribute('href') ?? element.getAttribute('src') ?? '';
         const { origin, pathname } = new URL(href, address);
         const isFine =
-          origin !== SITE || (pathname.startsWith(`/${folder}`) && isBuilt(fileOf(pathname)));
+          origin !== SITE ||
+          ((KIT_DOCS.includes(href) || pathname.startsWith(`/${folder}`)) &&
+            isBuilt(fileOf(pathname)));
         return isFine ? [] : [`${page}: ${href}`];
       });
     });
