@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, type Locator, type Page, test } from '@playwright/test';
+import { expect, type JSHandle, type Locator, type Page, test } from '@playwright/test';
 import { example, setTheme } from './example';
 
 // The kit on an example's stress page (/stress/), whose stylesheet styles bare elements as heavily as
@@ -146,22 +146,34 @@ const SOME_STYLES: Record<string, RegExp> = Object.fromEntries([
 /** These do nothing outside an icon, whose own lines are compared on them. */
 const ICONS_ONLY = /^(fill|paint-order|stroke)/;
 
-/** Each computed style of the first element that matches, and of its pseudo-elements. */
-async function styles(page: Page, selector: string, state = ''): Promise<string[]> {
-  const all = await page
-    .locator(selector)
-    .first()
-    .evaluate((element) =>
-      ['', '::before', '::after', '::first-letter'].flatMap((pseudo) => {
-        const computed = getComputedStyle(element, pseudo || null);
-        return [...computed]
-          .filter((name) => !name.startsWith('--'))
-          .map((name) => [name, computed.getPropertyValue(name), pseudo] as const);
-      }),
-    );
-  return all
-    .filter(([name]) => SOME_STYLES[selector]?.test(name) ?? !ICONS_ONLY.test(name))
-    .map(([name, value, pseudo]) => `${selector}${pseudo}${state} { ${name}: ${value} }`);
+/**
+ * Adds to `seen` each computed style of the first element that matches each part, and of its
+ * pseudo-elements. They stay in the page, because there are more than 100,000.
+ */
+async function addStyles(seen: JSHandle<string[]>, parts: string[], state = ''): Promise<void> {
+  await seen.evaluate(
+    async (seen, { parts, state, iconsOnly }) => {
+      // A color may still be fading, because of the pointer or the rules just taken out.
+      await Promise.allSettled(document.getAnimations().map(({ finished }) => finished));
+      for (const [part, some] of parts) {
+        const element = document.querySelector(part);
+        if (!element) throw new Error(`nothing matches ${part}`);
+        for (const pseudo of ['', '::before', '::after', '::first-letter']) {
+          const computed = getComputedStyle(element, pseudo || null);
+          for (const name of computed) {
+            if (name.startsWith('--') || !(some ? some.test(name) : !iconsOnly.test(name)))
+              continue;
+            seen.push(`${part}${pseudo}${state} { ${name}: ${computed.getPropertyValue(name)} }`);
+          }
+        }
+      }
+    },
+    {
+      parts: parts.map((part) => [part, SOME_STYLES[part]] as const),
+      state,
+      iconsOnly: ICONS_ONLY,
+    },
+  );
 }
 
 for (const [name, viewport] of Object.entries({ 'wide window': WIDE, phone: PHONE })) {
@@ -181,17 +193,16 @@ for (const [name, viewport] of Object.entries({ 'wide window': WIDE, phone: PHON
     await page.locator('.sg-skip').evaluate(() => (document.activeElement as HTMLElement).blur());
 
     const look = async () => {
-      const seen: string[] = [];
-      for (const part of [...PARTS, ...Object.keys(SOME_STYLES)])
-        seen.push(...(await styles(page, part)));
+      const seen = await page.evaluateHandle(() => [] as string[]);
+      await addStyles(seen, [...PARTS, ...Object.keys(SOME_STYLES)]);
       for (const part of viewport === WIDE
         ? [NAV_LINK, '.sg-choice', '.sg-collapse']
         : ['.sg-menu', '.sg-switch']) {
         const target = page.locator(part).first();
         await target.hover();
-        seen.push(...(await styles(page, part, ':hover')));
+        await addStyles(seen, [part], ':hover');
         await target.focus();
-        seen.push(...(await styles(page, part, ':hover:focus')));
+        await addStyles(seen, [part], ':hover:focus');
         await target.blur();
       }
       await page.mouse.move(0, 0);
@@ -200,8 +211,13 @@ for (const [name, viewport] of Object.entries({ 'wide window': WIDE, phone: PHON
 
     const withSite = await look();
     await removeSiteStyles(page);
-    const without = new Set(await look());
-    expect(withSite.filter((style) => !without.has(style))).toEqual([]);
+    const without = await look();
+    const { count, changed } = await withSite.evaluate((withSite, without) => {
+      const known = new Set(without);
+      return { count: withSite.length, changed: withSite.filter((style) => !known.has(style)) };
+    }, without);
+    expect(count).toBeGreaterThan(100_000);
+    expect(changed).toEqual([]);
     // The icons' shapes come from attributes, which a reset can drop with or without the site.
     await expect(page.locator('.sg-choice-line').first()).not.toHaveCSS('d', 'none');
   });
