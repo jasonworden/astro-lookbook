@@ -17,6 +17,24 @@ npx lookbooklet init
 The Astro package was called `astro-lookbook` before 0.4.0. See
 [Moving from astro-lookbook](packages/astro/docs/migrating.md).
 
+## Let an agent build it
+
+For a site that's designed but not documented, there's a skill for coding agents. It takes stock of the
+colors, type and components that your site really uses, checks any old design docs against the code, and
+builds the style guide from that. What's inconsistent or broken goes in the guide as a list of known gaps,
+and your site's own pages stay as they are.
+
+In Claude Code:
+
+```text
+/plugin marketplace add jasonworden/lookbooklet
+/plugin install lookbooklet@lookbooklet
+```
+
+Then ask for a style guide in your site's folder, or run `/lookbooklet:lookbooklet-style-guide`. For
+another agent, copy [`skills/lookbooklet-style-guide`](skills/lookbooklet-style-guide/SKILL.md) to where it
+keeps its skills.
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). MIT license.

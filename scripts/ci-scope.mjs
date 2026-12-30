@@ -28,11 +28,14 @@ const ABOUT_THE_REPOSITORY = /^([^/]+\.md|LICENSE|THIRD-PARTY-LICENSES)$|^logo\/
  *   builds. The unit tests read the READMEs' "A complete page" samples, and the lines that
  *   packages/astro/docs/starlight.md tells people to add.
  * - The command, `lookbooklet`. No example depends on it. The packed install runs it.
+ * - The skill, and the manifests that make this repository a Claude Code plugin. A unit test reads the
+ *   skill.
  */
 const NOT_IN_A_BROWSER = [
   /^packages\/[^/]+\/(README\.md|LICENSE|THIRD-PARTY-LICENSES)$/,
   /^packages\/[^/]+\/docs\/.+\.md$/,
   /^packages\/lookbooklet\//,
+  /^(skills|\.claude-plugin)\//,
 ];
 
 /**

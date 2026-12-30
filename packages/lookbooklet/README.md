@@ -54,6 +54,12 @@ off, and `FORCE_COLOR` turns it on.
 - It doesn't read your config. On VitePress, if yours sets `srcDir`, move `style-guide.md` there, as the
   last lines of its output say.
 
+## A site that's designed already
+
+`init` starts you with a few samples. To have a coding agent assess the design that your site has, and
+write the whole guide from it, use
+[the skill](https://github.com/jasonworden/lookbooklet#let-an-agent-build-it).
+
 ## Contributing
 
 See [CONTRIBUTING.md](https://github.com/jasonworden/lookbooklet/blob/main/CONTRIBUTING.md). MIT license.
