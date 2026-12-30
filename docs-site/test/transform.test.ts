@@ -15,9 +15,19 @@ function page(slug: string): PageEntry {
   return found;
 }
 
-/** The body made from `markdown`, as if it were the text of that page's file. */
-const render = (markdown: string, slug = 'docs/astro/components') =>
-  renderPage(markdown, page(slug), root);
+const PART_OF = 'Part of the [astro-lookbooklet docs](../README.md#docs).';
+
+/**
+ * The body made from `markdown`, as if it were the text of that page's file. A guide gets the line
+ * that each has under its title.
+ */
+const render = (markdown: string, slug = 'docs/astro/components') => {
+  const entry = page(slug);
+  const text = entry.source.includes('/docs/')
+    ? markdown.replace(/^# .*\n/m, (title) => `${title}\n${PART_OF}\n`)
+    : markdown;
+  return renderPage(text, entry, root);
+};
 
 describe('the text of a page', () => {
   it.each(['docs/astro', 'docs/vitepress'])(
@@ -64,6 +74,32 @@ describe('the text of a page', () => {
     expect(render('<img src="https://example.com/a.svg" alt="">\n\n# lookbooklet\n\nText.\n')).toBe(
       'Text.\n',
     );
+  });
+});
+
+describe('the line that says whose docs a guide is part of', () => {
+  const guides = PAGES.filter(({ source }) => source.includes('/docs/'));
+
+  it('is on no page', () => {
+    expect(guides).toHaveLength(10);
+    for (const entry of PAGES) {
+      const body = renderPage(readFileSync(join(root, entry.source), 'utf8'), entry, root);
+      expect(body, entry.slug).not.toMatch(/Part of the/);
+      expect(body, entry.slug).toMatch(/^\S/);
+    }
+  });
+
+  it.each([
+    ['is gone', 'Text.'],
+    ['has other words', 'From the [astro-lookbooklet docs](../README.md#docs).'],
+    ['names the other kit', 'Part of the [vitepress-lookbooklet docs](../README.md#docs).'],
+    ['goes on', `${PART_OF} It has more.`],
+    ['goes on in the next line', `${PART_OF}\nIt has more.`],
+    ['comes later', `Text.\n\n${PART_OF}`],
+  ])('stops the build when it %s', (_name, text) => {
+    expect(() =>
+      renderPage(`# Components\n\n${text}\n\nMore.\n`, page('docs/astro/components'), root),
+    ).toThrow(`packages/astro/docs/components.md: its first line isn't "${PART_OF}"`);
   });
 });
 

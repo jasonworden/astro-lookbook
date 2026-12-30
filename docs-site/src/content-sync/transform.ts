@@ -22,6 +22,21 @@ function textOf(node: MdNode): string {
   return node.children ? node.children.map(textOf).join('') : (node.value ?? '');
 }
 
+/**
+ * How long the line at the top of a guide is, which leads people on GitHub back to the list of guides.
+ * Here the page is among them already, and search would show the line as the page's text.
+ */
+function partOfLength(text: string, source: string): number {
+  const [, kit] = /^packages\/([^/]+)\/docs\//.exec(source) ?? [];
+  if (!kit) return 0;
+  const line = `Part of the [${kit}-lookbooklet docs](../README.md#docs).`;
+  const rest = text.startsWith(line) ? text.slice(line.length) : 'none';
+  // A paragraph of its own, with the blank lines after it.
+  const end = /^\s*$|^[ \t]*(?:\r?\n[ \t]*)+\r?\n/.exec(rest);
+  if (!end) throw new Error(`${source}: its first line isn't "${line}"`);
+  return line.length + end[0].length;
+}
+
 /** The parts of the file that the page takes, in the page's order. */
 function partsOf(markdown: string, page: PageEntry): { start: number; end: number }[] {
   const top = parse(markdown).children ?? [];
@@ -30,7 +45,10 @@ function partsOf(markdown: string, page: PageEntry): { start: number; end: numbe
     const title = top.find(({ type, depth }) => type === 'heading' && depth === 1);
     const start = title ? endOf(title) : 0;
     const blankLines = /^(?:[ \t]*\r?\n)*/.exec(markdown.slice(start))?.[0] ?? '';
-    return [{ start: start + blankLines.length, end: markdown.length }];
+    const first = start + blankLines.length;
+    return [
+      { start: first + partOfLength(markdown.slice(first), page.source), end: markdown.length },
+    ];
   }
   const headings = top.filter(({ type, depth }) => type === 'heading' && depth === 2);
   return page.sections.map((title) => {
