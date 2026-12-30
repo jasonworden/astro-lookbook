@@ -2,10 +2,27 @@
 import { describe, expect, it } from 'vitest';
 import { DEMOS } from '../../scripts/demos.mjs';
 import { SITE } from '../../src/site';
-import { distFiles, fileOf, htmlFiles, isBuilt, parseBuilt, readBuilt } from './dist';
+import { fileOf, htmlFiles, isBuilt, parseBuilt, readBuilt } from './dist';
 
-/** The examples' pages that are only for the browser tests. */
-const LEFT_OUT = ['stress', 'minimal', 'props', 'nested', 'test'];
+/** All that each demo has. An example's other pages are only for the browser tests. */
+const PAGES: Record<string, string[]> = {
+  astro: ['faq/index.html', 'index.html', 'shop/index.html', 'style-guide/index.html'],
+  starlight: [
+    '404.html',
+    'applying/index.html',
+    'index.html',
+    'sos/index.html',
+    'style-guide/index.html',
+  ],
+  vitepress: [
+    '404.html',
+    'faq/index.html',
+    'index.html',
+    'shop/index.html',
+    'style-guide/index.html',
+  ],
+  'one-theme': ['index.html', 'style-guide/index.html'],
+};
 
 it('has the four demo sites', () => {
   expect(DEMOS.map(({ name }) => name)).toEqual(['astro', 'starlight', 'vitepress', 'one-theme']);
@@ -13,19 +30,14 @@ it('has the four demo sites', () => {
 
 describe.each(DEMOS)('the $name demo', ({ name }) => {
   const folder = `examples/${name}/`;
-  const files = distFiles.filter((file) => file.startsWith(folder));
   const pages = htmlFiles.filter((file) => file.startsWith(folder));
 
-  it('has a home page and a style guide', () => {
-    expect(pages).toContain(`${folder}index.html`);
-    expect(pages).toContain(`${folder}style-guide/index.html`);
+  it('has its pages, and none that are only for tests', () => {
+    expect(pages).toEqual(PAGES[name]?.map((page) => folder + page));
   });
 
-  it('is left out of search engines and the sitemap', () => {
-    for (const page of pages) {
-      const robots = parseBuilt(page).querySelector('head > meta[name="robots"]');
-      expect(robots?.getAttribute('content'), page).toBe('noindex');
-    }
+  // headers.test.ts has the header that keeps it out of search engines.
+  it('is left out of the sitemap', () => {
     expect(readBuilt('sitemap-0.xml')).not.toContain(`/${folder}`);
   });
 
@@ -41,11 +53,6 @@ describe.each(DEMOS)('the $name demo', ({ name }) => {
       });
     });
     expect(wrong).toEqual([]);
-  });
-
-  it('has no trace of the pages that are only for tests', () => {
-    const isLeftOut = new RegExp(`/(?:${LEFT_OUT.join('|')})(?:[/._]|$)`);
-    expect(files.filter((file) => isLeftOut.test(file))).toEqual([]);
   });
 });
 

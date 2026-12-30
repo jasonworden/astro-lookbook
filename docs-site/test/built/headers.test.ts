@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { expect, it } from 'vitest';
 import { DEMOS } from '../../scripts/demos.mjs';
-import { distFiles, fileOf, readBuilt } from './dist';
+import { distFiles, fileOf, htmlFiles, readBuilt } from './dist';
 
 /** Cloudflare's rules: a pattern, then its headers under it. `*` is anything and `:name` one folder. */
 const rules = readBuilt('_headers')
@@ -63,8 +63,11 @@ it('keeps a file for a year only if its name changes with it', () => {
 it('keeps the demos out of search engines, and nothing else', () => {
   const hidden = (path: string) => headersOf(path)['X-Robots-Tag'];
   for (const { name } of DEMOS) {
-    expect(hidden(`/examples/${name}/`), name).toBe('noindex');
-    expect(hidden(`/examples/${name}/style-guide/`), name).toBe('noindex');
+    const pages = htmlFiles.filter((file) => file.startsWith(`examples/${name}/`));
+    expect(pages, name).toContain(`examples/${name}/index.html`);
+    for (const page of pages) {
+      expect(hidden(`/${page.replace(/index\.html$/, '')}`), page).toBe('noindex');
+    }
   }
   const pages = [...readBuilt('sitemap-0.xml').matchAll(/<loc>([^<]+)/g)].map(
     ([, address = '']) => new URL(address).pathname,

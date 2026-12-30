@@ -1,7 +1,7 @@
 // Builds four of the sites in examples/ into this one, under /examples/. It runs after `astro build`,
 // which empties dist/, and whose search takes in every page that's there.
 import { spawn } from 'node:child_process';
-import { cp, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, parse, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -23,19 +23,6 @@ const LEFT_OUT = ['stress', 'minimal', 'props', 'nested', 'test'];
 
 /** @param {string} path A page or a file in an example, such as `stress/index.md` or `stress.css`. */
 export const isLeftOut = (path) => LEFT_OUT.includes(parse(path.split(/[\\/]/)[0] ?? '').name);
-
-const NO_INDEX = '<meta name="robots" content="noindex">';
-
-/**
- * Tells search engines to leave a page out, because the demos are of made-up sites.
- *
- * @param {string} html
- */
-function withNoIndex(html) {
-  const changed = html.replace(/<head(?:\s[^>]*)?>/, (head) => head + NO_INDEX);
-  if (changed === html) throw new Error('The page has no <head>.');
-  return changed;
-}
 
 /**
  * Runs a build in the example's folder, and shows what it says only if it fails: four at once would mix.
@@ -81,11 +68,6 @@ async function buildDemo({ name, from, tool }, temporary) {
     recursive: true,
     filter: (source) => !isLeftOut(relative(built, source)),
   });
-  for (const file of await readdir(target, { recursive: true })) {
-    if (!file.endsWith('.html')) continue;
-    const path = join(target, file);
-    await writeFile(path, withNoIndex(await readFile(path, 'utf8')));
-  }
 }
 
 async function buildDemos() {
