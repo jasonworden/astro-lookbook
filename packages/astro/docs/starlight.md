@@ -39,6 +39,7 @@ import { StarlightHead } from "astro-lookbooklet/starlight/components";
 - It loads Starlight's styles and your `customCss`, and picks the reader's theme as Starlight does.
 - It reads the custom properties that those set on `:root` and `:root[data-theme="light"]` when the
   site is built, and repeats them on each panel. A color that you add there needs nothing here.
+- Starlight's notes and code blocks look in each panel as they do on a page of its theme.
 - The kit takes Starlight's colors and fonts. Your own `.sg-theme` rule still wins.
 
 What it doesn't reach:
@@ -47,5 +48,6 @@ What it doesn't reach:
   property on `:root`.
 - It reads `customCss` as written, so custom properties behind an `@import`, or in Sass, aren't seen.
 - A component that reads `Astro.locals.starlightRoute`, such as Starlight's header, can't be an example.
-- It finds Starlight's stylesheets beside the one that its package exports. A Starlight release can move
-  them, and the build then stops with an error.
+- It finds Starlight's stylesheets beside the one that its package exports, and the colors of code blocks
+  beside Expressive Code's components. A release of either can move them, and the build then stops with an
+  error.

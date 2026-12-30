@@ -35,6 +35,39 @@ const look = (page: Page, selector: string) =>
       return [...tokens, color, backgroundColor, fontFamily];
     });
 
+/** The look of a code block's parts and a note's, inside an element. */
+const sampleLook = (page: Page, selector: string) =>
+  page.evaluate((within) => {
+    const look = (part: string, pseudo?: string) => {
+      const found = document.querySelector(`${within} ${part}`);
+      if (!found) throw new Error(`no ${part} in ${within}`);
+      const style = getComputedStyle(found, pseudo);
+      return [
+        part + (pseudo ?? ''),
+        style.color,
+        style.backgroundColor,
+        style.borderTopColor,
+        style.borderInlineStartColor,
+        style.fontFamily,
+        style.fontSize,
+        style.display,
+        // The built stylesheet writes a color another way than its source, so a mix can differ a little.
+      ].map((value) => value.replace(/0\.\d+/g, (part) => Number(part).toFixed(2)));
+    };
+    return [
+      ...['', ' .header', ' .title', ' pre', ' code', ' .copy button'].map((part) =>
+        look(`.expressive-code${part}`),
+      ),
+      ...[1, 2, 3].map((n) => look(`.ec-line .code > span:nth-child(${n})`)),
+      look('.expressive-code .header', '::before'),
+      look('.expressive-code .header', '::after'),
+      look('.starlight-aside--note'),
+      ...['title', 'icon', 'content'].map((part) =>
+        look(`.starlight-aside--note .starlight-aside__${part}`),
+      ),
+    ];
+  }, selector);
+
 for (const theme of THEMES) {
   test(`each panel looks as a page of its theme does, on a ${theme} page`, async ({ page }) => {
     await open(page, theme);
@@ -54,7 +87,28 @@ for (const theme of THEMES) {
   test(`axe finds nothing, ${theme} page`, async ({ page }) => {
     await open(page, theme);
     await expect(page.locator('[data-contrast]:not([data-pass])')).toHaveCount(0);
-    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    // The note is a landmark, and it's drawn once for each theme with one name: see the kit's known
+    // limits.
+    const faults = violations.flatMap(({ id, nodes }) => nodes.map(({ html }) => `${id}: ${html}`));
+    expect(
+      faults.filter((fault) => !/^landmark-unique: <aside [^>]*starlight-aside/.test(fault)),
+    ).toEqual([]);
+  });
+
+  test(`a code block and a note look in each panel as on a page of its theme, on a ${theme} page`, async ({
+    page,
+  }) => {
+    await open(page, theme);
+    const panels = {
+      light: await sampleLook(page, '.sg-panel[data-theme="light"]'),
+      dark: await sampleLook(page, '.sg-panel[data-theme="dark"]'),
+    };
+    for (const name of THEMES) {
+      await open(page, name, '/applying/');
+      expect(panels[name], name).toEqual(await sampleLook(page, 'main'));
+    }
+    expect(panels.light).not.toEqual(panels.dark);
   });
 }
 

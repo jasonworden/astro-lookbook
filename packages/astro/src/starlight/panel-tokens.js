@@ -11,11 +11,36 @@ const PANEL = '.sg-panel';
 const PANEL_RULE = /^\.sg-panel$/;
 const THEME_RULE = /^\.sg-panel\[/;
 
+const THEMES = ['light', 'dark'];
+
+const HAS_THEME = String.raw`\[data-theme=(?:"[^"]*"|'[^']*'|[^\]"']*)\]`;
+/** `:root`, what it says of the page's theme, and what's in it. */
+const ROOT = new RegExp(
+  String.raw`^:root((?:${HAS_THEME}|:not\(${HAS_THEME}\))*)(?:\s+(.+))?$`,
+  's',
+);
+
+/**
+ * Reads a selector that starts at the root: the themes of a page where it can match, and the selector
+ * for something in the page, if it isn't for the root itself.
+ *
+ * @param {string} selector
+ */
+function readRoot(selector) {
+  const found = ROOT.exec(selector);
+  if (!found) return undefined;
+  const conditions = [...found[1].matchAll(/(:not\()?\[data-theme=["']?([^\]"']*)/g)];
+  const themes = THEMES.filter((theme) =>
+    conditions.every(([, not, name]) => (name === theme) !== Boolean(not)),
+  );
+  return { themes, inner: found[2] };
+}
+
 /** @param {string} selector */
 function panelSelector(selector) {
-  if (selector === ':root') return PANEL;
-  const theme = /^:root\[data-theme=(["']?)(light|dark)\1\]$/.exec(selector);
-  return theme ? `${PANEL}[data-theme="${theme[2]}"]` : undefined;
+  const root = readRoot(selector);
+  if (!root || root.inner || root.themes.length === 0) return undefined;
+  return root.themes.length === THEMES.length ? PANEL : `${PANEL}[data-theme="${root.themes[0]}"]`;
 }
 
 /**
@@ -35,6 +60,73 @@ export function panelTokens(...stylesheets) {
     .join('\n');
 }
 
+/**
+ * What Expressive Code, which draws Starlight's code blocks, writes for its themes, for the panels. Its
+ * variables go on each panel, as above. Rules for the blocks on a page of one theme, such as
+ * `:root[data-theme='light'] .expressive-code`, go for the blocks in the panels of that theme.
+ *
+ * @param {string} stylesheet
+ * @returns {string}
+ */
+export function panelCode(stylesheet) {
+  const variables = panelTokensOf(stylesheet);
+  const blocks = postcss.parse(stylesheet);
+  blocks.walkRules((rule) => {
+    const isForTheme = rule.selectors.some((selector) => readRoot(selector));
+    rule.replaceWith(isForTheme ? THEMES.flatMap((theme) => blockRules(rule, theme)) : []);
+  });
+  prune(blocks);
+  return [variables, blocks]
+    .map((root) => root.toString().trim())
+    .filter(Boolean)
+    .join('\n');
+}
+
+/**
+ * A rule for the blocks on a page, for those in the panels of one theme.
+ *
+ * @param {import('postcss').Rule} rule
+ * @param {string} theme
+ */
+function blockRules(rule, theme) {
+  // Heavier than the rules it's made from, because those match in a panel too, by the page's theme.
+  const panel = `${PANEL}.sg-theme[data-sg-panel][data-theme="${theme}"]`;
+  /** @type {string[]} */
+  const applies = [];
+  /** @type {string[]} */
+  const others = [];
+  for (const selector of rule.selectors) {
+    const { themes, inner } = readRoot(selector) ?? { themes: THEMES, inner: selector };
+    if (inner) (themes.includes(theme) ? applies : others).push(`${panel} ${inner}`);
+  }
+  const rules = [];
+  // What a page of the other theme sets on the block itself. It takes the panel's instead.
+  if (others.length > 0) {
+    const reset = postcss.rule({ selectors: others });
+    rule.each((node) => {
+      if (node.type === 'decl' && node.prop.startsWith('--')) {
+        reset.append({ prop: node.prop, value: 'inherit' });
+      }
+    });
+    if (reset.nodes.length > 0) rules.push(reset);
+  }
+  if (applies.length > 0) rules.push(rule.clone({ selectors: applies }));
+  return rules;
+}
+
+/**
+ * Takes out at-rules that hold nothing, or nothing any more.
+ *
+ * @param {import('postcss').Container} container
+ */
+function prune(container) {
+  container.each((node) => {
+    if (node.type !== 'atrule') return;
+    prune(node);
+    if (!node.nodes?.length) node.remove();
+  });
+}
+
 /** @param {string} stylesheet */
 function panelTokensOf(stylesheet) {
   const root = postcss.parse(stylesheet);
@@ -51,17 +143,8 @@ function panelTokensOf(stylesheet) {
     if (selectors.length === 0 || rule.nodes.length === 0) rule.remove();
     else rule.selectors = selectors;
   });
-  // What is left of an at-rule that held none of them, @keyframes included.
-  /** @param {import('postcss').AtRule} atRule */
-  const prune = (atRule) => {
-    atRule.each((node) => {
-      if (node.type === 'atrule') prune(node);
-    });
-    if (!atRule.nodes?.length) atRule.remove();
-  };
-  root.each((node) => {
-    if (node.type === 'atrule') prune(node);
-  });
+  // What is left of one that held none of them, @keyframes included.
+  prune(root);
   return root;
 }
 
@@ -85,7 +168,10 @@ function resetThemeOnly(roots) {
     root.walkRules(THEME_RULE, (rule) => {
       const reset = postcss.rule({ selector: PANEL });
       rule.walkDecls(({ prop }) => {
-        if (!shared.has(prop)) reset.append({ prop, value: 'initial' });
+        // Every panel has a code block's: see panelCode.
+        if (!shared.has(prop) && !prop.startsWith('--ec-')) {
+          reset.append({ prop, value: 'initial' });
+        }
       });
       if (reset.nodes.length > 0) rule.before(reset);
     });

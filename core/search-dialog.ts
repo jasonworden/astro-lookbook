@@ -3,6 +3,7 @@
 //
 // Focus stays in the text box, and the arrow keys move a highlight through the list, so typing always
 // works. That's the combobox pattern: https://www.w3.org/WAI/ARIA/apg/patterns/combobox/
+import { isPointers, quietFocus, settleFocus } from './focus-return';
 import type { Run } from './lifecycle';
 import { type Hit, markWords, queryWords, searchEntries } from './search';
 
@@ -81,6 +82,8 @@ export function initSearch<T extends Section>(
   let entries: SearchEntry<T>[] = [];
   let options: { element: HTMLElement; section: T }[] = [];
   let active = -1;
+  /** The button that a pointer opened the dialog with. */
+  let pressed: HTMLElement | undefined;
 
   /** Moves the highlight, which is what Enter picks. */
   function activate(index: number, reveal = true): void {
@@ -259,14 +262,19 @@ export function initSearch<T extends Section>(
     { signal },
   );
   // Focus goes back to the button that opened it. When that was in the drawer, which closes as the
-  // dialog opens, there's nothing to go back to.
+  // dialog opens, there's nothing to go back to, so the drawer's button takes its place.
   dialog.addEventListener(
     'close',
     () => {
       const focused = document.activeElement;
-      if (!focused || focused === document.body || !focused.checkVisibility()) {
-        app.querySelector<HTMLElement>('.sg-menu')?.focus();
+      const menu = app.querySelector<HTMLElement>('.sg-menu');
+      if (menu && (!focused || focused === document.body || !focused.checkVisibility())) {
+        if (pressed) quietFocus(menu);
+        else menu.focus();
+        settleFocus(menu, run);
       }
+      if (pressed) settleFocus(pressed, run);
+      pressed = undefined;
     },
     { signal },
   );
@@ -292,8 +300,15 @@ export function initSearch<T extends Section>(
     key.textContent = apple ? '⌘ K' : 'Ctrl K';
   }
   for (const button of buttons) {
-    run.keepAttributes(button, 'hidden');
-    button.addEventListener('click', open, { signal });
+    run.keepAttributes(button, 'hidden', 'data-sg-quiet');
+    button.addEventListener(
+      'click',
+      (event) => {
+        if (isPointers(event)) quietFocus((pressed = button));
+        open();
+      },
+      { signal },
+    );
     button.hidden = false;
   }
 }

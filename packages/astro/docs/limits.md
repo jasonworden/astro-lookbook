@@ -14,6 +14,11 @@ Part of the [astro-lookbooklet docs](../README.md#docs).
 - A function has to be the whole example. Put any markup around it inside the function.
 - A function in a `plain` story isn't given a theme.
 - Examples share the page with the kit. One with `position: fixed` isn't kept inside its panel.
+- With two themes, each example is drawn twice. So a landmark, such as a `<nav>`, is there twice with one
+  name, and axe reports `landmark-unique`. That's advice, not a WCAG failure. To give each its own name, put
+  the theme in it with [a function](components.md#examples), as in
+  ``{(theme: Theme) => <nav aria-label={`Pages, ${theme}`}>…</nav>}``. A component that names itself, such as
+  Starlight's note, can't have two names.
 
 ## Title and id limits
 

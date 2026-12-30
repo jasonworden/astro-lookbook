@@ -11,6 +11,7 @@
 // - runs the button that hides the sidebar on wide ones (sidebar.ts);
 // - runs the buttons that draw a sample at a desktop's or a phone's width (sample-width.ts);
 // - opens the search (search-dialog.ts), whose picks go the same way as the sidebar's;
+// - draws no focus ring on a button that a pointer pressed, once what it opened closes (focus-return.ts);
 // - shows the "Back to top" button once the page's title is out of view;
 // - fills in the contrast badges and the hex values (contrast.ts).
 //
@@ -18,6 +19,7 @@
 // was drawn. Without JavaScript the sidebar is still a list of links, and the drawer is a native popover.
 import { INTRODUCTION } from './contents';
 import { fillContrastBadges, fillHexValues } from './contrast';
+import { initFocusReturn } from './focus-return';
 import { Run } from './lifecycle';
 import { initSampleTheme, type Shown } from './sample-theme';
 import { initSampleWidths, type Widths } from './sample-width';
@@ -280,6 +282,7 @@ function initApp(app: HTMLElement, run: Run, earlier?: Reader): () => Reader {
     },
     earlier?.sidebarHidden,
   );
+  initFocusReturn(app, run);
   initSearch(app, run, entries, ({ link }) => {
     // As if picked in the sidebar.
     link.click();
