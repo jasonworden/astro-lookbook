@@ -33,3 +33,16 @@ it('ends one range of widths where the next starts', () => {
   );
   expect(gaps).toEqual([]);
 });
+
+// The style guide says which colors have no name, and theme.css has the ones that do.
+it('types no color that the known gaps leave out', () => {
+  const gaps = readFileSync(join(src, 'style-guide', 'Status.astro'), 'utf8');
+  const files = readdirSync(join(src, 'styles')).filter((file) => file !== 'theme.css');
+  const colors = new Set(
+    files.flatMap((file) =>
+      readFileSync(join(src, 'styles', file), 'utf8').match(/#[\da-f]{6}\b/g),
+    ),
+  );
+  expect(colors).toContain('#ffffff');
+  expect([...colors].filter((color) => !gaps.includes(color ?? ''))).toEqual([]);
+});

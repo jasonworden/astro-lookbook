@@ -434,7 +434,7 @@
 }
 [data-theme='dark'] .not-another-app {
   --card: #1c1626;
-  --card-line: #362d45;
+  --card-line: var(--lb-line);
 
   background-color: var(--lb-code);
 }
@@ -657,7 +657,7 @@
   display: flex;
   align-items: center;
   gap: 0.625rem;
-  border-block-end: 1px solid #e5e0d6;
+  border-block-end: 1px solid var(--lb-line);
 }
 .finder :is(p, li) {
   padding: 0.8125rem 1.125rem;
@@ -671,7 +671,7 @@
   background-color: #eee6fc;
 }
 .finder li span {
-  color: #5f594f;
+  color: var(--lb-mute);
   font-weight: 400;
 }
 @media (min-width: 47.5rem) {
