@@ -1,9 +1,11 @@
 ---
 import { AGENT_PROMPT } from '../../lib/commands';
+import { SITE } from '../../site';
 import CopyCommand from '../CopyCommand.astro';
 
-// Where the address in it can go on to a second line.
-const parts = AGENT_PROMPT.split(/(?=jasonworden|\/skill)/);
+// Where the address in it can go on to a second line: at each name inside its host, and at its path.
+const names = new URL(SITE).hostname.split('.').slice(1, -1);
+const parts = AGENT_PROMPT.split(new RegExp(`(?=${[...names, '/skill'].join('|')})`));
 ---
 
 <div class="agent-prompt">
