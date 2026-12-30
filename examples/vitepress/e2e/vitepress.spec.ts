@@ -711,6 +711,16 @@ test('an edit in `vitepress dev` shows on the open page, and the reader stays th
   for (const path of ['.vitepress/config.ts', '.vitepress/theme', 'test/live', 'package.json'])
     // VitePress 2's example has links to parts of the other one's theme.
     await cp(join(siteFolder(), path), join(site, path), { recursive: true, dereference: true });
+  // It looks for edits itself. A busy Mac can report them many seconds late, along with the copying above,
+  // which reloads the page.
+  const config = join(site, '.vitepress/config.ts');
+  const written = await readFile(config, 'utf-8');
+  const polling = written.replace(
+    'vite: {',
+    'vite: { server: { watch: { usePolling: true, interval: 100 } },',
+  );
+  expect(polling).not.toBe(written);
+  await writeFile(config, polling);
   await mkdir(join(site, 'node_modules'));
   for (const name of ['vitepress', 'vitepress-lookbooklet', 'vue'])
     await symlink(
@@ -943,3 +953,25 @@ for (const theme of THEMES) {
     }
   }
 }
+
+test("VitePress's code groups have a choice of their own in each panel", async ({ page }) => {
+  await open(page, '/test/tabs/');
+  const panel = (theme: Theme) => page.locator(`[data-sg-panel="${theme}"]`);
+  const choose = (theme: Theme, tab: string) =>
+    panel(theme).locator('label').getByText(tab, { exact: true }).click();
+  const expectChosen = async (theme: Theme, tab: string) => {
+    await expect(panel(theme).locator('input:checked + label')).toHaveText(tab);
+    await expect(panel(theme).locator('.blocks > .active')).toContainText(`${tab} `);
+  };
+  await expectChosen('light', 'npm');
+  await expectChosen('dark', 'npm');
+
+  await choose('dark', 'pnpm');
+  await expectChosen('light', 'npm');
+  await expectChosen('dark', 'pnpm');
+
+  await choose('light', 'pnpm');
+  await choose('dark', 'npm');
+  await expectChosen('light', 'pnpm');
+  await expectChosen('dark', 'npm');
+});

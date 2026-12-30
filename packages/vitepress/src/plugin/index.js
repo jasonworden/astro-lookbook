@@ -75,6 +75,65 @@ export default function lookbooklet() {
     return `${vitepress.assetsDir}/lookbooklet.${hash}.css`;
   };
 
+  /**
+   * The site's CSS, changed for the style guide. Nothing if there's nothing to change.
+   *
+   * @this {Pick<ThisParameterType<Extract<import('vite').Plugin['transform'], Function>>, 'warn'>}
+   * @param {string} code
+   * @param {string} id
+   */
+  function change(code, id) {
+    if (!CSS.test(id) || NOT_A_STYLE.test(id) || id.startsWith(KIT)) return undefined;
+    try {
+      let css = code;
+      if (isBaseStyle(id)) {
+        const freed = forSlots(code);
+        if (freed) css = freed;
+        else {
+          this.warn(
+            "This version of VitePress resets text in another way than vitepress-lookbooklet knows. Headings, paragraphs, lists and links in the style guide's slots may look wrong.",
+          );
+        }
+      }
+      const changed = forPanels(css) ?? css;
+      return changed === code ? undefined : { code: changed, map: null };
+    } catch (error) {
+      // Browsers and Vite put up with a mistake in the CSS, so it shouldn't stop the build.
+      if (!(error instanceof postcss.CssSyntaxError)) throw error;
+      const { reason, line = 1, column = 1 } = error;
+      // Vite adds the file and the position.
+      this.warn({
+        message: `${reason}. The style guide's panels may show this file's styles in the wrong theme.`,
+        id,
+        loc: { file: id, line, column },
+      });
+      return undefined;
+    }
+  }
+
+  /** What `transform` has had, and Vite hasn't collected yet. */
+  const seen = new Set();
+
+  /**
+   * In a build, UnoCSS has its CSS only once every module is done, too late for `transform`. It hands it
+   * straight to the plugin of Vite's that collects the CSS. So what comes there without having been
+   * through `transform` is changed on its way in.
+   */
+  function watchCollector() {
+    const collector = config.plugins.find(({ name }) => name === 'vite:css-post');
+    const hook = collector?.transform;
+    // Another version of Vite may do it otherwise. Then only such CSS is left as it is.
+    if (!hook) return;
+    const collect = typeof hook === 'function' ? hook : hook.handler;
+    /** @type {typeof collect} */
+    const changeAndCollect = function (code, id, ...rest) {
+      const late = seen.delete(id) ? undefined : change.call(this, code, id);
+      return collect.call(this, late?.code ?? code, id, ...rest);
+    };
+    if (typeof hook === 'function') collector.transform = changeAndCollect;
+    else hook.handler = changeAndCollect;
+  }
+
   // With no `enforce`, `transform` runs after Vite has turned Sass and the like into CSS, and before it
   // collects the CSS.
   return {
@@ -91,6 +150,7 @@ export default function lookbooklet() {
         );
       }
       vitepress = site;
+      if (config.command === 'build') watchCollector();
     },
     async load(id) {
       // In dev, Vite would put the kit's stylesheet through the site's own CSS tools, which could break
@@ -105,32 +165,8 @@ export default function lookbooklet() {
     },
     async transform(code, id) {
       if (isServedKit(id)) return { code: await readFile(KIT, 'utf-8'), map: null };
-      if (!CSS.test(id) || NOT_A_STYLE.test(id) || id.startsWith(KIT)) return undefined;
-      try {
-        let css = code;
-        if (isBaseStyle(id)) {
-          const freed = forSlots(code);
-          if (freed) css = freed;
-          else {
-            this.warn(
-              "This version of VitePress resets text in another way than vitepress-lookbooklet knows. Headings, paragraphs, lists and links in the style guide's slots may look wrong.",
-            );
-          }
-        }
-        const changed = forPanels(css) ?? css;
-        return changed === code ? undefined : { code: changed, map: null };
-      } catch (error) {
-        // Browsers and Vite put up with a mistake in the CSS, so it shouldn't stop the build.
-        if (!(error instanceof postcss.CssSyntaxError)) throw error;
-        const { reason, line = 1, column = 1 } = error;
-        // Vite adds the file and the position.
-        this.warn({
-          message: `${reason}. The style guide's panels may show this file's styles in the wrong theme.`,
-          id,
-          loc: { file: id, line, column },
-        });
-        return undefined;
-      }
+      if (CSS.test(id)) seen.add(id);
+      return change.call(this, code, id);
     },
     // Not `emitFile`, which adds it to the bundle: VitePress takes the first stylesheet there for the
     // site's own. It's copied as it is, because a build's CSS tools move some of its rules.

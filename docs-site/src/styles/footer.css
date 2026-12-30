@@ -73,6 +73,13 @@ look-eyes {
   margin-block-start: calc(var(--eye) * 0.25);
   border-radius: 50%;
   background-color: #ffffff;
+  /* The right eye is higher, by as much of an eye as in the logo: 2.4 of 20.8. Half of that each. */
+  translate: 0 calc(var(--eye) * var(--lower) * 0.0577);
+
+  --lower: 1;
+}
+.eye:last-child {
+  --lower: -1;
 }
 .pupil {
   position: absolute;

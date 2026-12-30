@@ -26,6 +26,8 @@ Part of the [vitepress-lookbooklet docs](../README.md#docs).
 
 - Examples share the page with the kit. One with `position: fixed` isn't kept inside its panel.
 - With two themes, each example is drawn twice, so give its ids the theme, as "Text field" does in [the README's page](../README.md#a-complete-page).
+- Radio buttons get names and ids of their own in each panel, so tabs that are made of them, such as
+  VitePress's code groups, work in both. That takes JavaScript.
 - A landmark, such as a `<nav>`, is there twice with one name for the same reason, and axe reports
   `landmark-unique`. That's advice, not a WCAG failure. To give each its own name, put the theme in it with
   [the slot's `theme`](components.md#examples), as in ``<nav :aria-label="`Pages, ${theme}`">``. A component
