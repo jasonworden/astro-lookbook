@@ -69,14 +69,15 @@ then takes the tenth port after it, such as 4441.
 - `packages/*/docs/`: each package's guides. Its README is the short version that npm shows: what it
   is, one complete page, and links to the guides. Put detail in a guide, and link to it by its full
   GitHub address, because npm shows the README too.
-- `logo/`: the project's logo, which is one drawing. Use it on violet first, with the book in yellow and
-  the name in white. Elsewhere it's in one color: violet on light, yellow on dark and black on yellow.
-  `lockup.svg` has the name beside it, and `mark-mono.svg` takes the color of the text around it.
-  `mark.svg` is the same drawing in yellow and violet, for the menu in the kits and the icon. `icon.svg`
-  is that icon, on cream or, in dark mode, on black, and `icon-16.svg` is its version for 16 pixels,
-  where round eyes blur. The packages' READMEs load their picture from GitHub, because npm shows them
-  too. READMEs that npm already has load `mark.svg`, so keep that file. The paths are also in
-  `core/kit.css`, both `SwatchMark`s and the site's `Logo.astro`.
+- `logo/`: the project's logo, which is one drawing. The right page is higher than the left on purpose,
+  like a raised eyebrow, and the arches are level at both ends, because a slope there looks angry or
+  worried. Use it on violet first, with the book in yellow and the name in white. Elsewhere it's in one
+  color: violet on light, yellow on dark and black on yellow. `lockup.svg` has the name beside it, and
+  `mark-mono.svg` takes the color of the text around it. `mark.svg` is the same drawing in yellow and
+  violet, for the menu in the kits and the icon. `icon.svg` is that icon, on cream or, in dark mode, on
+  black, and `icon-16.svg` is its version for 16 pixels, where round eyes blur. The packages' READMEs load
+  their picture from GitHub, because npm shows them too. READMEs that npm already has load `mark.svg`, so
+  keep that file. The paths are also in `core/kit.css`, both `SwatchMark`s and the site's `Logo.astro`.
 
 The two packages have the same features and the same look. A change to one usually needs the same change
 in the other, and in its README and `docs/`.
