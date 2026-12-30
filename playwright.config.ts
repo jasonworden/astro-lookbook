@@ -57,17 +57,22 @@ export default defineConfig({
     // A server that's already running would show an older build.
     reuseExistingServer: false,
   })),
+  // CI runs these in two halves (`--shard`), which Playwright cuts by the number of tests, in this order.
+  // The 87 quick ones of the plugin are first, with the slow ones of each example, so that both halves
+  // take about as long. Compare the times of CI's `e2e` jobs after a big change.
   projects: [
+    // These write their own pages, so they need no example.
+    { name: 'vitepress-plugin', testDir: 'packages/vitepress/e2e', use: devices['Desktop Chrome'] },
     ...OWN.map(({ name, url }) =>
       project(name, `examples/${isVitePress(name) ? 'vitepress' : name}/e2e`, url),
     ),
-    ...SHARED.map(({ name, url }) => ({
-      ...project(`${name}-shared`, 'e2e', url),
-      testIgnore: [PARITY, ONE_THEME_TESTS],
-    })),
     ...ONE_THEME.map(({ name, url }) => ({
       ...project(name, 'e2e', url),
       testMatch: ONE_THEME_TESTS,
+    })),
+    ...SHARED.map(({ name, url }) => ({
+      ...project(`${name}-shared`, 'e2e', url),
+      testIgnore: [PARITY, ONE_THEME_TESTS],
     })),
     {
       name: 'parity',
@@ -76,7 +81,5 @@ export default defineConfig({
       use: devices['Desktop Chrome'],
       metadata: Object.fromEntries([...SHARED, ...ONE_THEME].map(({ name, url }) => [name, url])),
     },
-    // These write their own pages, so they need no example.
-    { name: 'vitepress-plugin', testDir: 'packages/vitepress/e2e', use: devices['Desktop Chrome'] },
   ],
 });
