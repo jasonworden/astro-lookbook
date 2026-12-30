@@ -233,9 +233,12 @@
 .sample-header .site-nav {
   padding-inline-start: 0.75rem;
 }
-@media (width < 23rem) {
+@media (width < 23.5rem) {
   .sample-header .bar-tools .icon-button {
-    width: 2.25rem;
+    width: 2.125rem;
+  }
+  .sample-header theme-toggle::before {
+    margin-inline: 0.125rem;
   }
   .sample-header .site-title {
     margin-inline-start: 0.5rem;

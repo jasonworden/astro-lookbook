@@ -16,9 +16,6 @@ npx lookbooklet init
 
 The docs, with a search and live demos, are at [lookbooklet.jasonworden.com](https://lookbooklet.jasonworden.com).
 
-The Astro package was called `astro-lookbook` before 0.4.0. See
-[Moving from astro-lookbook](packages/astro/docs/migrating.md).
-
 ## Let an agent build it
 
 For a site that's designed but not documented, there's a skill for coding agents. It takes stock of the

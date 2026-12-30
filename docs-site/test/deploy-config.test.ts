@@ -36,10 +36,12 @@ it('is checked by the same command here and in CI, which sends Cloudflare nothin
   expect(scripts.verify).toContain('pnpm site:build && pnpm site:deploy:check');
 });
 
-it('sends /docs to the first page', () => {
+it('sends /docs to the first page, and an old address to the new one', () => {
   const rules = read('docs-site/public/_redirects').trim().split('\n');
   expect(rules.filter((line) => !line.startsWith('#'))).toEqual([
     `/docs ${FIRST_PAGE.astro} 301`,
     `/docs/ ${FIRST_PAGE.astro} 301`,
+    '/docs/init /docs/astro/init/ 301',
+    '/docs/init/ /docs/astro/init/ 301',
   ]);
 });

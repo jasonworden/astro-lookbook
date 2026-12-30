@@ -1,0 +1,12 @@
+---
+// The list of the page's headings, in the column at the right of a wide window, with the links to the
+// page's Markdown version under it. In a narrower one those are under the title: PageTitle.astro.
+import Default from '@astrojs/starlight/components/TableOfContents.astro';
+import { markdownPath } from '../lib/page-markdown';
+import PageActions from './PageActions.astro';
+
+const markdown = markdownPath(Astro.locals.starlightRoute.id);
+---
+
+<Default><slot /></Default>
+{markdown && <PageActions href={markdown} />}

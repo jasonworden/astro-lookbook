@@ -1,7 +1,8 @@
 ---
 // The kit switch, then the pages of that kit. Starlight's own list has groups that fold, which so
-// short a list has no use for.
+// short a list has no use for. An arrow is on the links that leave the docs, where there's no sidebar.
 import { pageOf } from '../content-sync/manifest';
+import Icon from './Icon.astro';
 import MobileMenuFooter from './MobileMenuFooter.astro';
 import KitSwitch from './KitSwitch.astro';
 
@@ -24,6 +25,7 @@ const kit = pageOf(id)?.kit ?? 'astro';
                     <li>
                       <a href={entry.href} aria-current={entry.isCurrent ? 'page' : undefined}>
                         {entry.label}
+                        {!entry.href.startsWith('/docs/') && <Icon name="right" />}
                       </a>
                     </li>
                   ),

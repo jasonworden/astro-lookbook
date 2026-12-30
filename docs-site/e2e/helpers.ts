@@ -16,6 +16,9 @@ export async function boxOf(locator: Locator) {
   return { ...box, right: box.x + box.width, bottom: box.y + box.height };
 }
 
+/** The radius of the disc in the theme switch's icon, once it has stopped moving. */
+export const DISC = { sun: '6px', moon: '9px' };
+
 /** Everything about how an element looks, to compare before and after. */
 export const styleOf = (locator: Locator): Promise<Record<string, string>> =>
   locator.evaluate((element) => {

@@ -144,9 +144,9 @@ test('the menu is closed when its page comes back', async ({ page }) => {
 });
 
 test('a page with no sidebar has its links in the header, and no menu', async ({ page }) => {
-  for (const width of [390, 320]) {
+  for (const width of [390, 376, 375, 320]) {
     await page.setViewportSize({ width, height: 800 });
-    for (const path of [HOME, '/examples/', '/docs/init/', '/no-such-page/']) {
+    for (const path of [HOME, '/examples/', '/no-such-page/']) {
       await page.goto(path);
       await expect(button(page)).toHaveCount(0);
       const header = page.locator('header.header');

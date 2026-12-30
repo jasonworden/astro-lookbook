@@ -1,0 +1,74 @@
+/* The theme switch's icon (src/components/ThemeSelect.astro). `--moon` is 1 for the moon and 0 for the
+   sun, and each part is drawn from it. It goes by `--lb-dark`, and not by the page's theme, so that a
+   panel of the style guide has its own. */
+
+theme-toggle {
+  display: contents;
+}
+.theme-icon {
+  --moon: var(--lb-dark);
+  --morph: 0.4s cubic-bezier(0.3, 0.9, 0.3, 1);
+
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  overflow: visible;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.625;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+
+  & .disc {
+    r: calc(6px + 3px * var(--moon));
+  }
+  & .disc-area {
+    r: calc(6.75px + 3px * var(--moon));
+  }
+  & .shadow {
+    translate: calc(11px * (1 - var(--moon))) calc(-11px * (1 - var(--moon)));
+  }
+  & .rays {
+    transform-origin: 12px 12px;
+    scale: calc(1 - 0.5 * var(--moon));
+    rotate: calc(45deg * var(--moon));
+    opacity: calc(1 - var(--moon));
+  }
+  & .star {
+    transform-box: fill-box;
+    transform-origin: center;
+    scale: var(--moon);
+    opacity: var(--moon);
+  }
+}
+/* While a mouse is over the button, src/scripts/theme-select.ts has it show the other theme's. */
+[data-preview] > .theme-icon {
+  --moon: calc(1 - var(--lb-dark));
+}
+/* The bar is violet there. */
+@media (min-width: 50rem) {
+  .bar-tools [data-preview] > .theme-icon {
+    color: var(--lb-yellow);
+  }
+}
+.menu-tools [data-preview] > .theme-icon {
+  color: var(--lb-accent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .theme-icon {
+    transition: color 0.2s;
+
+    & :is(.disc, .disc-area) {
+      transition: r var(--morph);
+    }
+    & .shadow {
+      transition: translate var(--morph);
+    }
+    & :is(.rays, .star) {
+      transition:
+        scale var(--morph),
+        rotate var(--morph),
+        opacity 0.2s;
+    }
+  }
+}

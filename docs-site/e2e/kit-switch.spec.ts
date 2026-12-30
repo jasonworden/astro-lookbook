@@ -7,6 +7,7 @@ import { boxOf, DESKTOP, PHONE } from './helpers';
 for (const [slug, own, other] of [
   ['docs/astro', 'Astro', 'VitePress'],
   ['docs/astro/themes', 'Astro', 'VitePress'],
+  ['docs/vitepress/init', 'VitePress', 'Astro'],
   // It has no page like it in the other docs.
   ['docs/astro/starlight', 'Astro', 'VitePress'],
   ['docs/vitepress/styling', 'VitePress', 'Astro'],
@@ -48,7 +49,27 @@ test('on a phone, the name of the kit is over the title', async ({ page }) => {
     await page.setViewportSize(DESKTOP);
     await expect(name).toBeHidden();
   }
-  await page.setViewportSize(PHONE);
-  await page.goto('/docs/init/');
-  await expect(page.locator('.page-kit')).toHaveCount(0);
 });
+
+for (const width of [800, 1024, 1280]) {
+  test(`both names have the same room at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/docs/astro/');
+    const rooms = await page
+      .getByRole('group', { name: 'Docs for' })
+      .getByRole('link')
+      .evaluateAll((links) =>
+        links.flatMap((link) => {
+          const range = document.createRange();
+          range.selectNodeContents(link);
+          const [box, text] = [link.getBoundingClientRect(), range.getBoundingClientRect()];
+          return [text.left - box.left, box.right - text.right];
+        }),
+      );
+    expect(rooms).toHaveLength(4);
+    // 13px on a Mac. Linux draws the names wider, which leaves 9.5px. In two equal halves, "VitePress"
+    // had 6px on a Mac.
+    expect(Math.min(...rooms)).toBeGreaterThanOrEqual(8);
+    expect(Math.max(...rooms) - Math.min(...rooms)).toBeLessThan(1);
+  });
+}

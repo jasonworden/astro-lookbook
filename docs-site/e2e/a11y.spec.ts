@@ -9,7 +9,7 @@ const PATHS = [
   HOME,
   DOCS,
   '/docs/vitepress/',
-  '/docs/init/',
+  '/docs/astro/init/',
   '/agents/',
   '/theme-authors/',
   '/examples/',

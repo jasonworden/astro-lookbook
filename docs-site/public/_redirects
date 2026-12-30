@@ -2,3 +2,5 @@
 # Cloudflare does it before any page loads.
 /docs /docs/astro/ 301
 /docs/ /docs/astro/ 301
+/docs/init /docs/astro/init/ 301
+/docs/init/ /docs/astro/init/ 301
