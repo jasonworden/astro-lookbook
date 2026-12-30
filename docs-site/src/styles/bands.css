@@ -75,7 +75,7 @@
     font-size: 1.25rem;
   }
 }
-/* Where the header is in two colors too. */
+/* Where there's room for the two side by side. */
 @media (min-width: 68.75rem) {
   .two-sides {
     grid-template-columns: clamp(26rem, 36.8vw, 29.5rem) minmax(0, 1fr);

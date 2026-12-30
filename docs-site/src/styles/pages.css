@@ -45,9 +45,9 @@
 
 /* The first screen. */
 .opening {
-  --lb-ground: var(--lb-yellow);
+  --lb-ground: var(--lb-violet);
 
-  color: var(--lb-ink);
+  color: #ffffff;
 }
 .opening-text {
   padding: 1.5rem var(--lb-edge) 2.25rem;
@@ -68,11 +68,11 @@
   font-size: 1rem;
 }
 .opening-side {
-  --lb-ground: var(--lb-violet);
-
-  padding: 2rem var(--lb-edge) 2.25rem;
-  background-color: var(--lb-ground);
-  color: #ffffff;
+  padding: 0 var(--lb-edge) 2.25rem;
+}
+/* The accent is violet in the light theme. */
+.opening a:focus-visible {
+  outline-color: currentcolor;
 }
 .opening-side > p {
   max-width: 32em;
@@ -102,18 +102,17 @@
     font-size: 1.0625rem;
   }
   .opening-side {
-    padding-block: 2.75rem 3rem;
+    padding-block: 0 3rem;
   }
   .opening-side > p:only-child {
     font-size: 2.25rem;
   }
 }
-/* Where the header is in two colors too. */
+/* Where there's room for the two side by side. */
 @media (min-width: 68.75rem) {
   .opening {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    background-image: linear-gradient(90deg, transparent 50%, var(--lb-violet) 50%);
   }
   .opening-text,
   .opening-side {
@@ -127,7 +126,6 @@
   }
   .opening-side {
     padding-inline: 3rem var(--lb-edge-half);
-    background: none;
   }
 }
 

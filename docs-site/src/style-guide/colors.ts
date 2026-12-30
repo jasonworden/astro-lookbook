@@ -9,13 +9,13 @@ export const BRAND: PaletteGroup[] = [
         name: 'Yellow',
         token: '--lb-yellow',
         on: '--lb-ink',
-        use: 'The left half of the header and the first screen. The logo on dark.',
+        use: 'The logo’s book on violet, and the logo on dark. Half of the footer.',
       },
       {
         name: 'Violet',
         token: '--lb-violet',
         on: '--lb-bg',
-        use: 'The right half of both. The logo on light.',
+        use: 'The header and the first screen. The logo on light. Half of the footer.',
       },
       {
         name: 'Ink',

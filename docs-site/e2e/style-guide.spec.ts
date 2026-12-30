@@ -152,9 +152,9 @@ test('its header has the colors and the rows of the real one', async ({ page }) 
       const title = await boxOf(header.locator('.site-title'));
       found.push({
         width,
-        isInTwoColors: await header.evaluate(
-          (element) => getComputedStyle(element).backgroundImage !== 'none',
-        ),
+        bookColor: await header
+          .locator('.lockup-mark')
+          .evaluate((element) => getComputedStyle(element).color),
         linkColor: await links
           .getByRole('link')
           .first()
@@ -170,7 +170,7 @@ test('its header has the colors and the rows of the real one', async ({ page }) 
   await openGuide(page);
   const sample = page.locator('.sample-header');
   expect(await looks(sample)).toEqual(real);
-  await expect(sample).toHaveCSS('background-color', 'rgb(255, 208, 46)');
+  await expect(sample).toHaveCSS('background-color', 'rgb(122, 62, 224)');
 });
 
 test('every color has a ratio, and none fails', async ({ page }) => {
