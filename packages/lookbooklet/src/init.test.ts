@@ -10,6 +10,9 @@ import { run } from './run.js';
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf-8');
 const { version } = JSON.parse(read('../package.json')) as { version: string };
 
+/** The part of the README that says how to get the skill. */
+const SKILL = 'https://github.com/jasonworden/lookbooklet#let-an-agent-build-it';
+
 const sites: string[] = [];
 afterEach(() => {
   for (const site of sites.splice(0)) rmSync(site, { recursive: true, force: true });
@@ -77,6 +80,9 @@ describe('an Astro site', () => {
         `  ran    npm install astro-lookbooklet@^${version}`,
         '',
         'Then start the site and open /style-guide/',
+        '',
+        'Site designed already? A coding agent can write the guide from it:',
+        SKILL,
         '',
       ].join('\n'),
     );
@@ -304,6 +310,7 @@ describe('the package manager', () => {
     expect(err).toContain('error The install failed.');
     expect(out).toContain(`  │ npm install astro-lookbooklet@^${version}`);
     expect(out).not.toContain('  ran ');
+    expect(out).not.toContain(SKILL);
     expect(existsSync(join(dir, 'src/pages/style-guide.astro'))).toBe(true);
   });
 });
@@ -331,6 +338,11 @@ describe('help and version', () => {
       expect(out).toMatch(/^Usage: lookbooklet init/);
     },
   );
+
+  it('says where the skill is, at a heading that the README has', async () => {
+    expect((await init(site(), ['--help'])).out).toContain(SKILL);
+    expect(read('../../../README.md')).toContain('\n## Let an agent build it\n');
+  });
 
   it('prints the version', async () => {
     expect((await init(site(), ['--version'])).out).toBe(`${version}\n`);

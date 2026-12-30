@@ -11,6 +11,9 @@ import { KINDS, Stop } from './site.js';
 const ownVersion = () =>
   JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf-8')).version;
 
+/** The part of the README that says how to get the skill for coding agents. */
+const SKILL = 'https://github.com/jasonworden/lookbooklet#let-an-agent-build-it';
+
 const HELP = `Usage: lookbooklet init [options]
 
 Sets up a style guide in the site that it's run in. It installs astro-lookbooklet or
@@ -24,6 +27,9 @@ Options:
   --dry-run                           Print what it would do, and do nothing.
   -h, --help                          Print this.
   -v, --version                       Print the version.
+
+For a site that's designed already, there's a skill that has a coding agent write the guide from it:
+${SKILL}
 `;
 
 const OPTIONS = /** @type {const} */ ({
@@ -202,5 +208,10 @@ async function init(io, { kind, root, install, dryRun }) {
   if (todo.notes.length > 0) say();
 
   say(`${c.dim('Then start the site and open')} ${c.underline(todo.address)}`);
+  if (!failed) {
+    say();
+    say(c.dim('Site designed already? A coding agent can write the guide from it:'));
+    say(c.underline(SKILL));
+  }
   return failed ? 1 : 0;
 }
