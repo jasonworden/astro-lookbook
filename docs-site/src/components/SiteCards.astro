@@ -9,6 +9,12 @@ import mermaidlint from '../assets/live/mermaidlint.png';
 import { REAL_SITES } from '../lib/showcase';
 import Icon from './Icon.astro';
 
+interface Props {
+  /** The first picture is on the first screen. */
+  eager?: boolean;
+}
+
+const { eager = false } = Astro.props;
 const PICTURES: Record<string, ImageMetadata> = {
   'jasonworden.com': jasonworden,
   'mermaidlint.com': mermaidlint,
@@ -24,7 +30,7 @@ const pictureOf = (name: string) => {
 {/* The role: Safari takes it from a list with no bullets. */}
 <ul class="site-cards" role="list">
   {
-    REAL_SITES.map(({ name, href, kind, label }) => (
+    REAL_SITES.map(({ name, href, kind, label }, index) => (
       <li>
         {/* The name is first for a screen reader, and under the picture on the screen. */}
         <a class="live-site" {href} target="_blank" rel="noopener">
@@ -40,7 +46,9 @@ const pictureOf = (name: string) => {
             fallbackFormat="webp"
             widths={[400, 800, 1200]}
             sizes="(min-width: 80rem) 24rem, (min-width: 47.5rem) 31vw, calc(100vw - 2.5rem)"
-            loading="lazy"
+            {...(eager && index === 0
+              ? { loading: 'eager', fetchpriority: 'high' }
+              : { loading: 'lazy' })}
             decoding="async"
           />
         </a>

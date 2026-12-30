@@ -6,7 +6,7 @@
     "dev": "astro dev",
     "build": "astro build && node scripts/demos.mjs",
     "icons": "node scripts/icons.mjs",
-    "check": "astro sync && astro check",
+    "check": "astro check",
     "preview": "astro preview",
     "test": "vitest run"
   },

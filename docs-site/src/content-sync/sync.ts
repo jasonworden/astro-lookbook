@@ -1,5 +1,6 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { parsingOnce } from '../lib/markdown';
 import { REPO, SITE_NAME } from '../site';
 import { PAGES, type PageEntry } from './manifest';
 import { renderPage } from './transform';
@@ -30,12 +31,15 @@ head: ${JSON.stringify(browserTitle ? headFor(browserTitle) : [])}
 
 /** Writes the docs pages, and deletes those that are no longer in `PAGES`. */
 export function syncContent({ repoRoot, outDir }: SyncOptions): void {
-  const pages = new Map(
-    PAGES.map((page) => {
-      const markdown = readFileSync(join(repoRoot, page.source), 'utf8');
-      const text = frontmatter(page) + renderPage(markdown, page, repoRoot);
-      return [join(outDir, `${page.slug}.md`), text];
-    }),
+  const pages = parsingOnce(
+    () =>
+      new Map(
+        PAGES.map((page) => {
+          const markdown = readFileSync(join(repoRoot, page.source), 'utf8');
+          const text = frontmatter(page) + renderPage(markdown, page, repoRoot);
+          return [join(outDir, `${page.slug}.md`), text];
+        }),
+      ),
   );
 
   const own = join(outDir, 'docs');

@@ -199,13 +199,20 @@ test('/examples/ has the real sites first, then the four demos with their code',
   }
 });
 
-test('the pictures are small, load late and have room kept for them', async ({ page }) => {
+test('the pictures are small and have room kept for them, and all but the first load late', async ({
+  page,
+}) => {
   await page.setViewportSize(DESKTOP);
   await page.goto('/examples/');
   const pictures = main(page).locator('img');
   await expect(pictures).toHaveCount(7);
+  const isLate = await pictures.evaluateAll((all) =>
+    (all as HTMLImageElement[]).map(({ loading }) => loading === 'lazy'),
+  );
+  // The first is the largest thing on a phone's first screen.
+  expect(isLate).toEqual([false, true, true, true, true, true, true]);
+  await expect(pictures.first()).toHaveAttribute('fetchpriority', 'high');
   for (const picture of await pictures.all()) {
-    await expect(picture).toHaveAttribute('loading', 'lazy');
     await expect(picture).toHaveAttribute('alt', /^The style guide of /);
     const before = await boxOf(picture);
     await picture.scrollIntoViewIfNeeded();

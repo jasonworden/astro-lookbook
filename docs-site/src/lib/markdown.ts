@@ -5,17 +5,35 @@ import { gfm } from 'micromark-extension-gfm';
 
 /** The part of an mdast node that the site reads. */
 export interface MdNode {
-  type: string;
-  value?: string;
-  url?: string;
-  identifier?: string;
-  depth?: number;
-  children?: MdNode[];
-  position?: Record<'start' | 'end', { offset?: number | undefined }> | undefined;
+  readonly type: string;
+  readonly value?: string;
+  readonly url?: string;
+  readonly identifier?: string;
+  readonly depth?: number;
+  readonly children?: readonly MdNode[];
+  readonly position?: Record<'start' | 'end', { readonly offset?: number | undefined }> | undefined;
 }
 
-export const parse = (markdown: string): MdNode =>
-  fromMarkdown(markdown, { extensions: [gfm()], mdastExtensions: [gfmFromMarkdown()] });
+let known: Map<string, MdNode> | undefined;
+
+/** Runs `work`, in which `parse` reads each text once and then gives the same tree again. */
+export function parsingOnce<T>(work: () => T): T {
+  known = new Map();
+  try {
+    return work();
+  } finally {
+    // The dev server goes on, and doesn't need them.
+    known = undefined;
+  }
+}
+
+export function parse(markdown: string): MdNode {
+  const tree =
+    known?.get(markdown) ??
+    fromMarkdown(markdown, { extensions: [gfm()], mdastExtensions: [gfmFromMarkdown()] });
+  known?.set(markdown, tree);
+  return tree;
+}
 
 export const startOf = (node: MdNode) => node.position?.start.offset ?? 0;
 export const endOf = (node: MdNode) => node.position?.end.offset ?? 0;
