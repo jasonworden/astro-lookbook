@@ -74,6 +74,9 @@ export const DEMO_SITES: DemoSite[] = [
   },
 ];
 
+/** One demo for each kind of site. */
+export const KIT_DEMOS = DEMO_SITES.filter(({ name, kind }) => name === kind);
+
 /** The addresses of a demo: the site, its style guide, and its code. */
 export const demoLinks = ({ name, from }: DemoSite) => ({
   open: `/examples/${name}/`,

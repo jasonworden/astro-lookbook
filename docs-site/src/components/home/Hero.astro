@@ -1,9 +1,8 @@
 ---
 // The first screen: what it is, the command, and a style guide to look at.
-import { INIT_COMMAND } from '../../lib/commands';
 import { FILE_LISTS } from '../../lib/file-lists';
-import CopyCommand from '../CopyCommand.astro';
 import Icon from '../Icon.astro';
+import InitCommand from '../pages/InitCommand.astro';
 import StyleGuideWindow from './StyleGuideWindow.astro';
 ---
 
@@ -14,7 +13,7 @@ import StyleGuideWindow from './StyleGuideWindow.astro';
       One command adds the page. Put in your colors, type and buttons, and see them in light and
       dark.
     </p>
-    <CopyCommand command={INIT_COMMAND} label={`Copy ${INIT_COMMAND}`} />
+    <InitCommand />
     {/* The role: Safari takes it from a list with no bullets. */}
     <ul class="works-with" role="list" aria-label="Works with">
       {

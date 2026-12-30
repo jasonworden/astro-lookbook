@@ -1,11 +1,12 @@
 ---
 // The kit switch, then the pages of that kit. Starlight's own list has groups that fold, which so
 // short a list has no use for.
+import { pageOf } from '../content-sync/manifest';
 import MobileMenuFooter from './MobileMenuFooter.astro';
 import KitSwitch from './KitSwitch.astro';
 
 const { id, sidebar } = Astro.locals.starlightRoute;
-const kit = id.startsWith('docs/vitepress') ? 'vitepress' : 'astro';
+const kit = pageOf(id)?.kit ?? 'astro';
 ---
 
 <KitSwitch {kit} slug={id} />

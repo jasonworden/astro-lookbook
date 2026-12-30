@@ -2,14 +2,13 @@
 import { Code } from '@astrojs/starlight/components';
 import { Group, Story } from 'astro-lookbooklet';
 import AgentBlock from '../components/AgentBlock.astro';
-import CopyCommand from '../components/CopyCommand.astro';
 import Icon from '../components/Icon.astro';
 import KitSwitch from '../components/KitSwitch.astro';
 import Logo from '../components/Logo.astro';
 import PageActions from '../components/PageActions.astro';
+import InitCommand from '../components/pages/InitCommand.astro';
 import ThemeSelect from '../components/ThemeSelect.astro';
 import { FIRST_PAGE } from '../content-sync/manifest';
-import { INIT_COMMAND } from '../lib/commands';
 
 const CODE = `---
 import { Group, Story, StyleGuide } from 'astro-lookbooklet';
@@ -70,7 +69,7 @@ import Button from '../components/Button.astro';
       for a band of color.
     </p>
     <div class="sample-stack">
-      <CopyCommand command={INIT_COMMAND} label={`Copy ${INIT_COMMAND}`} />
+      <InitCommand />
       <div class="sample-violet"><AgentBlock /></div>
     </div>
   </Story>

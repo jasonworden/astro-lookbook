@@ -1,6 +1,6 @@
 // The text of the components in src/content/docs/*.mdx, for the Markdown versions of those pages.
 import { AGENT_PROMPT, INIT_COMMAND, SKILL_COMMANDS } from './commands';
-import { DEMO_SITES, demoLinks, REAL_SITES } from './showcase';
+import { DEMO_SITES, demoLinks, KIT_DEMOS, REAL_SITES } from './showcase';
 
 /** A command in a block of its own, or two in a row would read as one. */
 const block = (command: string, language: string) => `\`\`\`${language}\n${command}\n\`\`\``;
@@ -18,9 +18,7 @@ const COMPONENTS: Record<string, () => string> = {
       return `### ${demo.label}\n\n${demo.line}\n\n- [Open](${open})\n- [Style guide](${guide})\n- [Code](${code})`;
     }).join('\n\n'),
   DemoLinks: () =>
-    DEMO_SITES.filter(({ name, kind }) => name === kind)
-      .map((demo) => `- [${demo.label}](${demoLinks(demo).guide})`)
-      .join('\n'),
+    KIT_DEMOS.map((demo) => `- [${demo.label}](${demoLinks(demo).guide})`).join('\n'),
   // A picture says nothing that the text doesn't.
   DemoPicture: () => '',
 };

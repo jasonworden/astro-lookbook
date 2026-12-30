@@ -156,6 +156,11 @@ export const PAGES: PageEntry[] = [
   },
 ];
 
+/** The docs page at an address, with no slash at either end, or nothing for another page. */
+export const pageOf = (slug: string) => PAGES.find((page) => page.slug === slug);
+
+export const KIT_NAMES: Record<Kit, string> = { astro: 'Astro', vitepress: 'VitePress' };
+
 /** The address of each kit's first page. */
 export const FIRST_PAGE: Record<Kit, string> = {
   astro: '/docs/astro/',
@@ -165,8 +170,7 @@ export const FIRST_PAGE: Record<Kit, string> = {
 /** The address of the same page in `kit`'s docs, or of that kit's first page if it has none. */
 export function twin(slug: string, kit: Kit): string {
   const wanted = slug.replace(/^docs\/(astro|vitepress)(?=\/|$)/, `docs/${kit}`);
-  const found = PAGES.find((page) => page.slug === wanted && page.kit === kit);
-  return found ? `/${found.slug}/` : FIRST_PAGE[kit];
+  return pageOf(wanted)?.kit === kit ? `/${wanted}/` : FIRST_PAGE[kit];
 }
 
 type SidebarItem = { label: string } & ({ slug: string } | { link: string });

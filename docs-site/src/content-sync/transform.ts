@@ -23,18 +23,12 @@ function textOf(node: MdNode): string {
 }
 
 /**
- * How long the line at the top of a guide is, which leads people on GitHub back to the list of guides.
- * Here the page is among them already, and search would show the line as the page's text.
+ * The line at the top of a guide, which leads people on GitHub back to the list of guides. Here the
+ * page is among them already, and search would show the line as the page's text.
  */
-function partOfLength(text: string, source: string): number {
+function partOfLine(source: string): string | undefined {
   const [, kit] = /^packages\/([^/]+)\/docs\//.exec(source) ?? [];
-  if (!kit) return 0;
-  const line = `Part of the [${kit}-lookbooklet docs](../README.md#docs).`;
-  const rest = text.startsWith(line) ? text.slice(line.length) : 'none';
-  // A paragraph of its own, with the blank lines after it.
-  const end = /^\s*$|^[ \t]*(?:\r?\n[ \t]*)+\r?\n/.exec(rest);
-  if (!end) throw new Error(`${source}: its first line isn't "${line}"`);
-  return line.length + end[0].length;
+  return kit && `Part of the [${kit}-lookbooklet docs](../README.md#docs).`;
 }
 
 /** The parts of the file that the page takes, in the page's order. */
@@ -42,13 +36,16 @@ function partsOf(markdown: string, page: PageEntry): { start: number; end: numbe
   const top = parse(markdown).children ?? [];
   if (!page.sections) {
     // After the `#` title, which the page has already. A README has the logo above it.
-    const title = top.find(({ type, depth }) => type === 'heading' && depth === 1);
-    const start = title ? endOf(title) : 0;
+    const title = top.findIndex(({ type, depth }) => type === 'heading' && depth === 1);
+    const line = partOfLine(page.source);
+    const next = top[title + 1];
+    if (line && (!next || markdown.slice(startOf(next), endOf(next)) !== line)) {
+      throw new Error(`${page.source}: its first line isn't "${line}"`);
+    }
+    const last = line ? next : top[title];
+    const start = last ? endOf(last) : 0;
     const blankLines = /^(?:[ \t]*\r?\n)*/.exec(markdown.slice(start))?.[0] ?? '';
-    const first = start + blankLines.length;
-    return [
-      { start: first + partOfLength(markdown.slice(first), page.source), end: markdown.length },
-    ];
+    return [{ start: start + blankLines.length, end: markdown.length }];
   }
   const headings = top.filter(({ type, depth }) => type === 'heading' && depth === 2);
   return page.sections.map((title) => {

@@ -2,8 +2,9 @@
 // Starlight's, with a weight for search. Someone who searches wants the docs, so in the results the pages
 // about the kit, such as the home page, come after them.
 import '@astrojs/starlight/style/markdown.css';
+import { pageOf } from '../content-sync/manifest';
 
-const isDocs = Astro.locals.starlightRoute.id.startsWith('docs/');
+const isDocs = Boolean(pageOf(Astro.locals.starlightRoute.id));
 ---
 
 <div class="sl-markdown-content" data-pagefind-weight={isDocs ? undefined : '0.2'}><slot /></div>

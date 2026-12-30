@@ -9,6 +9,6 @@ import CopyCommand from './CopyCommand.astro';
 <div class="agent-block not-content">
   <p>In Claude Code</p>
   <div>
-    {SKILL_COMMANDS.map((command) => <CopyCommand {command} label={`Copy ${command}`} />)}
+    {SKILL_COMMANDS.map((command) => <CopyCommand {command} />)}
   </div>
 </div>

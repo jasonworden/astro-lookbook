@@ -6,7 +6,7 @@ import starlightLinksValidator from 'starlight-links-validator';
 import starlightLlmsTxt from 'starlight-llms-txt';
 import { contentSync } from './src/content-sync/integration';
 import { FIRST_PAGE, sidebar } from './src/content-sync/manifest';
-import { CODE_THEME } from './src/lib/code-theme';
+import { CODE, CODE_THEME } from './src/lib/code-theme';
 import { HEAD_TAGS } from './src/lib/head-tags';
 import { DOCS_LIST, SITE_PAGES_LIST } from './src/lib/page-list';
 import { rehypeExternalLinks } from './src/lib/rehype-external-links';
@@ -80,14 +80,14 @@ export default defineConfig({
           uiPaddingInline: '1.25rem',
           frames: {
             editorActiveTabBackground: 'var(--lb-code)',
-            editorActiveTabForeground: '#b3aa9a',
+            editorActiveTabForeground: CODE.comment,
             editorActiveTabIndicatorTopColor: 'transparent',
             editorActiveTabIndicatorBottomColor: 'transparent',
             editorTabBarBackground: 'var(--lb-code)',
             editorTabBarBorderColor: 'var(--lb-code-line)',
             editorTabBarBorderBottomColor: 'transparent',
             frameBoxShadowCssValue: 'none',
-            inlineButtonForeground: '#f5f1e8',
+            inlineButtonForeground: CODE.text,
             inlineButtonBorder: 'transparent',
           },
         },

@@ -5,11 +5,14 @@ import Icon from './Icon.astro';
 interface Props {
   /** One line, or a few with a line break between them. */
   command: string;
-  /** The button's name for screen readers. It starts with "Copy", which is what the button shows. */
-  label: string;
+  /**
+   * The button's name for screen readers, if the command isn't in it. It starts with "Copy", which is
+   * what the button shows.
+   */
+  label?: string;
 }
 
-const { command, label } = Astro.props;
+const { command, label = `Copy ${command}` } = Astro.props;
 ---
 
 <copy-command>

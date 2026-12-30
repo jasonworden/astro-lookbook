@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import { INIT_COMMAND } from '../lib/commands';
 import { DOCS_LIST, SITE_PAGES_LIST } from '../lib/page-list';
 import { REPO, SITE } from '../site';
 
@@ -13,7 +14,7 @@ Run this in the site's folder. It installs the kit, writes the page with samples
 any lines to add to the config:
 
 \`\`\`bash
-npx lookbooklet init
+${INIT_COMMAND}
 \`\`\`
 
 To write the whole style guide of a site that's designed already, follow [skill.md](${SITE}/skill.md).

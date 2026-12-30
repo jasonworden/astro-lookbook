@@ -1,5 +1,5 @@
 import { defineRouteMiddleware, type StarlightRouteData } from '@astrojs/starlight/route-data';
-import { PAGES } from '../content-sync/manifest';
+import { pageOf } from '../content-sync/manifest';
 import { SITE } from '../site';
 import { markdownPath } from './page-markdown';
 
@@ -12,7 +12,7 @@ export const onRequest = defineRouteMiddleware((context) => {
   const route = context.locals.starlightRoute;
 
   // The sidebar of the page's kit. A page that's for both, or for neither, has none.
-  const kit = PAGES.find(({ slug }) => slug === route.id)?.kit;
+  const kit = pageOf(route.id)?.kit;
   const own = route.sidebar.find((entry) => entry.type === 'group' && entry.label === kit);
   route.sidebar = own?.type === 'group' ? own.entries : [];
   route.hasSidebar = Boolean(own);

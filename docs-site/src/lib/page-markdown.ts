@@ -1,3 +1,4 @@
+import { pageOf } from '../content-sync/manifest';
 import { SITE } from '../site';
 import { mdxToMarkdown } from './component-markdown';
 import { HAS_SCHEME, replaceAddresses } from './markdown';
@@ -16,7 +17,7 @@ interface Page {
  * page and the 404 page have none.
  */
 export function markdownPath(id: string): string | undefined {
-  if (id.startsWith('docs/')) return `/${id}.md`;
+  if (pageOf(id)) return `/${id}.md`;
   return SITE_PAGES.find(({ slug }) => slug === id)?.markdown;
 }
 
