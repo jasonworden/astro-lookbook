@@ -1,6 +1,6 @@
 ---
-// A docs page ends with the pages before and after it, the links about the page itself, and a small
-// footer. The other pages end with the site's big one.
+// A docs page ends with the links about the page itself, and the pages before and after it. Then, well
+// apart from those, comes a small footer. The other pages end with the site's big one.
 import { pageOf } from '../content-sync/manifest';
 import { ISSUES } from '../site';
 import BackToTop from './BackToTop.astro';
@@ -15,6 +15,10 @@ const { prev, next } = pagination;
 {
   pageOf(id) ? (
     <footer class="page-end">
+      <p class="page-links">
+        {editUrl && <a href={editUrl}>Edit this page</a>}
+        <a href={ISSUES}>Report an issue</a>
+      </p>
       {(prev ?? next) && (
         <nav class="page-turn" aria-label="More docs">
           {prev && (
@@ -37,10 +41,6 @@ const { prev, next } = pagination;
           )}
         </nav>
       )}
-      <p class="page-links">
-        {editUrl && <a href={editUrl}>Edit this page</a>}
-        <a href={ISSUES}>Report an issue</a>
-      </p>
       <DocsFooter />
       <BackToTop />
     </footer>

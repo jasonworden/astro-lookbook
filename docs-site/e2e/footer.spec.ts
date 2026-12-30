@@ -107,25 +107,21 @@ test('every docs page has a small footer, and no other page does', async ({ page
   }
   for (const [name, href] of [
     ['lookbooklet, home', '/'],
-    ['Examples', '/examples/'],
-    ['Agents', '/agents/'],
-    ['Style guide', '/style-guide/'],
-    ['npm', 'https://www.npmjs.com/package/lookbooklet'],
-    ['GitHub', 'https://github.com/jasonworden/lookbooklet'],
-    ['Jason Worden', 'https://jasonworden.com'],
-    ['Starlight', 'https://starlight.astro.build'],
+    ['Made by Jason Worden', 'https://jasonworden.com'],
+    ['MIT license', 'https://github.com/jasonworden/lookbooklet/blob/main/LICENSE'],
   ] as const) {
     await expect(docsFooter(page).getByRole('link', { name, exact: true })).toHaveAttribute(
       'href',
       href,
     );
   }
+  await expect(docsFooter(page).getByRole('link')).toHaveCount(3);
   await page.goto(HOME);
   await expect(docsFooter(page)).toHaveCount(0);
 });
 
 for (const width of [320, 390, 768, 800, 1152, 1440]) {
-  test(`a docs page's footer is in the text's column, clear of what's around it, at ${width}px`, async ({
+  test(`a docs page's footer is one line, well below the page's own links, at ${width}px`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 800 });
@@ -137,11 +133,19 @@ for (const width of [320, 390, 768, 800, 1152, 1440]) {
     const text = await boxOf(page.locator('.page-turn'));
     expect(box.x).toBe(text.x);
     expect(box.right).toBe(text.right);
-    const links = await boxOf(page.locator('.page-links'));
-    expect(box.y - links.bottom).toBeGreaterThanOrEqual(40);
+    expect(box.y - text.bottom).toBeGreaterThanOrEqual(80);
+    const middles = await docsFooter(page)
+      .getByRole('link')
+      .evaluateAll((all) =>
+        all.map((link) => {
+          const { y, height } = link.getBoundingClientRect();
+          return Math.round(y + height / 2);
+        }),
+      );
+    expect(new Set(middles).size).toBe(1);
     // At the end of the page, nothing to read or press is under the button.
     const button = await boxOf(back);
-    for (const part of await docsFooter(page).locator('a, span:not(.lockup)').all()) {
+    for (const part of await docsFooter(page).getByRole('link').all()) {
       const { right, bottom } = await boxOf(part);
       expect(right <= button.x || bottom <= button.y).toBe(true);
     }
