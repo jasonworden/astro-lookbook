@@ -222,9 +222,11 @@
     color: #ffffff;
   }
   .bar[data-layout='docs'] .site-title {
+    /* In the middle of its block of yellow. On a phone there's no block, and it's at the left. */
     flex: none;
-    width: calc(var(--sl-sidebar-width) - 1.375rem);
-    margin-inline: 1.375rem 0;
+    justify-content: center;
+    width: var(--sl-sidebar-width);
+    margin-inline: 0;
   }
   .bar[data-layout='docs'] .lockup {
     gap: 0.5625rem;

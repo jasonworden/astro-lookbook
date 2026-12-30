@@ -177,13 +177,31 @@ for (const width of [800, 1024, 1151, 1152, 1280, 1440, 1920, 2560]) {
         }
         const list = document.querySelector('.right-sidebar-panel')!.getClientRects().length > 0;
         return {
-          left: innerOf('.page-list a').left,
+          left: 0,
           right: innerOf(list ? '.right-sidebar-panel' : '.sl-markdown-content').right,
         };
       }, isDocs);
-      expect(Math.abs(logo.left - edges.left), `${path}, logo`).toBeLessThan(1);
+      if (isDocs) {
+        // In the middle of its yellow block, which is as wide as the sidebar.
+        const word = await boxOf(page.locator('header.header .lockup-word'));
+        const sidebar = await boxOf(page.locator('.sidebar-pane'));
+        const after = sidebar.x + sidebar.width - (word.x + word.width);
+        expect(Math.abs(logo.left - sidebar.x - after), `${path}, logo`).toBeLessThan(2);
+      } else {
+        expect(Math.abs(logo.left - edges.left), `${path}, logo`).toBeLessThan(1);
+      }
       expect(Math.abs(last.right - edges.right), `${path}, last icon`).toBeLessThan(1);
     }
+  });
+}
+
+for (const width of [390, 768]) {
+  test(`the logo starts where the title does on a docs page at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await openPage(page, DOCS);
+    const logo = await drawingOf(page.locator('header.header .lockup-mark'));
+    const title = await boxOf(page.getByRole('heading', { level: 1 }));
+    expect(Math.abs(logo.left - title.x)).toBeLessThan(1);
   });
 }
 
