@@ -16,8 +16,16 @@ const { prev, next } = pagination;
   pageOf(id) ? (
     <footer class="page-end">
       <p class="page-links">
-        {editUrl && <a href={editUrl}>Edit this page</a>}
-        <a href={ISSUES}>Report an issue</a>
+        {editUrl && (
+          <a href={editUrl}>
+            <Icon name="edit" />
+            Edit this page
+          </a>
+        )}
+        <a href={ISSUES}>
+          <Icon name="issue" />
+          Report an issue
+        </a>
       </p>
       {(prev ?? next) && (
         <nav class="page-turn" aria-label="More docs">
