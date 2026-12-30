@@ -16,8 +16,10 @@ const skills = files.filter((path) => basename(path) === 'SKILL.md');
 
 const REPOSITORY = 'https://github.com/jasonworden/lookbooklet/blob/main/';
 
-it('finds the skill', () => {
-  expect(skills).toContain(join('skills', 'lookbooklet-style-guide', 'SKILL.md'));
+it('finds the skills', () => {
+  expect(skills.sort()).toEqual(
+    ['fix-gaps', 'style-guide'].map((name) => join('skills', name, 'SKILL.md')),
+  );
 });
 
 describe.each(skills)('%s', (path) => {

@@ -1,0 +1,118 @@
+/* The windows that commands are in (src/components/CommandWindow.astro), and the skills' commands in steps
+   (src/components/AgentBlock.astro). */
+
+.command-window {
+  /* What a window sets for its commands. A terminal's are here. */
+  --command-ground: var(--lb-code);
+  --command-text: var(--lb-cream);
+  --command-sign: var(--lb-yellow);
+  --command-hover: rgb(255 255 255 / 0.14);
+  --command-line: rgb(255 255 255 / 0.14);
+  --command-bar: rgb(255 255 255 / 0.09);
+
+  overflow: hidden;
+  border-radius: var(--lb-radius-big);
+  background-color: var(--command-ground);
+  box-shadow: 0 1rem 2rem -0.875rem rgb(12 9 17 / 0.5);
+  color: var(--command-text);
+}
+.command-window.in-agent {
+  --command-ground: #ffffff;
+  --command-text: var(--lb-ink);
+  --command-sign: var(--lb-violet);
+  --command-hover: rgb(28 26 23 / 0.08);
+  --command-line: var(--lb-line);
+  --command-bar: #f1eafc;
+}
+.command-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.375rem;
+  padding-inline: 1rem;
+  background-color: var(--command-bar);
+  font: 600 0.875rem/1.2 var(--lb-body);
+}
+.command-bar .icon {
+  width: 1.125rem;
+  height: 1.125rem;
+  margin-inline-end: -0.25rem;
+  color: var(--command-sign);
+}
+.command-window copy-command {
+  gap: 0.5rem;
+  padding-inline-start: 1.125rem;
+}
+/* Not `copy-command + copy-command`: the first one's script can be between them. */
+.command-window copy-command ~ copy-command {
+  border-block-start: 1px solid var(--command-line);
+}
+/* The sign has a column of its own, so a command that wraps goes on under its own start. */
+.command-window pre {
+  display: flex;
+  gap: 1ch;
+}
+.command-window pre::before {
+  flex: none;
+  color: var(--command-sign);
+  font: 700 1.0625rem/1.7 var(--lb-mono);
+  content: '$';
+}
+.in-agent pre::before {
+  content: '>';
+}
+.in-agent :is(copy-command code, pre::before) {
+  font-size: 0.96875rem;
+}
+.in-agent copy-command code {
+  font-weight: 500;
+}
+.in-agent copy-command button:focus-visible {
+  outline-color: currentcolor;
+}
+
+.agent-block {
+  display: grid;
+  gap: 1.375rem;
+  margin: 0;
+  padding: 0;
+  counter-reset: step;
+  list-style: none;
+}
+.agent-block li {
+  counter-increment: step;
+}
+.agent-block li > p {
+  max-width: none;
+  margin: 0 0 0.625rem;
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+.agent-block li > p::before {
+  content: counter(step) '. ';
+}
+/* Two columns, and not much room in the second. */
+@media (68.75rem <= width < 78rem) {
+  .in-agent :is(copy-command code, pre::before) {
+    font-size: 0.875rem;
+  }
+}
+@media (max-width: 30rem) {
+  .in-agent :is(copy-command code, pre::before) {
+    font-size: 0.84375rem;
+  }
+  .in-terminal :is(copy-command code, pre::before) {
+    font-size: 0.9375rem;
+  }
+}
+
+/* The system's own colors would hide the window's edge and its lights. */
+@media (forced-colors: active) {
+  .command-window {
+    border: 1px solid;
+  }
+  .command-bar .window-lights i {
+    /* eslint-disable-next-line css/use-baseline -- Where it's missing, the browser changes no colors. */
+    forced-color-adjust: none;
+  }
+}

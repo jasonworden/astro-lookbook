@@ -18,21 +18,34 @@ The docs, with a search and live demos, are at [lookbooklet.jasonworden.com](htt
 
 ## Let an agent build it
 
-For a site that's designed but not documented, there's a skill for coding agents. It takes stock of the
-colors, type and components that your site really uses, checks any old design docs against the code, and
-builds the style guide from that. What's inconsistent or broken goes in the guide as a list of known gaps,
-and your site's own pages stay as they are.
+For a site or a theme that's designed but not documented, there are two skills for coding agents:
 
-In Claude Code:
+- **`style-guide`** takes stock of the colors, type and components that your site really uses, checks any old
+  design docs against the code, and builds the style guide from that. What's inconsistent or broken goes in
+  the guide as a list of known gaps, and your site's own pages stay as they are.
+- **`fix-gaps`** checks the site's accessibility, adds what it finds to that list, and fixes the ones you
+  choose.
+
+In Claude Code, install both:
 
 ```text
 /plugin marketplace add jasonworden/lookbooklet
 /plugin install lookbooklet@lookbooklet
 ```
 
-Then ask for a style guide in your site's folder, or run `/lookbooklet:lookbooklet-style-guide`. For
-another agent, copy [`skills/lookbooklet-style-guide`](skills/lookbooklet-style-guide/SKILL.md) to where it
-keeps its skills.
+Then, in your site's folder, write the style guide:
+
+```text
+/lookbooklet:style-guide
+```
+
+And when you want to change what it found:
+
+```text
+/lookbooklet:fix-gaps
+```
+
+For another agent, copy the folders in [`skills/`](skills) to where it keeps its own.
 
 ## Contributing
 

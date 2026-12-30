@@ -66,7 +66,7 @@ export default defineConfig({
       head: HEAD_TAGS,
       expressiveCode: {
         themes: [CODE_THEME],
-        // One command needs no window drawn around it.
+        // One command needs no window drawn around it. src/styles/content.css puts a `$` before it.
         defaultProps: { overridesByLang: { 'bash,sh': { frame: 'none' } } },
         styleOverrides: {
           borderColor: 'var(--lb-code-line)',
@@ -111,7 +111,7 @@ export default defineConfig({
         starlightLlmsTxt({
           description: DESCRIPTION,
           details: [
-            `[skill.md](${SITE}/skill.md) tells an agent how to build the style guide of a site that's designed already.`,
+            `[skill.md](${SITE}/skill.md) tells an agent how to build the style guide of a site that's designed already, and [fix-gaps.md](${SITE}/fix-gaps.md) how to fix what that guide lists as known gaps.`,
             '## Docs',
             DOCS_LIST,
             '## The other pages',

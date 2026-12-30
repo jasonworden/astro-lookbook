@@ -43,12 +43,9 @@
   font-weight: 500;
   line-height: 1.42;
 }
-.hero copy-command {
+.hero .command-window {
   --command-ground: var(--lb-ink);
   --command-text: #ffffff;
-
-  min-height: 4.5rem;
-  border-color: transparent;
 }
 .works-with {
   display: flex;
@@ -95,7 +92,7 @@
   }
 }
 @media (min-width: 24rem) {
-  .hero copy-command code {
+  .hero :is(copy-command code, .command-window pre::before) {
     font-size: 1.0625rem;
   }
 }
@@ -110,7 +107,7 @@
   .hero copy-command {
     padding-inline-start: 1.25rem;
   }
-  .hero copy-command code {
+  .hero :is(copy-command code, .command-window pre::before) {
     font-size: 1.1875rem;
   }
 }
@@ -159,23 +156,6 @@
   align-items: center;
   padding: 0.625rem 0.75rem 0.625rem 0.875rem;
   background-color: var(--lb-line);
-}
-.guide-lights {
-  display: flex;
-  gap: 0.5rem;
-}
-.guide-lights i {
-  width: 0.75rem;
-  height: 0.75rem;
-  border-radius: 50%;
-  background-color: #ff5f57;
-  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.14);
-}
-.guide-lights i:nth-child(2) {
-  background-color: #febc2e;
-}
-.guide-lights i:nth-child(3) {
-  background-color: #28c840;
 }
 .guide-address {
   display: flex;
@@ -762,6 +742,9 @@
   background-color: var(--lb-violet);
   color: #ffffff;
 }
+.for-themes .command-window {
+  margin-block-start: 1.375rem;
+}
 @media (width < 68.75rem) {
   .for-themes {
     gap: 1.125rem;
@@ -814,7 +797,7 @@
     /* eslint-disable-next-line css/use-baseline -- Where it's missing, the browser changes no colors. */
     forced-color-adjust: none;
   }
-  .guide-lights i,
+  .window-lights i,
   .guide-panel,
   .ratios > div {
     /* eslint-disable-next-line css/use-baseline -- As above. */

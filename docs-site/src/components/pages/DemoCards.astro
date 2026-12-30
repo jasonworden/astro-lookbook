@@ -2,6 +2,7 @@
 // The four demos, each with its picture and its three links. The picture leads to the style guide too:
 // pages.css lays that link over it.
 import { DEMO_SITES, demoLinks } from '../../lib/showcase';
+import { NEW_TAB } from '../../site';
 import Icon from '../Icon.astro';
 import DemoPicture from './DemoPicture.astro';
 ---
@@ -25,7 +26,7 @@ import DemoPicture from './DemoPicture.astro';
             <a class="demo-guide" href={guide} aria-label={`Style guide: ${demo.label}`}>
               Style guide
             </a>{' '}
-            <a href={code} target="_blank" rel="noopener" aria-label={`Code: ${demo.label}`}>
+            <a href={code} {...NEW_TAB} aria-label={`Code: ${demo.label} (opens in a new tab)`}>
               Code
             </a>
           </div>

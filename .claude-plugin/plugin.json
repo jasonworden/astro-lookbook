@@ -1,6 +1,6 @@
 {
   "name": "lookbooklet",
-  "description": "Assesses an existing Astro, Starlight or VitePress site's design and builds its lookbooklet style guide.",
+  "description": "Skills that write the lookbooklet style guide of an existing Astro, Starlight or VitePress site or theme, and fix the problems it lists.",
   "author": {
     "name": "Jason Worden",
     "url": "https://github.com/jasonworden"

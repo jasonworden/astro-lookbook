@@ -8,6 +8,7 @@ import KitSwitch from '../components/KitSwitch.astro';
 import Logo from '../components/Logo.astro';
 import PageActions from '../components/PageActions.astro';
 import InitCommand from '../components/pages/InitCommand.astro';
+import StyleGuideCommand from '../components/StyleGuideCommand.astro';
 import ThemeSelect from '../components/ThemeSelect.astro';
 import { FIRST_PAGE } from '../content-sync/manifest';
 
@@ -77,11 +78,12 @@ import Button from '../components/Button.astro';
   </Story>
   <Story title="Copy command">
     <p slot="note">
-      One command in each. If the browser won’t copy, the button selects the text. The white one is
-      for a band of color.
+      The window says where a command runs: dark with a $ for a terminal, white with a &gt; for an
+      agent. The signs aren’t copied. If the browser won’t copy, the button selects the text.
     </p>
     <div class="sample-stack">
       <InitCommand />
+      <StyleGuideCommand />
       <div class="sample-violet"><AgentBlock /></div>
     </div>
   </Story>

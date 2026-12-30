@@ -136,10 +136,10 @@ it('runs the tests, but no browser, for the command', () => {
   ).toEqual(NO_BROWSER);
 });
 
-it('runs the tests, but no browser, for the skill', () => {
-  expect(
-    pr('skills/lookbooklet-style-guide/SKILL.md', '.claude-plugin/plugin.json', 'README.md'),
-  ).toEqual(NO_BROWSER);
+it('runs the tests, but no browser, for the skills', () => {
+  expect(pr('skills/style-guide/SKILL.md', '.claude-plugin/plugin.json', 'README.md')).toEqual(
+    NO_BROWSER,
+  );
 });
 
 it('runs everything on main, whatever changed', () => {

@@ -13,22 +13,22 @@ import Opening from '../../components/pages/Opening.astro';
 
 <Opening title={frontmatter.title}>
 
-The lookbooklet skill reads your site, then builds its style guide from what’s really there.
+There’s a skill that reads your site, then builds its style guide from what’s really there. A second one fixes what it found.
 
-It works on Astro 7, Starlight 0.43 and VitePress 1.6, or later.
+They work on Astro 7, Starlight 0.43 and VitePress 1.6, or later.
 
 <Fragment slot="side">
 
 <AgentBlock />
 
-Then ask for a style guide in your site’s folder, or run `/lookbooklet:lookbooklet-style-guide`.
+Run the last two in your site’s folder. Or ask for what you want: “write this site’s style guide”.
 
 </Fragment>
 </Opening>
 
 <Band color="panel" look="steps">
 
-## What it does
+## It writes the page
 
 <Fragment slot="side">
 
@@ -65,7 +65,7 @@ Each line says what’s wrong, where it is, and what to use instead.
 
 ## Your site looks the same after
 
-It compares screenshots of your pages from before and after. A design problem goes on the list, and isn’t changed.
+Writing the page is all that the first skill does. It compares screenshots of your pages from before and after. A design problem goes on the list, and isn’t changed.
 
 <Fragment slot="side">
 
@@ -87,19 +87,35 @@ It compares screenshots of your pages from before and after. A design problem go
 </Fragment>
 </Band>
 
+<Band color="panel" look="steps">
+
+## Then fix what’s on the list
+
+That’s the second skill. Run it when you’re ready to change how your site looks.
+
+<Fragment slot="side">
+
+1. **Checks accessibility.** What it finds goes on the list too.
+2. **Asks which to fix.** Nothing changes until you choose.
+3. **Fixes those.** You see each one before and after.
+4. **Clears the list.** A line goes when its problem has.
+
+</Fragment>
+</Band>
+
 <Band color="pale">
 
 ## Another agent?
 
-Give it this line, in your site’s folder.
+Give it one of these lines, in your site’s folder.
 
 <Fragment slot="side">
 
 <AgentPrompt />
 
-[skill.md](/skill.md) is the whole skill. [recipes.md](/recipes.md), beside it, is for the hard cases.
+[skill.md](/skill.md) writes the guide, with [recipes.md](/recipes.md) for the hard cases. [fix-gaps.md](/fix-gaps.md) fixes what’s on its list.
 
-To keep the skill, copy [its folder](https://github.com/jasonworden/lookbooklet/tree/main/skills/lookbooklet-style-guide) to where your agent keeps its skills.
+To keep the skills, copy [their folders](https://github.com/jasonworden/lookbooklet/tree/main/skills) to where your agent keeps its own.
 
 </Fragment>
 </Band>

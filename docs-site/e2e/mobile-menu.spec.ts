@@ -27,8 +27,8 @@ test('has the kit switch, the pages, the links and the theme switch', async ({ p
     ['What goes on the page', DOCS],
     ['Docs', '/docs/astro/'],
     ['Agents', '/agents/'],
-    ['npm', 'https://www.npmjs.com/package/lookbooklet'],
-    ['GitHub', 'https://github.com/jasonworden/lookbooklet'],
+    ['npm (opens in a new tab)', 'https://www.npmjs.com/package/lookbooklet'],
+    ['GitHub (opens in a new tab)', 'https://github.com/jasonworden/lookbooklet'],
   ] as const) {
     const link = menu(page).getByRole('link', { name, exact: true });
     await expect(link).toHaveAttribute('href', href);
@@ -150,7 +150,13 @@ test('a page with no sidebar has its links in the header, and no menu', async ({
       await page.goto(path);
       await expect(button(page)).toHaveCount(0);
       const header = page.locator('header.header');
-      for (const name of ['Docs', 'Examples', 'Agents', 'npm', 'GitHub']) {
+      for (const name of [
+        'Docs',
+        'Examples',
+        'Agents',
+        'npm (opens in a new tab)',
+        'GitHub (opens in a new tab)',
+      ]) {
         await expect(header.getByRole('link', { name, exact: true })).toBeInViewport({ ratio: 1 });
       }
       await expect(header.getByRole('switch')).toBeInViewport({ ratio: 1 });

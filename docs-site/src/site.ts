@@ -11,3 +11,6 @@ export const DESCRIPTION =
 export const ISSUES = `${REPO}/issues`;
 
 export const NPM = 'https://www.npmjs.com/package/lookbooklet';
+
+/** For each link to another site. theme.css tells a screen reader that it opens in a new tab. */
+export const NEW_TAB = { target: '_blank', rel: 'noopener' } as const;

@@ -68,7 +68,7 @@ for (const { path, title } of PAGES) {
   });
 }
 
-test('the first screen of /agents/ has both commands, on a desktop and a phone', async ({
+test('the first screen of /agents/ has the commands to install, on a desktop and a phone', async ({
   page,
 }) => {
   for (const viewport of [DESKTOP, PHONE]) {
@@ -88,7 +88,7 @@ test('the buttons on /agents/ say Copy on a phone', async ({ page }) => {
   await page.setViewportSize(PHONE);
   await page.goto('/agents/');
   const buttons = main(page).locator('copy-command button');
-  await expect(buttons).toHaveCount(3);
+  await expect(buttons).toHaveCount(6);
   for (const button of await buttons.all()) {
     expect((await boxOf(button.getByText('Copy', { exact: true }))).width).toBeGreaterThan(20);
   }
@@ -97,21 +97,32 @@ test('the buttons on /agents/ say Copy on a phone', async ({ page }) => {
 test.describe('Copy', () => {
   test.use({ permissions: ['clipboard-read', 'clipboard-write'] });
 
-  test('gives another agent a line that names the skill', async ({ page }) => {
-    await page.goto('/agents/');
-    const line = main(page).locator('copy-command').filter({ hasText: '/skill.md' });
-    await line.getByRole('button').click();
-    await expect(line.getByRole('status')).toHaveText('Copied');
-    const copied = await page.evaluate(() => navigator.clipboard.readText());
-    const address = /https:\S+\/skill\.md/.exec(copied)?.[0] ?? '';
-    const answer = await page.request.get(new URL(address).pathname);
-    expect(await answer.text()).toContain('# Build a lookbooklet style guide');
-  });
+  for (const [file, title] of [
+    ['/skill.md', '# Build a lookbooklet style guide for'],
+    ['/fix-gaps.md', '# Fix the known gaps'],
+  ] as const) {
+    test(`gives another agent a line that names ${file}`, async ({ page }) => {
+      await page.goto('/agents/');
+      const line = main(page).locator('copy-command').filter({ hasText: file });
+      await line.getByRole('button').click();
+      await expect(line.getByRole('status')).toHaveText('Copied');
+      const copied = await page.evaluate(() => navigator.clipboard.readText());
+      expect(copied).toMatch(/^Follow https:\S+\.md to [^\n]+\.$/);
+      const address = /https:\S+\.md/.exec(copied)?.[0] ?? '';
+      const answer = await page.request.get(new URL(address).pathname);
+      expect(await answer.text()).toContain(title);
+    });
+  }
 });
 
-test('/theme-authors/ has the command, and a demo for each kind of theme', async ({ page }) => {
+test('/theme-authors/ has both ways to start, and a demo for each kind of theme', async ({
+  page,
+}) => {
   await page.goto('/theme-authors/');
-  await expect(main(page).locator('copy-command code')).toHaveText('npx lookbooklet init');
+  await expect(main(page).locator('copy-command code')).toHaveText([
+    '/lookbooklet:style-guide',
+    'npx lookbooklet init',
+  ]);
   for (const { name } of DEMOS) {
     await expect(main(page).locator(`a[href="/examples/${name}/style-guide/"]`)).not.toHaveCount(0);
   }

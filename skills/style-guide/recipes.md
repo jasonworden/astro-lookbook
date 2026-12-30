@@ -7,7 +7,7 @@ says what the plugin already does for you, and slots are `<template #note>`.
 ## Both panels show the same theme
 
 A theme has to work on any element, not only on `<html>`. On an Astro site, change the selectors that set
-the tokens, and nothing else:
+the tokens, and nothing else. For a theme that's a package, do what the next section says instead:
 
 ```css
 /* Before */
@@ -55,6 +55,34 @@ Then tell the kit: `themes={{ light: { class: "light" }, dark: { class: "dark" }
 
 - **Tailwind's `dark:` styles:** with the `dark` class on `<html>`, they apply in the light panel too. Keep
   the guide's own `<html>` light.
+
+## A theme that's a package
+
+Don't change the selectors in a stylesheet that you publish. `.dark` in place of `:root.dark` changes which
+color wins on the sites of people who set their own, and nothing on the demo shows it. Make the panels'
+rules in the guide, from the theme's own file, so that they can't go stale:
+
+```astro
+---
+import "astro-moss/styles.css";
+import themeCss from "astro-moss/styles.css?raw";
+
+// Its `:root` and `:root.dark` rules, for the panels. The package's selectors stay as they are.
+const panelCss = (themeCss.match(/:root[^{]*\{[^}]*\}/g) ?? [])
+  .join("\n")
+  .replaceAll(":root.dark", ".dark")
+  .replaceAll(":root", ".light");
+---
+
+<StyleGuide title="Style guide" themes={{ light: { class: "light" }, dark: { class: "dark" } }}>
+  …
+</StyleGuide>
+
+<style is:global set:html={panelCss}></style>
+```
+
+Change the two replacements to match the theme's own selectors, and look at both panels on a light page
+and on a dark one. A component with a dark rule of its own, such as `:root.dark .card`, needs the same.
 
 ## The site has one theme
 
@@ -109,6 +137,17 @@ name it in the guide's own style, with a comment that says where it's from. The 
 }
 ```
 
+A color that a filter makes, such as `brightness(1.1)` on hover, can follow the token that it starts from:
+
+```css
+.sg-theme {
+  --guide-button-hover: rgb(from var(--brand) calc(r * 1.1) calc(g * 1.1) calc(b * 1.1));
+}
+```
+
+One token with two jobs, such as a line that's decoration on a card and the only edge of a field, gets a row
+for each, because the ratio that it needs differs.
+
 ## Inputs and plain buttons look different in the dark panel
 
 The kit sets `color-scheme` on each panel. If the site never sets it, its native controls stay light on a
@@ -154,7 +193,8 @@ its source, and label each sample:
 `outline: auto` alone can take the text's color, which may not show around a button. The second line has the
 browser's own color, in the browsers that name it.
 
-If the site removes the outline and puts nothing in its place, that's a gap to fix, near the top.
+If the site removes the outline and puts nothing in its place, draw it with none, label it "Focus: nothing
+shows", and put it near the top of the gaps to fix.
 
 ## A header, dialog or toast with `position: fixed`
 

@@ -11,6 +11,7 @@ import DemoLinks from '../../components/pages/DemoLinks.astro';
 import DemoPicture from '../../components/pages/DemoPicture.astro';
 import InitCommand from '../../components/pages/InitCommand.astro';
 import Opening from '../../components/pages/Opening.astro';
+import StyleGuideCommand from '../../components/StyleGuideCommand.astro';
 
 <Opening title={frontmatter.title}>
 
@@ -25,7 +26,22 @@ People see every part of it, in light and dark, before they pick it.
 
 <Band color="panel">
 
-## Add it to your demo site
+## Have your agent write it
+
+The skill that writes a site’s style guide knows what a theme is. It draws every part that yours ships, even one that your demo doesn’t use.
+
+<Fragment slot="side">
+
+<StyleGuideCommand />
+
+Run it in your theme’s folder, once you’ve [installed the skills](/agents/). The guide goes on your demo site. If your theme is a package, what people install stays as it is.
+
+</Fragment>
+</Band>
+
+<Band color="pale">
+
+## Or start it yourself
 
 Run this in the demo site’s folder.
 
@@ -33,7 +49,7 @@ Run this in the demo site’s folder.
 
 <InitCommand />
 
-It adds a page at `/style-guide/`, with samples for you to replace. Then link the page from:
+It adds a page at `/style-guide/`, with samples for you to replace. Either way, link the page from:
 
 - your demo’s menu
 - your theme’s README

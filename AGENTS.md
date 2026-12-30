@@ -24,6 +24,8 @@ pnpm site:build && pnpm site:test && pnpm site:test:e2e   # the docs site
 
 - A change to one kit usually needs the same change in the other, and in its README and `docs/`.
 - The docs on the site are the packages' own Markdown. Change them in `packages/`.
+- On the site, a link to another host opens in a new tab. Markdown does it by itself. A link in a
+  component needs `{...NEW_TAB}`.
 - Pull request titles follow Conventional Commits.
 
 ## After a merge to `main`

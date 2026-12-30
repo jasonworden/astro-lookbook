@@ -1,5 +1,12 @@
 // The text of the components in src/content/docs/*.mdx, for the Markdown versions of those pages.
-import { AGENT_PROMPT, INIT_COMMAND, NEEDS, SKILL_COMMANDS } from './commands';
+import {
+  AGENT_PROMPT,
+  FIX_GAPS_PROMPT,
+  INIT_COMMAND,
+  NEEDS,
+  SKILL_STEPS,
+  STYLE_GUIDE_COMMAND,
+} from './commands';
 import { DEMO_SITES, demoLinks, KIT_DEMOS, REAL_SITES } from './showcase';
 
 /** A command in a block of its own, or two in a row would read as one. */
@@ -7,8 +14,13 @@ const block = (command: string, language: string) => `\`\`\`${language}\n${comma
 
 const COMPONENTS: Record<string, () => string> = {
   AgentBlock: () =>
-    ['In Claude Code:', ...SKILL_COMMANDS.map((command) => block(command, 'text'))].join('\n\n'),
-  AgentPrompt: () => block(AGENT_PROMPT, 'text'),
+    SKILL_STEPS.flatMap(({ label, commands }) => [
+      `${label}:`,
+      ...commands.map((command) => block(command, 'text')),
+    ]).join('\n\n'),
+  AgentPrompt: () =>
+    [AGENT_PROMPT, FIX_GAPS_PROMPT].map((line) => block(line, 'text')).join('\n\n'),
+  StyleGuideCommand: () => block(STYLE_GUIDE_COMMAND, 'text'),
   InitCommand: () => `${block(INIT_COMMAND, 'bash')}\n\n${NEEDS}`,
   SiteCards: () =>
     REAL_SITES.map(({ name, href, label }) => `- [${name}](${href}): ${label}`).join('\n'),

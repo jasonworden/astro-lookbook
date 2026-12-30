@@ -3,21 +3,24 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, it } from 'vitest';
 import { PAGES } from '../../src/content-sync/manifest';
-import { INIT_COMMAND, SKILL_COMMANDS } from '../../src/lib/commands';
+import { INIT_COMMAND, SKILL_STEPS, STYLE_GUIDE_COMMAND } from '../../src/lib/commands';
 import { SITE_PAGES } from '../../src/lib/site-pages';
 import { SITE } from '../../src/site';
 import { isBuilt, readBuilt } from './dist';
 
 const skill = (file: string) =>
-  readFileSync(join(import.meta.dirname, '../../../skills/lookbooklet-style-guide', file), 'utf8');
+  readFileSync(join(import.meta.dirname, '../../../skills', file), 'utf8');
 
 it('has the index of the sitemap', () => {
   expect(isBuilt('sitemap-index.xml')).toBe(true);
 });
 
-it('serves the skill as it is, apart from its links between the two files', () => {
-  expect(readBuilt('recipes.md')).toBe(skill('recipes.md').replaceAll('](SKILL.md', '](skill.md'));
-  expect(readBuilt('skill.md')).toBe(skill('SKILL.md'));
+it('serves the skills as they are, apart from the links between the files of one', () => {
+  expect(readBuilt('recipes.md')).toBe(
+    skill('style-guide/recipes.md').replaceAll('](SKILL.md', '](skill.md'),
+  );
+  expect(readBuilt('skill.md')).toBe(skill('style-guide/SKILL.md'));
+  expect(readBuilt('fix-gaps.md')).toBe(skill('fix-gaps/SKILL.md'));
 });
 
 it('lists every docs page in AGENTS.md, as Markdown', () => {
@@ -58,16 +61,19 @@ it.each(['llms-full.txt', 'llms-small.txt', 'agents/index.md'])(
   'has each command for an agent in a block of its own in %s, without "Copy"',
   (file) => {
     const text = readBuilt(file);
-    for (const command of SKILL_COMMANDS) {
-      expect(text).toMatch(new RegExp(`^\`\`\`\\w*\\n${command}\\n\`\`\`$`, 'm'));
+    for (const command of SKILL_STEPS.flatMap(({ commands }) => commands)) {
+      // Set in where it's part of a numbered step.
+      expect(text).toMatch(new RegExp(`^( *)\`\`\`\\w*\\n\\1${command}\\n\\1\`\`\`$`, 'm'));
     }
     expect(text).not.toMatch(/^Copy$|`Copy/m);
   },
 );
 
-it.each(['llms-full.txt', 'theme-authors.md'])('has the command by itself in %s', (file) => {
+it.each(['llms-full.txt', 'theme-authors.md'])('has each command by itself in %s', (file) => {
   const [, page = ''] = readBuilt(file).split('# Show your whole theme on one page\n');
-  expect(page).toMatch(new RegExp(`^\`\`\`\\w*\\n${INIT_COMMAND}\\n\`\`\`$`, 'm'));
+  for (const command of [STYLE_GUIDE_COMMAND, INIT_COMMAND]) {
+    expect(page).toMatch(new RegExp(`^\`\`\`\\w*\\n${command}\\n\`\`\`$`, 'm'));
+  }
 });
 
 it('names each page once in llms-full.txt', () => {

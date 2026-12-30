@@ -444,3 +444,9 @@ page-actions :is(a, button):focus-visible {
     display: none;
   }
 }
+
+/* A command for a terminal has the sign that one shows. It's drawn, so nobody copies it. */
+.page .expressive-code pre[data-language='bash'] .code::before {
+  color: var(--lb-yellow);
+  content: '$ ';
+}

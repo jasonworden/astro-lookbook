@@ -35,7 +35,8 @@
     text-decoration-thickness: 2px;
   }
 }
-.band :is(p, li) code {
+/* Not a command, which can be in a list of steps. */
+.band :is(p, li) code:not(pre *) {
   padding: 0.1em 0.35em;
   border-radius: 0.25rem;
   background-color: color-mix(in srgb, currentcolor 11%, transparent);
@@ -114,6 +115,10 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
   }
+  /* Room for the longest command on one line. */
+  .opening:has(.agent-block) {
+    grid-template-columns: minmax(0, 1fr) max(50%, 42rem);
+  }
   .opening-text,
   .opening-side {
     display: flex;
@@ -126,6 +131,9 @@
   }
   .opening-side {
     padding-inline: 3rem var(--lb-edge-half);
+  }
+  .opening-side:has(.agent-block) {
+    padding-inline-start: 1.5rem;
   }
 }
 
@@ -247,6 +255,10 @@
   text-wrap: balance;
 }
 
+/* It has a hyphen, where a line would break. */
+.agent-prompt code span {
+  white-space: nowrap;
+}
 /* A line of words with an address in it needs all the width of a phone. */
 @media (max-width: 30rem) {
   .agent-prompt copy-command {

@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { INIT_COMMAND, SKILL_COMMANDS } from '../src/lib/commands';
+import { INIT_COMMAND, INSTALL_COMMANDS, STYLE_GUIDE_COMMAND } from '../src/lib/commands';
 import { markdownPath, pageMarkdown } from '../src/lib/page-markdown';
 import { SITE } from '../src/site';
 
@@ -83,9 +83,12 @@ describe('pageMarkdown of a page with components', () => {
   });
 
   it('has each command in a block of its own', () => {
-    const [first, second] = SKILL_COMMANDS;
+    const [first, second] = INSTALL_COMMANDS;
     expect(fromMdx('<AgentBlock />')).toContain(
       `\`\`\`text\n${first}\n\`\`\`\n\n\`\`\`text\n${second}\n\`\`\``,
+    );
+    expect(fromMdx('<StyleGuideCommand />')).toContain(
+      `\`\`\`text\n${STYLE_GUIDE_COMMAND}\n\`\`\``,
     );
     expect(fromMdx('<InitCommand />')).toContain(`\`\`\`bash\n${INIT_COMMAND}\n\`\`\``);
   });
