@@ -28,8 +28,8 @@ If the site uses Git, start from a clean tree, on a branch if the project works 
 and keep a screenshot of each kind of page and of the guide, in each theme, at a phone's width and a
 desktop's. Put them, and any scripts, outside the repository.
 
-**The guide scrolls inside a box of its own.** For a screenshot of it, and for axe, make the window as tall as
-the whole guide. In a normal window, axe skips everything below the first screen, and reports nothing wrong.
+**The guide scrolls inside a box of its own,** `.sg-main`. For a screenshot of it, and for axe, make the window
+as tall as what's in that box. In a normal window, axe skips everything below the first screen, and reports nothing wrong.
 
 ## 2. Check accessibility
 
@@ -46,7 +46,7 @@ Check the guide, which has every component, and one of each kind of page, in eac
 Then go through the list. Check each line under "To fix" against the site, and delete one that's no longer
 true. Add what you found, in the list's own form: what's wrong, where it is, and what the fix needs. A line
 that's part clear fix and part decision becomes two. A problem in the kit's own menu or toolbar isn't the
-site's, so leave it off the list, and put it in your report.
+site's, so leave it off the list, and tell the owner about it.
 
 ## 3. Ask which to fix
 
@@ -78,7 +78,8 @@ Each line has what's wrong, the exact change with its values before and after, a
    --muted: #a3a99c → #6b7165, which is 2.3:1 → 4.8:1. Small print gets darker on every page.
 ```
 
-End with the ones that you'd do first, and ask for the numbers. For a decision, say which answer you'd
+End with what you changed in the list, any problem in the kit, and the ones that you'd do first. Then ask for
+the numbers. For a decision, say which answer you'd
 choose and why, and name any prop or token that it adds.
 
 ## 4. Fix those
