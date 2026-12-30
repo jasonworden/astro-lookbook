@@ -116,7 +116,12 @@ test('its search opens, finds a part by name and a color by its value, and goes 
     await page.keyboard.press('ControlOrMeta+k');
     await expect(dialog).toBeVisible();
     await dialog.getByRole('combobox').fill(words);
-    await dialog.getByRole('option').filter({ hasText: title }).click();
+    const option = dialog.getByRole('option').filter({ hasText: title });
+    if (words === 'copy command') {
+      // It comes before the parts that only mention it, so Enter opens it.
+      await expect(dialog.getByRole('option').first()).toContainText(title);
+      await page.keyboard.press('Enter');
+    } else await option.click();
     await expect(dialog).toBeHidden();
     expect(new URL(page.url()).hash).toBe(hash);
     await expect(story(page, title).getByRole('heading').first()).toBeInViewport();

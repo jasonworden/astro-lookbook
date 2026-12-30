@@ -1,0 +1,9 @@
+---
+// Starlight's, with a weight for search. Someone who searches wants the docs, so in the results the pages
+// about the kit, such as the home page, come after them.
+import '@astrojs/starlight/style/markdown.css';
+
+const isDocs = Astro.locals.starlightRoute.id.startsWith('docs/');
+---
+
+<div class="sl-markdown-content" data-pagefind-weight={isDocs ? undefined : '0.2'}><slot /></div>

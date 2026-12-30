@@ -465,6 +465,111 @@ test('one row at most is tinted, also under the pointer', async ({ page }) => {
   expect(await tinted(rows)).toEqual([3]);
 });
 
+/** The box that is tinted around a result's link, and the text under the link: its place and color. */
+const markOf = (link: Locator) =>
+  link.evaluate((element) => {
+    let box: Element = element;
+    while (getComputedStyle(box).backgroundColor === 'rgba(0, 0, 0, 0)' && box.parentElement) {
+      box = box.parentElement;
+    }
+    const nested = element.closest('.pagefind-ui__result-nested');
+    const excerpt = (nested ?? element.closest('.pagefind-ui__result'))?.querySelector(
+      nested
+        ? '.pagefind-ui__result-excerpt'
+        : '.pagefind-ui__result-nested:has([href$="#_top"]) .pagefind-ui__result-excerpt',
+    );
+    if (!excerpt) throw new Error('This result has no excerpt');
+    const [outer, inner] = [box.getBoundingClientRect(), excerpt.getBoundingClientRect()];
+    return {
+      isTint: !box.matches('dialog, dialog :has(.pagefind-ui__result)'),
+      hasExcerpt:
+        inner.height > 0 &&
+        inner.top >= outer.top &&
+        inner.bottom <= outer.bottom &&
+        inner.left >= outer.left &&
+        inner.right <= outer.right,
+      sameColor: getComputedStyle(excerpt).color === getComputedStyle(element).color,
+    };
+  });
+const WHOLE = { isTint: true, hasExcerpt: true, sameColor: true };
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  for (const viewport of [DESKTOP, PHONE]) {
+    test(`the highlight holds a result's title and its text, in ${colorScheme} at ${viewport.width}`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ colorScheme });
+      await page.setViewportSize(viewport);
+      await search(page, 'themes');
+      // The page, then a heading in it.
+      for (const index of [0, 1]) {
+        await expectLit(page, index);
+        expect(await markOf(options(page).nth(index))).toEqual(WHOLE);
+        await page.keyboard.press('ArrowDown');
+      }
+    });
+  }
+}
+
+test('the text under a page’s title is a part of its row for the mouse too', async ({ page }) => {
+  await search(page, 'themes');
+  const first = results(page).first();
+  const href = (await options(page).first().getAttribute('href')) ?? 'no href';
+  await options(page).nth(1).hover();
+  await expectLit(page, 1);
+  const { x, y, width, height } = await boxOf(
+    first.locator('.pagefind-ui__result-excerpt').first(),
+  );
+  await page.mouse.move(x + width / 2, y + height / 2);
+  await expectLit(page, 0);
+  await page.mouse.click(x + width / 2, y + height / 2);
+  await expect(page).toHaveURL(href);
+});
+
+test.describe('with a finger', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: PHONE });
+
+  test('the row in focus holds its text, and a tap on that opens it', async ({ page }) => {
+    await search(page, 'themes');
+    const row = results(page).first();
+    const link = row.locator('.pagefind-ui__result-link').first();
+    await link.focus();
+    expect(await markOf(link)).toEqual(WHOLE);
+    const href = (await link.getAttribute('href')) ?? 'no href';
+    const { x, y, width, height } = await boxOf(
+      row.locator('.pagefind-ui__result-excerpt').first(),
+    );
+    await page.touchscreen.tap(x + width / 2, y + height / 2);
+    await expect(page).toHaveURL(href);
+  });
+});
+
+for (const [word, heading] of [
+  ['contrast', 'ContrastBadge'],
+  ['theme', 'Themes'],
+] as const) {
+  test(`"${word}" finds the docs before the pages about the kit`, async ({ page }) => {
+    await search(page, word);
+    const first = results(page).first();
+    await expect(first.locator('.pagefind-ui__result-link').first()).toHaveAttribute(
+      'href',
+      /^\/docs\//,
+    );
+    await expect(first.locator('.pagefind-ui__result-link', { hasText: heading })).not.toHaveCount(
+      0,
+    );
+  });
+}
+
+test('the home page is still found, after the docs', async ({ page }) => {
+  await search(page, 'contrast');
+  await options(page).filter({ hasText: 'Load more results' }).click();
+  await expect(results(page).last().locator('.pagefind-ui__result-link').first()).toHaveAttribute(
+    'href',
+    '/',
+  );
+});
+
 test('the highlight stays in view, whatever a resting mouse is over', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 500 });
   await search(page);

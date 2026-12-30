@@ -157,7 +157,12 @@ site-search button[data-close-modal]:focus-visible {
   margin-block-start: 0.5rem;
 }
 #starlight__search .pagefind-ui__result-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0;
+}
+#starlight__search .pagefind-ui__result-inner > * {
+  grid-column: 1;
 }
 /* A page and the headings in it are rows of one kind, so the icons and the tree of Starlight's go. */
 #starlight__search
@@ -173,10 +178,18 @@ site-search button[data-close-modal]:focus-visible {
 #starlight__search .pagefind-ui__result-inner > *::before {
   content: none;
 }
-/* The text of the page itself. Pagefind has it under the page's title a second time. */
+/* The text of the page itself. Pagefind has it under the page's title a second time, beside the row with
+   the page's link. That row reaches down behind the text, so both are one block to mark and to press. */
+#starlight__search .pagefind-ui__result-inner > .pagefind-ui__result-title {
+  display: grid;
+  grid-row: 1 / span 2;
+  grid-template-rows: subgrid;
+}
 #starlight__search .pagefind-ui__result-nested:has([href$='#_top']) {
+  grid-row: 2;
   margin: 0;
   padding: 0 0.75rem 0.5rem;
+  pointer-events: none;
 }
 #starlight__search .pagefind-ui__result-title:has([href$='#_top']) {
   display: none;
@@ -272,7 +285,11 @@ site-search button[data-close-modal]:focus-visible {
     :focus-within,
     :has([aria-selected='true'])
   )
-  :is(.pagefind-ui__result-link, .pagefind-ui__result-excerpt, mark) {
+  :is(.pagefind-ui__result-link, .pagefind-ui__result-excerpt, mark),
+#starlight__search
+  .pagefind-ui__result-title:is(:focus-within, :has([aria-selected='true']))
+  + .pagefind-ui__result-nested:has([href$='#_top'])
+  :is(.pagefind-ui__result-excerpt, mark) {
   color: var(--lb-on-mark);
 }
 
