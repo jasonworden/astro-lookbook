@@ -263,6 +263,21 @@ for (const [part, files] of [
   });
 }
 
+test("says so when Pagefind's field failed before the script that says so ran", async ({
+  page,
+}) => {
+  const failed = page.waitForEvent('requestfailed', (request) => request.url().includes('ui-core'));
+  await page.route('**/_astro/ui-core*', (route) => route.abort());
+  await page.route('**/_astro/Search.astro*', async (route) => {
+    const response = await route.fetch();
+    if ((await response.text()).includes('search-failed')) await failed;
+    await route.fulfill({ response });
+  });
+  await openPage(page, DOCS);
+  await opener(page).click();
+  await expect(dialog(page).getByRole('alert')).toBeVisible();
+});
+
 test('Enter pressed before Pagefind is there opens the first result', async ({ page }) => {
   await search(page, 'moving');
   const first = await options(page).first().getAttribute('href');

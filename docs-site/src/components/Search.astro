@@ -15,6 +15,14 @@ const START = [
 ];
 ---
 
+{
+  /* Pagefind's field can fail to load before the script below has run, so note it from the start. */
+}
+<script is:inline>
+  addEventListener('vite:preloadError', () => {
+    document.documentElement.dataset.searchFailed = '';
+  });
+</script>
 <Default />
 
 <template id="search-waiting">

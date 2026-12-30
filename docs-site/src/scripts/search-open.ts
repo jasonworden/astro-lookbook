@@ -119,3 +119,5 @@ window.addEventListener('vite:preloadError', sayFailed);
 const container = dialog?.querySelector('.search-container');
 const template = document.querySelector<HTMLTemplateElement>('#search-waiting');
 if (container && template) standIn(container, template);
+// It failed before this script ran (src/components/Search.astro).
+if (document.documentElement.dataset.searchFailed !== undefined) sayFailed();
