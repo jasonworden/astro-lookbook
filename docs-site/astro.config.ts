@@ -66,7 +66,7 @@ export default defineConfig({
       head: HEAD_TAGS,
       expressiveCode: {
         themes: [CODE_THEME],
-        // One command needs no window drawn around it.
+        // One command needs no window drawn around it. src/styles/content.css puts a `$` before it.
         defaultProps: { overridesByLang: { 'bash,sh': { frame: 'none' } } },
         styleOverrides: {
           borderColor: 'var(--lb-code-line)',

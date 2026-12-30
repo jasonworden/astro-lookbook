@@ -1,6 +1,7 @@
 ---
 import { AGENT_PROMPT, FIX_GAPS_PROMPT } from '../../lib/commands';
 import { SITE } from '../../site';
+import CommandWindow from '../CommandWindow.astro';
 import CopyCommand from '../CopyCommand.astro';
 
 // Where the address in a line can go on to a second one: at each name inside its host, and at its path,
@@ -18,11 +19,13 @@ const LINES = [
 ---
 
 <div class="agent-prompt">
-  {
-    LINES.map(({ line, label, html }) => (
-      <CopyCommand command={line} {label}>
-        <Fragment set:html={html} />
-      </CopyCommand>
-    ))
-  }
+  <CommandWindow runsIn="agent" title="Your agent">
+    {
+      LINES.map(({ line, label, html }) => (
+        <CopyCommand command={line} {label}>
+          <Fragment set:html={html} />
+        </CopyCommand>
+      ))
+    }
+  </CommandWindow>
 </div>

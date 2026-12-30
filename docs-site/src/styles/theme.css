@@ -223,6 +223,25 @@ copy-command code {
   }
 }
 
+/* On a drawn window (src/components/WindowLights.astro). */
+.window-lights {
+  display: flex;
+  gap: 0.5rem;
+}
+.window-lights i {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background-color: #ff5f57;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.14);
+}
+.window-lights i:nth-child(2) {
+  background-color: #febc2e;
+}
+.window-lights i:nth-child(3) {
+  background-color: #28c840;
+}
+
 /* A button that shows a tick once it has copied. */
 .when-copied,
 [data-copied] .when-ready {
@@ -241,22 +260,15 @@ small.needs {
   line-height: 1.4;
 }
 
+/* It's in a window, which sets its colors (command-window.css). */
 copy-command {
-  /* Where these are other colors, set these two. */
-  --command-ground: var(--lb-code);
-  --command-text: var(--lb-cream);
-
   container-type: inline-size;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  min-height: 3.875rem;
-  padding: 0.5rem 0.5rem 0.5rem 1.25rem;
-  border: 1px solid var(--lb-code-line);
-  border-radius: var(--lb-radius-big);
-  background-color: var(--command-ground);
-  color: var(--command-text);
+  min-height: 4rem;
+  padding: 0.625rem 0.5rem 0.625rem 1.25rem;
 }
 copy-command pre {
   min-width: 0;
@@ -307,7 +319,7 @@ copy-command button:focus-visible {
 }
 @media (hover: hover) {
   copy-command button:hover {
-    background-color: rgb(255 255 255 / 0.14);
+    background-color: var(--command-hover);
   }
 }
 @media (max-width: 30rem) {

@@ -1,9 +1,9 @@
 ---
 // How to install the skills in Claude Code and run them, step by step. It goes on a ground of any color,
 // and takes that ground's text color for its words.
-import '../styles/agent-block.css';
+import '../styles/command-window.css';
 import { SKILL_STEPS } from '../lib/commands';
-import CommandCard from './CommandCard.astro';
+import CommandWindow from './CommandWindow.astro';
 ---
 
 <ol class="agent-block not-content">
@@ -11,7 +11,7 @@ import CommandCard from './CommandCard.astro';
     SKILL_STEPS.map(({ label, commands }) => (
       <li>
         <p>{label}</p>
-        <CommandCard {commands} />
+        <CommandWindow runsIn="agent" {commands} />
       </li>
     ))
   }

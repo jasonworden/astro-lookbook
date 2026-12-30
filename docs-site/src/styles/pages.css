@@ -115,6 +115,10 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
   }
+  /* Room for the longest command on one line. */
+  .opening:has(.agent-block) {
+    grid-template-columns: minmax(0, 1fr) max(50%, 42rem);
+  }
   .opening-text,
   .opening-side {
     display: flex;
@@ -127,6 +131,9 @@
   }
   .opening-side {
     padding-inline: 3rem var(--lb-edge-half);
+  }
+  .opening-side:has(.agent-block) {
+    padding-inline-start: 1.5rem;
   }
 }
 
@@ -248,10 +255,6 @@
   text-wrap: balance;
 }
 
-.agent-prompt {
-  display: grid;
-  gap: 0.75rem;
-}
 /* It has a hyphen, where a line would break. */
 .agent-prompt code span {
   white-space: nowrap;

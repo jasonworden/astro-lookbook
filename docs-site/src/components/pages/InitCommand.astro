@@ -1,7 +1,7 @@
 ---
 import { INIT_COMMAND, NEEDS } from '../../lib/commands';
-import CopyCommand from '../CopyCommand.astro';
+import CommandWindow from '../CommandWindow.astro';
 ---
 
-<CopyCommand command={INIT_COMMAND} />
+<CommandWindow runsIn="terminal" title="Terminal" commands={[INIT_COMMAND]} />
 <small class="needs">{NEEDS}</small>

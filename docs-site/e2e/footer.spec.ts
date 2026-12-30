@@ -44,7 +44,8 @@ for (const viewport of [
       expect(box.x, path).toBe(0);
       expect(box.width, path).toBe(viewport.width);
       const height = await page.evaluate(() => document.documentElement.scrollHeight);
-      expect(box.bottom, path).toBeCloseTo(height, 0);
+      // `scrollHeight` is a whole number, so a page that ends in half a pixel is that far off.
+      expect(Math.abs(box.bottom - height), path).toBeLessThanOrEqual(0.5);
       expect(height, path).toBeGreaterThanOrEqual(viewport.height);
     }
   });
