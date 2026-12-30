@@ -81,7 +81,7 @@ describe('the line that says whose docs a guide is part of', () => {
   const guides = PAGES.filter(({ source }) => source.includes('/docs/'));
 
   it('is on no page', () => {
-    expect(guides).toHaveLength(10);
+    expect(guides).toHaveLength(9);
     for (const entry of PAGES) {
       const body = renderPage(readFileSync(join(root, entry.source), 'utf8'), entry, root);
       expect(body, entry.slug).not.toMatch(/Part of the/);

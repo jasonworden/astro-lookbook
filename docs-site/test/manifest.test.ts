@@ -61,7 +61,6 @@ describe('twin', () => {
 
   it.each([
     ['docs/astro/starlight', 'vitepress'],
-    ['docs/astro/migrating', 'vitepress'],
     ['agents', 'astro'],
   ] as const)('of %s for %s, which has none, is the first page', (slug, kit) => {
     expect(twin(slug, kit)).toBe(FIRST_PAGE[kit]);
@@ -88,7 +87,7 @@ describe('sidebar', () => {
     expect(labels('astro')).toEqual([
       ['Start', ['Getting started', 'The command', 'Let an agent write it', 'On a Starlight site']],
       ['Guides', ['What goes on the page', 'Themes', 'Colors, fonts and CSS', 'Known limits']],
-      ['More', ['Moving from astro-lookbook', 'For theme authors', 'Examples', 'Style guide']],
+      ['More', ['For theme authors', 'Examples', 'Style guide']],
     ]);
   });
 

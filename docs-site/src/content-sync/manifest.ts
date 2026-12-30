@@ -104,15 +104,6 @@ export const PAGES: PageEntry[] = [
     group: 'Guides',
   },
   {
-    source: 'packages/astro/docs/migrating.md',
-    slug: 'docs/astro/migrating',
-    title: 'Moving from astro-lookbook',
-    description:
-      'Move a site from the astro-lookbook package to astro-lookbooklet, which is its new name.',
-    kit: 'astro',
-    group: 'More',
-  },
-  {
     source: 'packages/vitepress/README.md',
     sections: README_SECTIONS,
     slug: 'docs/vitepress',

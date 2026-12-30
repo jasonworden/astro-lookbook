@@ -122,9 +122,9 @@ for (const isOld of [false, true]) {
       });
       await searchButton(page).click();
       await expect(searchField(page)).toBeFocused();
-      await page.keyboard.type('moving');
+      await page.keyboard.type('starlight');
       const result = searchDialog(page).getByRole('option').first();
-      await expect(result).toHaveAttribute('href', /^\/docs\/astro\/migrating\//);
+      await expect(result).toHaveAttribute('href', /^\/docs\/astro\/starlight\//);
       await result.click();
       await expect(searchDialog(page)).toBeHidden();
       await page.waitForTimeout(100);
