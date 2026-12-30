@@ -251,6 +251,10 @@
     background: none;
     font-size: 0.875rem;
   }
+  /* "Ctrl K", but "⌘K". */
+  .bar[data-layout='docs'] button[aria-keyshortcuts='Control+K'] > kbd {
+    gap: 0.25rem;
+  }
   .bar[data-layout='docs'] button[data-open-modal] kbd kbd {
     display: block;
     font-family: var(--lb-body);
