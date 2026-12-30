@@ -15,7 +15,7 @@ import PageTheme from '../components/PageTheme.astro';
 import ProductCard from '../components/ProductCard.astro';
 import UvWarning from '../components/UvWarning.astro';
 import Head from '../layouts/Head.astro';
-import { products } from '../site';
+import { base, products } from '../site';
 
 const colors: PaletteGroup[] = [
   {
@@ -49,10 +49,10 @@ const colors: PaletteGroup[] = [
     <Head title="Style guide | Nocturne" />
   </head>
   <body>
-    <StyleGuide title="Nocturne" subtitle="Style guide" logoHref="/">
+    <StyleGuide title="Nocturne" subtitle="Style guide" logoHref={base}>
       <Logo slot="logo" />
       <PageTheme slot="actions" />
-      <a slot="links" href="/">Home</a>
+      <a slot="links" href={base}>Home</a>
 
       <Fragment slot="intro">
         <h1>Style guide</h1>

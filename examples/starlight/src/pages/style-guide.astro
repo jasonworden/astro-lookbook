@@ -4,6 +4,9 @@ import { Card, LinkButton } from '@astrojs/starlight/components';
 import { ContrastBadge, Group, HexValue, Story, StyleGuide } from 'astro-lookbooklet';
 import { StarlightHead } from 'astro-lookbooklet/starlight/components';
 import ThemeToggle from '../components/ThemeToggle.astro';
+
+// Where the site starts: `/`, or the `base` in the config, which has to end in a slash.
+const base = import.meta.env.BASE_URL;
 ---
 
 <!doctype html>
@@ -17,7 +20,7 @@ import ThemeToggle from '../components/ThemeToggle.astro';
   <body>
     <StyleGuide title="Nocturne" subtitle="Style guide">
       <ThemeToggle slot="actions" />
-      <a slot="links" href="/">Manual</a>
+      <a slot="links" href={base}>Manual</a>
 
       <Group title="Colors">
         <Story title="Blood">
@@ -29,7 +32,7 @@ import ThemeToggle from '../components/ThemeToggle.astro';
       </Group>
       <Group title="Components">
         <Story title="Button">
-          <LinkButton href="/applying/">Cover up</LinkButton>
+          <LinkButton href={`${base}applying/`}>Cover up</LinkButton>
         </Story>
         <Story title="Card">
           <Card title="Tonight">Clear skies, a full moon and no garlic.</Card>

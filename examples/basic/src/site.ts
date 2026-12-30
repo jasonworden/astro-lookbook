@@ -1,8 +1,11 @@
+/** Where the site starts: `/`, or the `base` in the config, which has to end in a slash. */
+export const base = import.meta.env.BASE_URL;
+
 /** The site's main links, in its header. */
 export const links = [
-  ['Home', '/'],
-  ['Shop', '/shop/'],
-  ['FAQ', '/faq/'],
+  ['Home', base],
+  ['Shop', `${base}shop/`],
+  ['FAQ', `${base}faq/`],
 ] as const;
 
 export const products = [

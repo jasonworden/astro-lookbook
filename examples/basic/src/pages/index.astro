@@ -1,13 +1,14 @@
 ---
 import UvWarning from '../components/UvWarning.astro';
 import Site from '../layouts/Site.astro';
+import { base } from '../site';
 ---
 
 <Site title="Sunscreen for vampires">
   <p class="lede">You have eternity ahead of you. Don't lose it to a nice morning.</p>
   <UvWarning index={11} />
   <p>
-    See what's in <a href="/shop/">the shop</a>, or how the site is made in its{' '}
-    <a href="/style-guide/">style guide</a>.
+    See what's in <a href={`${base}shop/`}>the shop</a>, or how the site is made in its{' '}
+    <a href={`${base}style-guide/`}>style guide</a>.
   </p>
 </Site>

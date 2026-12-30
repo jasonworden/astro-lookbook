@@ -12,7 +12,7 @@ import {
 import Button from '../components/Button.astro';
 import Logo from '../components/Logo.astro';
 import Party from '../components/Party.astro';
-import { parties } from '../site';
+import { base, parties } from '../site';
 import '../styles/site.css';
 
 const colors: PaletteGroup[] = [
@@ -43,9 +43,9 @@ const colors: PaletteGroup[] = [
     <title>Style guide | Umbra</title>
   </head>
   <body>
-    <StyleGuide title="Umbra" subtitle="Style guide" logoHref="/" theme="dark">
+    <StyleGuide title="Umbra" subtitle="Style guide" logoHref={base} theme="dark">
       <Logo slot="logo" />
-      <a slot="links" href="/">Home</a>
+      <a slot="links" href={base}>Home</a>
 
       <Fragment slot="intro">
         <h1>Style guide</h1>

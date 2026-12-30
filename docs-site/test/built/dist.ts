@@ -8,10 +8,10 @@ export const isBuilt = (file: string) => existsSync(join(dist, file));
 
 export const readBuilt = (file: string) => readFileSync(join(dist, file), 'utf8');
 
-/** The built HTML files, such as `docs/astro/index.html`. */
-export const htmlFiles = readdirSync(dist, { recursive: true, encoding: 'utf8' })
-  .filter((file) => file.endsWith('.html'))
-  .sort();
+/** Everything in the built site, such as `docs/astro/index.html`. */
+export const distFiles = readdirSync(dist, { recursive: true, encoding: 'utf8' }).sort();
+
+export const htmlFiles = distFiles.filter((file) => file.endsWith('.html'));
 
 /** The file that answers for an address on the site. */
 export const fileOf = (pathname: string) =>
