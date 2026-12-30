@@ -36,6 +36,9 @@
   align-items: center;
   gap: 0.5rem;
 }
+.lockup-accent {
+  color: var(--lb-accent);
+}
 /* The drawing starts 3/64 into its box. This puts it on the edge of what's under it. */
 .site-title .lockup-mark {
   translate: -4.6875%;

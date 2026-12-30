@@ -26,12 +26,14 @@ import Button from '../components/Button.astro';
 
 <Group title="Components">
   <Story title="Logo">
-    <p slot="note">In two colors on a page, and in one color on yellow or violet.</p>
+    <p slot="note">
+      Violet on a light page and yellow on a dark one. Ink on yellow, and white on violet.
+    </p>
     <div class="sample-stack">
       <Logo />
       <div class="sample-halves">
-        <span><Logo mono /></span>
-        <span><Logo mono /></span>
+        <span><Logo inherit /></span>
+        <span><Logo inherit /></span>
       </div>
     </div>
   </Story>

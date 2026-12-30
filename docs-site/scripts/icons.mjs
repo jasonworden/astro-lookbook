@@ -19,6 +19,8 @@ const MONO = dataUrl(
 
 const HEADLINE = 'A style guide<br>for your Astro or<br>VitePress site.';
 const CREAM = '#f5f1e8';
+const YELLOW = '#ffd02e';
+const INK = '#1c1a17';
 
 const browser = await chromium.launch();
 
@@ -34,8 +36,8 @@ async function draw(width, height, css, body) {
   return png;
 }
 
-/** The logo on nothing. */
-const icon = (size, file = 'mark') =>
+/** The icon, whose ground has round corners with nothing around them. */
+const icon = (size, file = 'icon') =>
   draw(size, size, `svg{width:${size}px;height:${size}px}`, logo(file));
 
 /**
@@ -46,8 +48,8 @@ const tile = (size, share) =>
   draw(
     size,
     size,
-    `body{display:grid;place-items:center;height:${size}px;background:${CREAM}}svg{width:${size * share}px}`,
-    logo('mark'),
+    `body{display:grid;place-items:center;height:${size}px;background:${YELLOW};color:${INK}}svg{width:${size * share}px}`,
+    logo('mark-mono'),
   );
 
 /** Packs PNG images into one .ico file, as they are, which every current browser reads. */
@@ -88,9 +90,9 @@ const card = await draw(
 );
 
 const small = await Promise.all([
-  // The drawing for small sizes.
-  ...[16, 32].map(async (size) => ({ size, png: await icon(size, 'mark-16') })),
-  icon(48).then((png) => ({ size: 48, png })),
+  // Round eyes blur at this size, so it has a drawing of its own.
+  icon(16, 'icon-16').then((png) => ({ size: 16, png })),
+  ...[32, 48].map(async (size) => ({ size, png: await icon(size) })),
 ]);
 const files = {
   'favicon.ico': ico(small),
@@ -102,6 +104,6 @@ const files = {
 };
 await browser.close();
 
-copyFileSync(new URL('logo/mark-16.svg', root), new URL('favicon.svg', pub));
+copyFileSync(new URL('logo/icon.svg', root), new URL('favicon.svg', pub));
 for (const [file, data] of Object.entries(files)) writeFileSync(new URL(file, pub), data);
 console.log(`Wrote favicon.svg, ${Object.keys(files).join(', ')} to public/`);
