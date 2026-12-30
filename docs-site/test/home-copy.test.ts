@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { plan } from '../../packages/lookbooklet/src/plan.js';
 import { KINDS } from '../../packages/lookbooklet/src/site.js';
-import { INIT_COMMAND, SKILL_COMMANDS } from '../src/lib/commands';
+import { INIT_COMMAND, NEEDS, SKILL_COMMANDS } from '../src/lib/commands';
 import { FILE_LISTS, treeOf } from '../src/lib/file-lists';
 
 // What the home page says about the command and the skill goes stale when they change.
@@ -73,4 +73,20 @@ it('covers every kind of site that the command knows', () => {
 it('has the commands that the READMEs have', () => {
   expect(read('packages/lookbooklet/README.md')).toContain(`\n${INIT_COMMAND}\n`);
   expect(read('README.md')).toContain(`\n${SKILL_COMMANDS.join('\n')}\n`);
+});
+
+it('names the oldest versions that the kits take', () => {
+  /** The oldest version in the range that a kit has for `name`, without the zeros at its end. */
+  const oldest = (kit: string, name: string) => {
+    const { peerDependencies } = JSON.parse(read(`packages/${kit}/package.json`));
+    const [version = ''] = /\d+(?:\.\d+)*/.exec(peerDependencies[name]) ?? [];
+    return version.replace(/(?:\.0)+$/, '');
+  };
+  const astro = `Astro ${oldest('astro', 'astro')}`;
+  const starlight = `Starlight ${oldest('astro', '@astrojs/starlight')}`;
+  const vitepress = `VitePress ${oldest('vitepress', 'vitepress')}`;
+  expect(NEEDS).toBe(`Needs ${astro}, ${starlight} or ${vitepress}.`);
+  expect(read('docs-site/src/content/docs/agents.mdx')).toContain(
+    `${astro}, ${starlight} and ${vitepress}, or later.`,
+  );
 });

@@ -238,6 +238,15 @@ theme-toggle .moon {
   display: block;
 }
 
+/* What a command needs, under it. */
+small.needs {
+  display: block;
+  margin-block-start: 0.625rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
 copy-command {
   /* Where these are other colors, set these two. */
   --command-ground: var(--lb-code);
