@@ -56,14 +56,14 @@ export const DEMO_SITES: DemoSite[] = [
     from: 'starlight',
     kind: 'starlight',
     label: 'Starlight',
-    line: 'The manual for the sunscreen.',
+    line: 'A style guide on a docs site, with Starlight’s own button and card.',
   },
   {
     name: 'vitepress',
     from: 'vitepress',
     kind: 'vitepress',
     label: 'VitePress',
-    line: 'The same shop, made with VitePress.',
+    line: 'The same parts as the Astro demo, made in Vue.',
   },
   {
     name: 'one-theme',

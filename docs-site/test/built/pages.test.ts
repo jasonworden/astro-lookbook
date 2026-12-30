@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { PAGES } from '../../src/content-sync/manifest';
 import { SITE_PAGES } from '../../src/lib/site-pages';
 import { REPO, SITE } from '../../src/site';
-import { isBuilt, parseBuilt, readBuilt } from './dist';
+import { htmlFiles, isBuilt, parseBuilt, readBuilt } from './dist';
 
 const attribute = (page: Document, selector: string, name: string) =>
   page.querySelector(selector)?.getAttribute(name);
@@ -138,4 +138,28 @@ it('the 404 page has no address of its own, and search engines leave it out', ()
   expect(page.querySelectorAll('h1')).toHaveLength(1);
   expect(page.querySelector('link[rel="canonical"], meta[property="og:url"]')).toBeNull();
   expect(attribute(page, 'meta[name="robots"]', 'content')).toBe('noindex, follow');
+});
+
+/** The words that run into a part of their line: Astro drops a line break beside a tag. */
+function runTogether(page: Document): string[] {
+  return [...page.querySelectorAll('body :is(p, li, td, dd, h1, h2, h3, h4) :is(code, a, strong)')]
+    .filter((part) => !part.closest('pre'))
+    .flatMap((part) => {
+      const before = part.previousSibling?.nodeType === 3 ? part.previousSibling.textContent : '';
+      const after = part.nextSibling?.nodeType === 3 ? part.nextSibling.textContent : '';
+      return /[\p{L}\p{N}]$/u.test(before ?? '') || /^[\p{L}\p{N}]/u.test(after ?? '')
+        ? [`${before?.slice(-20)}[${part.textContent}]${after?.slice(0, 20)}`]
+        : [];
+    });
+}
+
+it('has a space between a word and the code, link or bold text beside it', () => {
+  const pages = htmlFiles.filter(
+    (file) => !file.startsWith('examples/') || file === 'examples/index.html',
+  );
+  expect(pages.length).toBeGreaterThan(PAGES.length + SITE_PAGES.length);
+  const faults = pages.flatMap((file) =>
+    runTogether(parseBuilt(file)).map((fault) => `${file}: ${fault}`),
+  );
+  expect(faults).toEqual([]);
 });

@@ -19,8 +19,8 @@ const BANDS = [
 <Group title="Patterns">
   <Story title="Bands">
     <p slot="note">
-      A page with no sidebar is bands of color from edge to edge, with one idea in each. No two of a
-      color touch.
+      Pages outside the docs are bands of color from edge to edge, with one idea in each. No two of
+      a color touch.
     </p>
     <div class="sample-bands">
       {
@@ -34,15 +34,13 @@ const BANDS = [
   </Story>
   <Story title="Header" plain>
     <p slot="note">
-      The logo’s two colors, which meet in the middle, or at the sidebar on a docs page. On a phone
-      it’s all yellow, and the links are under the logo.
+      The logo’s two colors, which meet in the middle, or at the sidebar on a docs page. Outside the
+      docs, a narrow window has it all in yellow, and a phone has the links under the logo.
     </p>
     <div class="sample-header">
-      <div><SiteTitle /></div>
-      <div>
-        <nav aria-label="Header sample"><SiteNav /></nav>
-        <div class="bar-tools"><SocialIcons /><ThemeSelect /></div>
-      </div>
+      <SiteTitle />
+      <nav aria-label="Header sample"><SiteNav /></nav>
+      <div class="bar-tools"><SocialIcons /><ThemeSelect /></div>
     </div>
   </Story>
   <Story title="Docs text">
@@ -64,7 +62,7 @@ const BANDS = [
   </Story>
   <Story title="Footer" plain>
     <p slot="note">
-      The end of every page with no sidebar. The logo’s eyes follow your pointer, and hold still if
+      The end of every page outside the docs. The logo’s eyes follow your pointer, and hold still if
       you’ve asked for less motion.
     </p>
     <SiteFooter />

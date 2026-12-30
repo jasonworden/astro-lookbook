@@ -50,9 +50,9 @@ Each line says what’s wrong, where it is, and what to use instead.
 
 **To fix**
 
-- **Muted text is too pale in the light theme.** `--muted` is 2.7:1 on the page, and text needs 4.5:1.
+- **Muted text is too pale in the light theme.** `--muted` in `theme.css` is 2.7:1, and text needs 4.5:1. Use `--text`.
 - **“Send a copy” is a hand-made button.** It’s in `contact.astro`. Use `Button`.
-- **Nothing uses `Carousel`.** Don’t build on it.
+- **Nothing uses `Carousel`.** Use `Gallery`.
 
 **To decide**
 
@@ -77,7 +77,8 @@ It compares screenshots of your pages from before and after. A design problem go
 
 ### It changes
 
-- The style guide page, which is new
+- The style guide page. It replaces an old one.
+- A part that’s styled inside one page. It moves to where the guide can use it too.
 - `package.json`, the lockfile and your config, for the kit
 - Old design docs that don’t match the code
 - `AGENTS.md`, so the next agent finds the guide

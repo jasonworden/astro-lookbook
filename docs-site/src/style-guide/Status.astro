@@ -5,7 +5,7 @@ import { Group, Story } from 'astro-lookbooklet';
 <Group title="Status">
   <Story title="Known gaps" plain>
     <p slot="note">
-      What this site does today that it shouldn’t copy. A line goes when it’s fixed.
+      What the site does today that you shouldn’t copy. A line goes when it’s fixed.
     </p>
     <div class="sample-gaps">
       <h4>To fix</h4>
@@ -16,23 +16,27 @@ import { Group, Story } from 'astro-lookbooklet';
         </li>
         <li>
           <strong>Many corners aren’t one of the two.</strong>{' '}
-          Small buttons and pictures have sizes of their own, such as <code>0.5rem</code> and
-          <code>0.75rem</code>. For something new, use <code>--lb-radius</code> or
+          Small buttons and pictures have sizes of their own, such as <code>0.5rem</code> and{' '}
+          <code>0.75rem</code>. For something new, use <code>--lb-radius</code> or{' '}
           <code>--lb-radius-big</code>.
         </li>
         <li>
           <strong>The style guide on the home page is a drawing.</strong>{' '}
-          When the kit changes its look, someone has to draw it again, in
+          When the kit changes its look, someone has to draw it again, in{' '}
           <code>StyleGuideWindow.astro</code>.
         </li>
         <li>
           <strong>The header here is put together for this page.</strong>{' '}
-          Its parts are the real ones. The real header needs a page of the site around it.
+          Its parts are the real ones, without the button for search, which needs a page of the site around
+          it.
         </li>
       </ul>
       <h4>To decide</h4>
       <ul>
-        <li>Should text sizes have names? Titles in the docs do. The rest are typed in.</li>
+        <li>
+          Should text sizes have names? The biggest title and the docs’ headings do. The rest are
+          typed in.
+        </li>
         <li>Does the site need a second button, for the thing you could do instead?</li>
       </ul>
     </div>

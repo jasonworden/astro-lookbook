@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, type Page, test } from '@playwright/test';
-import { DESKTOP, expectNoSidewaysScroll, PHONE } from './helpers';
+import { expect, type Locator, type Page, test } from '@playwright/test';
+import { boxOf, DESKTOP, expectNoSidewaysScroll, PHONE } from './helpers';
 
 // This site's own style guide, which the kit draws. The kit's own tests are in the root's e2e/. These
 // hold the page to what's in it.
@@ -24,6 +24,7 @@ const STORIES = {
 };
 /** The ones with no sample for each theme: the kit's own tables of colors, and what's drawn once. */
 const PLAIN = [
+  'Type',
   'Palette',
   'Brand colors',
   'Theme colors',
@@ -102,18 +103,71 @@ test('shows one theme when a reader picks it', async ({ page }) => {
   await expect(panel('dark')).toBeHidden();
 });
 
-test('its search opens, finds a color by its value, and goes there', async ({ page }) => {
+test('its search opens, finds a part by name and a color by its value, and goes there', async ({
+  page,
+}) => {
   await page.setViewportSize(DESKTOP);
   await openGuide(page);
-  await page.keyboard.press('ControlOrMeta+k');
   const dialog = page.getByRole('dialog', { name: 'Search' });
-  await expect(dialog).toBeVisible();
-  await dialog.getByRole('combobox').fill('copy command');
-  await expect(dialog.getByRole('option').first()).toContainText('Copy command');
-  await page.keyboard.press('Enter');
-  await expect(dialog).toBeHidden();
-  await expect(page).toHaveURL(/#copy-command$/);
-  await expect(story(page, 'Copy command').getByRole('heading')).toBeInViewport();
+  for (const [words, title, hash] of [
+    ['copy command', 'Copy command', '#copy-command'],
+    ['#7a3ee0', 'Brand colors', '#brand-colors'],
+  ] as const) {
+    await page.keyboard.press('ControlOrMeta+k');
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole('combobox').fill(words);
+    await dialog.getByRole('option').filter({ hasText: title }).click();
+    await expect(dialog).toBeHidden();
+    expect(new URL(page.url()).hash).toBe(hash);
+    await expect(story(page, title).getByRole('heading').first()).toBeInViewport();
+  }
+});
+
+const WIDTHS = [1280, 768, 390, 320];
+
+test('its biggest title is as big as the ones on the site', async ({ page }) => {
+  const sizes = async (title: Locator) => {
+    const found: string[] = [];
+    for (const width of WIDTHS) {
+      await page.setViewportSize({ width, height: 800 });
+      found.push(await title.evaluate((element) => getComputedStyle(element).fontSize));
+    }
+    return found;
+  };
+  await openGuide(page);
+  const own = await sizes(page.locator('.sample-title'));
+  await page.goto('/agents/');
+  expect(own).toEqual(await sizes(page.locator('h1')));
+});
+
+test('its header has the colors and the rows of the real one', async ({ page }) => {
+  const looks = async (header: Locator) => {
+    const found: object[] = [];
+    for (const width of WIDTHS) {
+      await page.setViewportSize({ width, height: 800 });
+      const links = header.getByRole('navigation');
+      const title = await boxOf(header.locator('.site-title'));
+      found.push({
+        width,
+        isInTwoColors: await header.evaluate(
+          (element) => getComputedStyle(element).backgroundImage !== 'none',
+        ),
+        linkColor: await links
+          .getByRole('link')
+          .first()
+          .evaluate((element) => getComputedStyle(element).color),
+        areLinksUnderLogo: (await boxOf(links)).y >= title.bottom - 1,
+        areIconsBesideLogo: (await boxOf(header.locator('.bar-tools'))).y < title.bottom - 1,
+      });
+    }
+    return found;
+  };
+  await page.goto('/agents/');
+  const real = await looks(page.locator('.bar'));
+  await openGuide(page);
+  const sample = page.locator('.sample-header');
+  expect(await looks(sample)).toEqual(real);
+  await expect(sample).toHaveCSS('background-color', 'rgb(255, 208, 46)');
 });
 
 test('every color has a ratio, and none fails', async ({ page }) => {
@@ -175,11 +229,21 @@ for (const colorScheme of ['light', 'dark'] as const) {
             .map((box) => box.closest('[data-sg-story]')?.getAttribute('data-sg-story') ?? 'main'),
         );
       expect(wide).toEqual([]);
+      const { violations } = await new AxeBuilder({ page }).analyze();
       // Each part is drawn twice, so a note, which is a landmark, has the same name twice.
-      const { violations } = await new AxeBuilder({ page })
-        .disableRules('landmark-unique')
-        .analyze();
-      expect(violations).toEqual([]);
+      const faults = violations
+        .map((violation) =>
+          violation.id === 'landmark-unique'
+            ? {
+                ...violation,
+                nodes: violation.nodes.filter(
+                  ({ html }) => !/^<aside[^>]*starlight-aside/.test(html),
+                ),
+              }
+            : violation,
+        )
+        .filter(({ nodes }) => nodes.length > 0);
+      expect(faults).toEqual([]);
       expect(errors).toEqual([]);
     });
   }

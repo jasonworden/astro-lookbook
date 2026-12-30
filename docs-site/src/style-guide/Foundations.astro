@@ -23,7 +23,7 @@ const icons = [...names(STROKED), ...names(FILLED)];
     </p>
     <ColorTable groups={BY_THEME} label="Theme colors" />
   </Story>
-  <Story title="Type">
+  <Story title="Type" plain>
     <p slot="note">Gabarito for titles, Figtree for reading, JetBrains Mono for code.</p>
     <div class="sample-type">
       <p class="sample-title">See it in light and dark</p>
@@ -40,12 +40,12 @@ const icons = [...names(STROKED), ...names(FILLED)];
     <div class="sample-corners">
       <p>
         <span class="sample-corner"></span>
-        <code>--lb-radius</code>
-        Switches and small buttons.
+        <code>--lb-radius</code>{' '}
+        Switches, and rows in a list.
       </p>
       <p>
         <span class="sample-corner is-big"></span>
-        <code>--lb-radius-big</code>
+        <code>--lb-radius-big</code>{' '}
         Code, cards and the big button.
       </p>
     </div>

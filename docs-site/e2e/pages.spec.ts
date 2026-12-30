@@ -148,6 +148,16 @@ test('the first screen of /agents/ has both commands, on a desktop and a phone',
   }
 });
 
+test('the buttons on /agents/ say Copy on a phone', async ({ page }) => {
+  await page.setViewportSize(PHONE);
+  await page.goto('/agents/');
+  const buttons = main(page).locator('copy-command button');
+  await expect(buttons).toHaveCount(3);
+  for (const button of await buttons.all()) {
+    expect((await boxOf(button.getByText('Copy', { exact: true }))).width).toBeGreaterThan(20);
+  }
+});
+
 test.describe('Copy', () => {
   test.use({ permissions: ['clipboard-read', 'clipboard-write'] });
 

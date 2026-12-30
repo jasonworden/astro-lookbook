@@ -75,7 +75,7 @@
   margin-block-start: 1rem;
 }
 .sample-title {
-  font: 800 clamp(2.25rem, 4vw, 3.25rem) / 1.02 var(--lb-display);
+  font: 800 var(--lb-text-title) / 1.02 var(--lb-display);
   letter-spacing: -0.015em;
   /* eslint-disable-next-line css/use-baseline -- Where it's missing, lines break as usual. */
   text-wrap: balance;
@@ -150,8 +150,7 @@
   display: grid;
   gap: 1.25rem;
 }
-.sample-halves,
-.sample-header {
+.sample-halves {
   display: grid;
   overflow: hidden;
   border-radius: var(--lb-radius-big);
@@ -215,27 +214,81 @@
   font: 800 1.75rem/1 var(--lb-display);
 }
 
-.sample-header > div {
+/* As .bar in header.css, which can't be used here: a page with a .bar in it is laid out as one of the
+   site's. e2e/style-guide.spec.ts compares the two. */
+.sample-header {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  padding: 0.5rem;
+  overflow: hidden;
+  padding: 0.5rem 0.5rem 0.5rem 0;
+  border-radius: var(--lb-radius-big);
   background-color: var(--lb-yellow);
   color: var(--lb-ink);
 }
-.sample-header > div + div {
-  background-color: var(--lb-violet);
-  color: #ffffff;
+.sample-header > nav {
+  order: 1;
+  width: 100%;
+}
+.sample-header .site-nav {
+  padding-inline-start: 0.75rem;
+}
+@media (max-width: 22.99rem) {
+  .sample-header .bar-tools .icon-button {
+    width: 2.25rem;
+  }
+  .sample-header .site-title {
+    margin-inline-start: 0.5rem;
+  }
+  .sample-header .site-nav {
+    padding-inline-start: 0.375rem;
+  }
+  .sample-header .lockup-mark {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+  .sample-header .lockup-word {
+    height: 1.0625rem;
+  }
+}
+@media (min-width: 36rem) {
+  .sample-header {
+    flex-wrap: nowrap;
+  }
+  .sample-header > nav {
+    order: 0;
+    width: auto;
+  }
+  .sample-header .site-nav {
+    padding: 0;
+  }
 }
 @media (min-width: 50rem) {
   .sample-violet {
     padding: 1.25rem;
   }
   .sample-header {
-    grid-template-columns: 1fr 1fr;
+    min-height: 4.75rem;
+    padding-inline: 0.5rem;
   }
-  .sample-header > div + div {
-    justify-content: end;
+}
+@media (min-width: 68.75rem) {
+  .sample-header {
+    background-image: linear-gradient(90deg, transparent 50%, var(--lb-violet) 50%);
+    color: #ffffff;
+  }
+}
+/* Later than in the real one, which has the width of the window. */
+@media (min-width: 75rem) {
+  .sample-header .lockup-mark {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+  .sample-header .lockup-word {
+    height: 1.6875rem;
+  }
+  .sample-header .site-nav a {
+    padding-inline: 0.875rem;
   }
 }
 
