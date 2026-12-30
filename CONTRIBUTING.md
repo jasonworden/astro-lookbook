@@ -189,11 +189,13 @@ its menu. Then revert the commit on `main`, or the next push deploys it again.
 
 ### Moving to lookbooklet.dev
 
-1. Change `SITE` in `docs-site/src/site.ts` and the `pattern` in `wrangler.jsonc`, and the address in this
+1. Write a small Worker that answers every path with a permanent redirect to the same path on the new
+   address, and have it ready to deploy, with no address yet.
+2. Change `SITE` in `docs-site/src/site.ts` and the `pattern` in `wrangler.jsonc`, and the address in this
    file and `AGENTS.md`.
-2. Give the old address to a small Worker that answers every path with a permanent redirect to the same
-   path on the new one, so that old links keep working.
-3. Update the website field of the GitHub repository, `homepage` in each package's `package.json`, and the
+3. As soon as that is deployed and the site's Worker has let go of the old address, give it to the
+   redirect's Worker, so that old links keep working. An address can belong to only one Worker.
+4. Update the website field of the GitHub repository, `homepage` in each package's `package.json`, and the
    READMEs.
 
 ## VitePress 1 and 2
