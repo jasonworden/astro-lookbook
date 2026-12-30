@@ -59,6 +59,9 @@ look-eyes {
   display: grid;
   grid-template-columns: 1fr 1fr;
   height: 10.625rem;
+  /* Over the end of what's above, which can be within a pixel. The footer's yellow would show there, as
+     a thin line over the violet. */
+  margin-block-start: -1px;
   overflow: hidden;
   background-image: linear-gradient(90deg, var(--lb-yellow) 50%, var(--lb-violet) 50%);
 }
@@ -76,7 +79,7 @@ look-eyes {
   inset: 24%;
   border-radius: 50%;
   background-color: var(--lb-ink);
-  /* Looking up at the page, until the pointer moves. */
+  /* Looking up at the page, until the pointer moves or the page scrolls. */
   transform: translate(
     calc(var(--look-x, 0.35) * var(--eye) * 0.18),
     calc(var(--look-y, -0.35) * var(--eye) * 0.18)

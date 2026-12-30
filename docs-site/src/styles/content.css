@@ -175,20 +175,23 @@ html:has(.bar[data-layout='site']) {
   }
 }
 
-/* Under the title. */
+/* "Copy page" and "View Markdown". Under the title they're at the far end of a line, out of the way from
+   the title to the text. */
 page-actions {
   display: flex;
+  justify-content: flex-end;
   gap: 1.125rem;
-  margin-block: 0.875rem 1.75rem;
+  margin-block: 0.5rem 1.75rem;
+  border-block-end: 1px solid var(--lb-line);
   color: var(--lb-mute);
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
   font-weight: 500;
   line-height: 1.2;
 }
 page-actions :is(a, button) {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.4375rem;
   min-height: 2.75rem;
   padding: 0;
   border: 0;
@@ -200,12 +203,35 @@ page-actions :is(a, button) {
   cursor: pointer;
 }
 page-actions .icon {
-  width: 1.0625rem;
-  height: 1.0625rem;
+  width: 1rem;
+  height: 1rem;
+}
+/* From 72rem they're in the column at the right, below the list of headings. */
+.right-sidebar-panel page-actions {
+  flex-direction: column;
+  gap: 0;
+  margin: 0.875rem 0.5rem 0;
+  padding-block-start: 0.625rem;
+  border-block-start: 1px solid var(--lb-line);
+  border-block-end: 0;
+}
+.right-sidebar-panel page-actions :is(a, button) {
+  min-height: 2.25rem;
+  padding: 0;
+  font-size: inherit;
+}
+@media (min-width: 72rem) {
+  html[data-has-toc] .content-panel page-actions {
+    display: none;
+  }
+  /* The room that they have below them. */
+  html[data-has-toc] .content-panel:has(page-actions) {
+    padding-block-end: 1.75rem;
+  }
 }
 /* The width of its longest message, so the link beside it stays put. */
 page-actions [data-label] {
-  min-width: 5rem;
+  min-width: 4.75rem;
   text-align: start;
 }
 page-actions :is(a, button):focus-visible {
@@ -356,7 +382,7 @@ page-actions :is(a, button):focus-visible {
     grid-template-columns: 1fr 1fr;
   }
 }
-/* A line ends the text, and these hang from it. They look like the actions under the title. */
+/* A line ends the text, and these hang from it. They look like "Copy page". */
 .page-links {
   display: flex;
   flex-wrap: wrap;
