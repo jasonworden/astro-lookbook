@@ -14,8 +14,8 @@ const LINKS = [
   ['Docs', '/docs/astro/'],
   ['Examples', '/examples/'],
   ['Agents', '/agents/'],
-  ['npm', 'https://www.npmjs.com/package/lookbooklet'],
-  ['GitHub', 'https://github.com/jasonworden/lookbooklet'],
+  ['npm (opens in a new tab)', 'https://www.npmjs.com/package/lookbooklet'],
+  ['GitHub (opens in a new tab)', 'https://github.com/jasonworden/lookbooklet'],
 ] as const;
 
 for (const path of [HOME, DOCS, '/agents/', '/no-such-page/']) {

@@ -17,10 +17,10 @@ test('has the links, on a page with no sidebar', async ({ page }) => {
     ['Examples', '/examples/'],
     ['Agents', '/agents/'],
     ['Style guide', '/style-guide/'],
-    ['Jason Worden', 'https://jasonworden.com'],
-    ['GitHub', 'https://github.com/jasonworden/lookbooklet'],
-    ['npm', 'https://www.npmjs.com/package/lookbooklet'],
-    ['Report an issue', 'https://github.com/jasonworden/lookbooklet/issues'],
+    ['Jason Worden (opens in a new tab)', 'https://jasonworden.com'],
+    ['GitHub (opens in a new tab)', 'https://github.com/jasonworden/lookbooklet'],
+    ['npm (opens in a new tab)', 'https://www.npmjs.com/package/lookbooklet'],
+    ['Report an issue (opens in a new tab)', 'https://github.com/jasonworden/lookbooklet/issues'],
   ] as const) {
     await expect(footer(page).getByRole('link', { name, exact: true })).toHaveAttribute(
       'href',
@@ -199,8 +199,11 @@ test('every docs page has a small footer, and no other page does', async ({ page
   }
   for (const [name, href] of [
     ['lookbooklet, home', '/'],
-    ['Made by Jason Worden', 'https://jasonworden.com'],
-    ['MIT license', 'https://github.com/jasonworden/lookbooklet/blob/main/LICENSE'],
+    ['Made by Jason Worden (opens in a new tab)', 'https://jasonworden.com'],
+    [
+      'MIT license (opens in a new tab)',
+      'https://github.com/jasonworden/lookbooklet/blob/main/LICENSE',
+    ],
   ] as const) {
     await expect(docsFooter(page).getByRole('link', { name, exact: true })).toHaveAttribute(
       'href',

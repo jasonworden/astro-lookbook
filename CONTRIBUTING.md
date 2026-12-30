@@ -151,6 +151,17 @@ install build the "A complete page" sample in a package's. `core/` is in both ki
 - **The icons** are made from `logo/`. After a change there, run
   `pnpm --filter lookbooklet-site icons`.
 
+### Links to other sites
+
+Each one opens in a new tab, so a reader keeps their place, and tells a screen reader that it does. Links to
+this site stay in the same tab. `docs-site/test/built/links.test.ts` checks every link on every built page.
+
+- **In Markdown,** `docs-site/src/lib/rehype-external-links.ts` does it.
+- **In a component,** add `{...NEW_TAB}` from `docs-site/src/site.ts`. `theme.css` adds the words for a screen
+  reader. A link with an `aria-label` needs "(opens in a new tab)" in the label.
+
+### Its address
+
 `docs-site/src/site.ts` holds the site's address, and everything but `wrangler.jsonc` takes it from there.
 A test compares the two.
 

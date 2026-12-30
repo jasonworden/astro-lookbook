@@ -223,6 +223,13 @@ copy-command code {
   }
 }
 
+/* A link to another site says that it opens in a new tab, for a screen reader. One with a label of its own
+   has the words there, and the kit's links have them too. Out of the flow, so it takes no gap. */
+a[target='_blank']:not([aria-label], [class^='sg-'])::after {
+  position: absolute;
+  content: '' / ' (opens in a new tab)';
+}
+
 /* On a drawn window (src/components/WindowLights.astro). */
 .window-lights {
   display: flex;

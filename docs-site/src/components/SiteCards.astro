@@ -8,6 +8,7 @@ import jasonworden from '../assets/live/jasonworden.png';
 import mermaidScenes from '../assets/live/mermaid-scenes.png';
 import mermaidlint from '../assets/live/mermaidlint.png';
 import { REAL_SITES } from '../lib/showcase';
+import { NEW_TAB } from '../site';
 import Icon from './Icon.astro';
 
 interface Props {
@@ -34,7 +35,7 @@ const pictureOf = (name: string) => {
     REAL_SITES.map(({ name, href, kind, label }, index) => (
       <li>
         {/* The name is first for a screen reader, and under the picture on the screen. */}
-        <a class="live-site" {href} target="_blank" rel="noopener">
+        <a class="live-site" {href} {...NEW_TAB}>
           <span class="live-name">{name}</span>{' '}
           <span class="live-kind">
             <Icon name={kind} />
