@@ -1,25 +1,40 @@
-// Which of ci.yml's jobs a change needs, from the files it changes.
+// Which of ci.yml's checks a change needs, from the files it changes.
 //
 // ci.yml's `changes` job pipes in the changed paths, one per line (a moved file under both its old
 // path and its new one), and appends the answer to $GITHUB_OUTPUT as `name=value` lines:
 //
 //   test  Whether to run `test`: the unit tests, the packed install and the builds that should fail.
-//   e2e   Whether to run `e2e`, the browser tests.
+//   e2e   Whether to run `e2e`, the browser tests of the kit.
+//   site  Whether to run the last steps of `quality`, which check docs-site/.
 //
-// It only takes a job away for paths it recognizes. Any other path (core/, a package's code, an
-// example, a root config, a workflow, the lockfile, this script), or no path at all, runs both. A
-// push to main (`--main`) runs both whatever it changes: a release waits for that run, and nothing
-// makes a pull request catch up with main before it merges.
+// It only takes a check away for paths it recognizes. Any other path (core/, a package's code, an
+// example, a root config, a workflow, the lockfile, this script), or no path at all, runs them all. A
+// push to main (`--main`) runs them all whatever it changes, because a release waits for that run.
 //
 // `quality` always runs. It formats and spell-checks the files that this skips tests for.
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 /**
- * Text and pictures about the repository, which no test and no build reads. The packages have their
- * own copies of the licenses, and their READMEs load the logo from GitHub.
+ * Text about the repository, and its logo. Of the tests, only the site's read them. The packages have
+ * their own copies of the licenses, and their READMEs load the logo from GitHub.
  */
 const ABOUT_THE_REPOSITORY = /^([^/]+\.md|LICENSE|THIRD-PARTY-LICENSES)$|^logo\//;
+
+/** The site, and how it's deployed. Its unit tests run in `test`, but also with the site's checks. */
+const THE_SITE = /^docs-site\/|^wrangler\.jsonc$/;
+
+/**
+ * What the site neither shows nor tests. It does read the rest: the guides and READMEs of the packages,
+ * the skill, the logo, the examples that it shows as demos, the code of both kits, and the root's
+ * README, which has the same commands.
+ */
+const NOT_ON_THE_SITE = [
+  /^(?!README\.md$)[^/]+\.md$/,
+  /^(LICENSE|THIRD-PARTY-LICENSES)$/,
+  /^(\.claude-plugin|e2e)\//,
+  /^examples\/(vitepress-2|vitepress-one-theme)\//,
+];
 
 /**
  * What the browser tests never load, but `test` does.
@@ -47,11 +62,14 @@ export function scope(paths, { main = false } = {}) {
   /** @param {(path: string) => boolean} test */
   const only = (test) => !main && files.length > 0 && files.every(test);
 
-  const isAbout = (/** @type {string} */ path) => ABOUT_THE_REPOSITORY.test(path);
+  const skipsTests = (/** @type {string} */ path) =>
+    ABOUT_THE_REPOSITORY.test(path) || THE_SITE.test(path);
   const skipsBrowser = (/** @type {string} */ path) =>
-    isAbout(path) || NOT_IN_A_BROWSER.some((known) => known.test(path));
+    skipsTests(path) || NOT_IN_A_BROWSER.some((known) => known.test(path));
+  const skipsSite = (/** @type {string} */ path) =>
+    NOT_ON_THE_SITE.some((known) => known.test(path));
 
-  return { test: !only(isAbout), e2e: !only(skipsBrowser) };
+  return { test: !only(skipsTests), e2e: !only(skipsBrowser), site: !only(skipsSite) };
 }
 
 /** @param {ReturnType<typeof scope>} result */

@@ -5,6 +5,7 @@
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
+import { scope } from './ci-scope.mjs';
 
 const workflow = readFileSync(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf-8');
 
@@ -38,7 +39,7 @@ function run({
   quality = 'success',
   test = 'success',
   e2e = 'success',
-  outputs = { test: 'true', e2e: 'true' },
+  outputs = { test: 'true', e2e: 'true', site: 'true' },
 }: Needs) {
   const NEEDS = JSON.stringify({
     changes: { result: changes, outputs },
@@ -70,8 +71,59 @@ it('always runs, and waits for every other job', () => {
 it('skips a job only on the word of `changes`', () => {
   expect(job('test')).toContain("if: ${{ needs.changes.outputs.test == 'true' }}");
   expect(job('e2e')).toContain("if: ${{ needs.changes.outputs.e2e == 'true' }}");
-  expect(job('quality')).not.toMatch(/^ {4}(if|needs):/m);
+  // Without an `if`, a failed `changes` skips it, and the gate below fails.
+  expect(job('quality')).toMatch(/^ {4}needs: changes$/m);
+  expect(job('quality')).not.toMatch(/^ {4}if:/m);
   expect(job('changes')).not.toMatch(/^ {4}(if|needs):/m);
+});
+
+it('passes on every answer of `changes`', () => {
+  const answers = Object.keys(scope([]));
+  expect(answers).toContain('site');
+  for (const answer of answers) {
+    expect(job('changes')).toContain(`\n      ${answer}: \${{ steps.scope.outputs.${answer} }}\n`);
+  }
+});
+
+it('checks the site last in `quality`, when `changes` says so', () => {
+  const steps = job('quality')
+    .split(/^ {6}- /m)
+    .slice(1)
+    .map((step) => ({
+      name: step.match(/^name: '?(.+?)'?$/m)?.[1] ?? '',
+      id: step.match(/^ {8}id: (.+)/m)?.[1],
+      if: step.match(/^ {8}if: (?:>-\n)?([\s\S]*?)\n {8}\w/m)?.[1]?.replace(/\s+/g, ' '),
+      run: step.match(/^ {8}run: (.+)/m)?.[1],
+    }));
+  const first = steps.findIndex(({ name }) => name.startsWith('Site: '));
+  const site = steps.slice(first);
+  expect(site.map(({ name, run }) => [name, run])).toEqual([
+    ['Site: unit tests', 'pnpm site:test:unit'],
+    ['Site: types', 'pnpm site:check'],
+    ['Site: build', 'pnpm site:build'],
+    ['Site: built pages', 'pnpm site:test'],
+    ['Site: install Chromium', 'pnpm exec playwright install --with-deps --only-shell chromium'],
+    ['Site: browser tests', 'pnpm site:test:e2e'],
+    ['Site: upload traces', undefined],
+  ]);
+  // Each runs even if an earlier check failed, but not without what it needs.
+  for (const { name, if: condition } of site.slice(0, 3)) {
+    expect(condition, name).toContain('!cancelled()');
+    expect(condition, name).toContain("steps.setup.outcome == 'success'");
+    expect(condition, name).toContain("needs.changes.outputs.site == 'true'");
+  }
+  const needs = (name: string) => {
+    const { if: condition = '' } = site.find((step) => step.name === name) ?? {};
+    expect(condition, name).toContain('!cancelled()');
+    return [...condition.matchAll(/steps\.([\w-]+)\.outcome == '(\w+)'/g)].map((match) => [
+      site.find(({ id }) => id === match[1])?.name,
+      match[2],
+    ]);
+  };
+  expect(needs('Site: built pages')).toEqual([['Site: build', 'success']]);
+  expect(needs('Site: install Chromium')).toEqual([['Site: build', 'success']]);
+  expect(needs('Site: browser tests')).toEqual([['Site: install Chromium', 'success']]);
+  expect(needs('Site: upload traces')).toEqual([['Site: browser tests', 'failure']]);
 });
 
 it('runs everything for any event but a pull request', () => {
@@ -87,8 +139,10 @@ it('passes when a job was skipped because `changes` said so', () => {
   expect(noBrowser.passed).toBe(true);
   expect(noBrowser.stdout).toContain('e2e: not needed');
   expect(noBrowser.stdout).toContain('test: success');
-  const qualityOnly = { test: 'false', e2e: 'false' };
-  expect(run({ test: 'skipped', e2e: 'skipped', outputs: qualityOnly }).passed).toBe(true);
+  for (const site of ['true', 'false']) {
+    const outputs = { test: 'false', e2e: 'false', site };
+    expect(run({ test: 'skipped', e2e: 'skipped', outputs }).passed).toBe(true);
+  }
 });
 
 it.each<[string, Needs]>([
@@ -102,7 +156,7 @@ it.each<[string, Needs]>([
   // A failed `changes` skips the jobs that need it.
   [
     'changes failed, so the rest never ran',
-    { changes: 'failure', outputs: {}, test: 'skipped', e2e: 'skipped' },
+    { changes: 'failure', outputs: {}, quality: 'skipped', test: 'skipped', e2e: 'skipped' },
   ],
   [
     'changes failed after it said to skip',
@@ -124,6 +178,10 @@ it.each<[string, Needs]>([
     { e2e: 'skipped', outputs: { test: 'true', e2e: '' } },
   ],
   ['quality was skipped', { quality: 'skipped' }],
+  [
+    'quality was skipped because the site needs no checks',
+    { quality: 'skipped', outputs: { test: 'true', e2e: 'true', site: 'false' } },
+  ],
   [
     'quality was skipped, whatever `changes` said',
     { quality: 'skipped', outputs: { test: 'true', e2e: 'true', quality: 'false' } },

@@ -18,15 +18,16 @@ concurrency:
 # Actions are pinned to commit SHAs, with the version in a comment.
 
 jobs:
-  # Which of `test` and `e2e` this change needs: scripts/ci-scope.mjs has the rules and the reasons.
-  # A pull request skips the ones it cannot affect, and a push to main runs both. Not a `paths:`
-  # filter on the workflow, because the `ci` job below would then never report.
+  # Which of `test`, `e2e` and the site's steps in `quality` this change needs: scripts/ci-scope.mjs has
+  # the rules and the reasons. A pull request skips the ones it cannot affect, and a push to main runs
+  # them all. Not a `paths:` filter on the workflow, because the `ci` job below would then never report.
   changes:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
       test: ${{ steps.scope.outputs.test }}
       e2e: ${{ steps.scope.outputs.e2e }}
+      site: ${{ steps.scope.outputs.site }}
     steps:
       # A pull request is checked out as its merge into the base branch, so the first parent is
       # what to compare with. On main the answer doesn't depend on the files.
@@ -37,14 +38,14 @@ jobs:
 
       # On the runner's own Node, because the script imports only Node's built-ins. --no-renames
       # lists a moved file under both its paths.
-      - name: Choose jobs
+      - name: Choose checks
         id: scope
         env:
           EVENT_NAME: ${{ github.event_name }}
         run: |
           git diff --name-only --no-renames HEAD^1 HEAD > "$RUNNER_TEMP/changed.txt"
           cat "$RUNNER_TEMP/changed.txt"
-          echo "::group::Jobs"
+          echo "::group::Checks"
           args=()
           if [ "$EVENT_NAME" != pull_request ]; then args+=(--main); fi
           node scripts/ci-scope.mjs "${args[@]}" \
@@ -52,8 +53,10 @@ jobs:
           tee -a "$GITHUB_OUTPUT" < "$RUNNER_TEMP/scope.txt"
           echo "::endgroup::"
 
-  # Checks that do not depend on the Node version, run once on .nvmrc's Node. Always runs.
+  # Checks that do not depend on the Node version, run once on .nvmrc's Node. Always runs, but its
+  # last steps, which check the docs site, only when `changes` says so.
   quality:
+    needs: changes
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -113,6 +116,49 @@ jobs:
       - name: Types (astro check)
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: pnpm check
+
+      # The docs site. Steps and not a job of their own, so that everything is installed once.
+      - name: 'Site: unit tests'
+        if: >-
+          ${{ !cancelled() && steps.setup.outcome == 'success'
+          && needs.changes.outputs.site == 'true' }}
+        run: pnpm site:test:unit
+
+      - name: 'Site: types'
+        if: >-
+          ${{ !cancelled() && steps.setup.outcome == 'success'
+          && needs.changes.outputs.site == 'true' }}
+        run: pnpm site:check
+
+      - name: 'Site: build'
+        id: site-build
+        if: >-
+          ${{ !cancelled() && steps.setup.outcome == 'success'
+          && needs.changes.outputs.site == 'true' }}
+        run: pnpm site:build
+
+      # From here on, there's something to check only if it was built.
+      - name: 'Site: built pages'
+        if: ${{ !cancelled() && steps.site-build.outcome == 'success' }}
+        run: pnpm site:test
+
+      - name: 'Site: install Chromium'
+        id: site-chromium
+        if: ${{ !cancelled() && steps.site-build.outcome == 'success' }}
+        run: pnpm exec playwright install --with-deps --only-shell chromium
+
+      - name: 'Site: browser tests'
+        id: site-browser
+        if: ${{ !cancelled() && steps.site-chromium.outcome == 'success' }}
+        run: pnpm site:test:e2e
+
+      - name: 'Site: upload traces'
+        if: ${{ !cancelled() && steps.site-browser.outcome == 'failure' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site-playwright-traces
+          path: docs-site/test-results/
+          retention-days: 7
 
   # The Node versions the package supports (engines: >=22.12.0). No `name`: one with the matrix in
   # it shows unfilled, as `${{ … }}`, when the job is skipped.

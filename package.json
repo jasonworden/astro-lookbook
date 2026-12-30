@@ -21,13 +21,14 @@
     "site:check": "pnpm --filter lookbooklet-site check",
     "site:dev": "pnpm --filter lookbooklet-site dev",
     "site:test": "pnpm --filter lookbooklet-site test",
+    "site:test:unit": "vitest run --project units docs-site/test/",
     "site:test:e2e": "playwright test --config docs-site/playwright.config.ts",
     "test": "vitest run",
     "test:e2e": "playwright test",
     "test:packed": "node scripts/packed-install.mjs",
     "test:fail": "node scripts/failing-builds.mjs",
     "vitepress:update": "node scripts/update-vitepress.mjs",
-    "verify": "pnpm format:check && pnpm lint && pnpm check && pnpm test && pnpm test:packed && pnpm test:fail && pnpm test:e2e"
+    "verify": "pnpm format:check && pnpm lint && pnpm check && pnpm test && pnpm test:packed && pnpm test:fail && pnpm test:e2e && pnpm site:check && pnpm site:build && pnpm site:test && pnpm site:test:e2e"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
