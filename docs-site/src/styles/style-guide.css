@@ -1,0 +1,329 @@
+/* The site's own style guide (src/pages/style-guide.astro): the kit in the site's look, and what's
+   around the samples. A sample's own look is in the other files here. */
+
+.sg-theme {
+  --sg-font: var(--lb-body);
+  --sg-font-heading: var(--lb-display);
+  --sg-font-code: var(--lb-mono);
+  /* The header's two colors, with a hard edge between them. */
+  --sg-band: linear-gradient(90deg, var(--lb-yellow) 75%, var(--lb-violet) 75%);
+  --sg-band-text: var(--lb-ink);
+  --sg-band-edge: none;
+  --sg-band-edge-width: 0px;
+
+  /* The code blocks have these on `:root`, where they'd take the page's theme and not the panel's. */
+  --ec-brdCol: var(--lb-code-line);
+  --ec-codeBg: var(--lb-code);
+  --ec-frm-edBg: var(--lb-code);
+  --ec-frm-edActTabBg: var(--lb-code);
+  --ec-frm-edTabBarBg: var(--lb-code);
+  --ec-frm-edTabBarBrdCol: var(--lb-code-line);
+}
+
+/* The kit has the name beside it. */
+.sample-mark .lockup-word {
+  display: none;
+}
+.sample-mark .lockup-mark {
+  width: 2rem;
+  height: 2rem;
+}
+.sample-page-theme {
+  display: flex;
+  align-items: center;
+  font-size: 0.875rem;
+}
+
+.sample-intro h1 {
+  margin: 0;
+  font: 800 clamp(2.75rem, 7vw, 4.5rem) / 1 var(--lb-display);
+  letter-spacing: -0.015em;
+}
+.sample-intro p {
+  max-width: 34em;
+  margin: 1rem 0 0;
+  font-size: 1.1875rem;
+  line-height: 1.5;
+  /* eslint-disable-next-line css/use-baseline -- Where it's missing, lines break as usual. */
+  text-wrap: pretty;
+}
+.sample-intro p + p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+}
+.sample-intro a {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--lb-accent);
+  font-weight: 600;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25rem;
+}
+@media (hover: hover) {
+  .sample-intro a:hover {
+    text-decoration-thickness: 2px;
+  }
+}
+
+/* The sizes are the site's own, in one place for each. */
+.sample-type > p {
+  margin: 0;
+}
+.sample-type > p + p {
+  margin-block-start: 1rem;
+}
+.sample-title {
+  font: 800 var(--lb-text-title) / 1.02 var(--lb-display);
+  letter-spacing: -0.015em;
+  /* eslint-disable-next-line css/use-baseline -- Where it's missing, lines break as usual. */
+  text-wrap: balance;
+}
+.sample-heading {
+  font: 800 var(--sl-text-h2) / 1.15 var(--lb-display);
+  letter-spacing: -0.01em;
+}
+.sample-subheading {
+  font: 700 var(--sl-text-h3) / 1.15 var(--lb-display);
+  letter-spacing: -0.01em;
+}
+.sample-body {
+  font: 400 var(--sl-text-body) / 1.6 var(--lb-body);
+}
+.sample-small {
+  color: var(--lb-mute);
+  font: 400 0.9375rem/1.5 var(--lb-body);
+}
+.sample-code {
+  font: 400 var(--sl-text-code) / 1.75 var(--lb-mono);
+}
+
+.sample-corners {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+}
+.sample-corners p {
+  display: grid;
+  gap: 0.25rem;
+  max-width: 11rem;
+  margin: 0;
+  font-size: 0.9375rem;
+}
+.sample-corners code {
+  margin-block-start: 0.5rem;
+  font: 500 0.875rem/1.4 var(--lb-mono);
+}
+.sample-corner {
+  width: 7rem;
+  height: 4.5rem;
+  border-radius: var(--lb-radius);
+  background-color: var(--lb-violet);
+}
+.sample-corner.is-big {
+  border-radius: var(--lb-radius-big);
+}
+
+.sample-icons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+  gap: 1.25rem 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sample-icons li {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: center;
+  color: var(--lb-mute);
+  font: 500 0.8125rem/1.2 var(--lb-mono);
+}
+.sample-icons .icon {
+  width: 1.75rem;
+  height: 1.75rem;
+  color: var(--lb-fg);
+}
+
+.sample-stack {
+  display: grid;
+  gap: 1.25rem;
+}
+.sample-halves {
+  display: grid;
+  overflow: hidden;
+  border-radius: var(--lb-radius-big);
+}
+.sample-halves > span {
+  padding: 1.25rem;
+  background-color: var(--lb-yellow);
+  color: var(--lb-ink);
+}
+.sample-halves > span + span {
+  background-color: var(--lb-violet);
+  color: #ffffff;
+}
+
+/* On the color that the site has it on. */
+.sample-buttons {
+  display: grid;
+  gap: 1.25rem;
+  padding: 1.25rem;
+  border-radius: var(--lb-radius-big);
+  background-color: var(--lb-lilac);
+  color: var(--lb-ink);
+}
+.sample-buttons .big-button {
+  margin: 0;
+}
+.sample-buttons small {
+  display: block;
+  margin-block-start: 0.5rem;
+  font-size: 0.875rem;
+}
+/* As .big-button:hover in bands.css. */
+.sample-hover .big-button {
+  background-color: var(--lb-violet);
+}
+/* As :focus-visible in theme.css, and .big-button:focus-visible in bands.css. */
+.sample-focus .big-button {
+  outline: 3px solid var(--lb-ink);
+  outline-offset: 3px;
+}
+
+.sample-violet {
+  padding: 1.25rem 0.75rem;
+  border-radius: var(--lb-radius-big);
+  background-color: var(--lb-violet);
+  color: #ffffff;
+}
+.sample-narrow {
+  max-width: 17.5rem;
+}
+
+.sample-bands {
+  overflow: hidden;
+  border-radius: var(--lb-radius-big);
+}
+.sample-bands .band {
+  padding: 1.25rem;
+}
+.sample-bands p {
+  margin: 0;
+  font: 800 1.75rem/1 var(--lb-display);
+}
+
+/* As .bar in header.css, which can't be used here: a page with a .bar in it is laid out as one of the
+   site's. e2e/style-guide.spec.ts compares the two. */
+.sample-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  overflow: hidden;
+  padding: 0.5rem 0.5rem 0.5rem 0;
+  border-radius: var(--lb-radius-big);
+  background-color: var(--lb-yellow);
+  color: var(--lb-ink);
+}
+.sample-header > nav {
+  order: 1;
+  width: 100%;
+}
+.sample-header .site-nav {
+  padding-inline-start: 0.75rem;
+}
+@media (width < 23rem) {
+  .sample-header .bar-tools .icon-button {
+    width: 2.25rem;
+  }
+  .sample-header .site-title {
+    margin-inline-start: 0.5rem;
+  }
+  .sample-header .site-nav {
+    padding-inline-start: 0.375rem;
+  }
+  .sample-header .lockup-mark {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+  .sample-header .lockup-word {
+    height: 1.0625rem;
+  }
+}
+@media (min-width: 36rem) {
+  .sample-header {
+    flex-wrap: nowrap;
+  }
+  .sample-header > nav {
+    order: 0;
+    width: auto;
+  }
+  .sample-header .site-nav {
+    padding: 0;
+  }
+}
+@media (min-width: 50rem) {
+  .sample-violet {
+    padding: 1.25rem;
+  }
+  .sample-header {
+    min-height: 4.75rem;
+    padding-inline: 0.5rem;
+  }
+}
+@media (min-width: 68.75rem) {
+  .sample-header {
+    background-image: linear-gradient(90deg, transparent 50%, var(--lb-violet) 50%);
+    color: #ffffff;
+  }
+}
+/* Later than in the real one, which has the width of the window. */
+@media (min-width: 75rem) {
+  .sample-header .lockup-mark {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+  .sample-header .lockup-word {
+    height: 1.6875rem;
+  }
+  .sample-header .site-nav a {
+    padding-inline: 0.875rem;
+  }
+}
+
+.sample-rules,
+.sample-gaps ul {
+  display: grid;
+  gap: 0.625rem;
+  max-width: 44rem;
+  margin: 0;
+  padding-inline-start: 1.25rem;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+}
+.sample-gaps h4 {
+  margin: 0 0 0.75rem;
+  font: 700 1.375rem/1.2 var(--lb-display);
+}
+.sample-gaps ul + h4 {
+  margin-block-start: 2rem;
+}
+.sample-gaps code {
+  padding: 0.1em 0.35em;
+  border-radius: 0.25rem;
+  background-color: var(--lb-panel);
+  font: 500 0.88em/1.4 var(--lb-mono);
+  white-space: nowrap;
+}
+
+/* The room around it is the page title's. */
+.sg-sample page-actions {
+  margin: 0;
+}
+/* As .starlight-aside__title in Starlight's asides.css, which the kit's head doesn't load. */
+.sg-sample .starlight-aside__title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}

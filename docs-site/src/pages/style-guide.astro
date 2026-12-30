@@ -1,0 +1,77 @@
+---
+// The site's own style guide, made with its own kit. What's in it is in src/style-guide/, a file for
+// each group.
+import { StyleGuide } from 'astro-lookbooklet';
+import { StarlightHead } from 'astro-lookbooklet/starlight/components';
+import FontPreload from '../components/FontPreload.astro';
+import Logo from '../components/Logo.astro';
+import ThemeProvider from '../components/ThemeProvider.astro';
+import ThemeSelect from '../components/ThemeSelect.astro';
+import { HEAD_TAGS } from '../lib/head-tags';
+import { REPO, SITE_NAME } from '../site';
+import Components from '../style-guide/Components.astro';
+import Foundations from '../style-guide/Foundations.astro';
+import Guidelines from '../style-guide/Guidelines.astro';
+import Patterns from '../style-guide/Patterns.astro';
+import Status from '../style-guide/Status.astro';
+import '../styles/pages.css';
+import '../styles/style-guide.css';
+
+const title = 'Style guide';
+const description =
+  'The style guide of the lookbooklet site, made with lookbooklet: its colors, type and parts, in light and dark.';
+const address = new URL(Astro.url.pathname, Astro.site).href;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} | {SITE_NAME}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={address} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:title" content={title} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={address} />
+    <meta property="og:description" content={description} />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {HEAD_TAGS.map(({ tag: Tag, attrs }) => <Tag {...attrs} />)}
+    <FontPreload />
+    <StarlightHead />
+    {/* After it, because it picks the theme with Starlight's own script, from Starlight's key. */}
+    <ThemeProvider />
+  </head>
+  <body>
+    <StyleGuide title={SITE_NAME} subtitle={title} logoHref="/">
+      <span class="sample-mark" slot="logo"><Logo /></span>
+      <span class="sample-page-theme" slot="actions">Page<ThemeSelect /></span>
+      <a slot="links" href="/">Home</a>
+
+      <div class="sample-intro" slot="intro">
+        <h1>Style guide</h1>
+        <p>
+          The colors, type and parts of the site you’re on, in light and dark. It’s made with
+          lookbooklet, so yours can look like this too.
+        </p>
+        <p>
+          <a href="/docs/astro/">Make yours</a>
+          <a href={`${REPO}/tree/main/docs-site/src/style-guide`}>See this page’s code</a>
+        </p>
+      </div>
+
+      <Foundations />
+      <Components />
+      <Patterns />
+      <Guidelines />
+      <Status />
+
+      <p slot="footer">Made by <a href="https://jasonworden.com">Jason Worden</a>. MIT license.</p>
+    </StyleGuide>
+    <script>
+      import '../scripts/wide-blocks';
+    </script>
+  </body>
+</html>

@@ -1,0 +1,21 @@
+---
+// The first screen of a page: the title and a line or two on yellow, and the slot `side` on violet.
+import '../../styles/pages.css';
+
+interface Props {
+  /** The page's own. A page in /llms-full.txt is drawn without its route, so it can't come from there. */
+  title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<section class="band opening not-content">
+  <div class="opening-text">
+    <h1 id="_top">{title}</h1>
+    <slot />
+  </div>
+  <div class="opening-side">
+    <slot name="side" />
+  </div>
+</section>

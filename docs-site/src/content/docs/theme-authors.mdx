@@ -1,0 +1,92 @@
+---
+title: Show your whole theme on one page
+description: 'For authors of Astro, Starlight and VitePress themes: put a style guide on your demo site, so people see every part in light and dark.'
+template: splash
+editUrl: false
+hero: {}
+---
+
+import Band from '../../components/pages/Band.astro';
+import DemoLinks from '../../components/pages/DemoLinks.astro';
+import DemoPicture from '../../components/pages/DemoPicture.astro';
+import InitCommand from '../../components/pages/InitCommand.astro';
+import Opening from '../../components/pages/Opening.astro';
+
+<Opening title={frontmatter.title}>
+
+People see every part of it, in light and dark, before they pick it.
+
+<Fragment slot="side">
+
+<DemoPicture name="astro" eager />
+
+</Fragment>
+</Opening>
+
+<Band color="panel">
+
+## Add it to your demo site
+
+Run this in the demo site’s folder.
+
+<Fragment slot="side">
+
+<InitCommand />
+
+It adds a page at `/style-guide/`, with samples for you to replace. Then link the page from:
+
+- your demo’s menu
+- your theme’s README
+
+</Fragment>
+</Band>
+
+<Band color="ink" look="words">
+
+## What to put on it
+
+<Fragment slot="side">
+
+- Palette
+- Type
+- Links
+- Buttons
+- Cards
+- Code
+- Forms
+- Whatever makes it yours
+
+</Fragment>
+</Band>
+
+<Band color="lilac">
+
+## See one
+
+Each demo has a style guide like the one you’d add.
+
+<Fragment slot="side">
+
+<DemoLinks />
+
+</Fragment>
+</Band>
+
+<Band color="panel">
+
+## Only one color scheme?
+
+Say which, and each part is drawn once.
+
+```astro
+<StyleGuide theme="dark" />
+```
+
+Read how in the docs for [Astro and Starlight](/docs/astro/themes/#a-site-with-one-theme) or [VitePress](/docs/vitepress/themes/#a-site-with-one-theme), or see [a demo that’s only dark](/examples/one-theme/style-guide/).
+
+<Fragment slot="side">
+
+<DemoPicture name="one-theme" />
+
+</Fragment>
+</Band>

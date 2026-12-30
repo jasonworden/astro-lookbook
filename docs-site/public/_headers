@@ -1,0 +1,18 @@
+# Cloudflare adds these to what it serves. docs-site/test/built/headers.test.ts reads this file too.
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+# A new version of these files has a new name.
+# A missing one's 404 is kept too: a rule can't see the status, and a deploy has all that its pages load.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+/examples/:demo/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+/examples/vitepress/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# The demos aren't for search engines.
+/examples/:demo/*
+  X-Robots-Tag: noindex

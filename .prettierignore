@@ -7,6 +7,8 @@ playwright-report/
 pnpm-lock.yaml
 # Links to core/. A failed pack leaves a copy.
 packages/*/src/core
+# Made from the packages' Markdown, which is formatted where it is.
+docs-site/src/content/docs/docs/
 # Local plans and notes, which Git doesn’t track.
 .superpowers/
 docs/superpowers/

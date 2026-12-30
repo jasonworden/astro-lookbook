@@ -1,0 +1,31 @@
+---
+// A command to run, with a button that copies it. The slot is for the same text with `<wbr>`s in it.
+import Icon from './Icon.astro';
+
+interface Props {
+  /** One line, or a few with a line break between them. */
+  command: string;
+  /**
+   * The button's name for screen readers, if the command isn't in it. It starts with "Copy", which is
+   * what the button shows.
+   */
+  label?: string;
+}
+
+const { command, label = `Copy ${command}` } = Astro.props;
+---
+
+<copy-command>
+  {/* In a `<pre>`, so that each one is a block of its own in /llms-full.txt. */}
+  <pre><code><slot>{command}</slot></code></pre>
+  <button type="button" aria-label={label}>
+    <Icon name="copy" class="when-ready" />
+    <Icon name="check" class="when-copied" />
+    <span data-label>Copy</span>
+  </button>
+  <span class="sr-only" role="status"></span>
+</copy-command>
+
+<script>
+  import '../scripts/copy-command';
+</script>

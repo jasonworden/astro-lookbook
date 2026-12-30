@@ -1,0 +1,475 @@
+/* The search dialog (src/components/Search.astro) as rows from edge to edge: the field is the first and
+   stays put while the results scroll under it, and "Load more results" is the last. The markup is
+   Pagefind's. */
+
+site-search dialog {
+  --search-row: 3.75rem;
+  --search-pad: 1.25rem;
+  /* Room for "Cancel" beside the field. */
+  --sl-search-cancel-space: 5.25rem;
+
+  overflow: hidden;
+  border: 0;
+  background-color: var(--lb-bg);
+  color: var(--lb-fg);
+}
+site-search dialog::backdrop {
+  background-color: rgb(28 26 23 / 0.6);
+  /* eslint-disable-next-line css/use-baseline -- Takes out Starlight's blur, where a browser has it. */
+  backdrop-filter: none;
+}
+[data-theme='dark'] site-search dialog::backdrop {
+  background-color: rgb(12 9 17 / 0.72);
+}
+/* The frame scrolls in Starlight. Here only the results do, so all that is between the two has to be
+   able to shrink. */
+site-search .dialog-frame {
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+}
+site-search :is(.search-container, #starlight__search, .pagefind-ui, .pagefind-ui__form) {
+  display: flex;
+  flex-direction: column;
+  flex: 0 1 auto;
+}
+/* But not past the field and its line. That keeps the list below off the field in a short window. */
+site-search :is(.search-container, .pagefind-ui, .pagefind-ui__form) {
+  min-height: calc(var(--search-row) + 1px);
+}
+#starlight__search {
+  --pagefind-ui-scale: 1;
+  --sl-search-cancel-space: inherit;
+
+  min-height: 0;
+}
+
+/* The field, and the one that is in its place until Pagefind draws it (src/scripts/search-open.ts). */
+#starlight__search .pagefind-ui__search-input,
+.search-waiting input {
+  flex: none;
+  width: calc(100% - var(--sl-search-cancel-space, 0px));
+  height: var(--search-row);
+  padding: 0 0 0 calc(var(--search-pad) + 2rem);
+  outline: none;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--lb-fg);
+  font-size: 1.1875rem;
+  font-weight: 400;
+}
+:is(#starlight__search .pagefind-ui__search-input, .search-waiting input)::placeholder {
+  color: var(--lb-mute);
+  opacity: 1;
+}
+.search-waiting {
+  position: relative;
+  display: flex;
+  flex: none;
+  height: calc(var(--search-row) + 1px);
+}
+.search-waiting + #starlight__search {
+  display: none;
+}
+/* Only a high-contrast mode draws it. Elsewhere the caret shows the focus, and there is one field. */
+:is(#starlight__search .pagefind-ui__search-input, .search-waiting input):focus {
+  outline: 1px solid transparent;
+  outline-offset: -1px;
+}
+#starlight__search .pagefind-ui__form::before,
+.search-waiting::before {
+  content: '';
+  position: absolute;
+  top: calc((var(--search-row) - 1.25rem) / 2);
+  inset-inline-start: var(--search-pad);
+  width: 1.25rem;
+  height: 1.25rem;
+  background-color: var(--lb-mute);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E")
+    center / 100% no-repeat;
+}
+/* The line under it, across the whole dialog: on a phone the field ends at "Cancel". */
+#starlight__search .pagefind-ui__form::after,
+.search-waiting::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: var(--search-row);
+  border-block-start: 1px solid var(--lb-line);
+}
+#starlight__search .pagefind-ui__search-clear {
+  top: 0;
+  width: 2.75rem;
+  height: var(--search-row);
+  border-radius: 0;
+}
+/* Pagefind only makes it transparent while the field is empty, which leaves a stop for the Tab key
+   that nobody sees. */
+#starlight__search .pagefind-ui__search-clear.pagefind-ui__suppressed {
+  visibility: hidden;
+}
+#starlight__search .pagefind-ui__search-clear::before {
+  mask-size: 1.125rem;
+  background-color: var(--lb-mute);
+}
+#starlight__search .pagefind-ui__search-clear:focus-visible {
+  outline: 3px solid var(--lb-accent);
+  outline-offset: -8px;
+}
+@media (hover: hover) {
+  #starlight__search .pagefind-ui__search-clear:hover::before {
+    background-color: var(--lb-fg);
+  }
+}
+/* "Cancel". It gives way only to the Esc button in the line of keys. */
+site-search button[data-close-modal] {
+  display: flex;
+  height: var(--search-row);
+  padding-inline: 0.5rem var(--search-pad);
+  color: var(--lb-accent);
+  font-weight: 600;
+}
+site-search button[data-close-modal]:focus-visible {
+  outline-offset: -8px;
+}
+
+/* The results. */
+#starlight__search .pagefind-ui__drawer {
+  min-height: 0;
+  margin: 1px 0 0;
+  padding: 0;
+  overflow-y: auto;
+  /* eslint-disable-next-line css/use-baseline -- Where it's missing, the page scrolls on at the end. */
+  overscroll-behavior: contain;
+}
+#starlight__search .pagefind-ui__results-area {
+  margin: 0;
+}
+#starlight__search .pagefind-ui__message {
+  height: auto;
+  padding: 0.875rem var(--search-pad) 0.5rem;
+  color: var(--lb-mute);
+  font-size: 0.9375rem;
+  font-weight: 400;
+}
+#starlight__search .pagefind-ui__results {
+  padding: 0 0.5rem 0.5rem;
+}
+#starlight__search .pagefind-ui__results > * + * {
+  margin-block-start: 0.5rem;
+}
+#starlight__search .pagefind-ui__result-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+#starlight__search .pagefind-ui__result-inner > * {
+  grid-column: 1;
+}
+/* A page and the headings in it are rows of one kind, so the icons and the tree of Starlight's go. */
+#starlight__search
+  .pagefind-ui__result-inner
+  > :is(.pagefind-ui__result-title, .pagefind-ui__result-nested) {
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--lb-radius);
+  background: none;
+}
+#starlight__search .pagefind-ui__result-inner > .pagefind-ui__result-nested {
+  padding-inline-start: 2rem;
+}
+#starlight__search .pagefind-ui__result-inner > *::before {
+  content: none;
+}
+/* The text of the page itself. Pagefind has it under the page's title a second time, beside the row with
+   the page's link, or just the text. That row reaches down behind it, so both are one block to mark and
+   to press. */
+#starlight__search .pagefind-ui__result-inner > .pagefind-ui__result-title {
+  display: grid;
+  grid-row: 1 / span 2;
+  grid-template-rows: subgrid;
+}
+#starlight__search
+  .pagefind-ui__result-inner
+  > :is(.pagefind-ui__result-nested:has([href$='#_top']), .pagefind-ui__result-excerpt) {
+  /* In front of that row, whose color would cover it. */
+  position: relative;
+  grid-row: 2;
+  margin: 0;
+  padding: 0 0.75rem 0.5rem;
+  pointer-events: none;
+}
+#starlight__search .pagefind-ui__result-title:has([href$='#_top']) {
+  display: none;
+}
+#starlight__search .pagefind-ui__result-link {
+  color: var(--lb-fg);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.35;
+  outline: none;
+}
+#starlight__search .pagefind-ui__result-nested .pagefind-ui__result-link {
+  font-size: 1rem;
+}
+#starlight__search .pagefind-ui__result-excerpt {
+  min-width: 0;
+  margin: 0.125rem 0 0;
+  color: var(--lb-mute);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+#starlight__search mark {
+  background: none;
+  color: var(--lb-fg);
+  font-weight: 700;
+}
+#starlight__search
+  :is(.pagefind-ui__result-title, .pagefind-ui__result-nested):is(:hover, :focus-within) {
+  outline: none;
+}
+/* Not in a list with one highlight, which is below. */
+#starlight__search
+  .pagefind-ui__results:not([role='listbox'])
+  :is(.pagefind-ui__result-title, .pagefind-ui__result-nested):focus-within {
+  background-color: var(--lb-mark);
+}
+@media (hover: hover) {
+  #starlight__search
+    .pagefind-ui__results:not([role='listbox'])
+    :is(
+      .pagefind-ui__result-title:not(.pagefind-ui__result-nested *),
+      .pagefind-ui__result-nested
+    ):hover {
+    background-color: var(--lb-mark);
+  }
+}
+#starlight__search .pagefind-ui__button {
+  display: block;
+  width: 100%;
+  height: 3rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-block-start: 1px solid var(--lb-line);
+  border-radius: 0;
+  background: none;
+  color: var(--lb-fg);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+#starlight__search .pagefind-ui__button:focus-visible {
+  outline-offset: -4px;
+}
+@media (hover: hover) {
+  #starlight__search .pagefind-ui__button:not([role='option']):hover {
+    background-color: var(--lb-mark);
+    color: var(--lb-on-mark);
+  }
+}
+
+/* With a mouse, the arrow keys move one highlight (src/scripts/search-keys.ts). It takes the place of
+   the look under the pointer and of focus, so one row at most is lit. */
+#starlight__search
+  [role='listbox']
+  :is(
+    .pagefind-ui__result-title:not(.pagefind-ui__result-nested *),
+    .pagefind-ui__result-nested
+  ):has([aria-selected='true']),
+#starlight__search .pagefind-ui__button[role='option'][aria-selected='true'] {
+  /* Only a high-contrast mode draws it: there the color is dropped. */
+  outline: 1px solid transparent;
+  outline-offset: -1px;
+  background-color: var(--lb-mark);
+  color: var(--lb-on-mark);
+}
+#starlight__search
+  :is(.pagefind-ui__result-title, .pagefind-ui__result-nested):is(
+    :focus-within,
+    :has([aria-selected='true'])
+  )
+  :is(.pagefind-ui__result-link, .pagefind-ui__result-excerpt, mark) {
+  color: var(--lb-on-mark);
+}
+#starlight__search .pagefind-ui__result-title:is(:focus-within, :has([aria-selected='true'])) {
+  & + .pagefind-ui__result-nested:has([href$='#_top']) :is(.pagefind-ui__result-excerpt, mark),
+  & + .pagefind-ui__result-excerpt,
+  & + .pagefind-ui__result-excerpt mark {
+    color: var(--lb-on-mark);
+  }
+}
+
+/* In place of the results, when Pagefind doesn't load. */
+.search-failed {
+  display: none;
+  padding: 0.875rem var(--search-pad) 0;
+}
+[data-search-failed] .search-failed {
+  display: block;
+}
+[data-search-failed] .search-container .pagefind-ui__drawer {
+  display: none;
+}
+
+/* The pages to start from. */
+.search-start {
+  min-height: 0;
+  padding: 0 0.5rem 0.5rem;
+  overflow-y: auto;
+}
+/* Pagefind hides its drawer until something is typed. */
+:root:not([data-search-failed])
+  .search-container:has(.pagefind-ui__drawer:not(.pagefind-ui__hidden))
+  ~ .search-start {
+  display: none;
+}
+.search-start p {
+  padding: 0.875rem 0.75rem 0.375rem;
+  color: var(--lb-mute);
+  font-size: 0.9375rem;
+}
+.search-start ul {
+  padding: 0;
+  list-style: none;
+}
+.search-start li {
+  position: relative;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--lb-radius);
+  line-height: 1.4;
+}
+.search-start a {
+  display: block;
+  outline: none;
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+/* The whole row is the link. */
+.search-start a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.search-start span {
+  color: var(--lb-mute);
+  font-size: 0.9375rem;
+}
+.search-start li:focus-within {
+  outline: 1px solid transparent;
+  background-color: var(--lb-mark);
+  color: var(--lb-on-mark);
+}
+.search-start li:focus-within span {
+  color: inherit;
+}
+@media (hover: hover) {
+  .search-start li:hover {
+    background-color: var(--lb-mark);
+    color: var(--lb-on-mark);
+  }
+  .search-start li:hover span {
+    color: inherit;
+  }
+}
+
+/* The line of keys, with a mouse and room for it. */
+.search-keys {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) and (min-width: 40rem) and (min-height: 30rem) {
+  .search-keys {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 1.25rem;
+    margin-block-start: auto;
+    padding: 0.625rem var(--search-pad);
+    border-block-start: 1px solid var(--lb-line);
+    background-color: var(--lb-panel);
+    color: var(--lb-mute);
+    font-size: 0.875rem;
+    line-height: 1.2;
+  }
+  .dialog-frame:has(.search-keys) button[data-close-modal] {
+    display: none;
+  }
+  .dialog-frame:has(.search-keys) .search-container {
+    --sl-search-cancel-space: 0px;
+  }
+}
+.search-keys > span {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+.search-keys kbd {
+  display: grid;
+  place-items: center;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  padding-inline: 0.3125rem;
+  border: 1px solid var(--lb-line);
+  border-radius: 0.3125rem;
+  background-color: var(--lb-bg);
+  color: var(--lb-fg);
+  font: 600 0.75rem/1 var(--lb-body);
+}
+.search-keys svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+/* To move and to open only while there is something that the arrow keys reach. */
+.search-keys > [aria-hidden] {
+  display: none;
+}
+.dialog-frame:has(.pagefind-ui__result-link) .search-keys > [aria-hidden],
+.dialog-frame:not(:has(.pagefind-ui__drawer:not(.pagefind-ui__hidden)))
+  .search-keys
+  > [aria-hidden] {
+  display: flex;
+}
+.search-close {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 1.75rem;
+  margin-inline: auto -0.375rem;
+  padding: 0 0.375rem;
+  border: 0;
+  border-radius: 0.375rem;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.search-close:focus-visible {
+  outline-offset: 0;
+}
+@media (hover: hover) {
+  .search-close:hover {
+    color: var(--lb-fg);
+  }
+}
+
+@media (min-width: 50rem) {
+  site-search dialog {
+    width: 90%;
+    max-width: 42rem;
+    /* As tall as what is in it. */
+    min-height: 0;
+    margin-block-start: 6rem;
+    border-radius: var(--lb-radius-big);
+  }
+  /* While it searches, Pagefind takes the results out and shows one line. It stays tall until they're
+     back, or it would flash small at each new search. */
+  site-search
+    dialog:has(.pagefind-ui__drawer:not(.pagefind-ui__hidden)):not(:has(.pagefind-ui__results)) {
+    height: calc(100% - 8rem);
+  }
+}
+@media (forced-colors: active) {
+  site-search dialog {
+    border: 1px solid;
+  }
+}

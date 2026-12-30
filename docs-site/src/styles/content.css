@@ -1,0 +1,406 @@
+/* The page around the text, and the text. */
+
+/* A docs page: the text, with the list of its headings beside it from 72rem. */
+.page .content-panel {
+  padding-block: 0;
+}
+.page .content-panel + .content-panel {
+  border: 0;
+}
+.page .content-panel:first-of-type {
+  padding-block-start: 1.75rem;
+}
+.page .content-panel:last-of-type {
+  padding-block-end: 3rem;
+}
+.page .sl-container > * + * {
+  margin-block-start: 0;
+}
+@media (min-width: 50rem) {
+  .page .content-panel:first-of-type {
+    padding-block-start: 2.75rem;
+  }
+  .page .content-panel:last-of-type {
+    padding-block-end: 4rem;
+  }
+}
+@media (min-width: 72rem) {
+  /* The docs page with no sidebar has its text where the others have it, or as near as its width and
+     the list of its headings (16rem, below) leave room for. */
+  html:has(.bar[data-layout='docs']):not([data-has-sidebar]) .main-frame {
+    padding-inline-start: min(
+      var(--sl-sidebar-width),
+      100% - var(--sl-content-width) - 2 * var(--sl-content-pad-x) - 16rem
+    );
+  }
+  html[data-has-toc] .main-frame > div {
+    justify-content: center;
+  }
+  html[data-has-toc] .main-pane {
+    order: 1;
+    flex: 0 1 calc(var(--sl-content-width) + 2 * var(--sl-content-pad-x));
+    width: auto;
+    min-width: 0;
+    /* Over the other column, for "Back to top". */
+    z-index: 1;
+  }
+  html[data-has-toc] .right-sidebar-container {
+    flex: none;
+    width: 16rem;
+    margin: 0;
+  }
+  html[data-has-toc] .right-sidebar {
+    position: sticky;
+    top: var(--sl-nav-height);
+    width: auto;
+    height: auto;
+    max-height: calc(100vh - var(--sl-nav-height));
+    padding: 0;
+    border: 0;
+  }
+}
+
+/* A page with no sidebar that isn't docs is as wide as the window, and its footer is at the bottom of
+   a tall one. Its text is one column in the middle. An element with `band` as its class goes from edge
+   to edge instead, and has `--lb-edge` as its own padding. It sets a color for its text, which the
+   headings in it take too, and the links with no class. */
+html:has(.bar[data-layout='site'])
+  :is(.main-frame, .main-frame > div, .main-pane, main, .content-panel:last-of-type) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+html:has(.bar[data-layout='site']) {
+  & .main-frame {
+    padding: 0;
+  }
+  & .main-pane {
+    width: auto;
+  }
+  & .content-panel {
+    padding: 0;
+  }
+  & .sl-container {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+  }
+  & .content-panel:last-of-type > .sl-container {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+  & .sl-container > h1#_top {
+    padding: 3rem var(--lb-edge) 1.25rem;
+  }
+  & .sl-markdown-content > :not(.band) {
+    margin-inline: var(--lb-edge);
+  }
+  & .sl-markdown-content :is(.band + .band, .band:first-child) {
+    margin-block-start: 0;
+  }
+  & .band :is(h1, h2, h3, h4, a:not([class])) {
+    color: inherit;
+  }
+  & .sl-markdown-content:not(:has(> .band:last-child)) {
+    padding-block-end: 4rem;
+  }
+  & .site-footer {
+    margin-block-start: auto;
+  }
+}
+/* The keyboard's ring, on whatever color the band is. */
+:where(.band :focus-visible) {
+  outline-color: currentcolor;
+}
+@media (min-width: 50rem) {
+  html:has(.bar[data-layout='site']) .sl-container > h1#_top {
+    padding-block-start: 4.5rem;
+  }
+}
+
+/* Headings. */
+.page h1#_top {
+  margin: 0;
+  font-family: var(--lb-display);
+  font-size: var(--sl-text-h1);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.015em;
+  /* eslint-disable-next-line css/use-baseline -- Where it's missing, lines break as usual. */
+  text-wrap: balance;
+}
+.page .sl-markdown-content :is(h2, h3, h4) {
+  font-family: var(--lb-display);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.page .sl-markdown-content h2 {
+  font-weight: 800;
+}
+.page .sl-markdown-content .sl-heading-wrapper {
+  margin-block-end: 0.75rem;
+}
+.page .sl-markdown-content * + .level-h2 {
+  margin-block-start: 2.75rem;
+}
+.page .sl-markdown-content * + :is(.level-h3, .level-h4) {
+  margin-block-start: 2rem;
+}
+.page .sl-markdown-content .level-h2 + :is(.level-h3, .level-h4) {
+  margin-block-start: 1.25rem;
+}
+.page .sl-markdown-content .sl-heading-wrapper + * {
+  margin-block-start: 0;
+}
+.page .sl-anchor-link {
+  color: var(--lb-mute);
+}
+@media (hover: hover) {
+  .page .sl-anchor-link:hover {
+    color: var(--lb-accent);
+  }
+}
+
+/* Over the title: the kit that the page is about, where the sidebar doesn't show it. */
+.page-kit {
+  display: flex;
+  align-items: center;
+  gap: 0.4375rem;
+  margin-block-end: 0.625rem;
+  color: var(--lb-mute);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.page-kit .icon {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+@media (min-width: 50rem) {
+  .page-kit {
+    display: none;
+  }
+}
+
+/* Under the title. */
+page-actions {
+  display: flex;
+  gap: 1.125rem;
+  margin-block: 0.875rem 1.75rem;
+  color: var(--lb-mute);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+page-actions :is(a, button) {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.25rem;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+page-actions .icon {
+  width: 1.0625rem;
+  height: 1.0625rem;
+}
+/* The width of its longest message, so the link beside it stays put. */
+page-actions [data-label] {
+  min-width: 5rem;
+  text-align: start;
+}
+page-actions :is(a, button):focus-visible {
+  outline-offset: 0;
+}
+@media (hover: hover) {
+  page-actions :is(a, button):hover {
+    color: var(--lb-fg);
+  }
+}
+
+/* Text. Starlight's `not-content` is for a part of the page with a look of its own. */
+.page .sl-markdown-content a:not(:where(.not-content *)) {
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+@media (hover: hover) {
+  .page .sl-markdown-content a:not(:where(.not-content *)):hover {
+    color: var(--lb-accent);
+    text-decoration-thickness: 2px;
+  }
+}
+.page .sl-markdown-content :not(pre) > code:not(:where(.not-content *)) {
+  border-radius: 0.25rem;
+  font-weight: 500;
+}
+.page .sl-markdown-content :is(ul, ol):not(:where(.not-content *)) {
+  padding-inline-start: 1.375rem;
+}
+
+/* A name in code is a heading like the others. */
+.page .sl-markdown-content :is(h2, h3, h4) code {
+  padding: 0;
+  background: none;
+  font-size: 0.94em;
+  font-weight: 700;
+}
+
+/* Tables scroll by themselves where they don't fit, with a shade on a side that goes on. The shades
+   stay at the edges, and the covers on top of them move with the text, so each cover is over its shade
+   when there is nothing more on that side. What has a color of its own says so in `--lb-ground`. */
+.page .sl-markdown-content table {
+  background:
+    linear-gradient(90deg, var(--lb-ground, var(--lb-bg)) 50%, transparent) 0 0 / 2.5rem 100%
+      no-repeat local,
+    linear-gradient(270deg, var(--lb-ground, var(--lb-bg)) 50%, transparent) 100% 0 / 2.5rem 100%
+      no-repeat local,
+    linear-gradient(90deg, var(--lb-shade), transparent) 0 0 / 1.25rem 100% no-repeat scroll,
+    linear-gradient(270deg, var(--lb-shade), transparent) 100% 0 / 1.25rem 100% no-repeat scroll;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+.page .sl-markdown-content th {
+  border-block-end: 2px solid var(--lb-fg);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.page .sl-markdown-content :is(th, td) {
+  padding: 0.625rem 1.25rem 0.625rem 0;
+}
+.page .sl-markdown-content td:last-child {
+  /* As wide as the text around the table. */
+  width: 100%;
+  min-width: 8.5rem;
+}
+@media (width < 52rem) {
+  /* Three columns fit a phone, and four a tablet. */
+  .page .sl-markdown-content table {
+    font-size: 0.875rem;
+  }
+  .page .sl-markdown-content :is(th, td) {
+    padding-inline-end: 0.75rem;
+  }
+}
+.page .sl-markdown-content td code {
+  white-space: nowrap;
+}
+
+/* Notes. */
+.page .starlight-aside {
+  padding: 1rem 1.25rem;
+  border: 0;
+  border-radius: var(--lb-radius-big);
+  background-color: var(--lb-ground);
+  color: var(--lb-on-mark);
+
+  --lb-ground: var(--lb-mark);
+  --sl-color-asides-text-accent: var(--lb-on-mark);
+  --sl-color-asides-border: var(--lb-on-mark);
+}
+.page .starlight-aside__title {
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+@media (hover: hover) {
+  .page .starlight-aside__content a:hover {
+    color: inherit;
+  }
+}
+
+/* Code. */
+.page .expressive-code .copy {
+  inset-block-start: 0.5rem;
+  inset-inline-end: 0.5rem;
+}
+
+/* After the text. */
+.page-turn {
+  display: grid;
+  gap: 0.75rem;
+  margin-block-start: 3.25rem;
+}
+.page-turn a {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem;
+  border-radius: var(--lb-radius-big);
+  background-color: var(--lb-panel);
+  color: var(--lb-fg);
+  font: 700 1.25rem/1.2 var(--lb-display);
+  text-decoration: none;
+}
+.page-turn a:not([rel='prev']) {
+  justify-content: space-between;
+}
+@media (hover: hover) {
+  .page-turn a:hover {
+    background-color: var(--lb-mark);
+    color: var(--lb-on-mark);
+  }
+}
+@media (min-width: 40rem) {
+  .page-turn:has(> :nth-child(2)) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.page-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  margin-block-start: 2.5rem;
+  padding-block-start: 0.5rem;
+  border-block-start: 1px solid var(--lb-line);
+  color: var(--lb-mute);
+  font-size: 0.9375rem;
+}
+.page-links a {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+@media (hover: hover) {
+  .page-links a:hover {
+    color: var(--lb-fg);
+  }
+}
+
+.back-to-top {
+  position: fixed;
+  z-index: 3;
+  inset-block-end: 1.25rem;
+  inset-inline-end: 1.25rem;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--lb-radius);
+  background-color: var(--lb-accent);
+  color: var(--lb-on-accent);
+  cursor: pointer;
+}
+.back-to-top[hidden] {
+  display: none;
+}
+@media (hover: hover) {
+  .back-to-top:hover {
+    background-color: var(--lb-fg);
+    color: var(--lb-bg);
+  }
+}
+@media print {
+  .page :is(page-actions, .page-turn, .page-links, .back-to-top) {
+    display: none;
+  }
+}

@@ -1,0 +1,32 @@
+---
+// The site's icons, drawn with one stroke so that they match. They're decoration: a link or a button
+// with nothing but an icon needs a label of its own.
+
+import { FILLED, STROKED } from '../lib/icons';
+
+interface Props {
+  name: keyof typeof STROKED | keyof typeof FILLED;
+  class?: string;
+}
+
+const { name, class: className } = Astro.props;
+const drawing = { ...STROKED, ...FILLED }[name];
+const look =
+  name in FILLED
+    ? { fill: 'currentColor' }
+    : {
+        fill: 'none',
+        stroke: 'currentColor',
+        'stroke-width': 2,
+        'stroke-linecap': 'round' as const,
+        'stroke-linejoin': 'round' as const,
+      };
+---
+
+<svg
+  class:list={['icon', className]}
+  viewBox="0 0 24 24"
+  aria-hidden="true"
+  {...look}
+  set:html={drawing}
+/>

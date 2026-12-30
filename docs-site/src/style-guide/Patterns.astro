@@ -1,0 +1,70 @@
+---
+import { Aside } from '@astrojs/starlight/components';
+import { Group, Story } from 'astro-lookbooklet';
+import SiteFooter from '../components/SiteFooter.astro';
+import SiteNav from '../components/SiteNav.astro';
+import SiteTitle from '../components/SiteTitle.astro';
+import SocialIcons from '../components/SocialIcons.astro';
+import ThemeSelect from '../components/ThemeSelect.astro';
+import { FIRST_PAGE } from '../content-sync/manifest';
+
+const BANDS = [
+  { color: 'panel', name: 'Panel' },
+  { color: 'lilac', name: 'Lilac' },
+  { color: 'ink', name: 'Ink' },
+  { color: 'pale', name: 'Pale' },
+];
+---
+
+<Group title="Patterns">
+  <Story title="Bands">
+    <p slot="note">
+      Pages outside the docs are bands of color from edge to edge, with one idea in each. No two of
+      a color touch.
+    </p>
+    <div class="sample-bands">
+      {
+        BANDS.map(({ color, name }) => (
+          <div class={`band is-${color}`}>
+            <p>{name}</p>
+          </div>
+        ))
+      }
+    </div>
+  </Story>
+  <Story title="Header" plain>
+    <p slot="note">
+      The logo’s two colors, which meet in the middle, or at the sidebar on a docs page. Outside the
+      docs, a narrow window has it all in yellow, and a phone has the links under the logo.
+    </p>
+    <div class="sample-header">
+      <SiteTitle />
+      <nav aria-label="Header sample"><SiteNav /></nav>
+      <div class="bar-tools"><SocialIcons /><ThemeSelect /></div>
+    </div>
+  </Story>
+  <Story title="Docs text">
+    <p slot="note">What Markdown looks like in the docs.</p>
+    <div class="page">
+      <div class="sl-markdown-content">
+        <h4>Give it your colors</h4>
+        <p>
+          Set <code>--sg-accent</code> to your link color. The <a href={FIRST_PAGE.astro}>docs</a> have
+          the rest.
+        </p>
+        <ul>
+          <li>One rule, in your own CSS</li>
+          <li>Both themes take it</li>
+        </ul>
+        <Aside type="tip" title="Tip">Check the contrast in the color table.</Aside>
+      </div>
+    </div>
+  </Story>
+  <Story title="Footer" plain>
+    <p slot="note">
+      The end of every page outside the docs. The logo’s eyes follow your pointer, and hold still if
+      you’ve asked for less motion.
+    </p>
+    <SiteFooter />
+  </Story>
+</Group>

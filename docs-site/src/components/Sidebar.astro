@@ -1,0 +1,41 @@
+---
+// The kit switch, then the pages of that kit. Starlight's own list has groups that fold, which so
+// short a list has no use for.
+import { pageOf } from '../content-sync/manifest';
+import MobileMenuFooter from './MobileMenuFooter.astro';
+import KitSwitch from './KitSwitch.astro';
+
+const { id, sidebar } = Astro.locals.starlightRoute;
+const kit = pageOf(id)?.kit ?? 'astro';
+---
+
+<KitSwitch {kit} slug={id} />
+<div class="page-list">
+  {
+    sidebar.map(
+      (group, index) =>
+        group.type === 'group' && (
+          <>
+            <p id={`page-list-${index}`}>{group.label}</p>
+            <ul aria-labelledby={`page-list-${index}`}>
+              {group.entries.map(
+                (entry) =>
+                  entry.type === 'link' && (
+                    <li>
+                      <a href={entry.href} aria-current={entry.isCurrent ? 'page' : undefined}>
+                        {entry.label}
+                      </a>
+                    </li>
+                  ),
+              )}
+            </ul>
+          </>
+        ),
+    )
+  }
+</div>
+<MobileMenuFooter />
+
+<script>
+  import '../scripts/phone-menu';
+</script>

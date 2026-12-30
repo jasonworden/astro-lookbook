@@ -16,6 +16,14 @@ const forJs = (configs) =>
 
 // The browser support target. "Browser support" in each package's docs/limits.md names it too.
 const BASELINE = 2026;
+// The docs site's own target. Its readers aren't only people who can use the kit.
+const SITE_BASELINE = 'widely';
+
+// The same options as the plugin's `recommended` preset, which only covers .js files.
+const baselineJsRule = (available) => [
+  'error',
+  { available, includeWebApis: { preset: 'auto' }, includeJsBuiltins: { preset: 'auto' } },
+];
 
 export default [
   {
@@ -57,17 +65,14 @@ export default [
     files: ['core/**/*.ts', 'packages/*/src/**/*.{ts,astro,vue}'],
     ignores: ['**/*.test.ts'],
     plugins: { 'baseline-js': baselineJs },
-    rules: {
-      // The same options as the plugin's `recommended` preset, which only covers .js files.
-      'baseline-js/use-baseline': [
-        'error',
-        {
-          available: BASELINE,
-          includeWebApis: { preset: 'auto' },
-          includeJsBuiltins: { preset: 'auto' },
-        },
-      ],
-    },
+    rules: { 'baseline-js/use-baseline': baselineJsRule(BASELINE) },
+  },
+  // The same for the docs site: the code in its pages' `<script>`s, and what they import. The rest of
+  // its code runs in Node, when it's built.
+  {
+    files: ['docs-site/src/**/*.astro/*.{js,ts}', 'docs-site/src/scripts/**/*.ts'],
+    plugins: { 'baseline-js': baselineJs },
+    rules: { 'baseline-js/use-baseline': baselineJsRule(SITE_BASELINE) },
   },
   // CSS features outside the Baseline target.
   {
@@ -75,6 +80,11 @@ export default [
     language: 'css/css',
     plugins: { css },
     rules: { 'css/use-baseline': ['error', { available: BASELINE }] },
+  },
+  // It reads no `<style>` block. docs-site/test/styles.test.ts keeps them out of the site.
+  {
+    files: ['docs-site/**/*.css'],
+    rules: { 'css/use-baseline': ['error', { available: SITE_BASELINE }] },
   },
   eslintConfigPrettier,
 ];

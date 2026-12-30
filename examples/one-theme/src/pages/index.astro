@@ -1,7 +1,7 @@
 ---
 import Logo from '../components/Logo.astro';
 import Party from '../components/Party.astro';
-import { parties } from '../site';
+import { base, parties } from '../site';
 import '../styles/site.css';
 ---
 
@@ -14,7 +14,7 @@ import '../styles/site.css';
   </head>
   <body>
     <header class="site-header">
-      <a class="site-name" href="/"><Logo /> Umbra</a>
+      <a class="site-name" href={base}><Logo /> Umbra</a>
     </header>
     <main class="site-main">
       <h1>Bring a chair and look up</h1>
@@ -24,7 +24,7 @@ import '../styles/site.css';
       {parties.map((party) => <Party {...party} />)}
     </main>
     <footer class="site-footer">
-      <p>Umbra. Red torches only. <a href="/style-guide/">Style guide</a></p>
+      <p>Umbra. Red torches only. <a href={`${base}style-guide/`}>Style guide</a></p>
     </footer>
   </body>
 </html>

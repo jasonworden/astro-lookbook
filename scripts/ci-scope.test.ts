@@ -8,9 +8,11 @@ import { outputs, scope } from './ci-scope.mjs';
 const root = new URL('..', import.meta.url);
 const pr = (...paths: string[]) => scope(paths);
 
-const EVERYTHING = { test: true, e2e: true };
-const NO_BROWSER = { test: true, e2e: false };
-const QUALITY_ONLY = { test: false, e2e: false };
+const EVERYTHING = { test: true, e2e: true, site: true };
+const NOT_THE_SITE = { test: true, e2e: true, site: false };
+const NO_BROWSER = { test: true, e2e: false, site: true };
+const ONLY_THE_SITE = { test: false, e2e: false, site: true };
+const QUALITY_ONLY = { test: false, e2e: false, site: false };
 
 it('runs everything for a path that it does not recognize', () => {
   for (const path of [
@@ -35,8 +37,6 @@ it('runs everything for a path that it does not recognize', () => {
     'packages/astro/package.json',
     'packages/vitepress/src/StyleGuide.vue',
     'packages/vitepress/e2e/panels.spec.ts',
-    // The parity tests compare the two packages, so either one needs all of the browser tests.
-    'e2e/parity.spec.ts',
     // The browser tests build the examples, and the packed install copies them.
     'examples/basic/src/pages/style-guide.astro',
     'examples/vitepress/style-guide.md',
@@ -46,6 +46,9 @@ it('runs everything for a path that it does not recognize', () => {
     // Markdown in a package, but not its README or a guide.
     'packages/astro/src/notes.md',
     'packages/astro/CHANGELOG.md',
+    // Not docs-site/, or a file that wrangler reads.
+    'docs-site-2/package.json',
+    'examples/basic/wrangler.jsonc',
     // How Git prints a path with a character outside ASCII.
     '"logo/caf\\303\\251.svg"',
   ]) {
@@ -62,21 +65,51 @@ it('runs everything for no paths at all', () => {
   expect(pr('', ' ')).toEqual(EVERYTHING);
 });
 
-it('needs only quality for text and pictures about the repository', () => {
-  expect(
-    pr(
-      'README.md',
-      'CONTRIBUTING.md',
-      'LICENSE',
-      'THIRD-PARTY-LICENSES',
-      'logo/lockup.svg',
-      'logo/mark-16.svg',
-    ),
-  ).toEqual(QUALITY_ONLY);
+it('needs only quality for text about the repository', () => {
+  expect(pr('CONTRIBUTING.md', 'AGENTS.md', 'LICENSE', 'THIRD-PARTY-LICENSES')).toEqual(
+    QUALITY_ONLY,
+  );
 });
 
-it('runs the tests, but no browser, for a package’s README, guides and licenses', () => {
+it('runs only the site’s checks for the site, its deploy and the logo', () => {
   for (const path of [
+    'docs-site/src/content/docs/index.mdx',
+    'docs-site/package.json',
+    // Its tests run with its own checks, not only in `test`.
+    'docs-site/test/transform.test.ts',
+    'docs-site/e2e/home.spec.ts',
+    'docs-site/public/_headers',
+    'wrangler.jsonc',
+    'logo/lockup.svg',
+    'logo/mark-16.svg',
+  ]) {
+    expect(pr(path), path).toEqual(ONLY_THE_SITE);
+    expect(pr('LICENSE', path), `LICENSE and ${path}`).toEqual(ONLY_THE_SITE);
+    expect(pr('packages/astro/docs/themes.md', path), `a guide and ${path}`).toEqual(NO_BROWSER);
+    expect(pr('e2e/parity.spec.ts', path), `the browser tests and ${path}`).toEqual(EVERYTHING);
+  }
+});
+
+it('leaves the site out for what it doesn’t read', () => {
+  for (const path of [
+    // The parity tests compare the two packages, so either one needs all of the browser tests.
+    'e2e/parity.spec.ts',
+    // Not among the site's demos.
+    'examples/vitepress-2/package.json',
+    'examples/vitepress-one-theme/style-guide.md',
+  ]) {
+    expect(pr(path), path).toEqual(NOT_THE_SITE);
+    expect(pr('LICENSE', path), `LICENSE and ${path}`).toEqual(NOT_THE_SITE);
+    expect(pr('core/kit.css', path), `core/ and ${path}`).toEqual(EVERYTHING);
+  }
+  expect(pr('.claude-plugin/plugin.json')).toEqual({ test: true, e2e: false, site: false });
+});
+
+it('runs the tests, but no browser, for a README, and a package’s guides and licenses', () => {
+  for (const path of [
+    // The command's tests look for the heading that it links to, and docs-site/test/home-copy.test.ts
+    // compares its commands with the site's.
+    'README.md',
     // scripts/readme-page.test.ts and the command's tests read its sample page.
     'packages/vitepress/README.md',
     'packages/astro/README.md',
@@ -87,7 +120,7 @@ it('runs the tests, but no browser, for a package’s README, guides and license
     'packages/vitepress/THIRD-PARTY-LICENSES',
   ]) {
     expect(pr(path), path).toEqual(NO_BROWSER);
-    expect(pr('README.md', 'logo/mark.svg', path), `README.md and ${path}`).toEqual(NO_BROWSER);
+    expect(pr('LICENSE', 'logo/mark.svg', path), `the logo and ${path}`).toEqual(NO_BROWSER);
   }
 });
 
@@ -110,7 +143,7 @@ it('runs the tests, but no browser, for the skill', () => {
 });
 
 it('runs everything on main, whatever changed', () => {
-  for (const paths of [['README.md'], ['packages/astro/docs/themes.md'], ['core/kit.css'], []]) {
+  for (const paths of [['LICENSE'], ['packages/astro/docs/themes.md'], ['core/kit.css'], []]) {
     expect(scope(paths, { main: true }), paths.join()).toEqual(EVERYTHING);
   }
 });
@@ -130,6 +163,11 @@ it('names only files and folders that exist', () => {
     'packages/lookbooklet',
     'skills',
     '.claude-plugin',
+    'docs-site',
+    'wrangler.jsonc',
+    'e2e',
+    'examples/vitepress-2',
+    'examples/vitepress-one-theme',
     'packages/astro/README.md',
     'packages/astro/docs',
     'packages/vitepress/docs',
@@ -151,12 +189,14 @@ it('finds no example that depends on the command', () => {
 });
 
 it('writes the lines that ci.yml reads', () => {
-  expect(outputs(QUALITY_ONLY)).toBe('test=false\ne2e=false');
+  expect(outputs(QUALITY_ONLY)).toBe('test=false\ne2e=false\nsite=false');
   const script = fileURLToPath(new URL('./ci-scope.mjs', import.meta.url));
   const run = (input: string, ...args: string[]) =>
     execFileSync('node', [script, ...args], { input }).toString();
-  expect(run('README.md\nlogo/mark.svg\n')).toBe('test=false\ne2e=false\n');
-  expect(run('packages/vitepress/README.md\n')).toBe('test=true\ne2e=false\n');
-  expect(run('README.md\n', '--main')).toBe('test=true\ne2e=true\n');
-  expect(run('')).toBe('test=true\ne2e=true\n');
+  expect(run('CONTRIBUTING.md\nLICENSE\n')).toBe('test=false\ne2e=false\nsite=false\n');
+  expect(run('LICENSE\nlogo/mark.svg\n')).toBe('test=false\ne2e=false\nsite=true\n');
+  expect(run('README.md\n')).toBe('test=true\ne2e=false\nsite=true\n');
+  expect(run('packages/vitepress/README.md\n')).toBe('test=true\ne2e=false\nsite=true\n');
+  expect(run('LICENSE\n', '--main')).toBe('test=true\ne2e=true\nsite=true\n');
+  expect(run('')).toBe('test=true\ne2e=true\nsite=true\n');
 });

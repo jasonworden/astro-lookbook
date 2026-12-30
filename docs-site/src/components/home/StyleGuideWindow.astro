@@ -1,0 +1,107 @@
+---
+// A style guide page, drawn small. It isn't the real page, which needs more room than this for its
+// sidebar and for both themes side by side. It copies that page's layout and words, with this site's
+// own colors, type and buttons. Its two switches work. The rest is a picture: its titles aren't
+// headings of this page, and its buttons aren't buttons.
+import { colorOf, type ThemeName, themeStyle } from '../../lib/palette';
+import Icon from '../Icon.astro';
+import Logo from '../Logo.astro';
+import Choice from './Choice.astro';
+
+const THEMES: ThemeName[] = ['light', 'dark'];
+const SWATCHES = [
+  { label: 'Accent', color: 'accent' },
+  { label: 'Text', color: 'fg' },
+  { label: 'Quiet', color: 'mute' },
+  { label: 'Page', color: 'bg' },
+];
+---
+
+<div
+  class="guide"
+  role="group"
+  aria-label="An example of a style guide page"
+  data-pagefind-ignore=""
+>
+  <p class="guide-address">yoursite.com<span>/style-guide/</span></p>
+  <div class="guide-page">
+    <div class="guide-side">
+      <p class="guide-name"><Logo />Style guide</p>
+      <p class="guide-search" aria-hidden="true">
+        <Icon name="search" />Search<kbd data-search-keys>⌘K</kbd>
+      </p>
+      <div role="radiogroup" aria-label="Parts of the style guide">
+        <p>Foundations</p>
+        <Choice name="part" value="palette" checked>Palette</Choice>
+        <p>Parts</p>
+        <Choice name="part" value="buttons">Buttons</Choice>
+        <Choice name="part" value="type">Type</Choice>
+      </div>
+    </div>
+    <div class="guide-main">
+      <div class="guide-top">
+        <p>Your site</p>
+        <div class="guide-themes" role="radiogroup" aria-label="Examples">
+          <Choice name="examples" value="light">Light</Choice>
+          <Choice name="examples" value="dark">Dark</Choice>
+          <Choice name="examples" value="both" checked>Both</Choice>
+        </div>
+      </div>
+      <div class="guide-part guide-palette">
+        <p class="guide-title">Palette</p>
+        {
+          THEMES.map((theme) => (
+            <div class={`guide-panel is-${theme}`} style={themeStyle(theme)}>
+              <p class="guide-theme">{theme}</p>
+              <ul class="guide-swatches" role="list">
+                {SWATCHES.map(({ label, color }) => (
+                  <li>
+                    <span style={`background-color: ${colorOf(theme, color)}`} />
+                    {label}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+      <div class="guide-part guide-buttons">
+        <p class="guide-title">Buttons</p>
+        {
+          THEMES.map((theme) => (
+            <div class={`guide-panel is-${theme}`} style={themeStyle(theme)}>
+              <p class="guide-theme">{theme}</p>
+              <p class="guide-button-row">
+                <span>Docs</span> <span>Examples</span>
+              </p>
+            </div>
+          ))
+        }
+      </div>
+      <div class="guide-part guide-type">
+        <p class="guide-title">Type</p>
+        {
+          THEMES.map((theme) => (
+            <div class={`guide-panel is-${theme}`} style={themeStyle(theme)}>
+              <p class="guide-theme">{theme}</p>
+              <p class="guide-headline">Headline</p>
+              <p>Body text, 17 pixels.</p>
+              <p class="guide-quiet">Quiet text, 15 pixels.</p>
+              <p>
+                <span class="guide-link">A link</span> and <code>code</code>.
+              </p>
+              <p class="guide-fonts">
+                <span>
+                  <b>Aa</b>Gabarito
+                </span>{' '}
+                <span>
+                  <b>Aa</b>Figtree
+                </span>
+              </p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</div>

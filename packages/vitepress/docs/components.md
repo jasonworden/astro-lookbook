@@ -2,7 +2,7 @@
 
 Part of the [vitepress-lookbooklet docs](../README.md#docs).
 
-Import them from `vitepress-lookbooklet`, with the types `Theme` and `Themes`. In a template, a prop can
+Import the components from `vitepress-lookbooklet`, with the types `Theme` and `Themes`. In a template, a prop can
 be written as `logo-href` or `logoHref`.
 
 ## `StyleGuide`

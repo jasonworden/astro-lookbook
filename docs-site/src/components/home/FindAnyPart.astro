@@ -1,0 +1,29 @@
+---
+// The style guide's search, drawn in the light theme. Its words are in the sentence above it.
+import { themeStyle } from '../../lib/palette';
+import Icon from '../Icon.astro';
+
+const RESULTS = [
+  { part: 'Buttons', group: 'Parts' },
+  { part: 'Type', group: 'Parts' },
+  { part: 'Palette', group: 'Foundations' },
+];
+---
+
+<div class="feature">
+  <h2>Find any part</h2>
+  <p>The search and the sidebar build themselves.</p>
+  <div class="finder" style={themeStyle('light')} aria-hidden="true" data-pagefind-ignore="">
+    <p><Icon name="search" />Search<kbd data-search-keys>⌘K</kbd></p>
+    <ul>
+      {
+        RESULTS.map(({ part, group }) => (
+          <li>
+            {part}
+            <span>{group}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</div>

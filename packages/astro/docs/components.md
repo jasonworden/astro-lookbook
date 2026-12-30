@@ -2,7 +2,7 @@
 
 Part of the [astro-lookbooklet docs](../README.md#docs).
 
-Import them from `astro-lookbooklet`, with the types `Theme` and `Themes`.
+Import the components from `astro-lookbooklet`, with the types `Theme` and `Themes`.
 
 ## `StyleGuide`
 

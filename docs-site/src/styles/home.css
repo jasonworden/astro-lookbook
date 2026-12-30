@@ -1,0 +1,777 @@
+/* The home page (src/pages/index.astro), section by section in the page's order. The page loads this
+   file by itself. What it has in common with the other pages with no sidebar is in bands.css, which
+   comes first, so that a rule here wins. */
+@import './bands.css';
+
+/* A choice in a switch. The radio button lies over its label, and can't be seen. */
+.choice {
+  position: relative;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  /* Or a quick second click selects the word. Safari has it by its old name. */
+  -webkit-user-select: none;
+  /* eslint-disable-next-line css/use-baseline -- See above. */
+  user-select: none;
+}
+.choice input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+.choice:has(:focus-visible) {
+  outline: 3px solid currentcolor;
+  outline-offset: -5px;
+}
+
+/* The first screen. */
+.hero {
+  background-color: var(--lb-yellow);
+  color: var(--lb-ink);
+}
+.hero-text {
+  padding: 1.125rem var(--lb-edge) 2rem;
+}
+.hero-text > p {
+  max-width: 24em;
+  margin-block: 1rem 1.375rem;
+  font-size: 1.1875rem;
+  font-weight: 500;
+  line-height: 1.42;
+}
+.hero copy-command {
+  --command-ground: var(--lb-ink);
+  --command-text: #ffffff;
+
+  min-height: 4.5rem;
+  border-color: transparent;
+}
+.works-with {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.375rem;
+  /* The links are taller than their text, and this takes that back. */
+  margin-block: 0.5625rem -0.5625rem;
+  font-size: 1.125rem;
+  line-height: 1.4;
+}
+.works-with .icon {
+  width: 1.375rem;
+  height: 1.375rem;
+}
+.hero a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  border-radius: 0.25rem;
+  font-weight: 600;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25rem;
+}
+.hero .works-with a {
+  font-weight: 700;
+}
+.hero a:focus-visible {
+  outline-offset: 0;
+}
+.hero-text > a {
+  margin-block-start: 0.75rem;
+}
+.hero-window {
+  padding: 1.75rem var(--lb-edge) 1rem;
+  background-color: var(--lb-violet);
+  color: #ffffff;
+}
+.hero-window > a {
+  margin-block-start: 0.875rem;
+}
+@media (hover: hover) {
+  .hero a:hover {
+    text-decoration-thickness: 2px;
+  }
+}
+@media (min-width: 24rem) {
+  .hero copy-command code {
+    font-size: 1.0625rem;
+  }
+}
+@media (min-width: 47.5rem) {
+  .hero-text {
+    padding-block: 1.5rem 2.5rem;
+  }
+  .hero-text > p {
+    margin-block: 1.25rem 1.625rem;
+    font-size: 1.3125rem;
+  }
+  .hero copy-command {
+    padding-inline-start: 1.25rem;
+  }
+  .hero copy-command code {
+    font-size: 1.1875rem;
+  }
+}
+@media (min-width: 68.75rem) {
+  .hero {
+    display: grid;
+    grid-template-columns: clamp(26rem, 36.8vw, 29.5rem) minmax(0, 1fr);
+    gap: 3rem;
+    align-items: center;
+    padding: 1.625rem var(--lb-edge) 1.125rem;
+    background-image: linear-gradient(90deg, transparent 50%, var(--lb-violet) 50%);
+  }
+  .hero-text {
+    /* As much as the link under the window takes, so that this is in the middle beside the window. */
+    padding: 0 0 3.375rem;
+  }
+  .hero-window {
+    padding: 0;
+    background: none;
+  }
+  /* At the right, because the left end of the window is over the yellow. */
+  .hero-window > a {
+    display: flex;
+    width: fit-content;
+    margin-block-start: 0.625rem;
+    margin-inline-start: auto;
+  }
+}
+
+/* The style guide's window. Its panels have the custom properties of their own theme. */
+.guide {
+  container-type: inline-size;
+  overflow: hidden;
+  border-radius: var(--lb-radius-big);
+  /* The frame's color, or the page's own would show through at the round corners. */
+  background-color: var(--lb-ink);
+  box-shadow: 0 0 0 5px var(--lb-ink);
+  color: var(--lb-fg);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+.guide-address {
+  padding: 0.5rem 1rem 0.6875rem;
+  background-color: var(--lb-ink);
+  color: #ffffff;
+  font: 500 0.9375rem/1.4 var(--lb-mono);
+}
+.guide-address span {
+  color: var(--lb-yellow);
+}
+.guide-page {
+  overflow: hidden;
+  border-radius: 0 0 var(--lb-radius-big) var(--lb-radius-big);
+  background-color: var(--lb-bg);
+}
+.guide-side {
+  display: none;
+}
+.guide-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 3.5rem;
+  padding-inline: 0.875rem;
+  border-block-end: 1px solid var(--lb-line);
+  font-weight: 700;
+}
+.guide-top p {
+  font-size: 1.0625rem;
+}
+.guide-themes {
+  display: flex;
+  padding: 2px;
+  border: 1px solid var(--lb-line);
+  border-radius: 99px;
+}
+.guide-themes .choice {
+  min-height: 2.5rem;
+  padding-inline: 0.75rem;
+  border-radius: 99px;
+  color: var(--lb-accent);
+}
+.guide-themes .choice:has(:checked) {
+  background-color: var(--lb-accent);
+  color: var(--lb-on-accent);
+}
+.guide-part {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  padding: 1.125rem 0.875rem 0;
+}
+.guide-part:last-child {
+  padding-block-end: 1.125rem;
+}
+.guide-title {
+  grid-column: 1 / -1;
+  font: 800 1.4375rem/1.05 var(--lb-display);
+  letter-spacing: -0.015em;
+}
+.guide-panel {
+  min-width: 0;
+  padding: 0.6875rem 0.625rem 0.8125rem;
+  border: 1px solid var(--lb-line);
+  border-radius: 0.625rem;
+  background-color: var(--lb-bg);
+  color: var(--lb-fg);
+}
+.guide-theme {
+  margin-block-end: 0.75rem;
+  color: var(--lb-mute);
+  font: 500 0.78125rem/1 var(--lb-mono);
+}
+.guide-swatches {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.375rem;
+}
+.guide-swatches li {
+  overflow: hidden;
+  padding-block-end: 0.5625rem;
+  border: 1px solid var(--lb-line);
+  border-radius: 0.4375rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+}
+.guide-swatches span {
+  display: block;
+  height: 2.75rem;
+  margin-block-end: 0.5625rem;
+  border-block-end: 1px solid var(--lb-line);
+}
+.guide-button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5625rem;
+}
+.guide-button-row span {
+  display: flex;
+  align-items: center;
+  min-height: 2.625rem;
+  padding-inline: 0.75rem;
+  border: 2px solid var(--lb-accent);
+  border-radius: 0.75rem;
+  background-color: var(--lb-accent);
+  color: var(--lb-on-accent);
+  font-weight: 700;
+}
+.guide-button-row span + span {
+  border-color: var(--lb-mute);
+  background: none;
+  color: var(--lb-fg);
+}
+.guide-type .guide-panel {
+  font-size: 1.0625rem;
+}
+.guide-type .guide-headline {
+  font: 800 1.875rem/1 var(--lb-display);
+  letter-spacing: -0.015em;
+}
+.guide-type .guide-panel p + p {
+  margin-block-start: 0.5rem;
+}
+.guide-type .guide-quiet {
+  color: var(--lb-mute);
+  font-size: 0.9375rem;
+}
+.guide-type .guide-link {
+  color: var(--lb-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.guide-type code {
+  font: 500 0.9375rem/1.4 var(--lb-mono);
+}
+.guide-type .guide-fonts {
+  display: flex;
+  gap: 1.5rem;
+  margin-block-start: 1.125rem;
+  color: var(--lb-mute);
+  font: 500 0.78125rem/1.4 var(--lb-mono);
+}
+.guide-fonts b {
+  display: block;
+  color: var(--lb-fg);
+  font: 800 3.5rem/1.1 var(--lb-display);
+}
+.guide-fonts span + span b {
+  font: 400 3.5rem/1.1 var(--lb-body);
+}
+/* One theme fills the row. */
+.guide:has([value='light']:checked) .is-dark,
+.guide:has([value='dark']:checked) .is-light {
+  display: none;
+}
+.guide:has([value='light']:checked, [value='dark']:checked) .guide-panel {
+  grid-column: 1 / -1;
+}
+/* A window this narrow shows what fits a phone: the first two parts, and no sidebar. */
+@container (width < 32rem) {
+  .guide-type {
+    display: none;
+  }
+  .guide-buttons {
+    padding-block-end: 1.125rem;
+  }
+}
+@container (min-width: 32rem) {
+  .guide-top,
+  .guide-part {
+    padding-inline: 1.125rem;
+  }
+  .guide-panel {
+    padding: 0.6875rem 0.875rem 0.9375rem;
+  }
+  .guide-swatches {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .guide-swatches span {
+    height: 4.125rem;
+  }
+  .guide-button-row span {
+    padding-inline: 1.0625rem;
+    font-size: 0.9375rem;
+  }
+  .guide-themes .choice {
+    min-height: 2.125rem;
+  }
+  .guide-page {
+    /* The bottom of the window is between two lines of text. */
+    height: 35.25rem;
+  }
+}
+@container (min-width: 41rem) {
+  .guide-page {
+    display: grid;
+    grid-template-rows: 100%;
+    grid-template-columns: 9.625rem minmax(0, 1fr);
+  }
+  .guide-side {
+    display: block;
+    border-inline-end: 1px solid var(--lb-line);
+    background-color: var(--lb-panel);
+  }
+  /* As the page looks once the link in its sidebar has scrolled it to a part. */
+  .guide:has([value='buttons']:checked) .guide-palette,
+  .guide:has([value='type']:checked) :is(.guide-palette, .guide-buttons) {
+    display: none;
+  }
+}
+.guide-side > p {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-inline: 0.875rem;
+  border-block-end: 1px solid var(--lb-line);
+}
+.guide-side .guide-name {
+  height: 3.5rem;
+  font: 700 1rem/1.1 var(--lb-display);
+}
+.guide-name .lockup-mark {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+.guide-name .lockup-word {
+  display: none;
+}
+.guide-side .guide-search {
+  height: 2.625rem;
+  color: var(--lb-mute);
+}
+.guide-search .icon {
+  width: 1rem;
+  height: 1rem;
+}
+.band kbd {
+  margin-inline-start: auto;
+  font-family: var(--lb-body);
+  white-space: nowrap;
+}
+.guide-search kbd {
+  font-size: 0.75rem;
+}
+.guide-side [role='radiogroup'] p {
+  padding: 0.875rem 0.875rem 0.25rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.guide-side .choice {
+  min-height: 2rem;
+  padding-inline: calc(0.875rem - 3px) 0.875rem;
+  border-inline-start: 3px solid transparent;
+  color: var(--lb-mute);
+}
+.guide-side .choice:has(:checked) {
+  border-inline-start-color: var(--lb-accent);
+  background-color: color-mix(in srgb, var(--lb-accent) 11%, transparent);
+  color: var(--lb-accent);
+  font-weight: 700;
+}
+@media (hover: hover) {
+  .guide-side .choice:hover:not(:has(:checked)) {
+    color: var(--lb-fg);
+  }
+  .guide-themes .choice:hover:not(:has(:checked)) {
+    background-color: color-mix(in srgb, var(--lb-accent) 11%, transparent);
+  }
+}
+
+/* The files. */
+.not-another-app {
+  --card: #2a2722;
+  --card-line: #4a463f;
+
+  background-color: var(--lb-ink);
+  color: #ffffff;
+}
+[data-theme='dark'] .not-another-app {
+  --card: #1c1626;
+  --card-line: var(--lb-line);
+
+  background-color: var(--lb-code);
+}
+.not-another-app > div > p {
+  color: #ddd6c9;
+}
+.file-switch {
+  overflow: hidden;
+  border-radius: 1rem;
+  background-color: var(--card);
+}
+.file-tabs {
+  display: flex;
+  padding-inline: 0.25rem;
+  border-block-end: 1px solid var(--card-line);
+}
+.file-tabs .choice {
+  gap: 0.375rem;
+  min-height: 3.625rem;
+  padding-inline: 0.5625rem;
+  color: #cfc8ba;
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+.file-tabs .choice:has(:checked) {
+  box-shadow: inset 0 -4px var(--lb-yellow);
+  color: #ffffff;
+}
+/* The three names in one line on the smallest phones. */
+@media (width < 24rem) {
+  .file-tabs .icon {
+    display: none;
+  }
+}
+@media (hover: hover) {
+  .file-tabs .choice:hover {
+    color: #ffffff;
+  }
+}
+/* The three lists are in one place, and the longest gives them all its height. */
+.file-lists {
+  display: grid;
+}
+.files {
+  display: flex;
+  flex-direction: column;
+  grid-area: 1 / 1;
+  min-width: 0;
+  visibility: hidden;
+}
+.file-switch:has([value='astro']:checked) .files-astro,
+.file-switch:has([value='starlight']:checked) .files-starlight,
+.file-switch:has([value='vitepress']:checked) .files-vitepress {
+  visibility: visible;
+}
+.files-name {
+  display: none;
+}
+.files ul {
+  flex: 1;
+  padding: 0.875rem 0.5rem;
+  color: #cfc8ba;
+  font-size: 0.84375rem;
+}
+.files li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 2em;
+  padding-inline: calc(0.625rem + var(--depth) * 2ch) 0.625rem;
+  border-radius: 0.5rem;
+  /* For `ch`, the width of one character. */
+  font-family: var(--lb-mono);
+  font-weight: 500;
+}
+.files code {
+  font: inherit;
+}
+.files .is-added {
+  background-color: var(--lb-yellow);
+  color: var(--lb-ink);
+}
+/* Two in a row are one block. */
+.is-added:has(+ .is-added) {
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+}
+.is-added + .is-added {
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
+}
+.is-added span {
+  font: 700 0.9375rem/1.2 var(--lb-body);
+}
+.not-another-app .files-note {
+  max-width: none;
+  border-block-start: 1px solid var(--card-line);
+  padding: 0.75rem 1.125rem 1rem;
+  color: #ddd6c9;
+  font-size: 0.9375rem;
+}
+.files-note code {
+  color: #ffffff;
+  font-family: var(--lb-mono);
+}
+/* The longest name in one line with "added". */
+@media (width < 22.5rem) {
+  .files ul {
+    padding-inline: 0.25rem;
+    font-size: 0.75rem;
+  }
+  .files li {
+    gap: 0.5rem;
+  }
+  .not-another-app .files-note {
+    padding-inline: 0.875rem;
+  }
+  .is-added span {
+    font-size: 0.8125rem;
+  }
+}
+@media (min-width: 47.5rem) {
+  .file-tabs {
+    padding-inline: 0.625rem;
+  }
+  .file-tabs .choice {
+    gap: 0.5625rem;
+    padding-inline: 1.125rem;
+    font-size: 1.0625rem;
+  }
+  .files ul {
+    padding: 1.125rem 0.875rem;
+    font-size: 1rem;
+  }
+  .not-another-app .files-note {
+    padding: 0.875rem 1.5rem 1.25rem;
+    font-size: 1rem;
+  }
+}
+
+/* Two things that the page does. */
+.features {
+  display: grid;
+  color: var(--lb-ink);
+}
+.feature {
+  display: flex;
+  flex-direction: column;
+  padding: 3.25rem 1.25rem;
+  background-color: var(--lb-pale);
+}
+.feature + .feature {
+  background-color: var(--lb-lilac);
+}
+.feature h2 {
+  font-size: clamp(1.9375rem, 9.6vw, 2.125rem);
+}
+.feature > p {
+  margin-block: 0.625rem 1.75rem;
+  font-size: 1.125rem;
+}
+.ratios {
+  overflow: hidden;
+  border-radius: var(--lb-radius-big);
+}
+.ratios > div {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1.125rem 1.25rem;
+  background-color: var(--lb-bg);
+  color: var(--lb-fg);
+}
+.ratios ul {
+  display: grid;
+  gap: 0.75rem;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+.ratios li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.ratio-sample {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 3.25rem;
+  height: 2.375rem;
+  border: 1px solid var(--lb-line);
+  border-radius: 0.5rem;
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+.ratios code {
+  display: block;
+  font: 500 0.875rem/1.5 var(--lb-mono);
+}
+.ratio {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-inline-start: auto;
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+.ratio .icon {
+  width: 1.0625rem;
+  height: 1.0625rem;
+  stroke-width: 3;
+}
+.finder {
+  overflow: hidden;
+  border-radius: var(--lb-radius-big);
+  background-color: #ffffff;
+}
+.finder > p {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  border-block-end: 1px solid var(--lb-line);
+}
+.finder :is(p, li) {
+  padding: 0.8125rem 1.125rem;
+}
+.finder li {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 600;
+}
+.finder li:first-child {
+  background-color: #eee6fc;
+}
+.finder li span {
+  color: var(--lb-mute);
+  font-weight: 400;
+}
+@media (min-width: 47.5rem) {
+  .features {
+    grid-template-columns: 1fr 1fr;
+  }
+  .feature {
+    padding-block: 4.5rem;
+  }
+  .feature:first-child {
+    padding-inline-end: 2rem;
+  }
+  .feature:last-child {
+    padding-inline-start: 2rem;
+  }
+}
+@media (min-width: 50rem) {
+  .feature:first-child {
+    padding-inline-start: var(--lb-edge-half);
+  }
+  .feature:last-child {
+    padding-inline-end: var(--lb-edge-half);
+  }
+}
+@media (min-width: 68.75rem) {
+  .feature:first-child {
+    padding-inline-end: 3rem;
+  }
+  .feature:last-child {
+    padding-inline-start: 3rem;
+  }
+  .feature h2 {
+    font-size: 2.5rem;
+  }
+  .ratios {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Agents, and people who make themes. */
+.for-agents {
+  background-color: var(--lb-violet);
+  color: #ffffff;
+}
+@media (width < 68.75rem) {
+  .for-themes {
+    gap: 1.125rem;
+  }
+}
+/* Without the switch, on paper too, all three lists show under their names. */
+@media print, (scripting: none) {
+  .file-tabs {
+    display: none;
+  }
+  .files {
+    grid-area: auto;
+    visibility: visible;
+  }
+  .files-name {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1rem 1.125rem 0;
+    font-weight: 700;
+  }
+  /* The lists are taller than the screen. */
+  .not-another-app {
+    align-items: start;
+  }
+  .files + .files {
+    border-block-start: 1px solid var(--card-line);
+  }
+}
+@media (min-width: 47.5rem) {
+  .files-name {
+    padding-inline: 1.5rem;
+  }
+}
+
+/* A theme of the system's own, in few colors: what's chosen or added would look like the rest. The
+   drawn panels keep their colors, which are what they show. */
+@media (forced-colors: active) {
+  .guide,
+  .file-switch,
+  .files .is-added {
+    border: 1px solid;
+  }
+  .guide-side .choice {
+    border-color: Canvas;
+  }
+  :is(.guide-side, .guide-themes, .file-tabs) .choice:has(:checked) {
+    background-color: Highlight;
+    color: HighlightText;
+    /* eslint-disable-next-line css/use-baseline -- Where it's missing, the browser changes no colors. */
+    forced-color-adjust: none;
+  }
+  .guide-panel,
+  .ratios > div {
+    /* eslint-disable-next-line css/use-baseline -- As above. */
+    forced-color-adjust: none;
+  }
+}

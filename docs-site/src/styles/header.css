@@ -1,0 +1,291 @@
+/* The header (src/components/Header.astro): the logo on yellow, and the rest on violet. Over the docs
+   it's fixed, and the two meet at the sidebar's edge. On the other pages it's a part of the page, and
+   they meet in the middle. A phone has room for one color, unless the links are in a menu. */
+
+.page > .header {
+  height: auto;
+  padding: 0;
+  border: 0;
+  background-color: var(--lb-yellow);
+  color: var(--lb-ink);
+}
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 0.5rem 0.5rem 0.5rem 0;
+}
+
+.site-title {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  margin-inline-end: auto;
+  margin-inline-start: 0.875rem;
+  padding-inline: 0.375rem;
+  border-radius: 0.5rem;
+  color: var(--lb-ink);
+  text-decoration: none;
+}
+.site-title:focus-visible {
+  outline-color: currentcolor;
+  outline-offset: -2px;
+}
+.lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.lockup svg {
+  flex: none;
+  display: block;
+}
+.lockup-mark {
+  width: 1.875rem;
+  height: 1.875rem;
+}
+.lockup-word {
+  width: auto;
+  height: 1.1875rem;
+}
+
+.bar > nav {
+  order: 1;
+  width: 100%;
+}
+.site-nav {
+  display: flex;
+}
+.site-nav a {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 0.5rem;
+  border-radius: 0.5rem;
+  color: inherit;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.3125rem;
+}
+.site-nav a:focus-visible {
+  outline-color: currentcolor;
+  outline-offset: -4px;
+}
+.site-nav a[aria-current] {
+  text-decoration-line: underline;
+}
+@media (hover: hover) {
+  .site-nav a:hover {
+    text-decoration-line: underline;
+  }
+}
+.bar > nav .site-nav {
+  padding-inline-start: 0.75rem;
+}
+.bar-tools {
+  display: flex;
+}
+
+/* The button that opens search: an icon (theme.css), or a box from 50rem over the docs. */
+.bar button[data-open-modal] {
+  line-height: 1.2;
+}
+.bar button[data-open-modal] :is(span, kbd) {
+  display: none;
+}
+.bar button[data-open-modal] svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+/* The smallest phones have the logo and four icons in one line too. */
+@media (width < 23rem) {
+  html:not([data-has-sidebar]) .bar :is(.icon-button, button[data-open-modal]) {
+    width: 2.25rem;
+  }
+  html:not([data-has-sidebar]) .bar .lockup-mark {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+  html:not([data-has-sidebar]) .bar .lockup-word {
+    height: 1.0625rem;
+  }
+}
+
+/* A page with no sidebar. */
+@media (width < 50rem) {
+  html:has(.bar):not([data-has-sidebar]) {
+    --sl-nav-height: 0rem;
+  }
+  html:not([data-has-sidebar]) .page > .header {
+    position: static;
+  }
+  /* The one docs page with no sidebar is short, and the bar for its headings would stick to a header
+     that scrolls away. */
+  html:has(.bar)[data-has-toc]:not([data-has-sidebar]) {
+    --sl-mobile-toc-height: 0rem;
+  }
+  html:not([data-has-sidebar]) mobile-starlight-toc {
+    display: none;
+  }
+
+  /* On a docs page, the links are in the menu, and its button is at the end of the header. */
+  html[data-has-sidebar] .bar {
+    height: var(--sl-nav-height);
+    padding-inline-end: 3.375rem;
+    background-image: linear-gradient(
+      90deg,
+      transparent calc(100% - 6.625rem),
+      var(--lb-violet) calc(100% - 6.625rem)
+    );
+  }
+  html[data-has-sidebar] .bar > :is(nav, .bar-tools) {
+    display: none;
+  }
+  html[data-has-sidebar] .bar button[data-open-modal] {
+    color: #ffffff;
+  }
+}
+/* Room for the links between the logo and the icons. */
+@media (36rem <= width < 50rem) {
+  html:not([data-has-sidebar]) .bar {
+    flex-wrap: nowrap;
+  }
+  html:not([data-has-sidebar]) .bar > nav {
+    order: 0;
+    width: auto;
+  }
+}
+
+@media (min-width: 50rem) {
+  .bar {
+    flex-wrap: nowrap;
+  }
+  .bar > nav {
+    order: 0;
+    width: auto;
+  }
+  .bar .site-nav a {
+    padding-inline: 0.875rem;
+  }
+  .bar > nav .site-nav {
+    padding: 0;
+  }
+
+  html:has(.bar[data-layout='site']) {
+    --sl-nav-height: 0rem;
+  }
+  .page > .header:has(.bar[data-layout='site']) {
+    position: static;
+  }
+  .bar[data-layout='site'] {
+    min-height: 4.75rem;
+    /* The icons' own room is past the edge of the text. */
+    padding-inline: var(--lb-edge) calc(var(--lb-edge) - 0.75rem);
+  }
+  .bar[data-layout='site'] .site-title {
+    margin-inline-start: -0.375rem;
+  }
+  .bar[data-layout='site'] .lockup-mark {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+  .bar[data-layout='site'] .lockup-word {
+    height: 1.6875rem;
+  }
+
+  .bar[data-layout='docs'] {
+    height: var(--sl-nav-height);
+    padding: 0 1rem 0 0;
+    background-image: linear-gradient(
+      90deg,
+      transparent var(--sl-sidebar-width),
+      var(--lb-violet) var(--sl-sidebar-width)
+    );
+    color: #ffffff;
+  }
+  .bar[data-layout='docs'] .site-title {
+    flex: none;
+    width: calc(var(--sl-sidebar-width) - 1.375rem);
+    margin-inline: 1.375rem 0;
+  }
+  .bar[data-layout='docs'] .lockup {
+    gap: 0.5625rem;
+  }
+  .bar[data-layout='docs'] > nav {
+    margin-inline-start: auto;
+  }
+  .bar[data-layout='docs'] button[data-open-modal] {
+    display: flex;
+    flex: 0 1 15rem;
+    gap: 0.625rem;
+    min-width: 0;
+    max-width: none;
+    margin-inline-start: 1.5rem;
+    padding: 0 0.875rem;
+    border-radius: var(--lb-radius);
+    background-color: rgb(255 255 255 / 0.12);
+    color: #ffffff;
+    font-size: 1.0625rem;
+  }
+  .bar[data-layout='docs'] button[data-open-modal] span {
+    display: block;
+  }
+  .bar[data-layout='docs'] button[data-open-modal]:focus-visible {
+    outline-offset: 2px;
+  }
+}
+@media (min-width: 50rem) and (hover: hover) {
+  .bar[data-layout='docs'] button[data-open-modal]:hover {
+    background-color: rgb(28 26 23 / 0.28);
+  }
+}
+@media (min-width: 64rem) {
+  .bar[data-layout='docs'] button[data-open-modal] > kbd {
+    display: flex;
+    gap: 0.0625rem;
+    margin-inline-start: auto;
+    padding: 0;
+    background: none;
+    font-size: 0.875rem;
+  }
+  /* "Ctrl K", but "⌘K". */
+  .bar[data-layout='docs'] button[aria-keyshortcuts='Control+K'] > kbd {
+    gap: 0.25rem;
+  }
+  .bar[data-layout='docs'] button[data-open-modal] kbd kbd {
+    display: block;
+    font-family: var(--lb-body);
+  }
+}
+@media (min-width: 72rem) {
+  .bar[data-layout='docs'] .lockup-mark {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+  .bar[data-layout='docs'] .lockup-word {
+    height: 1.4375rem;
+  }
+}
+/* From here the links and icons fit in one half. */
+@media (min-width: 68.75rem) {
+  .bar[data-layout='site'] {
+    background-image: linear-gradient(90deg, transparent 50%, var(--lb-violet) 50%);
+    color: #ffffff;
+  }
+}
+@media (forced-colors: active) {
+  .page > .header {
+    border-block-end: 1px solid;
+  }
+}
+@media print {
+  .bar {
+    background-image: none;
+  }
+  .bar > :is(nav, .bar-tools) {
+    display: none;
+  }
+}

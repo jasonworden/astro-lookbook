@@ -28,7 +28,12 @@ export default defineConfig({
         test: {
           name: 'units',
           environment: 'happy-dom',
-          include: ['{core,scripts}/**/*.test.ts', 'packages/*/src/**/*.test.ts'],
+          // docs-site/test/built/ needs a build: `pnpm site:test` runs it.
+          include: [
+            '{core,scripts}/**/*.test.ts',
+            'packages/*/src/**/*.test.ts',
+            'docs-site/test/*.test.ts',
+          ],
           // Through the link, core/'s tests would run again for each package.
           exclude: [
             COMPONENT_TESTS,

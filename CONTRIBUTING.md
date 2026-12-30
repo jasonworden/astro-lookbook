@@ -20,6 +20,8 @@ brew bundle # typos, actionlint and zizmor, which aren't on npm
 | `pnpm lint`        | ESLint (with the Baseline target), spelling, unused code and the workflows.            |
 | `pnpm format`      | Prettier. `pnpm format:check` only reports.                                            |
 
+The scripts for the docs site start with `site:`. See [Docs site](#docs-site).
+
 `test:packed` also runs `lookbooklet init` from its tarball in a new Astro site, a new Starlight site
 and a new site of each VitePress, 1 and 2, and builds each. The files that `init` writes are the "A
 complete page" samples of the two READMEs, and a unit test fails when they differ. So change a sample in
@@ -27,8 +29,9 @@ both places: the README, and `packages/lookbooklet/templates/`.
 
 To see a change, run `pnpm dev` in one of the folders in `examples/`.
 
-The browser tests serve the examples on ports 4331 and up. If something else is using one, give the
-first port in `E2E_PORT`, such as `E2E_PORT=4431 pnpm verify`.
+The browser tests serve the examples on ports 4331 and up, and the docs site on port 4491. If something
+else is using one, give the first port in `E2E_PORT`, such as `E2E_PORT=4431 pnpm verify`. The docs site
+then takes the tenth port after it, such as 4441.
 
 ## Layout
 
@@ -59,6 +62,7 @@ first port in `E2E_PORT`, such as `E2E_PORT=4431 pnpm verify`.
   [VitePress 1 and 2](#vitepress-1-and-2). `examples/one-theme` and `examples/vitepress-one-theme` are one
   site, in each kit, that has only a dark theme. `e2e/one-theme.spec.ts` has the tests of both.
 - `e2e/`: browser tests of the kit itself. `playwright.config.ts` lists the examples they run against.
+- `docs-site/`: the site, https://lookbooklet.jasonworden.com. See [Docs site](#docs-site).
 - `scripts/`: what packing and the tests above need.
 - `packages/*/docs/`: each package's guides. Its README is the short version that npm shows: what it
   is, one complete page, and links to the guides. Put detail in a guide, and link to it by its full
@@ -87,28 +91,112 @@ Pull request titles follow [Conventional Commits](https://www.conventionalcommit
 
 ## CI
 
-`ci.yml` has five jobs. A pull request skips `test` and `e2e` when it can't affect them:
+`ci.yml` has five jobs. A pull request skips `test`, `e2e` and the last steps of `quality`, which check
+the docs site, when it can't affect them:
 
-| A pull request that changes only                                                                          | Runs                 |
-| --------------------------------------------------------------------------------------------------------- | -------------------- |
-| Markdown in the root, the root `LICENSE` and `THIRD-PARTY-LICENSES`, or `logo/`                           | `quality`            |
-| Those, a package's README, `docs/` or licenses, `packages/lookbooklet/`, `skills/` or `.claude-plugin/`   | `quality` and `test` |
-| Anything else: `core/`, a kit's code, `examples/`, `e2e/`, `scripts/`, a config, the lockfile, a workflow | Everything           |
+| A pull request that changes only                                                                      | `quality`        | `test` | `e2e` |
+| ----------------------------------------------------------------------------------------------------- | ---------------- | ------ | ----- |
+| Markdown in the root but the README, or the root `LICENSE` and `THIRD-PARTY-LICENSES`                 | Without the site | No     | No    |
+| Those, `docs-site/`, `wrangler.jsonc` or `logo/`                                                      | All              | No     | No    |
+| `.claude-plugin/`                                                                                     | Without the site | Yes    | No    |
+| Those, the root README, a package's README, `docs/` or licenses, `packages/lookbooklet/` or `skills/` | All              | Yes    | No    |
+| `e2e/`, `examples/vitepress-2/` or `examples/vitepress-one-theme/`                                    | Without the site | Yes    | Yes   |
+| Anything else: `core/`, a kit's code, the other examples, `scripts/`, a config, the lockfile          | All              | Yes    | Yes   |
 
 - `changes` reads the changed files and decides. The rules are in `scripts/ci-scope.mjs`, with the
   reason for each, and `scripts/ci-scope.test.ts` tests them. A path that the rules don't name runs
   everything, and so does a pull request that changes no file.
-- `quality` always runs. It formats and spell-checks the files that the other jobs are skipped for.
-- A push to `main` runs everything, whatever it changes. A release waits for that run, and a pull
-  request doesn't have to be up to date with `main` to merge.
+- `quality` always runs. It formats and spell-checks the files that the other checks are skipped for.
+- A push to `main` runs everything, whatever it changes, because a release waits for that run.
+- `main` takes a pull request only when it's up to date, so what CI checked is what gets merged.
 - `ci` always runs, and fails unless every other job succeeded, or was skipped because `changes`
   succeeded and said to skip it. It's the one check to require on `main`.
   `scripts/ci-workflow.test.ts` runs its script on made-up results.
 
-Before you add a rule that skips a job, find what that job reads. A package's README isn't only
-prose: the unit tests and the packed install build its "A complete page" sample, so it runs `test`.
-`core/` is in both kits through a link, and `e2e/parity.spec.ts` compares the two kits, so a change
-to either kit runs all of the browser tests.
+Before you add a rule that skips a job, find what that job reads. A README isn't only prose, so each
+one runs `test`: a unit test looks for a heading in the root's, and the unit tests and the packed
+install build the "A complete page" sample in a package's. `core/` is in both kits through a link, and
+`e2e/parity.spec.ts` compares the two kits, so a change to either kit runs all of the browser tests.
+
+## Docs site
+
+`docs-site/` is an Astro site with Starlight. Cloudflare serves it at https://lookbooklet.jasonworden.com.
+
+| Script                   | What it does                                                                         |
+| ------------------------ | ------------------------------------------------------------------------------------ |
+| `pnpm site:dev`          | Serves the site while you work on it. Search and the demos need a build.             |
+| `pnpm site:build`        | Builds the site into `docs-site/dist/`, with a demo of four of the examples.         |
+| `pnpm site:check`        | Types. `pnpm check` leaves the site out, because Astro makes types from its content. |
+| `pnpm site:test:unit`    | Its unit tests, in `docs-site/test/`. `pnpm test` runs them too.                     |
+| `pnpm site:deploy:check` | Checks what wrangler would deploy, without deploying it. Build first.                |
+| `pnpm site:test`         | Reads the built pages: links, headings, the demos and the headers. Build first.      |
+| `pnpm site:test:e2e`     | Tests the built site in Chromium. Build first.                                       |
+
+### Where its text comes from
+
+- **The docs** are the packages' own READMEs and `docs/`, so change them there. The build copies them to
+  `docs-site/src/content/docs/docs/`, which Git ignores, and points their links at the site.
+  `docs-site/src/content-sync/manifest.ts` lists the pages, with their titles and their order. A new guide
+  needs an entry there, and a test fails without one.
+- **The other pages** are in `docs-site/src/content/docs/` and `docs-site/src/pages/`.
+- **The demos** under `/examples/` are built from `examples/basic`, `starlight`, `vitepress` and
+  `one-theme`, by `docs-site/scripts/demos.mjs`.
+- **The icons** are made from `logo/`. After a change there, run
+  `pnpm --filter lookbooklet-site icons`.
+
+`docs-site/src/site.ts` holds the site's address, and everything but `wrangler.jsonc` takes it from there.
+A test compares the two.
+
+### How it's deployed
+
+The site is a Cloudflare Worker with no code, only files. `wrangler.jsonc` configures it, and
+`docs-site/public/_headers` and `_redirects` hold its headers and redirects. Workers Builds, Cloudflare's
+own CI, deploys every push to `main`. It doesn't wait for `ci`: what keeps a broken change off the site is
+that `main` requires `ci`. In the Cloudflare dashboard, the Worker has the name in `wrangler.jsonc`, and its
+_Settings → Build_ has:
+
+| Setting                   | Value                       |
+| ------------------------- | --------------------------- |
+| Repository                | This one                    |
+| Production branch         | `main`                      |
+| Builds for other branches | Off                         |
+| Root directory            | `/`                         |
+| Build command             | `pnpm site:build`           |
+| Deploy command            | `pnpm exec wrangler deploy` |
+
+Workers Builds takes Node's version from `.nvmrc` and pnpm's from `packageManager` in `package.json`. To
+check the configuration without deploying, as CI does, build the site, then run `pnpm site:deploy:check`.
+`pnpm exec wrangler dev` serves the build with its headers and redirects. wrangler needs Node 22.19 or
+later, and so does `pnpm verify`.
+
+After a merge to `main`, check that the deploy went through:
+
+1. The commit has a check from Cloudflare, and it says `success`. It says `null` while the build runs.
+
+   ```bash
+   gh api repos/jasonworden/lookbooklet/commits/main/check-runs \
+     --jq '.check_runs[] | select(.app.slug == "cloudflare-workers-and-pages") | "\(.name): \(.conclusion)"'
+   ```
+
+2. The site answers, and shows the change:
+
+   ```bash
+   curl -sI https://lookbooklet.jasonworden.com/ | head -1
+   ```
+
+To undo a bad deploy, open the Worker's _Deployments_, find the last good one, and choose _Rollback_ in
+its menu. Then revert the commit on `main`, or the next push deploys it again.
+
+### Moving to lookbooklet.dev
+
+1. Write a small Worker that answers every path with a permanent redirect to the same path on the new
+   address, and have it ready to deploy, with no address yet.
+2. Change `SITE` in `docs-site/src/site.ts` and the `pattern` in `wrangler.jsonc`, and the address in this
+   file and `AGENTS.md`.
+3. As soon as that is deployed and the site's Worker has let go of the old address, give it to the
+   redirect's Worker, so that old links keep working. An address can belong to only one Worker.
+4. Update the website field of the GitHub repository, `homepage` in each package's `package.json`, and the
+   READMEs.
 
 ## VitePress 1 and 2
 

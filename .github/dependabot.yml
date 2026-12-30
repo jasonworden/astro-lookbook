@@ -28,6 +28,10 @@ updates:
         patterns:
           - astro
           - '@astrojs/*'
+          - 'starlight-*'
+      fonts:
+        patterns:
+          - '@fontsource-variable/*'
       vue:
         patterns:
           - vue

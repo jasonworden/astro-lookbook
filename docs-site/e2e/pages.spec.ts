@@ -1,0 +1,181 @@
+import { expect, type Page, test } from '@playwright/test';
+import { DEMOS } from '../scripts/demos.mjs';
+import {
+  boxOf,
+  DESKTOP,
+  expectFits,
+  expectNoStuckHover,
+  expectSmallPictures,
+  openPage,
+  PHONE,
+  WIDTHS,
+} from './helpers';
+
+// The pages with no sidebar, apart from the home page: /agents/, /theme-authors/ and /examples/.
+
+const PAGES = [
+  { path: '/agents/', title: 'Have your agent write it' },
+  { path: '/theme-authors/', title: 'Show your whole theme on one page' },
+  { path: '/examples/', title: 'Examples' },
+];
+
+const main = (page: Page) => page.getByRole('main');
+
+for (const { path, title } of PAGES) {
+  test(`${path} has one heading of its own, the site's header and footer, and no sidebar`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
+    await expect(page.locator('h1')).toHaveCount(1);
+    await expect(page).toHaveTitle(`${title} | lookbooklet`);
+    await expect(page.locator('nav.sidebar')).toHaveCount(0);
+    await expect(page.locator('.site-footer')).toBeVisible();
+    // One idea in a section, each on a color of its own.
+    expect(await main(page).locator('.band').count()).toBeGreaterThan(2);
+  });
+
+  for (const width of WIDTHS) {
+    test(`${path} fits, with no heading that ends in a lone word, at ${width}px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await openPage(page, path);
+      await expectFits(page);
+    });
+  }
+
+  test(`nothing on ${path} keeps a hover style once the pointer has left`, async ({ page }) => {
+    await page.setViewportSize(DESKTOP);
+    await openPage(page, path);
+    const controls = main(page).locator('a, button').filter({ visible: true });
+    await expectNoStuckHover(page, await controls.all());
+  });
+
+  test(`everything on ${path} that takes focus from the keyboard shows it`, async ({ page }) => {
+    await page.setViewportSize(DESKTOP);
+    await openPage(page, path);
+    const controls = main(page).locator('a, button').filter({ visible: true });
+    await controls.first().focus();
+    await page.keyboard.press('Shift+Tab');
+    for (const control of await controls.all()) {
+      await page.keyboard.press('Tab');
+      await expect(control).toBeFocused();
+      expect(await control.evaluate((element) => getComputedStyle(element).outlineStyle)).toBe(
+        'solid',
+      );
+    }
+  });
+}
+
+test('the first screen of /agents/ has both commands, on a desktop and a phone', async ({
+  page,
+}) => {
+  for (const viewport of [DESKTOP, PHONE]) {
+    await page.setViewportSize(viewport);
+    await page.goto('/agents/');
+    for (const command of [
+      '/plugin marketplace add jasonworden/lookbooklet',
+      '/plugin install lookbooklet@lookbooklet',
+    ]) {
+      const own = main(page).locator('copy-command').filter({ hasText: command });
+      expect((await boxOf(own)).bottom).toBeLessThanOrEqual(viewport.height);
+    }
+  }
+});
+
+test('the buttons on /agents/ say Copy on a phone', async ({ page }) => {
+  await page.setViewportSize(PHONE);
+  await page.goto('/agents/');
+  const buttons = main(page).locator('copy-command button');
+  await expect(buttons).toHaveCount(3);
+  for (const button of await buttons.all()) {
+    expect((await boxOf(button.getByText('Copy', { exact: true }))).width).toBeGreaterThan(20);
+  }
+});
+
+test.describe('Copy', () => {
+  test.use({ permissions: ['clipboard-read', 'clipboard-write'] });
+
+  test('gives another agent a line that names the skill', async ({ page }) => {
+    await page.goto('/agents/');
+    const line = main(page).locator('copy-command').filter({ hasText: '/skill.md' });
+    await line.getByRole('button').click();
+    await expect(line.getByRole('status')).toHaveText('Copied');
+    const copied = await page.evaluate(() => navigator.clipboard.readText());
+    const address = /https:\S+\/skill\.md/.exec(copied)?.[0] ?? '';
+    const answer = await page.request.get(new URL(address).pathname);
+    expect(await answer.text()).toContain('# Build a lookbooklet style guide');
+  });
+});
+
+test('/theme-authors/ has the command, and a demo for each kind of theme', async ({ page }) => {
+  await page.goto('/theme-authors/');
+  await expect(main(page).locator('copy-command code')).toHaveText('npx lookbooklet init');
+  for (const { name } of DEMOS) {
+    await expect(main(page).locator(`a[href="/examples/${name}/style-guide/"]`)).not.toHaveCount(0);
+  }
+  await expect(
+    main(page).locator('a[href="/docs/astro/themes/#a-site-with-one-theme"]'),
+  ).toHaveCount(1);
+});
+
+test('/examples/ has the real sites first, then the four demos with their code', async ({
+  page,
+}) => {
+  await page.goto('/examples/');
+  const lists = main(page).locator('.band').getByRole('list');
+  const [real, demos] = [lists.nth(0), lists.nth(1)];
+  await expect(real.getByRole('link')).toHaveCount(3);
+  for (const [name, href] of [
+    ['jasonworden.com', 'https://jasonworden.com/style-guide/'],
+    ['mermaidlint.com', 'https://mermaidlint.com/style-guide/'],
+    ['Mermaid Scenes', 'https://merfolk-scenes.jasonworden.com/style-guide'],
+  ] as const) {
+    await expect(real.getByRole('link', { name })).toHaveAttribute('href', href);
+  }
+
+  await expect(demos.getByRole('listitem')).toHaveCount(4);
+  for (const [index, { name, from }] of DEMOS.entries()) {
+    const links = demos.getByRole('listitem').nth(index).getByRole('link');
+    expect(await links.evaluateAll((all) => all.map((link) => link.getAttribute('href')))).toEqual([
+      `/examples/${name}/`,
+      `/examples/${name}/style-guide/`,
+      `https://github.com/jasonworden/lookbooklet/tree/main/examples/${from}`,
+    ]);
+    await expect(links).toContainText(['Open', 'Style guide', 'Code']);
+  }
+});
+
+test('the pictures are small and have room kept for them, and all but the first load late', async ({
+  page,
+}) => {
+  await page.setViewportSize(DESKTOP);
+  await page.goto('/examples/');
+  const pictures = main(page).locator('img');
+  await expect(pictures).toHaveCount(7);
+  const isLate = await pictures.evaluateAll((all) =>
+    (all as HTMLImageElement[]).map(({ loading }) => loading === 'lazy'),
+  );
+  // The first is the largest thing on a phone's first screen.
+  expect(isLate).toEqual([false, true, true, true, true, true, true]);
+  await expect(pictures.first()).toHaveAttribute('fetchpriority', 'high');
+  for (const picture of await pictures.all()) {
+    await expect(picture).toHaveAttribute('alt', /^The style guide of /);
+  }
+  await expectSmallPictures(page, await pictures.all());
+});
+
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  for (const { path, title } of PAGES) {
+    test(`${path} reads in full`, async ({ page }) => {
+      await page.goto(path);
+      await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
+      for (const text of await main(page).locator('.band :is(h2, p, li, code)').all()) {
+        await expect(text).toBeVisible();
+      }
+    });
+  }
+});

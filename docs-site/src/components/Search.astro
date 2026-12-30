@@ -1,0 +1,76 @@
+---
+// Starlight's search, with three additions. The field takes letters from the moment the dialog opens
+// (src/scripts/search-open.ts). Until something is typed, the dialog has pages to start from
+// (src/scripts/search-start.ts). And with a mouse and a keyboard, the arrow keys move through the
+// results (src/scripts/search-keys.ts), with a line at the bottom that says so.
+import Default from '@astrojs/starlight/components/Search.astro';
+import { FIRST_PAGE } from '../content-sync/manifest';
+import Icon from './Icon.astro';
+
+const START = [
+  { href: FIRST_PAGE.astro, title: 'Getting started with Astro', text: 'And with Starlight' },
+  {
+    href: FIRST_PAGE.vitepress,
+    title: 'Getting started with VitePress',
+    text: 'Version 1.6, or the alpha of 2',
+  },
+  { href: '/docs/init/', title: 'The command', text: 'npx lookbooklet init' },
+  { href: '/agents/', title: 'Let an agent write it', text: 'From your site as it is' },
+];
+---
+
+{
+  /* Vite's event for a script that is loaded later. Pagefind's field is the only one here, and it can
+     fail before the script below has run. search.css shows the message. */
+}
+<script is:inline>
+  addEventListener('vite:preloadError', () => {
+    document.documentElement.dataset.searchFailed = '';
+  });
+</script>
+<Default />
+
+<template id="search-waiting">
+  <div class="search-waiting">
+    <input type="text" placeholder="Search" aria-label="Search" autocomplete="off" />
+  </div>
+</template>
+
+<template id="search-start">
+  <p class="search-failed" role="alert">Search didn't load. Reload the page to try again.</p>
+  <nav class="search-start" aria-labelledby="search-start-label">
+    <p id="search-start-label">Start here</p>
+    <ul>
+      {
+        START.map(({ href, title, text }) => (
+          <li>
+            <a {href}>{title}</a>
+            <span>{text}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+</template>
+
+<template id="search-keys">
+  <div class="search-keys">
+    <span aria-hidden="true">
+      <kbd><Icon name="up" /></kbd>
+      <kbd><Icon name="down" /></kbd>
+      to move
+    </span>
+    <span aria-hidden="true">
+      <kbd><Icon name="enter" /></kbd>
+      to open
+    </span>
+    <button type="button" class="search-close"><kbd>Esc</kbd> to close</button>
+  </div>
+</template>
+
+<script>
+  // The field first, so that search-keys.ts finds the dialog as it stays.
+  import '../scripts/search-open';
+  import '../scripts/search-start';
+  import '../scripts/search-keys';
+</script>

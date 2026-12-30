@@ -1,0 +1,21 @@
+---
+// Starlight's script, with two changes. It has a key of its own, because the Starlight demo under
+// /examples/ is on the same address and saves its theme under Starlight's key. And a browser that
+// blocks storage gets the system's theme, not an error.
+import { THEME_KEY } from '../scripts/theme-key';
+---
+
+<script is:inline define:vars={{ THEME_KEY }}>
+  let theme;
+  try {
+    theme = localStorage.getItem(THEME_KEY);
+  } catch {
+    // Not allowed.
+  }
+  theme ??= matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  document.documentElement.dataset.theme = theme === 'light' ? 'light' : 'dark';
+</script>
+
+<script>
+  import '../scripts/theme';
+</script>

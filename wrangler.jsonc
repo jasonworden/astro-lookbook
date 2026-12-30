@@ -1,0 +1,16 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // The built site in docs-site/, served by a Cloudflare Worker that has no code of its own. "Docs
+  // site" in CONTRIBUTING.md says how it's deployed.
+  "name": "lookbooklet-site",
+  "compatibility_date": "2026-12-14",
+  "assets": {
+    "directory": "./docs-site/dist",
+    "not_found_handling": "404-page",
+  },
+  // The host of `SITE` in docs-site/src/site.ts. docs-site/test/deploy-config.test.ts compares them.
+  "routes": [{ "pattern": "lookbooklet.jasonworden.com", "custom_domain": true }],
+  // No second address for the same pages.
+  "workers_dev": false,
+  "preview_urls": false,
+}

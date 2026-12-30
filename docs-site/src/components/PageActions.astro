@@ -1,0 +1,25 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  /** The address of the page's Markdown version. */
+  href: string;
+}
+
+const { href } = Astro.props;
+---
+
+{/* Not a part of the page's text in the search results. */}
+<page-actions data-href={href} data-pagefind-ignore>
+  <button type="button">
+    <Icon name="copy" class="when-ready" />
+    <Icon name="check" class="when-copied" />
+    <span data-label>Copy page</span>
+  </button>
+  <a {href}><Icon name="markdown" />View Markdown</a>
+  <span class="sr-only" role="status"></span>
+</page-actions>
+
+<script>
+  import '../scripts/page-actions';
+</script>

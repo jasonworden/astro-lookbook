@@ -1,0 +1,11 @@
+/* What does nothing without JavaScript, and so isn't there. This is the last of these files, and each
+   selector counts as much as the one that lays the button out, so it wins. */
+
+@media (scripting: none) {
+  theme-toggle,
+  page-actions button,
+  copy-command button,
+  .bar[data-layout] button[data-open-modal] {
+    display: none;
+  }
+}
