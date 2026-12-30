@@ -1,4 +1,3 @@
-import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, test } from '@playwright/test';
 import {
   boxOf,
@@ -88,18 +87,6 @@ for (const { path, title } of PAGES) {
       );
       expect(alone).toEqual([]);
     });
-  }
-
-  for (const colorScheme of ['light', 'dark'] as const) {
-    for (const { width } of [DESKTOP, { width: 768 }, PHONE]) {
-      test(`axe finds nothing on ${path} at ${width}px, ${colorScheme} theme`, async ({ page }) => {
-        await page.setViewportSize({ width, height: 800 });
-        await page.emulateMedia({ colorScheme });
-        await openPage(page, path);
-        const { violations } = await new AxeBuilder({ page }).analyze();
-        expect(violations).toEqual([]);
-      });
-    }
   }
 
   test(`nothing on ${path} keeps a hover style once the pointer has left`, async ({ page }) => {

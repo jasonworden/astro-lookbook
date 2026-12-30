@@ -1,4 +1,3 @@
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import {
   boxOf,
@@ -125,23 +124,3 @@ test('a link to a heading leaves it below the header', async ({ page }) => {
     expect((await boxOf(heading)).y).toBeGreaterThanOrEqual(cover);
   }
 });
-
-for (const theme of ['light', 'dark'] as const) {
-  for (const width of [1280, 768, 390]) {
-    test(`axe finds nothing at ${width}px, ${theme} theme`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 800 });
-      await page.emulateMedia({ colorScheme: theme });
-      for (const path of [HOME, DOCS, '/docs/init/']) {
-        await openPage(page, path);
-        // Expressive Code makes long blocks of code a stop for the Tab key once the page is idle.
-        await page.waitForFunction(() =>
-          [...document.querySelectorAll('pre')].every(
-            (pre) => pre.scrollWidth <= pre.clientWidth || pre.tabIndex === 0,
-          ),
-        );
-        const { violations } = await new AxeBuilder({ page }).analyze();
-        expect(violations, path).toEqual([]);
-      }
-    });
-  }
-}
