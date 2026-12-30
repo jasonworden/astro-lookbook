@@ -198,7 +198,7 @@ describe('the credit', () => {
     expect(html).toContain('<span class="sg-about-name">astro-lookbooklet</span>');
     expect(html).toContain(`<span class="sg-about-version">v${version}</span>`);
     expect(html.match(/class="sg-about-link" href="[^"]*"/g)).toEqual([
-      'class="sg-about-link" href="https://github.com/jasonworden/lookbooklet/tree/main/packages/astro#readme"',
+      'class="sg-about-link" href="https://lookbooklet.jasonworden.com/docs/astro/"',
       'class="sg-about-link" href="https://github.com/jasonworden/lookbooklet/releases"',
     ]);
     expect(html).toContain('class="sg-credit"');
