@@ -13,6 +13,9 @@ example once, and the kit draws it twice: in your light theme and in your dark t
 It has the same features and the same look as
 [astro-lookbooklet](https://github.com/jasonworden/lookbooklet/blob/main/packages/astro/README.md), for Astro sites.
 
+The docs, with a search and live demos, are at
+[lookbooklet.jasonworden.com](https://lookbooklet.jasonworden.com/docs/vitepress/).
+
 ## Install
 
 The quick way is one command, run in your site's folder. It installs the package and writes the page
