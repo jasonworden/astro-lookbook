@@ -234,14 +234,15 @@ for (const colorScheme of ['light', 'dark'] as const) {
         );
       expect(wide).toEqual([]);
       const { violations } = await new AxeBuilder({ page }).analyze();
-      // Each part is drawn twice, so a note, which is a landmark, has the same name twice.
+      // Each part is drawn twice, so a note, which is a landmark, has the same name twice. So does a code
+      // block too wide for its panel, which Expressive Code makes one, with no name, when the browser is idle.
       const faults = violations
         .map((violation) =>
           violation.id === 'landmark-unique'
             ? {
                 ...violation,
                 nodes: violation.nodes.filter(
-                  ({ html }) => !/^<aside[^>]*starlight-aside/.test(html),
+                  ({ html }) => !/^<(?:aside[^>]*starlight-aside|pre[^>]*role="region")/.test(html),
                 ),
               }
             : violation,
