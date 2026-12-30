@@ -38,6 +38,10 @@ it('has the text of every docs page in llms-full.txt', () => {
   for (const { description } of PAGES) expect(text).toContain(description);
 });
 
+it('has no word of a Copy button after a command in llms-full.txt', () => {
+  expect(readBuilt('llms-full.txt')).not.toMatch(/`\s*Copy\b/);
+});
+
 it('lets every crawler in, and names the sitemap', () => {
   expect(readBuilt('robots.txt')).toBe(
     `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap-index.xml\n`,

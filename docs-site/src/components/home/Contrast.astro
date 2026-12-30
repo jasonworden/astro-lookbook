@@ -1,0 +1,54 @@
+---
+// This site's own text colors, with the contrast that each has in the two themes.
+import { colorOf, contrastOf, type ThemeName, themeStyle } from '../../lib/palette';
+import Icon from '../Icon.astro';
+
+const THEMES: { theme: ThemeName; name: string }[] = [
+  { theme: 'light', name: 'Light' },
+  { theme: 'dark', name: 'Dark' },
+];
+// The color that's named, and which of the two is the text.
+const PAIRS = [
+  { label: 'Accent', color: 'accent', text: 'on-accent', ground: 'accent' },
+  { label: 'Text', color: 'fg', text: 'fg', ground: 'bg' },
+  { label: 'Quiet', color: 'mute', text: 'mute', ground: 'bg' },
+];
+---
+
+<div class="feature">
+  <h2>Contrast, measured</h2>
+  <p>Worked out in the browser, from your site’s real colors.</p>
+  <div class="ratios" data-pagefind-ignore="">
+    {
+      THEMES.map(({ theme, name }) => (
+        <div style={themeStyle(theme)}>
+          <p>{name}</p>
+          <ul role="list">
+            {PAIRS.map(({ label, color, text, ground }) => {
+              const colors = [colorOf(theme, text), colorOf(theme, ground)] as const;
+              return (
+                <li>
+                  <span
+                    class="ratio-sample"
+                    style={`color: ${colors[0]}; background-color: ${colors[1]}`}
+                    aria-hidden="true"
+                  >
+                    Aa
+                  </span>
+                  <span>
+                    {label} <code>{colorOf(theme, color)}</code>
+                  </span>
+                  <span class="ratio">
+                    <Icon name="check" />
+                    {contrastOf(...colors)}
+                    <span class="sr-only">to 1</span>
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))
+    }
+  </div>
+</div>

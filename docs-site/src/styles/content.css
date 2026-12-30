@@ -108,6 +108,10 @@ html:has(.bar[data-layout='site']) {
     margin-block-start: auto;
   }
 }
+/* The keyboard's ring, on whatever color the band is. */
+:where(.band :focus-visible) {
+  outline-color: currentcolor;
+}
 @media (min-width: 50rem) {
   html:has(.bar[data-layout='site']) .sl-container > h1#_top {
     padding-block-start: 4.5rem;
@@ -199,22 +203,22 @@ page-actions :is(a, button):focus-visible {
   }
 }
 
-/* Text. */
-.page .sl-markdown-content a {
+/* Text. Starlight's `not-content` is for a part of the page with a look of its own. */
+.page .sl-markdown-content a:not(:where(.not-content *)) {
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
 }
 @media (hover: hover) {
-  .page .sl-markdown-content a:hover {
+  .page .sl-markdown-content a:not(:where(.not-content *)):hover {
     color: var(--lb-accent);
     text-decoration-thickness: 2px;
   }
 }
-.page .sl-markdown-content :not(pre) > code {
+.page .sl-markdown-content :not(pre) > code:not(:where(.not-content *)) {
   border-radius: 0.25rem;
   font-weight: 500;
 }
-.page .sl-markdown-content :is(ul, ol) {
+.page .sl-markdown-content :is(ul, ol):not(:where(.not-content *)) {
   padding-inline-start: 1.375rem;
 }
 

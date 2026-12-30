@@ -1,0 +1,18 @@
+---
+// One choice of a switch: a radio button that looks like a tab, a link or a button. The browser does
+// the rest. The arrow keys move between the choices, the Tab key stops at a switch once, and
+// home.css shows what's chosen, so a switch works without JavaScript.
+interface Props {
+  /** The switch that it's in. */
+  name: string;
+  value: string;
+  checked?: boolean;
+}
+
+const { name, value, checked = false } = Astro.props;
+---
+
+{/* Firefox would bring back the last choice on a reload. */}
+<label class="choice"
+  ><input type="radio" {name} {value} {checked} autocomplete="off" /><slot /></label
+>

@@ -140,8 +140,8 @@ export default defineConfig({
               paths: ['docs/init', 'docs/vitepress', 'docs/vitepress/**'],
             },
           ],
-          // The "Section titled" link beside each heading.
-          customSelectors: { all: ['.sl-anchor-link'] },
+          // The "Section titled" link beside each heading, and buttons: "Copy" would end a command.
+          customSelectors: { all: ['.sl-anchor-link', 'button'] },
         }),
         // Last, so it reads the styles that the others add.
         starlightLookbooklet(),

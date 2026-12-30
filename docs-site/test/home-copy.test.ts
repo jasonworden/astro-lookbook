@@ -1,0 +1,75 @@
+// @vitest-environment node
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { afterEach, describe, expect, it } from 'vitest';
+import { plan } from '../../packages/lookbooklet/src/plan.js';
+import { INIT_COMMAND, SKILL_COMMANDS } from '../src/lib/commands';
+import { FILE_LISTS, treeOf } from '../src/lib/file-lists';
+
+// What the home page says about the command and the skill goes stale when they change.
+
+const root = join(import.meta.dirname, '../..');
+const read = (file: string) => readFileSync(join(root, file), 'utf8');
+
+const sites: string[] = [];
+afterEach(() => {
+  for (const site of sites.splice(0)) rmSync(site, { recursive: true, force: true });
+});
+
+/** What `init` would do in a site with these files. */
+function planFor(files: string[], uses: string[]) {
+  const site = mkdtempSync(join(tmpdir(), 'lookbooklet-home-'));
+  sites.push(site);
+  for (const file of files) {
+    mkdirSync(dirname(join(site, file)), { recursive: true });
+    writeFileSync(join(site, file), '');
+  }
+  const dependencies = Object.fromEntries(uses.map((name) => [name, '*']));
+  writeFileSync(join(site, 'package.json'), JSON.stringify({ dependencies }));
+  return plan(site, { version: '1.0.0', env: {} });
+}
+
+describe.each(FILE_LISTS)(
+  'the files of a site made with $label',
+  ({ kind, uses, entries, note }) => {
+    const files = entries.filter(({ path }) => !path.endsWith('/'));
+    const own = files.filter(({ isAdded }) => !isAdded).map(({ path }) => path);
+    const added = files.filter(({ isAdded }) => isAdded).map(({ path }) => path);
+
+    it('has every file that the command writes, and no other, marked as added', () => {
+      const todo = planFor(own, uses);
+      expect(todo.kind).toBe(kind);
+      expect(todo.files.filter(({ exists }) => exists)).toEqual([]);
+      expect(todo.files.map(({ path }) => path).sort()).toEqual([...added].sort());
+    });
+
+    it("says what's left to do", () => {
+      const { change, address } = planFor(own, uses);
+      if (change) {
+        expect(own).toContain(change.file);
+        expect(note).toBe('Then add the plugin. The command prints the lines.');
+      } else {
+        expect(note).toBe(`Start your site and open \`${address}\`.`);
+      }
+    });
+
+    it('shows each file by its name in the folder that it stands under', () => {
+      const folders: string[] = [];
+      for (const { path, name, depth } of treeOf(entries)) {
+        folders.length = depth;
+        expect(folders.join('') + name).toBe(path);
+        if (name.endsWith('/')) folders.push(name);
+      }
+    });
+  },
+);
+
+it('covers every kind of site that the command knows', () => {
+  expect(FILE_LISTS.map(({ kind }) => kind)).toEqual(['astro', 'starlight', 'vitepress']);
+});
+
+it('has the commands that the READMEs have', () => {
+  expect(read('packages/lookbooklet/README.md')).toContain(`\n${INIT_COMMAND}\n`);
+  expect(read('README.md')).toContain(`\n${SKILL_COMMANDS.join('\n')}\n`);
+});

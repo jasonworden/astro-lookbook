@@ -1,0 +1,47 @@
+---
+// The home page. Its colors and layout are in home.css, and it needs JavaScript for its Copy buttons
+// only.
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import AgentBlock from '../components/home/AgentBlock.astro';
+import Contrast from '../components/home/Contrast.astro';
+import FindAnyPart from '../components/home/FindAnyPart.astro';
+import Hero from '../components/home/Hero.astro';
+import Live from '../components/home/Live.astro';
+import NotAnotherApp from '../components/home/NotAnotherApp.astro';
+import ThemeAuthors from '../components/home/ThemeAuthors.astro';
+import '../styles/home.css';
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'A style guide for your Astro or VitePress site',
+    description:
+      'One command adds a style guide page to your Astro, Starlight or VitePress site, with your own colors, type and buttons in light and dark.',
+    template: 'splash',
+    // The page has a heading of its own.
+    hero: {},
+  }}
+>
+  <Hero />
+  <NotAnotherApp />
+  <section class="band features not-content" aria-label="What’s on the page">
+    <Contrast />
+    <FindAnyPart />
+  </section>
+  <Live />
+  <section class="band two-sides for-agents not-content">
+    <div>
+      <h2>Have your agent write it.</h2>
+      <p>
+        It finds the colors, type and parts your site really uses, builds the page from them, and
+        lists what’s broken.
+      </p>
+    </div>
+    <AgentBlock />
+  </section>
+  <ThemeAuthors />
+</StarlightPage>
+
+<script>
+  import '../scripts/home';
+</script>

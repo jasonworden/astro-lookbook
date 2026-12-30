@@ -249,8 +249,7 @@ copy-command {
   background-color: var(--lb-code);
   color: var(--lb-cream);
 }
-copy-command code,
-.sl-markdown-content copy-command code {
+copy-command code {
   min-width: 0;
   margin: 0;
   padding: 0;
@@ -292,8 +291,7 @@ copy-command button:focus-visible {
     gap: 0.5rem;
     padding-inline-start: 1rem;
   }
-  copy-command code,
-  .sl-markdown-content copy-command code {
+  copy-command code {
     font-size: 0.9375rem;
   }
 }

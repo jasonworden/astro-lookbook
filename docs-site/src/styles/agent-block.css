@@ -1,0 +1,43 @@
+/* The commands that install the skill (src/components/home/AgentBlock.astro). */
+
+.agent-block > p {
+  margin: 0 0 0.625rem;
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+.agent-block > div {
+  overflow: hidden;
+  border-radius: var(--lb-radius-big);
+  background-color: #ffffff;
+  color: var(--lb-ink);
+}
+.agent-block copy-command {
+  min-height: 4rem;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+}
+.agent-block copy-command + copy-command {
+  border-block-start: 1px solid #e5e0d6;
+}
+.agent-block copy-command > code {
+  /* The second line of a command that wraps is set in, so it doesn't look like another one. */
+  padding-inline-start: 1.5ch;
+  font-size: 0.96875rem;
+  font-weight: 500;
+  text-indent: -1.5ch;
+}
+.agent-block copy-command button:focus-visible {
+  outline-color: currentcolor;
+}
+@media (hover: hover) {
+  .agent-block copy-command button:hover {
+    background-color: rgb(28 26 23 / 0.08);
+  }
+}
+@media (max-width: 30rem) {
+  .agent-block copy-command > code {
+    font-size: 0.84375rem;
+  }
+}

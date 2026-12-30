@@ -1,0 +1,52 @@
+---
+// What the command adds to a site, for each kind of site.
+import { FILE_LISTS, treeOf } from '../../lib/file-lists';
+import Icon from '../Icon.astro';
+import Choice from './Choice.astro';
+---
+
+<section class="band two-sides not-another-app not-content">
+  <div>
+    <h2>It’s a page, not another app.</h2>
+    <p>
+      Storybook is its own app, with its own build. This is one static page, built and deployed with
+      the rest of your site.
+    </p>
+    <p>Your other pages don’t change.</p>
+  </div>
+  <div class="file-switch">
+    <div class="file-tabs" role="radiogroup" aria-label="Your site is made with">
+      {
+        FILE_LISTS.map(({ kind, label }, index) => (
+          <Choice name="kit" value={kind} checked={index === 0}>
+            <Icon name={kind} />
+            {label}
+          </Choice>
+        ))
+      }
+    </div>
+    <div class="file-lists">
+      {
+        FILE_LISTS.map(({ kind, label, entries, note }) => (
+          <div class={`files files-${kind}`}>
+            <p class="files-name">
+              <Icon name={kind} />
+              {label}
+            </p>
+            <ul role="list" aria-label={`Files of a site made with ${label}`}>
+              {treeOf(entries).map(({ name, depth, isAdded }) => (
+                <li class:list={{ 'is-added': isAdded }} style={`--depth: ${depth}`}>
+                  <code>{name}</code>
+                  {isAdded && <span>added</span>}
+                </li>
+              ))}
+            </ul>
+            <p class="files-note">
+              {note.split('`').map((text, index) => (index % 2 ? <code>{text}</code> : text))}
+            </p>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>

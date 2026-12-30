@@ -1,0 +1,63 @@
+---
+// Style guides of real sites. The pictures are of the pages at 1280 by 860 pixels, in their light
+// theme, with their palette in view.
+import { Picture } from 'astro:assets';
+import jasonworden from '../../assets/live/jasonworden.png';
+import mermaidScenes from '../../assets/live/mermaid-scenes.png';
+import mermaidlint from '../../assets/live/mermaidlint.png';
+import Icon from '../Icon.astro';
+
+const SITES = [
+  {
+    name: 'jasonworden.com',
+    href: 'https://jasonworden.com/style-guide/',
+    kind: 'astro',
+    label: 'Astro',
+    picture: jasonworden,
+  },
+  {
+    name: 'mermaidlint.com',
+    href: 'https://mermaidlint.com/style-guide/',
+    kind: 'starlight',
+    label: 'Starlight',
+    picture: mermaidlint,
+  },
+  {
+    name: 'Mermaid Scenes',
+    href: 'https://merfolk-scenes.jasonworden.com/style-guide',
+    kind: 'vitepress',
+    label: 'VitePress',
+    picture: mermaidScenes,
+  },
+] as const;
+---
+
+<section class="band live not-content">
+  <h2>See real ones</h2>
+  <ul role="list">
+    {
+      SITES.map(({ name, href, kind, label, picture }) => (
+        <li>
+          {/* The name is first for a screen reader, and under the picture on the screen. */}
+          <a class="live-site" {href} target="_blank" rel="noopener">
+            <span class="live-name">{name}</span>
+            <span class="live-kind">
+              <Icon name={kind} />
+              {label}
+            </span>
+            <Picture
+              src={picture}
+              alt={`The style guide of ${name}, open at its palette`}
+              formats={['avif', 'webp']}
+              fallbackFormat="webp"
+              widths={[400, 800, 1200]}
+              sizes="(min-width: 80rem) 24rem, (min-width: 47.5rem) 31vw, calc(100vw - 2.5rem)"
+              loading="lazy"
+              decoding="async"
+            />
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</section>

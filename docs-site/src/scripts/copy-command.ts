@@ -1,7 +1,6 @@
 // The button of src/components/CopyCommand.astro.
+import { isApple } from './apple';
 import { messageIn } from './button-message';
-
-const isApple = /Mac|iPhone|iPad/.test(navigator.userAgent);
 
 class CopyCommand extends HTMLElement {
   #say = messageIn(this);

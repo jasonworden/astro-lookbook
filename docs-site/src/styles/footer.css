@@ -53,7 +53,8 @@
 }
 
 look-eyes {
-  --eye: 10.625rem;
+  /* The two side by side on the smallest phones. */
+  --eye: min(10.625rem, 44vw);
 
   display: grid;
   grid-template-columns: 1fr 1fr;
