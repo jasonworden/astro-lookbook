@@ -29,8 +29,9 @@ both places: the README, and `packages/lookbooklet/templates/`.
 
 To see a change, run `pnpm dev` in one of the folders in `examples/`.
 
-The browser tests serve the examples on ports 4331 and up. If something else is using one, give the
-first port in `E2E_PORT`, such as `E2E_PORT=4431 pnpm verify`.
+The browser tests serve the examples on ports 4331 and up, and the docs site on port 4491. If something
+else is using one, give the first port in `E2E_PORT`, such as `E2E_PORT=4431 pnpm verify`. The docs site
+then takes the tenth port after it, such as 4441.
 
 ## Layout
 
@@ -129,7 +130,7 @@ install build the "A complete page" sample in a package's. `core/` is in both ki
 | `pnpm site:test:unit`    | Its unit tests, in `docs-site/test/`. `pnpm test` runs them too.                     |
 | `pnpm site:deploy:check` | Checks what wrangler would deploy, without deploying it. Build first.                |
 | `pnpm site:test`         | Reads the built pages: links, headings, the demos and the headers. Build first.      |
-| `pnpm site:test:e2e`     | Tests the built site in Chromium, on port 4491. Build first.                         |
+| `pnpm site:test:e2e`     | Tests the built site in Chromium. Build first.                                       |
 
 ### Where its text comes from
 

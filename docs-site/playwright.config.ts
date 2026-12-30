@@ -1,8 +1,9 @@
 import { defineConfig, devices } from '@playwright/test';
 
 // Runs against the built site, so run `pnpm site:build` first. The root's playwright.config.ts has
-// the tests of the kit and its examples, on other ports.
-const PORT = 4491;
+// the tests of the kit and its examples, on the ports from E2E_PORT on. This is past those, with room
+// for more examples.
+const PORT = process.env.E2E_PORT ? Number(process.env.E2E_PORT) + 10 : 4491;
 const url = `http://localhost:${PORT}`;
 
 export default defineConfig({
