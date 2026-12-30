@@ -11,7 +11,7 @@ import {
   useTemplateRef,
   watch,
 } from 'vue';
-import { homepage, version } from '../package.json';
+import { homepage, name as packageName, version } from '../package.json';
 import { contentsOf, INTRODUCTION, slug } from './core/contents';
 import { type Themes, themeRules } from './core/themes';
 import { providePage, stopBuildOnError } from './page';
@@ -209,14 +209,14 @@ runCore(app, page, styled);
       popover
     >
       <div class="sg-about-head">
-        <span class="sg-about-tile">
+        <span class="sg-about-logo">
           <span class="sg-about-mark"></span>
+          <span class="sg-about-word"></span>
         </span>
-        <p class="sg-about-text">
-          <span class="sg-about-name">{{ NAME }}</span>
-          <span class="sg-about-version">{{ version }}</span>
+        <p class="sg-about-package">
+          <span class="sg-about-name">{{ packageName }}</span>
+          <span class="sg-about-version">v{{ version }}</span>
         </p>
-        <p class="sg-about-what">Style guides for VitePress sites</p>
       </div>
       <div class="sg-about-links">
         <a
@@ -356,7 +356,7 @@ runCore(app, page, styled);
             <slot name="footer" />
           </div>
           <p v-if="credit" class="sg-credit">
-            Made with
+            <span class="sg-credit-mark"></span>Made with
             <a class="sg-credit-link" :href="homepage" v-bind="newTab">
               {{ NAME }}<span class="sg-sr">(opens in a new tab)</span>
             </a>

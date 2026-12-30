@@ -207,7 +207,8 @@ describe('the logo and the title', () => {
 describe('the parts a site can turn off', () => {
   it('are there by default', async () => {
     const html = await draw(Layout);
-    expect(html).toContain(`<span class="sg-about-version">${version}</span>`);
+    expect(html).toContain('<span class="sg-about-name">vitepress-lookbooklet</span>');
+    expect(html).toContain(`<span class="sg-about-version">v${version}</span>`);
     expect(html).toContain('<span class="sg-sr">About VitePress Lookbooklet</span>');
     expect(html).toContain('class="sg-credit"');
     expect(html).toMatch(/<button class="sg-top" type="button" data-sg-top hidden>/);
