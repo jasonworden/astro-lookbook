@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { REPO } from '../site';
+import { REPO, SITE_NAME } from '../site';
 import { PAGES, type PageEntry } from './manifest';
 import { renderPage } from './transform';
 
@@ -11,12 +11,19 @@ export interface SyncOptions {
   outDir: string;
 }
 
-// A JSON string is a YAML string too, whatever is in it.
-const frontmatter = ({ source, title, description }: PageEntry) => `---
+/** Tags that replace the ones Starlight makes from the page's title. */
+const headFor = (browserTitle: string) => [
+  { tag: 'title', content: `${browserTitle} | ${SITE_NAME}` },
+  { tag: 'meta', attrs: { property: 'og:title', content: browserTitle } },
+];
+
+// JSON is YAML too, whatever is in it.
+const frontmatter = ({ source, title, browserTitle, description }: PageEntry) => `---
 # Made from ${source}. Change that file, not this one.
 title: ${JSON.stringify(title)}
 description: ${JSON.stringify(description)}
 editUrl: ${JSON.stringify(`${REPO}/edit/main/${source}`)}
+head: ${JSON.stringify(browserTitle ? headFor(browserTitle) : [])}
 ---
 
 `;

@@ -11,6 +11,11 @@ export interface PageEntry {
   slug: string;
   /** The page's heading, and its name in the sidebar. The file can have another. */
   title: string;
+  /**
+   * For the browser's tab, search results and shared links, where nothing else says which kit the
+   * page is about. Without it, they show `title`.
+   */
+  browserTitle?: string;
   /** For search results: one sentence. */
   description: string;
   kit?: Kit;
@@ -27,6 +32,7 @@ export const PAGES: PageEntry[] = [
     sections: README_SECTIONS,
     slug: 'docs/astro',
     title: 'Getting started',
+    browserTitle: 'Getting started with Astro',
     description:
       'Add a style guide page to an Astro site: install the kit, write one complete page and learn the basics.',
     kit: 'astro',
@@ -45,6 +51,7 @@ export const PAGES: PageEntry[] = [
     source: 'packages/astro/docs/components.md',
     slug: 'docs/astro/components',
     title: 'What goes on the page',
+    browserTitle: 'What goes on an Astro style guide page',
     description:
       'Every part of an Astro style guide page and its props: groups, stories, contrast badges, palettes and color tables.',
     kit: 'astro',
@@ -54,6 +61,7 @@ export const PAGES: PageEntry[] = [
     source: 'packages/astro/docs/themes.md',
     slug: 'docs/astro/themes',
     title: 'Themes',
+    browserTitle: 'Themes on an Astro site',
     description:
       "Show each example in your Astro site's light and dark themes, or in the only theme that it has.",
     kit: 'astro',
@@ -63,6 +71,7 @@ export const PAGES: PageEntry[] = [
     source: 'packages/astro/docs/styling.md',
     slug: 'docs/astro/styling',
     title: 'Colors, fonts and CSS',
+    browserTitle: 'Colors, fonts and CSS on an Astro site',
     description:
       "Give an Astro style guide page your own colors and fonts, and keep your CSS and the kit's apart.",
     kit: 'astro',
@@ -72,6 +81,7 @@ export const PAGES: PageEntry[] = [
     source: 'packages/astro/docs/limits.md',
     slug: 'docs/astro/limits',
     title: 'Known limits',
+    browserTitle: 'Known limits of the Astro kit',
     description:
       "What the Astro kit can't do yet, what isn't tested, and which browsers a style guide page needs.",
     kit: 'astro',
@@ -91,6 +101,7 @@ export const PAGES: PageEntry[] = [
     sections: README_SECTIONS,
     slug: 'docs/vitepress',
     title: 'Getting started',
+    browserTitle: 'Getting started with VitePress',
     description:
       'Add a style guide page to a VitePress site: install the kit, write one complete page and learn the basics.',
     kit: 'vitepress',
@@ -100,6 +111,7 @@ export const PAGES: PageEntry[] = [
     source: 'packages/vitepress/docs/components.md',
     slug: 'docs/vitepress/components',
     title: 'What goes on the page',
+    browserTitle: 'What goes on a VitePress style guide page',
     description:
       'Every part of a VitePress style guide page and its props: groups, stories, contrast badges, palettes and color tables.',
     kit: 'vitepress',
@@ -109,6 +121,7 @@ export const PAGES: PageEntry[] = [
     source: 'packages/vitepress/docs/themes.md',
     slug: 'docs/vitepress/themes',
     title: 'Themes',
+    browserTitle: 'Themes on a VitePress site',
     description:
       "Show each example in your VitePress site's light and dark themes, or in the only theme that it has.",
     kit: 'vitepress',
@@ -118,6 +131,7 @@ export const PAGES: PageEntry[] = [
     source: 'packages/vitepress/docs/styling.md',
     slug: 'docs/vitepress/styling',
     title: 'Colors, fonts and CSS',
+    browserTitle: 'Colors, fonts and CSS on a VitePress site',
     description:
       "Give a VitePress style guide page your own colors and fonts, and keep your CSS and the kit's apart.",
     kit: 'vitepress',
@@ -127,6 +141,7 @@ export const PAGES: PageEntry[] = [
     source: 'packages/vitepress/docs/limits.md',
     slug: 'docs/vitepress/limits',
     title: 'Known limits',
+    browserTitle: 'Known limits of the VitePress kit',
     description:
       "What the VitePress kit can't do yet, what isn't tested, and which browsers a style guide page needs.",
     kit: 'vitepress',

@@ -67,6 +67,45 @@ describe('the text of a page', () => {
   });
 });
 
+describe('a page made from sections', () => {
+  const readme = (install: string, rest = '') =>
+    `# Kit\n\n## Install\n\n${install}\n\n## A complete page\n\n## The basics\n\n## Docs\n\n${rest}\n`;
+
+  it('brings the definitions of its links along, from anywhere in the file', () => {
+    const rest = '[t]: docs/themes.md\n[short]: docs/limits.md\n[unused]: docs/styling.md';
+    const body = render(readme('See [the `themes`][t] and [short].', rest), 'docs/astro');
+    expect(body).toContain('[t]: /docs/astro/themes/');
+    expect(body).toContain('[short]: /docs/astro/limits/');
+    expect(body).not.toContain('[unused]');
+  });
+
+  it.each(['See [themes][gone].', 'See [the `themes`][gone].', 'See [gone][].'])(
+    'stops the build at a link with no definition: %s',
+    (text) => {
+      expect(() => render(readme(text), 'docs/astro')).toThrow(
+        /^packages\/astro\/README\.md: the link \[.*\]\[.*\] has no definition$/,
+      );
+    },
+  );
+
+  it('leaves brackets that are no link', () => {
+    const text = 'See \\[a\\]\\[b\\] and `a[0][1]`.';
+    expect(render(readme(text), 'docs/astro')).toContain(text);
+  });
+
+  it('stops the build at a heading that has another id on GitHub', () => {
+    // "Notes" is `notes-1` on GitHub, where the section that's left out has the first.
+    const text = readme('[Notes](#notes-1)\n\n### Notes').replace('# Kit\n', '# Kit\n\n## Notes\n');
+    expect(() => render(text, 'docs/astro')).toThrow(
+      'packages/astro/README.md: the link #notes-1 leads to a heading whose id is "notes" on the site',
+    );
+  });
+});
+
+it('keeps the indent of code right under the title', () => {
+  expect(render('# Title\n\n  \n    code\n')).toBe('    code\n');
+});
+
 describe('a link', () => {
   const link = (href: string, slug?: string) =>
     /\]\((.*)\)/.exec(render(`# Title\n\nSee [the \`docs\`](${href}).\n\n## Here\n`, slug))?.[1];
@@ -104,19 +143,29 @@ describe('a link', () => {
     ['../../../examples/one-theme', `${GITHUB}/tree/main/examples/one-theme`],
     [`${GITHUB}/tree/main/examples/basic`, `${GITHUB}/tree/main/examples/basic`],
     ['../../../CONTRIBUTING.md#ci', `${GITHUB}/blob/main/CONTRIBUTING.md#ci`],
+    ['../../../', `${GITHUB}/tree/main`],
   ])('%s leads to GitHub', (href, address) => {
     expect(link(href)).toBe(address);
   });
 
-  it.each(['https://web.dev/baseline', `${GITHUB}#readme`, 'mailto:a@example.com'])(
-    '%s stays as it is',
-    (href) => {
-      expect(link(href)).toBe(href);
-    },
-  );
+  it.each([
+    'https://web.dev/baseline',
+    `${GITHUB}#readme`,
+    `${GITHUB}/blob/main/`,
+    `${GITHUB}/tree/main/`,
+    `${GITHUB}/tree/main/#readme`,
+    'mailto:a@example.com',
+    'https://example.com/?a=1&amp;b=2',
+    'https://example.com/a\\_b',
+  ])('%s stays as it is', (href) => {
+    expect(link(href)).toBe(href);
+  });
 
   it.each([
     'gone.md',
+    // A Mac finds these two, and GitHub doesn't.
+    'Themes.md',
+    '../../../Examples/basic',
     '../../../../outside.md',
     '/docs/astro/themes/',
     `${GITHUB}/blob/main/packages/astro/docs/gone.md`,
@@ -135,6 +184,16 @@ describe('a link', () => {
       );
     },
   );
+
+  it('leads to a heading with HTML in it', () => {
+    const body = render('# Title\n\n[Keys](#press-k)\n\n## Press <kbd>K</kbd>\n');
+    expect(body).toContain('[Keys](#press-k)');
+  });
+
+  it('in an HTML comment is left alone', () => {
+    const text = '<!-- <a href="gone.md"> -->\n\nText <!-- <img src="gone.png"> --> here.\n';
+    expect(render(`# Title\n\n${text}`)).toBe(text);
+  });
 
   it('in code is left alone', () => {
     const code = '```md\n[a](gone.md)\n```\n\n`[a](gone.md)`\n';

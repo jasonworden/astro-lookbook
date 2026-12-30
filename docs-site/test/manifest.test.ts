@@ -35,6 +35,15 @@ describe('PAGES', () => {
     }
     expect(new Set(PAGES.map(({ description }) => description)).size).toBe(PAGES.length);
   });
+
+  it('gives no two pages the same title in the browser', () => {
+    const titles = PAGES.map(({ title, browserTitle }) => browserTitle ?? title);
+    expect(new Set(titles).size).toBe(titles.length);
+    expect(PAGES.find(({ slug }) => slug === 'docs/astro')).toMatchObject({
+      title: 'Getting started',
+      browserTitle: 'Getting started with Astro',
+    });
+  });
 });
 
 describe('twin', () => {

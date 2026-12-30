@@ -7,7 +7,7 @@ import starlightLlmsTxt from 'starlight-llms-txt';
 import { contentSync } from './src/content-sync/integration';
 import { FIRST_PAGE, sidebar } from './src/content-sync/manifest';
 import { rehypeExternalLinks } from './src/lib/rehype-external-links';
-import { REPO, SITE } from './src/site';
+import { REPO, SITE, SITE_NAME } from './src/site';
 
 const DESCRIPTION =
   "A style guide page for your Astro or VitePress site, with your site's own colors, type and buttons.";
@@ -34,7 +34,7 @@ export default defineConfig({
     // Before Starlight, which reads the pages that this writes.
     contentSync(),
     starlight({
-      title: 'lookbooklet',
+      title: SITE_NAME,
       description: DESCRIPTION,
       social: [
         { icon: 'npm', label: 'npm', href: 'https://www.npmjs.com/package/lookbooklet' },

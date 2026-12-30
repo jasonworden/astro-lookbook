@@ -36,6 +36,21 @@ describe('pageMarkdown', () => {
     expect(text).toContain(`[d]: ${SITE}/docs/init/`);
   });
 
+  it('finds a link in HTML, in angle brackets and between two stray backticks', () => {
+    const text = markdown(
+      [
+        '<a href="/docs/init/">a</a>',
+        '[b](</docs/init/#options>)',
+        'A stray ` here.',
+        '[c](/docs/astro/)',
+        'Another ` here.',
+      ].join('\n\n'),
+    );
+    expect(text).toContain(`<a href="${SITE}/docs/init/">`);
+    expect(text).toContain(`[b](<${SITE}/docs/init/#options>)`);
+    expect(text).toContain(`[c](${SITE}/docs/astro/)`);
+  });
+
   it('leaves code alone', () => {
     const code = '```md\n[a](/a/)\n```\n\n`[b](/b/)` and ``[c](/c/)``';
     expect(markdown(code)).toContain(code);

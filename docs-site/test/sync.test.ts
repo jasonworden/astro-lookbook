@@ -34,7 +34,7 @@ it('writes each page, with its title, its description and where to edit it', () 
   syncContent({ repoRoot, outDir });
   for (const { slug } of PAGES) expect(existsSync(join(outDir, `${slug}.md`)), slug).toBe(true);
   expect(read('docs/astro/styling.md')).toMatch(
-    /^---\n# Made from packages\/astro\/docs\/styling\.md\..*\ntitle: "Colors, fonts and CSS"\ndescription: ".+"\neditUrl: "https:\/\/github\.com\/jasonworden\/lookbooklet\/edit\/main\/packages\/astro\/docs\/styling\.md"\n---\n\n/,
+    /^---\n# Made from packages\/astro\/docs\/styling\.md\..*\ntitle: "Colors, fonts and CSS"\ndescription: ".+"\neditUrl: "https:\/\/github\.com\/jasonworden\/lookbooklet\/edit\/main\/packages\/astro\/docs\/styling\.md"\nhead: \[.+\]\n---\n\n/,
   );
 });
 

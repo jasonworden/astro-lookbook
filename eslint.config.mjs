@@ -81,6 +81,7 @@ export default [
     plugins: { css },
     rules: { 'css/use-baseline': ['error', { available: BASELINE }] },
   },
+  // It reads no `<style>` block. docs-site/test/styles.test.ts keeps them out of the site.
   {
     files: ['docs-site/**/*.css'],
     rules: { 'css/use-baseline': ['error', { available: SITE_BASELINE }] },

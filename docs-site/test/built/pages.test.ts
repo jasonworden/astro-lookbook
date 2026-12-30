@@ -7,13 +7,14 @@ import { isBuilt, parseBuilt, readBuilt } from './dist';
 const attribute = (page: Document, selector: string, name: string) =>
   page.querySelector(selector)?.getAttribute(name);
 
-describe.each(PAGES)('$slug', ({ slug, title, description, source }) => {
+describe.each(PAGES)('$slug', ({ slug, title, browserTitle = title, description, source }) => {
   const file = `${slug}/index.html`;
 
   it('has one heading, a title, a description and its address', () => {
     const page = parseBuilt(file);
     expect([...page.querySelectorAll('h1')].map((h1) => h1.textContent?.trim())).toEqual([title]);
-    expect(page.querySelector('title')?.textContent).toBe(`${title} | lookbooklet`);
+    expect(page.querySelector('title')?.textContent).toBe(`${browserTitle} | lookbooklet`);
+    expect(attribute(page, 'meta[property="og:title"]', 'content')).toBe(browserTitle);
     expect(attribute(page, 'meta[name="description"]', 'content')).toBe(description);
     expect(attribute(page, 'link[rel="canonical"]', 'href')).toBe(`${SITE}/${slug}/`);
   });

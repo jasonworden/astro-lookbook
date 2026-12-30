@@ -1,5 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from 'vitest';
+import { PAGES } from '../../src/content-sync/manifest';
+import { parse, walk } from '../../src/lib/markdown';
 import { SITE } from '../../src/site';
 import { fileOf, htmlFiles, isBuilt, parseBuilt, readBuilt } from './dist';
 
@@ -37,10 +39,30 @@ describe.each(htmlFiles)('%s', (file) => {
   });
 });
 
-it.each(['llms.txt', 'AGENTS.md', 'skill.md', 'recipes.md', 'docs/astro.md', 'docs/init.md'])(
+/** The links to this site in a text file, wherever they are in it. */
+const siteLinks = (text: string) => text.match(new RegExp(`${SITE}[^\\s)>"\`]*`, 'g')) ?? [];
+
+const markdownFiles = PAGES.map(({ slug }) => `${slug}.md`);
+
+it.each(['llms.txt', 'AGENTS.md', 'skill.md', 'recipes.md', ...markdownFiles])(
   '%s has no link that leads nowhere on this site',
   (file) => {
-    const found = readBuilt(file).match(new RegExp(`${SITE}[^\\s)>\`]*`, 'g')) ?? [];
-    expect(found.filter((href) => problem(new URL(href)))).toEqual([]);
+    expect(siteLinks(readBuilt(file)).filter((href) => problem(new URL(href)))).toEqual([]);
+  },
+);
+
+it.each(markdownFiles)(
+  '%s has no relative link, which would lead nowhere outside the page',
+  (file) => {
+    const relative = [...walk(parse(readBuilt(file)))].flatMap((node) => {
+      const hrefs =
+        node.type === 'html'
+          ? [...(node.value ?? '').matchAll(/\s(?:href|src)=["']?([^"'\s>]+)/gi)].map(
+              ([, href]) => href,
+            )
+          : [node.url];
+      return hrefs.filter((href) => href !== undefined && !/^(?:https?:\/\/|mailto:)/.test(href));
+    });
+    expect(relative).toEqual([]);
   },
 );
