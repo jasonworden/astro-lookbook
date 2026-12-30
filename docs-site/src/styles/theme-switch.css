@@ -45,9 +45,14 @@ theme-toggle {
 [data-preview] > .theme-icon {
   --moon: calc(1 - var(--lb-dark));
 }
-/* The bar is violet there. */
+/* Where the bar is violet behind it (header.css). On yellow it stays the color of the text. */
 @media (min-width: 50rem) {
-  .bar-tools [data-preview] > .theme-icon {
+  .bar[data-layout='docs'] [data-preview] > .theme-icon {
+    color: var(--lb-yellow);
+  }
+}
+@media (min-width: 68.75rem) {
+  .bar[data-layout='site'] [data-preview] > .theme-icon {
     color: var(--lb-yellow);
   }
 }
