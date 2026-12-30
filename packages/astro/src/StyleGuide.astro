@@ -1,7 +1,7 @@
 ---
 // The style guide's app, which fills the window: a sidebar and a toolbar around the stories, each
 // part with its own scroll. The page around it keeps its own <head>.
-import { homepage, version } from '../package.json';
+import { homepage, name as packageName, version } from '../package.json';
 import './core/kit.css';
 import { INTRODUCTION, readContents, slug } from './core/contents';
 import { DEFAULT_THEMES, themeRules, type Themes } from './core/themes';
@@ -183,14 +183,14 @@ const top = `#${first?.id ?? ''}`;
     credit && (
       <div class="sg-about" id="sg-about" role="group" aria-label="About Astro Lookbooklet" popover>
         <div class="sg-about-head">
-          <span class="sg-about-tile">
+          <span class="sg-about-logo">
             <span class="sg-about-mark" />
+            <span class="sg-about-word" />
           </span>
-          <p class="sg-about-text">
-            <span class="sg-about-name">Astro Lookbooklet</span>
-            <span class="sg-about-version">{version}</span>
+          <p class="sg-about-package">
+            <span class="sg-about-name">{packageName}</span>
+            <span class="sg-about-version">v{version}</span>
           </p>
-          <p class="sg-about-what">Style guides for Astro sites</p>
         </div>
         <div class="sg-about-links">
           {about.map(([name, href]) => (
@@ -341,6 +341,7 @@ const top = `#${first?.id ?? ''}`;
             )}
             {credit && (
               <p class="sg-credit">
+                <span class="sg-credit-mark" />
                 Made with{' '}
                 <a class="sg-credit-link" href={homepage} {...newTab}>
                   Astro Lookbooklet
