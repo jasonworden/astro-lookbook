@@ -30,6 +30,7 @@ interface Needs {
   quality?: Result;
   test?: Result;
   e2e?: Result;
+  site?: Result;
   /** What `changes` said. A job that failed has no outputs. */
   outputs?: Record<string, string>;
 }
@@ -39,6 +40,7 @@ function run({
   quality = 'success',
   test = 'success',
   e2e = 'success',
+  site = 'success',
   outputs = { test: 'true', e2e: 'true', site: 'true' },
 }: Needs) {
   const NEEDS = JSON.stringify({
@@ -46,6 +48,7 @@ function run({
     quality: { result: quality, outputs: {} },
     test: { result: test, outputs: {} },
     e2e: { result: e2e, outputs: {} },
+    site: { result: site, outputs: {} },
   });
   const { status, stdout } = spawnSync('bash', ['-c', script], {
     env: { PATH: process.env['PATH'], NEEDS },
@@ -64,13 +67,14 @@ it('always runs, and waits for every other job', () => {
   const others = [...workflow.slice(workflow.indexOf('\njobs:\n')).matchAll(/^ {2}([\w-]+):\s*$/gm)]
     .map((match) => match[1]!)
     .filter((name) => name !== 'ci');
-  expect(others).toEqual(['changes', 'quality', 'test', 'e2e']);
+  expect(others).toEqual(['changes', 'quality', 'test', 'e2e', 'site']);
   expect(gate).toContain(`needs: [${others.join(', ')}]`);
 });
 
 it('skips a job only on the word of `changes`', () => {
   expect(job('test')).toContain("if: ${{ needs.changes.outputs.test == 'true' }}");
   expect(job('e2e')).toContain("if: ${{ needs.changes.outputs.e2e == 'true' }}");
+  expect(job('site')).toContain("if: ${{ needs.changes.outputs.site == 'true' }}");
   // Without an `if`, a failed `changes` skips it, and the gate below fails.
   expect(job('quality')).toMatch(/^ {4}needs: changes$/m);
   expect(job('quality')).not.toMatch(/^ {4}if:/m);
@@ -103,9 +107,6 @@ it('checks the site last in `quality`, when `changes` says so', () => {
     ['Site: build', 'pnpm site:build'],
     ['Site: deploy config', 'pnpm site:deploy:check'],
     ['Site: built pages', 'pnpm site:test'],
-    ['Site: install Chromium', 'pnpm exec playwright install --with-deps --only-shell chromium'],
-    ['Site: browser tests', 'pnpm site:test:e2e'],
-    ['Site: upload traces', undefined],
   ]);
   // Each runs even if an earlier check failed, but not without what it needs.
   for (const { name, if: condition } of site.slice(0, 3)) {
@@ -123,9 +124,18 @@ it('checks the site last in `quality`, when `changes` says so', () => {
   };
   expect(needs('Site: deploy config')).toEqual([['Site: build', 'success']]);
   expect(needs('Site: built pages')).toEqual([['Site: build', 'success']]);
-  expect(needs('Site: install Chromium')).toEqual([['Site: build', 'success']]);
-  expect(needs('Site: browser tests')).toEqual([['Site: install Chromium', 'success']]);
-  expect(needs('Site: upload traces')).toEqual([['Site: browser tests', 'failure']]);
+});
+
+it('runs every part of the browser tests', () => {
+  for (const [name, command] of [
+    ['e2e', 'pnpm test:e2e'],
+    ['site', 'pnpm site:test:e2e'],
+  ] as const) {
+    expect(job(name)).toContain(`run: ${command} --shard=\${{ matrix.shard }}\n`);
+    const shards = [...job(name).matchAll(/'(\d+)\/(\d+)'/g)].map((match) => match.slice(1));
+    expect(shards.length, name).toBeGreaterThan(0);
+    expect(shards, name).toEqual(shards.map((_, i) => [`${i + 1}`, `${shards.length}`]));
+  }
 });
 
 it('runs everything for any event but a pull request', () => {
@@ -143,7 +153,8 @@ it('passes when a job was skipped because `changes` said so', () => {
   expect(noBrowser.stdout).toContain('test: success');
   for (const site of ['true', 'false']) {
     const outputs = { test: 'false', e2e: 'false', site };
-    expect(run({ test: 'skipped', e2e: 'skipped', outputs }).passed).toBe(true);
+    const result = site === 'true' ? 'success' : 'skipped';
+    expect(run({ test: 'skipped', e2e: 'skipped', site: result, outputs }).passed).toBe(true);
   }
 });
 
@@ -151,6 +162,7 @@ it.each<[string, Needs]>([
   ['quality failed', { quality: 'failure' }],
   ['test failed', { test: 'failure' }],
   ['e2e failed', { e2e: 'failure' }],
+  ['site failed', { site: 'failure' }],
   ['changes failed', { changes: 'failure', outputs: {} }],
   ['a job was cancelled', { e2e: 'cancelled' }],
   ['quality was cancelled', { quality: 'cancelled' }],
@@ -170,6 +182,7 @@ it.each<[string, Needs]>([
     },
   ],
   ['e2e was skipped though it was needed', { e2e: 'skipped' }],
+  ['site was skipped though it was needed', { site: 'skipped' }],
   [
     'test was skipped though it was needed',
     { test: 'skipped', outputs: { test: 'true', e2e: 'false', site: 'true' }, e2e: 'skipped' },
