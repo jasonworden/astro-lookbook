@@ -81,7 +81,7 @@ it('runs only the site’s checks for the site, its deploy and the logo', () => 
     'docs-site/public/_headers',
     'wrangler.jsonc',
     'logo/lockup.svg',
-    'logo/mark-16.svg',
+    'logo/icon-16.svg',
   ]) {
     expect(pr(path), path).toEqual(ONLY_THE_SITE);
     expect(pr('LICENSE', path), `LICENSE and ${path}`).toEqual(ONLY_THE_SITE);

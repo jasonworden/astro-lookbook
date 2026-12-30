@@ -1,37 +1,22 @@
 ---
-// The logo with its name beside it, which takes the color of the text around it. `mono` is for a
-// yellow or violet ground, where one half of the mark in color would be lost. The drawings are from
-// logo/ in the repository's root: test/logo.test.ts compares them.
+// The logo with its name beside it, in one color: violet on a light page and yellow on a dark one. With
+// `inherit` it takes the color of the text around it, for a yellow or violet ground. In the header
+// the book is yellow and the name is white (header.css). The drawings are from logo/ in the
+// repository's root: test/logo.test.ts compares them.
 interface Props {
-  mono?: boolean;
+  inherit?: boolean;
 }
 
-const { mono = false } = Astro.props;
+const { inherit = false } = Astro.props;
 ---
 
-<span class="lockup">
-  {
-    mono ? (
-      <svg class="lockup-mark" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">
-        <path
-          fill-rule="evenodd"
-          d="M3 14Q3 7 9.87 8.36L29.23 12.19Q30.8 12.5 30.8 14.1L30.8 49.9Q30.8 51.5 29.23 51.81L9.87 55.64Q3 57 3 50ZM7.4 14.35Q7.4 11.75 9.92 12.39L25.82 16.4Q26.4 16.55 26.4 17.15L26.4 46.85Q26.4 47.45 25.82 47.6L9.92 51.61Q7.4 52.25 7.4 49.65ZM61 14Q61 7 54.13 8.36L34.77 12.19Q33.2 12.5 33.2 14.1L33.2 49.9Q33.2 51.5 34.77 51.81L54.13 55.64Q61 57 61 50ZM38.1 31a8.6 8.6 0 1 0 17.2 0a8.6 8.6 0 1 0 -17.2 0M44.9 29.1a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0"
-        />
-        <path d="M13.5 30.2a5 5 0 1 0 10 0a5 5 0 1 0 -10 0" />
-      </svg>
-    ) : (
-      <svg class="lockup-mark" viewBox="0 0 64 64" fill-rule="evenodd" aria-hidden="true">
-        <path
-          fill="#ffd02e"
-          d="M3 14Q3 7 9.87 8.36L29.23 12.19Q30.8 12.5 30.8 14.1L30.8 49.9Q30.8 51.5 29.23 51.81L9.87 55.64Q3 57 3 50ZM8.7 31a8.6 8.6 0 1 0 17.2 0a8.6 8.6 0 1 0 -17.2 0M15.5 29.1a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0"
-        />
-        <path
-          fill="#7a3ee0"
-          d="M61 14Q61 7 54.13 8.36L34.77 12.19Q33.2 12.5 33.2 14.1L33.2 49.9Q33.2 51.5 34.77 51.81L54.13 55.64Q61 57 61 50ZM38.1 31a8.6 8.6 0 1 0 17.2 0a8.6 8.6 0 1 0 -17.2 0M44.9 29.1a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0"
-        />
-      </svg>
-    )
-  }
+<span class:list={['lockup', { 'lockup-accent': !inherit }]}>
+  <svg class="lockup-mark" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">
+    <path
+      fill-rule="evenodd"
+      d="M3 16C3 12.4 5 11.5 8 11.2C14 10.6 17 7.4 22.5 7.4C27 7.4 29.5 9.2 30.3 11.2Q30.8 12.3 30.8 13.6L30.8 51Q30.8 52.7 29.2 53L9.87 55.64Q3 56.6 3 50ZM8.7 31a8.6 8.6 0 1 0 17.2 0a8.6 8.6 0 1 0 -17.2 0M15.5 29.1a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0M61 16C61 12.4 59 11.5 56 11.2C50 10.6 47 7.4 41.5 7.4C37 7.4 34.5 9.2 33.7 11.2Q33.2 12.3 33.2 13.6L33.2 51Q33.2 52.7 34.8 53L54.13 55.64Q61 56.6 61 50ZM38.1 31a8.6 8.6 0 1 0 17.2 0a8.6 8.6 0 1 0 -17.2 0M44.9 29.1a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0"
+    ></path>
+  </svg>
   <svg
     class="lockup-word"
     viewBox="72 6 282 46"

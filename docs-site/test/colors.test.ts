@@ -92,3 +92,7 @@ it('has white text that reads well on violet, also in the search box', () => {
   const box = mix('#ffffff', dark['violet'] ?? '', tint);
   expect(contrast('#ffffff', box)).toBeGreaterThanOrEqual(4.5);
 });
+
+it('has a yellow that stands out on violet, for the book in the header', () => {
+  expect(contrast(dark['yellow'] ?? '', dark['violet'] ?? '')).toBeGreaterThanOrEqual(3);
+});

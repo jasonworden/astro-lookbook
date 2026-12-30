@@ -5,7 +5,8 @@ export const HEAD_TAGS = [
   { tag: 'link', attrs: { rel: 'icon', href: '/favicon.ico', sizes: '32x32' } },
   { tag: 'link', attrs: { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' } },
   { tag: 'link', attrs: { rel: 'manifest', href: '/site.webmanifest' } },
-  { tag: 'meta', attrs: { name: 'theme-color', content: '#ffd02e' } },
+  // The header's violet, for the browser's own bar on a phone.
+  { tag: 'meta', attrs: { name: 'theme-color', content: '#7a3ee0' } },
   { tag: 'meta', attrs: { property: 'og:image', content: `${SITE}/og-card.png` } },
   { tag: 'meta', attrs: { property: 'og:image:width', content: '1200' } },
   { tag: 'meta', attrs: { property: 'og:image:height', content: '630' } },

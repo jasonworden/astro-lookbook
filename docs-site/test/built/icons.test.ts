@@ -1,4 +1,6 @@
 // @vitest-environment happy-dom
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { SITE } from '../../src/site';
 import { bytesOf, isBuilt, parseBuilt, readBuilt } from './dist';
@@ -44,4 +46,12 @@ it('has icons of the sizes that they are for', () => {
   };
   expect(icons).toHaveLength(3);
   for (const { src, sizes: size } of icons) expect(sizeOf(bytesOf(src.slice(1))), src).toBe(size);
+});
+
+it('tints a phone’s browser bar with the violet of the header', () => {
+  const css = readFileSync(join(import.meta.dirname, '../../src/styles/theme.css'), 'utf8');
+  const violet = /--lb-violet: (#[\da-f]{6});/.exec(css)?.[1];
+  const manifest = JSON.parse(readBuilt('site.webmanifest')) as { theme_color: string };
+  expect(readBuilt('index.html')).toContain(`name="theme-color" content="${violet}"`);
+  expect(manifest.theme_color).toBe(violet);
 });

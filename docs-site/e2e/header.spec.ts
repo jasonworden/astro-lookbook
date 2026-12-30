@@ -182,7 +182,7 @@ for (const width of [800, 1024, 1151, 1152, 1280, 1440, 1920, 2560]) {
         };
       }, isDocs);
       if (isDocs) {
-        // In the middle of its yellow block, which is as wide as the sidebar.
+        // In the middle, over the sidebar.
         const word = await boxOf(page.locator('header.header .lockup-word'));
         const sidebar = await boxOf(page.locator('.sidebar-pane'));
         const after = sidebar.x + sidebar.width - (word.x + word.width);

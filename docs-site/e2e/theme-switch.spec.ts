@@ -130,13 +130,10 @@ for (const [theme, next, own, other] of [
   });
 }
 
-// The bar is violet behind the switch from 50rem over the docs, and from 68.75rem on the other pages.
-for (const [path, width, color] of [
-  [HOME, 640, 'rgb(28, 26, 23)'],
-  [HOME, 800, 'rgb(28, 26, 23)'],
-  [HOME, 1099, 'rgb(28, 26, 23)'],
-  [HOME, 1100, 'rgb(255, 208, 46)'],
-  [DOCS, 800, 'rgb(255, 208, 46)'],
+for (const [path, width] of [
+  [HOME, 640],
+  [HOME, 1100],
+  [DOCS, 800],
 ] as const) {
   test(`shows against the bar under a mouse on ${path} at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
@@ -145,7 +142,7 @@ for (const [path, width, color] of [
     await page.goto(path);
     await toggle(page).hover();
     await expect(toggle(page)).toHaveAttribute('data-preview');
-    await expect(toggle(page).locator('svg')).toHaveCSS('color', color);
+    await expect(toggle(page).locator('svg')).toHaveCSS('color', 'rgb(255, 208, 46)');
   });
 }
 

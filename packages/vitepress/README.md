@@ -1,4 +1,4 @@
-<img src="https://raw.githubusercontent.com/jasonworden/lookbooklet/main/logo/mark.svg" alt="" width="64" height="64">
+<img src="https://raw.githubusercontent.com/jasonworden/lookbooklet/main/logo/icon.svg" alt="" width="64" height="64">
 
 # vitepress-lookbooklet
 

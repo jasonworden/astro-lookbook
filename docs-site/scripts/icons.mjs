@@ -34,8 +34,11 @@ async function draw(width, height, css, body) {
   return png;
 }
 
-/** The logo on nothing. */
-const icon = (size, file = 'mark') =>
+/**
+ * The icon, whose ground has round corners with nothing around them. A PNG can't follow the theme as
+ * favicon.svg does, so it has the light one.
+ */
+const icon = (size, file = 'icon') =>
   draw(size, size, `svg{width:${size}px;height:${size}px}`, logo(file));
 
 /**
@@ -76,9 +79,9 @@ const card = await draw(
   `
   @font-face{font-family:Gabarito;font-weight:400 900;src:${GABARITO}}
   @font-face{font-family:Mono;font-weight:100 800;src:${MONO}}
-  body{position:relative;overflow:hidden;width:1200px;height:630px;background:linear-gradient(90deg,#ffd02e 50%,#7a3ee0 50%)}
-  .mark{position:absolute;left:58px;top:46px;width:76px;color:#1c1a17}
-  h1{position:absolute;left:64px;top:154px;width:530px;font:800 66px/1.04 Gabarito;letter-spacing:-.015em;color:#1c1a17}
+  body{position:relative;overflow:hidden;width:1200px;height:630px;background:#7a3ee0}
+  .mark{position:absolute;left:58px;top:46px;width:76px;color:#ffd02e}
+  h1{position:absolute;left:64px;top:154px;width:530px;font:800 66px/1.04 Gabarito;letter-spacing:-.015em;color:#fff}
   code{position:absolute;left:656px;top:166px;width:480px;padding:26px 30px;border-radius:18px;background:#1c1a17;color:${CREAM};font:500 30px/1.3 Mono}
   i{position:absolute;top:470px;width:270px;height:270px;border-radius:50%;background:#fff}
   i::after{content:"";position:absolute;inset:26%;border-radius:50%;background:#1c1a17;transform:translate(16px,-30px)}
@@ -88,9 +91,9 @@ const card = await draw(
 );
 
 const small = await Promise.all([
-  // The drawing for small sizes.
-  ...[16, 32].map(async (size) => ({ size, png: await icon(size, 'mark-16') })),
-  icon(48).then((png) => ({ size: 48, png })),
+  // Round eyes blur at this size, so it has a drawing of its own.
+  icon(16, 'icon-16').then((png) => ({ size: 16, png })),
+  ...[32, 48].map(async (size) => ({ size, png: await icon(size) })),
 ]);
 const files = {
   'favicon.ico': ico(small),
@@ -102,6 +105,6 @@ const files = {
 };
 await browser.close();
 
-copyFileSync(new URL('logo/mark-16.svg', root), new URL('favicon.svg', pub));
+copyFileSync(new URL('logo/icon.svg', root), new URL('favicon.svg', pub));
 for (const [file, data] of Object.entries(files)) writeFileSync(new URL(file, pub), data);
 console.log(`Wrote favicon.svg, ${Object.keys(files).join(', ')} to public/`);

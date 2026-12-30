@@ -1,6 +1,7 @@
 ---
 import { Code } from '@astrojs/starlight/components';
 import { Group, Story } from 'astro-lookbooklet';
+import mark from '../../../logo/mark.svg?raw';
 import AgentBlock from '../components/AgentBlock.astro';
 import Icon from '../components/Icon.astro';
 import KitSwitch from '../components/KitSwitch.astro';
@@ -26,14 +27,25 @@ import Button from '../components/Button.astro';
 
 <Group title="Components">
   <Story title="Logo">
-    <p slot="note">In two colors on a page, and in one color on yellow or violet.</p>
+    <p slot="note">
+      Use the yellow book and white name on violet first. With no violet behind it, the logo is one
+      color: violet on a light page, yellow on a dark one, ink on yellow. Yellow on violet is for
+      the book, and not for small text: its contrast is 4 to 1, and text needs 4.5.
+    </p>
     <div class="sample-stack">
       <Logo />
       <div class="sample-halves">
-        <span><Logo mono /></span>
-        <span><Logo mono /></span>
+        <span><Logo inherit /></span>
+        <span><Logo inherit /></span>
       </div>
     </div>
+  </Story>
+  <Story title="App icon">
+    <p slot="note">
+      For the browser’s tab, a phone’s home screen and the READMEs. One page is yellow and the other
+      is violet, on cream, or on ink where the device is dark.
+    </p>
+    <span class="sample-app-icon" set:html={mark} />
   </Story>
   <Story title="Links">
     <p slot="note">Always underlined in text. The line is thicker under the pointer.</p>

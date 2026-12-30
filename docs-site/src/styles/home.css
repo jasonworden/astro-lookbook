@@ -30,8 +30,8 @@
 
 /* The first screen. */
 .hero {
-  background-color: var(--lb-yellow);
-  color: var(--lb-ink);
+  background-color: var(--lb-violet);
+  color: #ffffff;
 }
 .hero-text {
   padding: 1.125rem var(--lb-edge) 2rem;
@@ -77,15 +77,14 @@
   font-weight: 700;
 }
 .hero a:focus-visible {
+  outline-color: currentcolor;
   outline-offset: 0;
 }
 .hero-text > a {
   margin-block-start: 0.75rem;
 }
 .hero-window {
-  padding: 1.75rem var(--lb-edge) 1rem;
-  background-color: var(--lb-violet);
-  color: #ffffff;
+  padding: 0 var(--lb-edge) 1rem;
 }
 .hero-window > a {
   margin-block-start: 0.875rem;
@@ -122,7 +121,6 @@
     gap: 3rem;
     align-items: center;
     padding: 1.625rem var(--lb-edge) 1.125rem;
-    background-image: linear-gradient(90deg, transparent 50%, var(--lb-violet) 50%);
   }
   .hero-text {
     /* As much as the link under the window takes, so that this is in the middle beside the window. */
@@ -130,9 +128,7 @@
   }
   .hero-window {
     padding: 0;
-    background: none;
   }
-  /* At the right, because the left end of the window is over the yellow. */
   .hero-window > a {
     display: flex;
     width: fit-content;

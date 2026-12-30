@@ -127,7 +127,7 @@
     display: flex;
   }
 
-  /* On the violet end of the header. */
+  /* At the end of the header. */
   .page .sl-menu-button {
     display: grid;
     place-items: center;
