@@ -107,25 +107,21 @@ function standIn(container: Element, template: HTMLTemplateElement): void {
   }).observe(container, { childList: true, subtree: true });
 }
 
-/** Pagefind only tells the console when one of its files doesn't load, and searches on and on. */
-function sayFailed(): void {
-  const failed = document.querySelector<HTMLTemplateElement>('#search-failed');
-  if (!failed || dialog?.querySelector('.search-failed')) return;
-  container?.after(failed.content.cloneNode(true));
-}
 let isChecked = false;
-/** Loads the file that Pagefind loads itself as its field gets focus, so it's fetched once. */
+/**
+ * Pagefind only tells the console when one of its files doesn't load, and searches on and on. This is
+ * the file that it loads itself as its field gets focus, so it's fetched once.
+ */
 function checkSearch(): void {
   if (isChecked || !container) return;
   isChecked = true;
   const file = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/pagefind/pagefind.js`;
-  import(/* @vite-ignore */ file).catch(sayFailed);
+  import(/* @vite-ignore */ file).catch(() => {
+    // As src/components/Search.astro does for Pagefind's field. search.css shows the message.
+    document.documentElement.dataset.searchFailed = '';
+  });
 }
-// Vite's event for a script that is loaded later. Pagefind's field is the only one here.
-window.addEventListener('vite:preloadError', sayFailed);
 
 const container = dialog?.querySelector('.search-container');
 const template = document.querySelector<HTMLTemplateElement>('#search-waiting');
 if (container && template) standIn(container, template);
-// It failed before this script ran (src/components/Search.astro).
-if (document.documentElement.dataset.searchFailed !== undefined) sayFailed();

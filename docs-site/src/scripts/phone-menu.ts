@@ -14,9 +14,7 @@ button?.addEventListener(
   true,
 );
 menu?.addEventListener('toggle', (event) => {
-  if (event.newState !== 'closed') return;
-  focus?.giveBack();
-  focus = undefined;
+  if (event.newState === 'closed') focus?.giveBack();
 });
 
 /**
@@ -29,14 +27,11 @@ function leaveMenu(): void {
   for (const each of document.querySelectorAll('.main-frame, .sl-skip-link')) {
     each.removeAttribute('inert');
   }
+  // The button may be hidden from here on, and not every browser says that it lost focus.
   focus?.drop();
   focus = undefined;
 }
 // Where the menu becomes the sidebar, in Starlight's PageFrame.astro.
-matchMedia('(min-width: 50em)').addEventListener('change', () => {
-  leaveMenu();
-  // The button is hidden then, and not every browser says that it lost focus.
-  delete button?.dataset.quietFocus;
-});
+matchMedia('(min-width: 50em)').addEventListener('change', leaveMenu);
 // Or it would be open still on the page that "Back" returns to.
 window.addEventListener('pagehide', leaveMenu);

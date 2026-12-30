@@ -16,7 +16,8 @@ const START = [
 ---
 
 {
-  /* Pagefind's field can fail to load before the script below has run, so note it from the start. */
+  /* Vite's event for a script that is loaded later. Pagefind's field is the only one here, and it can
+     fail before the script below has run. search.css shows the message. */
 }
 <script is:inline>
   addEventListener('vite:preloadError', () => {
@@ -31,11 +32,8 @@ const START = [
   </div>
 </template>
 
-<template id="search-failed">
-  <p class="search-failed" role="alert">Search didn't load. Reload the page to try again.</p>
-</template>
-
 <template id="search-start">
+  <p class="search-failed" role="alert">Search didn't load. Reload the page to try again.</p>
   <nav class="search-start" aria-labelledby="search-start-label">
     <p id="search-start-label">Start here</p>
     <ul>
@@ -51,8 +49,7 @@ const START = [
   </nav>
 </template>
 
-{/* `data-results` names the list of results. */}
-<template id="search-keys" data-results="Results">
+<template id="search-keys">
   <div class="search-keys">
     <span aria-hidden="true">
       <kbd><Icon name="up" /></kbd>

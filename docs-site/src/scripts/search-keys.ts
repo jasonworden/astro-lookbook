@@ -31,8 +31,6 @@ function searchKeys(dialog: HTMLDialogElement): void {
   let running: string | undefined;
   // Where the mouse last was on the screen.
   let pointer = '';
-  const hints = document.querySelector<HTMLTemplateElement>('#search-keys');
-  let line: Element | null = null;
 
   // Pagefind waits for a pause in the typing, then searches for what the field
   // holds, and shows a line with no list until the results are in. Its wording
@@ -78,8 +76,6 @@ function searchKeys(dialog: HTMLDialogElement): void {
 
   /** Redoes the roles and the highlight, after Pagefind draws. */
   function update(): void {
-    // The keys are the last row, whatever else is added to the dialog.
-    if (line?.nextElementSibling) line.parentElement?.append(line);
     noteSearch();
     const input = field();
     if (!input) return;
@@ -91,8 +87,7 @@ function searchKeys(dialog: HTMLDialogElement): void {
     if (results) {
       results.id = 'search-results';
       results.setAttribute('role', 'listbox');
-      const name = hints?.dataset.results;
-      if (name) results.setAttribute('aria-label', name);
+      results.setAttribute('aria-label', 'Results');
       input.setAttribute('aria-controls', results.id);
       for (const each of results.querySelectorAll(`:not(${RESULT})`)) {
         each.setAttribute('role', 'none');
@@ -140,7 +135,7 @@ function searchKeys(dialog: HTMLDialogElement): void {
     // Pagefind's, or the one in its place (search-open.ts).
     const input = dialog.querySelector('input');
     // Results are on their way, unless search didn't load.
-    const isSearching = !!input?.value && !dialog.querySelector('.search-failed');
+    const isSearching = !!input?.value && !('searchFailed' in document.documentElement.dataset);
     const links = [...dialog.querySelectorAll<HTMLElement>('.search-start a')].filter((link) =>
       link.checkVisibility(),
     );
@@ -217,10 +212,10 @@ function searchKeys(dialog: HTMLDialogElement): void {
     }
   });
 
+  const hints = document.querySelector<HTMLTemplateElement>('#search-keys');
   const keys = hints?.content.firstElementChild?.cloneNode(true);
   if (keys instanceof Element) {
-    line = keys;
-    dialog.querySelector('.dialog-frame')?.append(line);
+    dialog.querySelector('.dialog-frame')?.append(keys);
     // Starlight tidies up on the dialog's close event, however it closes.
     keys.querySelector('.search-close')?.addEventListener('click', () => dialog.close());
   }
