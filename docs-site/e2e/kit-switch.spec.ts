@@ -50,3 +50,24 @@ test('on a phone, the name of the kit is over the title', async ({ page }) => {
     await expect(name).toBeHidden();
   }
 });
+
+for (const width of [800, 1024, 1280]) {
+  test(`both names have the same room at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/docs/astro/');
+    const rooms = await page
+      .getByRole('group', { name: 'Docs for' })
+      .getByRole('link')
+      .evaluateAll((links) =>
+        links.flatMap((link) => {
+          const range = document.createRange();
+          range.selectNodeContents(link);
+          const [box, text] = [link.getBoundingClientRect(), range.getBoundingClientRect()];
+          return [text.left - box.left, box.right - text.right];
+        }),
+      );
+    expect(rooms).toHaveLength(4);
+    expect(Math.min(...rooms)).toBeGreaterThanOrEqual(12);
+    expect(Math.max(...rooms) - Math.min(...rooms)).toBeLessThan(1);
+  });
+}
