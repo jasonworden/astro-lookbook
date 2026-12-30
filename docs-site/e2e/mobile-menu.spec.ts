@@ -83,7 +83,8 @@ test('search opens over the menu, which is then gone', async ({ page }) => {
   await expect(searchDialog(page)).toBeHidden();
   // The page behind works again.
   await expect(page.locator('.main-frame')).not.toHaveAttribute('inert');
-  expect(await showsFocus(page)).toBe(false);
+  // The browser says that the dialog closed a moment after it's gone.
+  await expect.poll(() => showsFocus(page)).toBe(false);
 });
 
 for (const [name, narrow, wide] of [

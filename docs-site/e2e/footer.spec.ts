@@ -56,8 +56,15 @@ test('the eyes follow the pointer', async ({ page }) => {
   await page.goto(HOME);
   await footer(page).scrollIntoViewIfNeeded();
   await page.evaluate(() => scrollTo({ top: 9999, behavior: 'instant' }));
-  await page.mouse.move(20, 300);
-  await expect.poll(async () => (await pupils(page)).length).toBe(2);
+  // They follow it from when they're on the screen, which the browser says a moment later.
+  const eyes = page.locator('look-eyes .eye').first();
+  await expect
+    .poll(async () => {
+      await page.mouse.move(21, 300);
+      await page.mouse.move(20, 300);
+      return eyes.getAttribute('style');
+    })
+    .toContain('--look-x');
   await page.waitForTimeout(300);
   const left = await pupils(page);
   await page.mouse.move(1260, 300, { steps: 4 });
