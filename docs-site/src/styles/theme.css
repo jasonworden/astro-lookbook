@@ -26,6 +26,12 @@
   /* Behind notes, and the page you're on in the sidebar. */
   --lb-mark: #3b2a63;
   --lb-on-mark: #ffffff;
+  /* The search dialog, in front of a dimmed page: its ground, its edge, the lines in it and the row
+     that is lit. */
+  --lb-raised: #2b2339;
+  --lb-raised-edge: #8a76b3;
+  --lb-raised-line: #4d4063;
+  --lb-raised-mark: #7a3ee0;
   /* At the edge of a table that goes on. */
   --lb-shade: #5a4a78;
   /* Code is on a dark ground in both themes. */
@@ -97,6 +103,10 @@
   --lb-on-accent: #ffffff;
   --lb-mark: #ffe88f;
   --lb-on-mark: #1c1a17;
+  --lb-raised: #ffffff;
+  --lb-raised-edge: #ffffff;
+  --lb-raised-line: #e5e0d6;
+  --lb-raised-mark: #ffe88f;
   --lb-shade: #d9d1c1;
   --lb-code: #1c1a17;
   --lb-code-line: #1c1a17;

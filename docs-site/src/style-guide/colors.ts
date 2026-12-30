@@ -77,6 +77,7 @@ export const BY_THEME: PaletteGroup[] = [
     colors: [
       { name: 'Page', token: '--lb-bg', on: '--lb-fg' },
       { name: 'Panel', token: '--lb-panel', on: '--lb-fg', use: 'The sidebar, and quiet bands.' },
+      { name: 'Raised', token: '--lb-raised', on: '--lb-fg', use: 'The search dialog.' },
       { name: 'Code', token: '--lb-code', on: '--lb-cream', use: 'Dark in both themes.' },
       { name: 'Line', token: '--lb-line', as: 'text', level: 'Decorative' },
       {

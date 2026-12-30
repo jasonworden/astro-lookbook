@@ -7,10 +7,15 @@ site-search dialog {
   --search-pad: 1.25rem;
   /* Room for "Cancel" beside the field. */
   --sl-search-cancel-space: 5.25rem;
+  /* For everything in it. */
+  --lb-line: var(--lb-raised-line);
+  --lb-mark: var(--lb-raised-mark);
 
   overflow: hidden;
   border: 0;
-  background-color: var(--lb-bg);
+  background-color: var(--lb-raised);
+  /* A dark page is no darker when it's dimmed, so the ground alone doesn't set the dialog off. */
+  box-shadow: 0 0 0 1px var(--lb-raised-edge);
   color: var(--lb-fg);
 }
 site-search dialog::backdrop {
