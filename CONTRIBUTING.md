@@ -39,8 +39,8 @@ then takes the tenth port after it, such as 4441.
   imports only from itself.
 - `packages/astro/`: the `astro-lookbooklet` package, which ships as source. Its `src/starlight/` is the
   part for Starlight sites, and the only part of it that may use Starlight or PostCSS.
-- `src/starlight/index.js` and `panel-tokens.js` there are JavaScript because Node loads them from a
-  site's `astro.config`, and it doesn't strip types from packages in `node_modules`.
+- `src/starlight/index.js`, `panel-tokens.js` and `panel-rules.js` there are JavaScript because Node loads
+  them from a site's `astro.config`, and it doesn't strip types from packages in `node_modules`.
 - `packages/vitepress/`: the `vitepress-lookbooklet` package, which ships as source too. Its
   `src/plugin/` is the Vite plugin. It's JavaScript for the same reason, because Node loads it from a
   site's config.

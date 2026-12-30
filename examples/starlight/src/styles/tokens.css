@@ -1,0 +1,12 @@
+/* A Starlight site's own colors, set the way Starlight's docs say to: on :root, dark first. */
+:root {
+  --sl-color-accent: #a3122a;
+  --sl-color-accent-high: #ffb3be;
+  --blood: #ff7389;
+}
+
+:root[data-theme='light'] {
+  --sl-color-accent-high: #7a0d20;
+  --blood: #a3122a;
+  --only-light: #123456;
+}
