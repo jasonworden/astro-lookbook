@@ -48,6 +48,21 @@ test('tables with three columns fit a phone', async ({ page }) => {
   }
 });
 
+test('the tables about the command show whole on everything wider than a phone', async ({
+  page,
+}) => {
+  // On both sides of where the text, the column and the list of headings change.
+  for (const width of [768, 799, 800, 831, 832, 1024, 1151, 1152, 1280, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/docs/init/');
+    await expect(tables(page)).toHaveCount(2);
+    for (const table of await tables(page).all()) {
+      expect(await isWide(table), `${width}px: ${await table.innerText()}`).toBe(false);
+    }
+    await expectNoSidewaysScroll(page);
+  }
+});
+
 for (const colorScheme of ['light', 'dark'] as const) {
   test(`a table that goes on has a shade on that side, ${colorScheme} theme`, async ({ page }) => {
     await page.emulateMedia({ colorScheme });

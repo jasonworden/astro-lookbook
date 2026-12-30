@@ -140,10 +140,12 @@ html:has(.bar) {
      padding, so its text lines up with the rest. */
   --lb-edge: 1.25rem;
 }
-/* The same without a sidebar, which Starlight makes room for longer lines on. */
-html:has(.bar),
-html:has(.bar):not([data-has-sidebar]) {
+html:has(.bar) {
   --sl-content-width: 44.25rem;
+}
+/* The docs page with no sidebar, whose first table is this wide. */
+html:has(.bar):not([data-has-sidebar]) {
+  --sl-content-width: 46.5rem;
 }
 @media (width < 72rem) {
   html:has(.bar)[data-has-toc] {

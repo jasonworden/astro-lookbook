@@ -25,9 +25,13 @@
   }
 }
 @media (min-width: 72rem) {
-  /* The docs page with no sidebar has its text where the others have it. */
+  /* The docs page with no sidebar has its text where the others have it, or as near as its width and
+     the list of its headings (16rem, below) leave room for. */
   html:has(.bar[data-layout='docs']) .main-frame {
-    padding-inline-start: var(--sl-sidebar-width);
+    padding-inline-start: min(
+      var(--sl-sidebar-width),
+      100% - var(--sl-content-width) - 2 * var(--sl-content-pad-x) - 16rem
+    );
   }
   html[data-has-toc] .main-frame > div {
     justify-content: center;
@@ -254,8 +258,8 @@ page-actions :is(a, button):focus-visible {
   width: 100%;
   min-width: 8.5rem;
 }
-@media (max-width: 40rem) {
-  /* Three columns fit a phone. */
+@media (width < 52rem) {
+  /* Three columns fit a phone, and four a tablet. */
   .page .sl-markdown-content table {
     font-size: 0.875rem;
   }
