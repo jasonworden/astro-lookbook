@@ -19,10 +19,12 @@ describe('PAGES', () => {
     expect(guides.filter((guide) => !sources.includes(guide))).toEqual([]);
   });
 
-  it('has each source and each address once, all under docs/', () => {
-    for (const field of ['source', 'slug'] as const) {
-      const values = PAGES.map((page) => page[field]);
-      expect(new Set(values).size, field).toBe(values.length);
+  it('has each address once, and each source once in the docs of a kit, all under docs/', () => {
+    for (const values of [
+      PAGES.map(({ slug }) => slug),
+      PAGES.map(({ kit, source }) => `${kit} ${source}`),
+    ]) {
+      expect(new Set(values).size).toBe(values.length);
     }
     // The sync deletes what it doesn't know in that folder, and writes nowhere else.
     expect(PAGES.filter(({ slug }) => !slug.startsWith('docs/'))).toEqual([]);
@@ -51,6 +53,7 @@ describe('twin', () => {
     ['docs/astro/themes', 'vitepress', '/docs/vitepress/themes/'],
     ['docs/vitepress/themes', 'astro', '/docs/astro/themes/'],
     ['docs/astro', 'vitepress', '/docs/vitepress/'],
+    ['docs/astro/init', 'vitepress', '/docs/vitepress/init/'],
     ['docs/vitepress/limits', 'vitepress', '/docs/vitepress/limits/'],
   ] as const)('of %s for %s is the same page there', (slug, kit, address) => {
     expect(twin(slug, kit)).toBe(address);
@@ -58,8 +61,7 @@ describe('twin', () => {
 
   it.each([
     ['docs/astro/starlight', 'vitepress'],
-    ['docs/astro/migrating', 'vitepress'],
-    ['docs/init', 'astro'],
+    ['agents', 'astro'],
   ] as const)('of %s for %s, which has none, is the first page', (slug, kit) => {
     expect(twin(slug, kit)).toBe(FIRST_PAGE[kit]);
   });
@@ -70,7 +72,7 @@ describe('docsFrom', () => {
     ['/docs/vitepress/', '/docs/vitepress/'],
     ['/docs/vitepress/themes/', '/docs/vitepress/'],
     ['/docs/astro/starlight/', '/docs/astro/'],
-    ['/docs/init/', '/docs/astro/'],
+    ['/docs/vitepress/init/', '/docs/vitepress/'],
     ['/', '/docs/astro/'],
   ])('from %s leads to %s', (pathname, address) => {
     expect(docsFrom(pathname)).toBe(address);
@@ -85,7 +87,7 @@ describe('sidebar', () => {
     expect(labels('astro')).toEqual([
       ['Start', ['Getting started', 'The command', 'Let an agent write it', 'On a Starlight site']],
       ['Guides', ['What goes on the page', 'Themes', 'Colors, fonts and CSS', 'Known limits']],
-      ['More', ['Moving from astro-lookbook', 'For theme authors', 'Examples', 'Style guide']],
+      ['More', ['For theme authors', 'Examples', 'Style guide']],
     ]);
   });
 

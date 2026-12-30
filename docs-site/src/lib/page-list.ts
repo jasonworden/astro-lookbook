@@ -12,11 +12,9 @@ const listOf = (pages: { slug: string; title: string; description: string }[]) =
     )
     .join('\n');
 
-const docsFor = (kit?: Kit) => listOf(PAGES.filter((page) => page.kit === kit));
+const docsFor = (kit: Kit) => listOf(PAGES.filter((page) => page.kit === kit));
 
-export const DOCS_LIST = `${docsFor()}
-
-### Astro and Starlight: \`astro-lookbooklet\`
+export const DOCS_LIST = `### Astro and Starlight: \`astro-lookbooklet\`
 
 ${docsFor('astro')}
 

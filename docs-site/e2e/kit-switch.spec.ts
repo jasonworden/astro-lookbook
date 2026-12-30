@@ -7,6 +7,7 @@ import { boxOf, DESKTOP, PHONE } from './helpers';
 for (const [slug, own, other] of [
   ['docs/astro', 'Astro', 'VitePress'],
   ['docs/astro/themes', 'Astro', 'VitePress'],
+  ['docs/vitepress/init', 'VitePress', 'Astro'],
   // It has no page like it in the other docs.
   ['docs/astro/starlight', 'Astro', 'VitePress'],
   ['docs/vitepress/styling', 'VitePress', 'Astro'],
@@ -48,7 +49,4 @@ test('on a phone, the name of the kit is over the title', async ({ page }) => {
     await page.setViewportSize(DESKTOP);
     await expect(name).toBeHidden();
   }
-  await page.setViewportSize(PHONE);
-  await page.goto('/docs/init/');
-  await expect(page.locator('.page-kit')).toHaveCount(0);
 });

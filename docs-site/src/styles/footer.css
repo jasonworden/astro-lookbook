@@ -1,5 +1,5 @@
 /* The footer of a page with no sidebar (src/components/SiteFooter.astro): the logo's two halves, and
-   its eyes, which the bottom of the page cuts off. */
+   its eyes, which the bottom of the page cuts off. A docs page's is at the end of this file. */
 
 .site-footer {
   position: relative;
@@ -129,5 +129,50 @@ look-eyes {
 @media print {
   .site-footer look-eyes {
     display: none;
+  }
+}
+
+/* The footer of a docs page (src/components/DocsFooter.astro), in the text's column. The room above it is
+   what says that the page has ended. */
+.docs-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 1.5rem;
+  margin-block-start: 6rem;
+  padding-block: 1.25rem 4.5rem;
+  border-block-start: 1px solid var(--lb-line);
+  color: var(--lb-mute);
+  font-size: 0.875rem;
+}
+.docs-footer :is(p, a) {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+.docs-footer p {
+  gap: 0.625rem;
+  margin: 0;
+}
+.docs-footer a {
+  color: inherit;
+  text-decoration: none;
+}
+/* The mark alone: the header has the name. */
+.docs-footer .lockup-word {
+  display: none;
+}
+/* The drawing starts 3/64 into its box, as in the header. */
+.docs-footer .lockup-mark {
+  width: 1.5rem;
+  height: 1.5rem;
+  translate: -4.6875%;
+}
+@media (hover: hover) {
+  .docs-footer a:hover {
+    color: var(--lb-fg);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
   }
 }

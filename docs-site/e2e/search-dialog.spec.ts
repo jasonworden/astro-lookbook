@@ -367,7 +367,7 @@ test('has pages to start from until something is typed', async ({ page }) => {
   await page.locator('.pagefind-ui__search-clear').click();
   await expect(start).toBeVisible();
   await start.getByRole('link', { name: 'The command' }).click();
-  await expect(page).toHaveURL('/docs/init/');
+  await expect(page).toHaveURL('/docs/astro/init/');
 });
 
 test('the pages to start from stay below the field in a short window', async ({ page }) => {

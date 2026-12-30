@@ -1,6 +1,7 @@
 ---
 import { Aside } from '@astrojs/starlight/components';
 import { Group, Story } from 'astro-lookbooklet';
+import DocsFooter from '../components/DocsFooter.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import SiteNav from '../components/SiteNav.astro';
 import SiteTitle from '../components/SiteTitle.astro';
@@ -66,5 +67,12 @@ const BANDS = [
       you’ve asked for less motion.
     </p>
     <SiteFooter />
+  </Story>
+  <Story title="Docs footer">
+    <p slot="note">
+      The end of every docs page: one line, well below the links to the pages before and after. It
+      repeats nothing from the header or the sidebar.
+    </p>
+    <DocsFooter />
   </Story>
 </Group>

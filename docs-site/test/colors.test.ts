@@ -47,6 +47,10 @@ describe.each(Object.entries({ light, dark }))('the %s theme', (_, theme) => {
     ['mute', 'panel'],
     ['accent', 'bg'],
     ['accent', 'panel'],
+    ['fg', 'raised'],
+    ['mute', 'raised'],
+    ['accent', 'raised'],
+    ['on-mark', 'raised-mark'],
     ['fg', 'shade'],
     ['accent', 'shade'],
     ['on-accent', 'accent'],
@@ -66,6 +70,20 @@ describe.each(Object.entries({ light, dark }))('the %s theme', (_, theme) => {
       expect(contrast(ink, theme['code'] ?? ''), name).toBeGreaterThanOrEqual(4.5);
     }
   });
+});
+
+it('has a search dialog that stands out from the dimmed page', () => {
+  const search = readFileSync(join(import.meta.dirname, '../src/styles/search.css'), 'utf8');
+  const [, r, g, b, share] =
+    /\[data-theme='dark'\] site-search dialog::backdrop \{\s*background-color: rgb\((\d+) (\d+) (\d+) \/ ([\d.]+)\)/.exec(
+      search,
+    ) ?? [];
+  const dim = `#${[r, g, b].map((part) => Number(part).toString(16).padStart(2, '0')).join('')}`;
+  for (const ground of ['bg', 'panel', 'code']) {
+    const page = mix(dim, dark[ground] ?? '', Number(share));
+    expect(contrast(dark['raised-edge'] ?? '', page), ground).toBeGreaterThanOrEqual(3);
+  }
+  expect(contrast(dark['raised-mark'] ?? '', dark['raised'] ?? '')).toBeGreaterThanOrEqual(2);
 });
 
 it('has white text that reads well on violet, also in the search box', () => {

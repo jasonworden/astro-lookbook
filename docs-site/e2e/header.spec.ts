@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, type Locator, test } from '@playwright/test';
 import {
   boxOf,
   DESKTOP,
@@ -18,7 +18,7 @@ const LINKS = [
   ['GitHub', 'https://github.com/jasonworden/lookbooklet'],
 ] as const;
 
-for (const path of [HOME, DOCS, '/docs/init/', '/agents/', '/no-such-page/']) {
+for (const path of [HOME, DOCS, '/agents/', '/no-such-page/']) {
   test(`has the logo, the links and the theme switch on ${path}`, async ({ page }) => {
     await page.setViewportSize(DESKTOP);
     await page.goto(path);
@@ -41,7 +41,7 @@ test('"Docs" leads to the docs of the kit that the page is about', async ({ page
     ['/docs/vitepress/', '/docs/vitepress/'],
     ['/docs/vitepress/themes/', '/docs/vitepress/'],
     ['/docs/astro/themes/', '/docs/astro/'],
-    ['/docs/init/', '/docs/astro/'],
+    ['/docs/vitepress/init/', '/docs/vitepress/'],
     ['/examples/', '/docs/astro/'],
   ] as const) {
     await page.goto(path);
@@ -49,7 +49,7 @@ test('"Docs" leads to the docs of the kit that the page is about', async ({ page
     const links = page
       .locator('header.header, .menu-end, footer.site-footer')
       .getByRole('link', { name: 'Docs', exact: true, includeHidden: true });
-    expect(await links.count(), path).toBe(path === '/docs/init/' ? 1 : 2);
+    expect(await links.count(), path).toBe(2);
     for (const link of await links.all()) await expect(link).toHaveAttribute('href', docs);
   }
 });
@@ -65,7 +65,7 @@ test('marks the part of the site that the page is in', async ({ page }) => {
 
 test('search is a box on docs pages, and an icon on the others', async ({ page }) => {
   await page.setViewportSize(DESKTOP);
-  for (const path of [DOCS, '/docs/init/']) {
+  for (const path of [DOCS, '/docs/vitepress/']) {
     await openPage(page, path);
     expect((await boxOf(searchButton(page))).width, path).toBe(240);
     await expect(searchButton(page).locator('> kbd')).toBeVisible();
@@ -80,7 +80,7 @@ test('search is a box on docs pages, and an icon on the others', async ({ page }
 for (const width of [320, 390, 768, 1024, 1280, 1920]) {
   test(`nothing in the header touches or leaves the page at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
-    for (const path of [HOME, DOCS, '/docs/init/', '/agents/']) {
+    for (const path of [HOME, DOCS, '/agents/']) {
       await openPage(page, path);
       await expectNoSidewaysScroll(page);
       const parts = page
@@ -141,4 +141,74 @@ test('a link to a heading leaves it below the header', async ({ page }) => {
     );
     expect((await boxOf(heading)).y).toBeGreaterThanOrEqual(cover);
   }
+});
+
+/** Where the drawing in an icon starts and ends, which has room around it for a finger. */
+const drawingOf = (icon: Locator) =>
+  icon.evaluate((svg: SVGSVGElement) => {
+    const { x, width } = svg.getBBox();
+    const { left, width: size } = svg.getBoundingClientRect();
+    const scale = size / svg.viewBox.baseVal.width;
+    return { left: left + x * scale, right: left + (x + width) * scale };
+  });
+
+for (const width of [800, 1024, 1151, 1152, 1280, 1440, 1920, 2560]) {
+  test(`starts and ends where the page under it does at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    for (const path of [DOCS, HOME, '/agents/']) {
+      await openPage(page, path);
+      const isDocs = path === DOCS;
+      const logo = await drawingOf(page.locator('header.header .lockup-mark'));
+      const last = await boxOf(page.locator('header.header theme-toggle svg:visible'));
+      const edges = await page.evaluate((isDocs) => {
+        const innerOf = (selector: string) => {
+          const element = document.querySelector(selector)!;
+          const { left, right } = element.getBoundingClientRect();
+          const style = getComputedStyle(element);
+          return {
+            left: left + parseFloat(style.paddingLeft),
+            right: right - parseFloat(style.paddingRight),
+          };
+        };
+        if (!isDocs) {
+          // As far from one side of the window as from the other.
+          const { left } = innerOf('h1');
+          return { left, right: innerWidth - left };
+        }
+        const list = document.querySelector('.right-sidebar-panel')!.getClientRects().length > 0;
+        return {
+          left: innerOf('.page-list a').left,
+          right: innerOf(list ? '.right-sidebar-panel' : '.sl-markdown-content').right,
+        };
+      }, isDocs);
+      expect(Math.abs(logo.left - edges.left), `${path}, logo`).toBeLessThan(1);
+      expect(Math.abs(last.right - edges.right), `${path}, last icon`).toBeLessThan(1);
+    }
+  });
+}
+
+test('a line keeps the theme switch apart from the links to npm and GitHub', async ({ page }) => {
+  const check = async (tools: Locator) => {
+    const github = await boxOf(tools.getByRole('link', { name: 'GitHub' }));
+    const npm = await boxOf(tools.getByRole('link', { name: 'npm' }));
+    const theme = await boxOf(tools.getByRole('switch'));
+    expect(github.x - npm.right).toBe(0);
+    expect(theme.x - github.right).toBeGreaterThanOrEqual(page.viewportSize()!.width < 376 ? 5 : 9);
+    expect(
+      await tools
+        .locator('theme-toggle')
+        .evaluate((element) => getComputedStyle(element, '::before').borderInlineStartWidth),
+    ).toBe('1px');
+  };
+  for (const { width } of [DESKTOP, { width: 800 }, PHONE, { width: 320 }]) {
+    await page.setViewportSize({ width, height: 800 });
+    await openPage(page, HOME);
+    await check(page.locator('header.header'));
+  }
+  await page.setViewportSize(DESKTOP);
+  await openPage(page, DOCS);
+  await check(page.locator('header.header'));
+  await page.setViewportSize(PHONE);
+  await page.locator('.sl-menu-button').click();
+  await check(page.locator('.menu-end'));
 });

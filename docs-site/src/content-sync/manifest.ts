@@ -18,12 +18,20 @@ export interface PageEntry {
   browserTitle?: string;
   /** For search results: one sentence. */
   description: string;
-  kit?: Kit;
+  /** Whose docs it's in. Each page is in one kit's, so that it has their sidebar. */
+  kit: Kit;
   /** Where it is in its kit's sidebar. */
-  group?: 'Start' | 'Guides' | 'More';
+  group: 'Start' | 'Guides' | 'More';
 }
 
 const README_SECTIONS = ['Install', 'A complete page', 'The basics'];
+
+/** The command is for both kits, so its page is in the docs of each. */
+const COMMAND = {
+  source: 'packages/lookbooklet/README.md',
+  title: 'The command',
+  group: 'Start',
+} as const;
 
 /** Within a group, the order here is the sidebar's. */
 export const PAGES: PageEntry[] = [
@@ -37,6 +45,14 @@ export const PAGES: PageEntry[] = [
       'Add a style guide page to an Astro site: install the kit, write one complete page and learn the basics.',
     kit: 'astro',
     group: 'Start',
+  },
+  {
+    ...COMMAND,
+    slug: 'docs/astro/init',
+    browserTitle: 'The command for an Astro site',
+    description:
+      'What npx lookbooklet init writes in an Astro or Starlight site, and every option that it takes.',
+    kit: 'astro',
   },
   {
     source: 'packages/astro/docs/starlight.md',
@@ -88,15 +104,6 @@ export const PAGES: PageEntry[] = [
     group: 'Guides',
   },
   {
-    source: 'packages/astro/docs/migrating.md',
-    slug: 'docs/astro/migrating',
-    title: 'Moving from astro-lookbook',
-    description:
-      'Move a site from the astro-lookbook package to astro-lookbooklet, which is its new name.',
-    kit: 'astro',
-    group: 'More',
-  },
-  {
     source: 'packages/vitepress/README.md',
     sections: README_SECTIONS,
     slug: 'docs/vitepress',
@@ -106,6 +113,14 @@ export const PAGES: PageEntry[] = [
       'Add a style guide page to a VitePress site: install the kit, write one complete page and learn the basics.',
     kit: 'vitepress',
     group: 'Start',
+  },
+  {
+    ...COMMAND,
+    slug: 'docs/vitepress/init',
+    browserTitle: 'The command for a VitePress site',
+    description:
+      'What npx lookbooklet init writes in a VitePress site, and every option that it takes.',
+    kit: 'vitepress',
   },
   {
     source: 'packages/vitepress/docs/components.md',
@@ -147,13 +162,6 @@ export const PAGES: PageEntry[] = [
     kit: 'vitepress',
     group: 'Guides',
   },
-  {
-    source: 'packages/lookbooklet/README.md',
-    slug: 'docs/init',
-    title: 'The command',
-    description:
-      'What npx lookbooklet init writes in an Astro, Starlight or VitePress site, and every option that it takes.',
-  },
 ];
 
 /** The docs page at an address, with no slash at either end, or nothing for another page. */
@@ -167,7 +175,7 @@ export const FIRST_PAGE: Record<Kit, string> = {
   vitepress: '/docs/vitepress/',
 };
 
-/** Where "Docs" leads from the page at `pathname`: to the docs of its kit, or to Astro's if it has none. */
+/** Where "Docs" leads from the page at `pathname`: to the docs of its kit, or to Astro's if it isn't in the docs. */
 export const docsFrom = (pathname: string) =>
   FIRST_PAGE[pageOf(pathname.replace(/^\/|\/$/g, ''))?.kit ?? 'astro'];
 
@@ -184,20 +192,19 @@ export interface SidebarGroup {
   items: SidebarItem[];
 }
 
-/** A kit's sidebar, for Starlight's config: its docs, and links to the pages that both kits share. */
+/** A kit's sidebar, for Starlight's config: its docs, and links to the site's other pages. */
 export function sidebar(kit: Kit): SidebarGroup[] {
   const pages = (group: PageEntry['group']): SidebarItem[] =>
     PAGES.filter((page) => page.kit === kit && page.group === group).map(({ title, slug }) => ({
       label: title,
       slug,
     }));
-  const [gettingStarted, ...others] = pages('Start');
+  const [gettingStarted, command, ...others] = pages('Start');
   return [
     {
       label: 'Start',
       items: [
-        ...(gettingStarted ? [gettingStarted] : []),
-        { label: 'The command', slug: 'docs/init' },
+        ...[gettingStarted, command].filter((item) => item !== undefined),
         { label: 'Let an agent write it', link: '/agents/' },
         ...others,
       ],

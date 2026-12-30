@@ -25,14 +25,6 @@
   }
 }
 @media (min-width: 72rem) {
-  /* The docs page with no sidebar has its text where the others have it, or as near as its width and
-     the list of its headings (16rem, below) leave room for. */
-  html:has(.bar[data-layout='docs']):not([data-has-sidebar]) .main-frame {
-    padding-inline-start: min(
-      var(--sl-sidebar-width),
-      100% - var(--sl-content-width) - 2 * var(--sl-content-pad-x) - 16rem
-    );
-  }
   html[data-has-toc] .main-frame > div {
     justify-content: center;
   }
@@ -280,7 +272,7 @@ page-actions :is(a, button):focus-visible {
   min-width: 8.5rem;
 }
 @media (width < 52rem) {
-  /* Three columns fit a phone, and four a tablet. */
+  /* Three columns fit a phone. */
   .page .sl-markdown-content table {
     font-size: 0.875rem;
   }
@@ -290,6 +282,19 @@ page-actions :is(a, button):focus-visible {
 }
 .page .sl-markdown-content td code {
   white-space: nowrap;
+}
+/* Four columns fit beside the sidebar: they're closer, and a path goes on in the next line. */
+@media (min-width: 48rem) {
+  .page .sl-markdown-content table:has(th:nth-child(4)) {
+    font-size: 0.875rem;
+
+    & :is(th, td) {
+      padding-inline-end: 0.75rem;
+    }
+    & td code {
+      white-space: normal;
+    }
+  }
 }
 
 /* Notes. */
@@ -320,11 +325,11 @@ page-actions :is(a, button):focus-visible {
   inset-inline-end: 0.5rem;
 }
 
-/* After the text. */
+/* After the text: the links about the page, then the pages before and after it. */
 .page-turn {
   display: grid;
   gap: 0.75rem;
-  margin-block-start: 3.25rem;
+  margin-block-start: 1.5rem;
 }
 .page-turn a {
   display: flex;
@@ -351,22 +356,31 @@ page-actions :is(a, button):focus-visible {
     grid-template-columns: 1fr 1fr;
   }
 }
+/* A line ends the text, and these hang from it. They look like the actions under the title. */
 .page-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 1.5rem;
-  margin-block-start: 2.5rem;
-  padding-block-start: 0.5rem;
+  gap: 0 1.125rem;
+  margin-block-start: 3rem;
+  padding-block-start: 0.375rem;
   border-block-start: 1px solid var(--lb-line);
   color: var(--lb-mute);
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.2;
 }
 .page-links a {
   display: flex;
   align-items: center;
+  gap: 0.4375rem;
   min-height: 2.75rem;
+  border-radius: 0.25rem;
   color: inherit;
-  text-underline-offset: 0.2em;
+  text-decoration: none;
+}
+.page-links .icon {
+  width: 1rem;
+  height: 1rem;
 }
 @media (hover: hover) {
   .page-links a:hover {
@@ -400,7 +414,7 @@ page-actions :is(a, button):focus-visible {
   }
 }
 @media print {
-  .page :is(page-actions, .page-turn, .page-links, .back-to-top) {
+  .page :is(page-actions, .page-turn, .page-links, .docs-footer, .back-to-top) {
     display: none;
   }
 }

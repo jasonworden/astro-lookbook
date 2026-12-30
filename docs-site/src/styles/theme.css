@@ -26,14 +26,19 @@
   /* Behind notes, and the page you're on in the sidebar. */
   --lb-mark: #3b2a63;
   --lb-on-mark: #ffffff;
+  /* The search dialog, in front of a dimmed page: its ground, its edge, the lines in it and the row
+     that is lit. */
+  --lb-raised: #2b2339;
+  --lb-raised-edge: #8a76b3;
+  --lb-raised-line: #4d4063;
+  --lb-raised-mark: #7a3ee0;
   /* At the edge of a table that goes on. */
   --lb-shade: #5a4a78;
   /* Code is on a dark ground in both themes. */
   --lb-code: #0c0911;
   --lb-code-line: #362d45;
-  /* The theme button's icon: the theme that shows. */
-  --lb-sun: none;
-  --lb-moon: block;
+  /* 1 in the dark theme and 0 in the light one, for the theme switch's icon. */
+  --lb-dark: 1;
 
   --lb-display: 'Gabarito Variable', system-ui, sans-serif;
   --lb-body: 'Figtree Variable', system-ui, sans-serif;
@@ -98,11 +103,14 @@
   --lb-on-accent: #ffffff;
   --lb-mark: #ffe88f;
   --lb-on-mark: #1c1a17;
+  --lb-raised: #ffffff;
+  --lb-raised-edge: #ffffff;
+  --lb-raised-line: #e5e0d6;
+  --lb-raised-mark: #ffe88f;
   --lb-shade: #d9d1c1;
   --lb-code: #1c1a17;
   --lb-code-line: #1c1a17;
-  --lb-sun: block;
-  --lb-moon: none;
+  --lb-dark: 0;
 }
 
 @media (min-width: 40rem) {
@@ -142,10 +150,6 @@ html:has(.bar) {
 }
 html:has(.bar) {
   --sl-content-width: 44.25rem;
-}
-/* The docs page with no sidebar, whose first table is this wide. */
-html:has(.bar):not([data-has-sidebar]) {
-  --sl-content-width: 46.5rem;
 }
 @media (width < 72rem) {
   html:has(.bar)[data-has-toc] {
@@ -217,16 +221,6 @@ copy-command code {
   .bar button[data-open-modal]:hover {
     background-color: color-mix(in srgb, currentcolor 14%, transparent);
   }
-}
-
-theme-toggle {
-  display: contents;
-}
-theme-toggle .sun {
-  display: var(--lb-sun);
-}
-theme-toggle .moon {
-  display: var(--lb-moon);
 }
 
 /* A button that shows a tick once it has copied. */

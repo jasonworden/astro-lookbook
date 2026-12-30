@@ -35,26 +35,26 @@ describe('pageMarkdown', () => {
 
   it('makes links to this site absolute, and leaves the others', () => {
     const text = markdown(
-      '[a](/docs/astro/#install) [b](#here) [c](https://example.com/)\n\n[d]: /docs/init/\n',
+      '[a](/docs/astro/#install) [b](#here) [c](https://example.com/)\n\n[d]: /docs/astro/init/\n',
     );
     expect(text).toContain(`[a](${SITE}/docs/astro/#install)`);
     expect(text).toContain(`[b](${SITE}/docs/astro/themes/#here)`);
     expect(text).toContain('[c](https://example.com/)');
-    expect(text).toContain(`[d]: ${SITE}/docs/init/`);
+    expect(text).toContain(`[d]: ${SITE}/docs/astro/init/`);
   });
 
   it('finds a link in HTML, in angle brackets and between two stray backticks', () => {
     const text = markdown(
       [
-        '<a href="/docs/init/">a</a>',
-        '[b](</docs/init/#options>)',
+        '<a href="/docs/astro/init/">a</a>',
+        '[b](</docs/astro/init/#options>)',
         'A stray ` here.',
         '[c](/docs/astro/)',
         'Another ` here.',
       ].join('\n\n'),
     );
-    expect(text).toContain(`<a href="${SITE}/docs/init/">`);
-    expect(text).toContain(`[b](<${SITE}/docs/init/#options>)`);
+    expect(text).toContain(`<a href="${SITE}/docs/astro/init/">`);
+    expect(text).toContain(`[b](<${SITE}/docs/astro/init/#options>)`);
     expect(text).toContain(`[c](${SITE}/docs/astro/)`);
   });
 

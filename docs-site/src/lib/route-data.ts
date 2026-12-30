@@ -11,7 +11,7 @@ const linksIn = (entries: SidebarEntry[]): Extract<SidebarEntry, { type: 'link' 
 export const onRequest = defineRouteMiddleware((context) => {
   const route = context.locals.starlightRoute;
 
-  // The sidebar of the page's kit. A page that's for both, or for neither, has none.
+  // The sidebar of the page's kit. A page that isn't in the docs has none.
   const kit = pageOf(route.id)?.kit;
   const own = route.sidebar.find((entry) => entry.type === 'group' && entry.label === kit);
   route.sidebar = own?.type === 'group' ? own.entries : [];

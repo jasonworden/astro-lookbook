@@ -18,7 +18,15 @@ class ThemeToggle extends HTMLElement {
     });
     button.addEventListener('click', () => {
       chooseTheme(currentTheme() === 'dark' ? 'light' : 'dark');
+      // The icon that shows is now the new theme's own. It stays until the pointer has left and come
+      // back, or the click would look undone.
+      delete button.dataset['preview'];
     });
+    // Not for a touch, which has no hover: the icon would change during the tap.
+    button.addEventListener('pointerenter', ({ pointerType }) => {
+      if (pointerType !== 'touch') button.dataset['preview'] = '';
+    });
+    button.addEventListener('pointerleave', () => delete button.dataset['preview']);
   }
 
   disconnectedCallback() {

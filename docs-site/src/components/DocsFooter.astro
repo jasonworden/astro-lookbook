@@ -1,0 +1,15 @@
+---
+// The site's footer on a docs page: one quiet line, in the text's column. It repeats none of the links
+// in the header and the sidebar, so that the end of the page stays clear. The other pages have
+// SiteFooter.astro.
+import { REPO } from '../site';
+import Logo from './Logo.astro';
+---
+
+<div class="docs-footer">
+  <p>
+    <a class="docs-footer-home" href="/" aria-label="lookbooklet, home"><Logo /></a>
+    <a href="https://jasonworden.com">Made by Jason Worden</a>
+  </p>
+  <a href={`${REPO}/blob/main/LICENSE`}>MIT license</a>
+</div>
