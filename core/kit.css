@@ -325,6 +325,11 @@ html:has(.sg-app):not(#sg-raise) {
     outline-offset: 2px;
   }
 
+  /* A pointer pressed it: focus-return.ts. */
+  [class^='sg-'][data-sg-quiet]:focus-visible {
+    outline: none;
+  }
+
   /* One that scrolls. Inside its edge, where the panel can't cover it. */
   .sg-sample:focus-visible {
     border-radius: 0.75rem;

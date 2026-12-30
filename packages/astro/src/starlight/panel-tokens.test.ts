@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { panelTokens } from './panel-tokens.js';
+import { panelCode, panelTokens } from './panel-tokens.js';
 
 const flat = (css: string) => css.replace(/\s+/g, ' ').trim();
 
@@ -52,6 +52,18 @@ describe('panelTokens', () => {
     ).toBe('@layer base { .sg-panel { --a: 1; } } .sg-panel[data-theme="light"] { --a: 2; }');
   });
 
+  it("takes 'not dark' for light", () => {
+    expect(flat(panelTokens(`:root { --a: 1; } :root:not([data-theme='dark']) { --a: 2; }`))).toBe(
+      '.sg-panel { --a: 1; } .sg-panel[data-theme="light"] { --a: 2; }',
+    );
+  });
+
+  it("doesn't unset a code block's variables, which every panel has", () => {
+    expect(flat(panelTokens(`:root[data-theme='light'] { --ec-codeBg: white; }`))).toBe(
+      '.sg-panel[data-theme="light"] { --ec-codeBg: white; }',
+    );
+  });
+
   it('leaves out everything else', () => {
     expect(
       panelTokens(`
@@ -65,5 +77,63 @@ describe('panelTokens', () => {
         a { --a: 1; }
       `),
     ).toBe('');
+  });
+});
+
+describe('panelCode', () => {
+  // As Expressive Code writes it for Starlight's two themes, with fewer declarations.
+  const CODE = `
+    @layer starlight.components {
+      :root, :root:not([data-theme='dark']) .expressive-code[data-theme='dark'] { --ec-a: 1; --ec-b: 1; }
+      .expressive-code .ec-line, :root:not([data-theme='dark']) .expressive-code[data-theme='dark'] .ec-line { color: var(--0); }
+      @media (prefers-color-scheme: light) {
+        :root:not([data-theme='dark']) { --ec-a: 2; }
+        :root:not([data-theme='dark']) .expressive-code .ec-line { color: var(--1); }
+      }
+      :root[data-theme='light'] .expressive-code:not([data-theme='dark']), .expressive-code[data-theme='light'] { --ec-a: 2; }
+      :root[data-theme='light'] .expressive-code:not([data-theme='dark']) .ec-line, .expressive-code[data-theme='light'] .ec-line { color: var(--1); }
+    }
+  `;
+
+  it.each(['light', 'dark'])('gives a block the theme of its panel, on a %s page', (page) => {
+    const other = page === 'light' ? 'dark' : 'light';
+    document.documentElement.dataset.theme = page;
+    const block = '<div class="expressive-code"><b class="ec-line"></b></div>';
+    const panel = (theme: string) =>
+      `<div class="sg-panel sg-theme" data-sg-panel="${theme}" data-theme="${theme}">${block}</div>`;
+    document.body.innerHTML = block + panel(page) + panel(other);
+    const rules = [...flat(panelCode(CODE)).matchAll(/([^{}]+)\{([^{}]*)\}/g)];
+    const setOn = (element: Element) =>
+      rules
+        .filter(([, selector]) => element.matches(selector!.trim()))
+        .map(([, , declarations]) => declarations!.trim())
+        .at(-1);
+
+    for (const theme of ['light', 'dark']) {
+      const at = `.sg-panel[data-theme="${theme}"]`;
+      const isLight = theme === 'light';
+      expect(setOn(document.querySelector(`${at} .ec-line`)!)).toBe(
+        isLight ? 'color: var(--1);' : 'color: var(--0);',
+      );
+      // The page's own rule sets these on the block itself, so a dark one has to undo it.
+      expect(setOn(document.querySelector(`${at} .expressive-code`)!)).toBe(
+        isLight ? '--ec-a: 2;' : '--ec-a: inherit;',
+      );
+    }
+    // And one outside the panels is left alone.
+    expect(setOn(document.querySelector('body > .expressive-code')!)).toBeUndefined();
+    delete document.documentElement.dataset.theme;
+  });
+
+  it('sets the variables on the panels, in the same layer', () => {
+    const css = flat(panelCode(CODE));
+    expect(css).toMatch(/^@layer starlight\.components \{ \.sg-panel \{ --ec-a: 1; --ec-b: 1; \}/);
+    expect(css).toContain('.sg-panel[data-theme="light"] { --ec-a: 2; }');
+  });
+
+  it('has one set of variables for all panels with one theme of code', () => {
+    expect(
+      flat(panelCode(':root { --ec-a: var(--b); } .expressive-code .ec-line { color: var(--0); }')),
+    ).toBe('.sg-panel { --ec-a: var(--b); }');
   });
 });

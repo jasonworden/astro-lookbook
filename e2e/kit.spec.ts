@@ -1310,6 +1310,100 @@ test.describe('the search', () => {
   }
 });
 
+test.describe('a button that opened something, once that has closed', () => {
+  const OPENERS = {
+    'the search in the sidebar': { width: 1280, button: '.sg-search-field', opens: '.sg-search' },
+    'the search in the toolbar': { width: 800, button: '.sg-search-button', opens: '.sg-search' },
+    "the drawer's button": { width: 800, button: '.sg-menu', opens: '.sg-sidebar' },
+    'the title': { width: 1280, button: '.sg-about-button', opens: '.sg-about' },
+  };
+
+  /**
+   * What a browser does as the window loses focus and gets it back: the element hears `blur`, but stays
+   * the page's active one. The tests' window never loses focus.
+   */
+  const switchWindows = async (page: Page) => {
+    // How it starts, with ⌘ and Tab.
+    await page.keyboard.press('Meta');
+    await page.evaluate(() => {
+      for (const type of ['blur', 'focus']) {
+        document.activeElement!.dispatchEvent(new FocusEvent(type));
+      }
+    });
+  };
+
+  for (const [name, { width, button, opens }] of Object.entries(OPENERS)) {
+    const openAndClose = async (page: Page, press: (opener: Locator) => Promise<void>) => {
+      await press(page.locator(button));
+      await expect(page.locator(opens)).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(page.locator(opens)).toBeHidden();
+      await expect(page.locator(button)).toBeFocused();
+      // It says that it closed a moment later.
+      await page.evaluate(() => new Promise(requestAnimationFrame));
+    };
+    const pressEnter = async (opener: Locator) => {
+      await opener.focus();
+      await opener.press('Enter');
+    };
+
+    test(`${name} has no focus ring when a pointer pressed it`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await open(page);
+      const opener = page.locator(button);
+      // Twice, because the second press finds focus there already.
+      for (let press = 0; press < 2; press++) {
+        await openAndClose(page, (it) => it.click());
+        await expect(opener).toHaveCSS('outline-style', 'none');
+        await switchWindows(page);
+        await switchWindows(page);
+        await expect(opener).toBeFocused();
+        await expect(opener).toHaveCSS('outline-style', 'none');
+      }
+      // The keyboard still gets one.
+      await page.keyboard.press('Shift+Tab');
+      await expect(opener).not.toBeFocused();
+      await page.keyboard.press('Tab');
+      await expect(opener).toBeFocused();
+      await expect(opener).toHaveCSS('outline-style', 'solid');
+    });
+
+    test(`${name} has its focus ring when the keyboard pressed it`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await open(page);
+      await openAndClose(page, pressEnter);
+      await switchWindows(page);
+      await expect(page.locator(button)).toHaveCSS('outline-style', 'solid');
+    });
+  }
+
+  for (const [press, outline] of [
+    ['click', 'none'],
+    ['Enter', 'solid'],
+  ] as const) {
+    test(`the drawer's button takes over from a search in the drawer, after ${press}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(PHONE);
+      await open(page);
+      await setTextSize(page, 200);
+      const menu = page.locator('.sg-menu');
+      const search = page.locator('.sg-search-field');
+      for (const button of [menu, search]) {
+        if (press === 'click') await button.click();
+        else {
+          await button.focus();
+          await button.press(press);
+        }
+      }
+      await expect(page.locator('.sg-search')).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(menu).toBeFocused();
+      await expect(menu).toHaveCSS('outline-style', outline);
+    });
+  }
+});
+
 test("the kit's elements all have an sg- class first", async ({ page }) => {
   await open(page);
   const { count, others } = await page.evaluate(() => {

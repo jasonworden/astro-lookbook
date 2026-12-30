@@ -9,3 +9,11 @@ title: Applying it
 :::caution
 Two coats aren't twice as safe. Stay in the shade anyway.
 :::
+
+```sh title="Terminal"
+sunscreen --spf 5000
+```
+
+:::note[Before dawn]
+Reapply every two hours.
+:::

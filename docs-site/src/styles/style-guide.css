@@ -10,14 +10,6 @@
   --sg-band-text: var(--lb-ink);
   --sg-band-edge: none;
   --sg-band-edge-width: 0px;
-
-  /* The code blocks have these on `:root`, where they'd take the page's theme and not the panel's. */
-  --ec-brdCol: var(--lb-code-line);
-  --ec-codeBg: var(--lb-code);
-  --ec-frm-edBg: var(--lb-code);
-  --ec-frm-edActTabBg: var(--lb-code);
-  --ec-frm-edTabBarBg: var(--lb-code);
-  --ec-frm-edTabBarBrdCol: var(--lb-code-line);
 }
 
 /* The kit has the name beside it. */
@@ -320,10 +312,4 @@
 /* The room around it is the page title's. */
 .sg-sample page-actions {
   margin: 0;
-}
-/* As .starlight-aside__title in Starlight's asides.css, which the kit's head doesn't load. */
-.sg-sample .starlight-aside__title {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
 }
