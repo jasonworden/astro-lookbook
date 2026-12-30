@@ -51,6 +51,18 @@ for (const viewport of [
   });
 }
 
+for (const viewport of [DESKTOP, PHONE]) {
+  test(`the right eye is higher, as in the logo, at ${viewport.width}px`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await page.goto(HOME);
+    const [left, right] = await Promise.all(
+      [0, 1].map((index) => boxOf(page.locator('look-eyes .eye').nth(index))),
+    );
+    // The logo's eyes are 20.8 wide, and 2.4 apart in height.
+    expect((left!.y - right!.y) / left!.width).toBeCloseTo(2.4 / 20.8, 2);
+  });
+}
+
 test('the eyes follow the pointer', async ({ page }) => {
   await page.setViewportSize(DESKTOP);
   await page.goto(HOME);
