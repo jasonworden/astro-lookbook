@@ -87,7 +87,8 @@ describe('the line that says whose docs a guide is part of', () => {
       expect(body, entry.slug).not.toMatch(/Part of the/);
       expect(body, entry.slug).toMatch(/^\S/);
     }
-  });
+    // It renders every page, which takes a slow machine more than the usual five seconds.
+  }, 30_000);
 
   it.each([
     ['is gone', 'Text.'],

@@ -2,7 +2,7 @@
 // A docs page ends with the links about the page itself, and the pages before and after it. Then, well
 // apart from those, comes a small footer. The other pages end with the site's big one.
 import { pageOf } from '../content-sync/manifest';
-import { ISSUES } from '../site';
+import { ISSUES, NEW_TAB } from '../site';
 import BackToTop from './BackToTop.astro';
 import DocsFooter from './DocsFooter.astro';
 import Icon from './Icon.astro';
@@ -17,12 +17,12 @@ const { prev, next } = pagination;
     <footer class="page-end">
       <p class="page-links">
         {editUrl && (
-          <a href={editUrl}>
+          <a href={editUrl} {...NEW_TAB}>
             <Icon name="edit" />
             Edit this page
           </a>
         )}
-        <a href={ISSUES}>
+        <a href={ISSUES} {...NEW_TAB}>
           <Icon name="issue" />
           Report an issue
         </a>

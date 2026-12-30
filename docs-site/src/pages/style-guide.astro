@@ -8,7 +8,7 @@ import Logo from '../components/Logo.astro';
 import ThemeProvider from '../components/ThemeProvider.astro';
 import ThemeSelect from '../components/ThemeSelect.astro';
 import { HEAD_TAGS } from '../lib/head-tags';
-import { REPO, SITE_NAME } from '../site';
+import { NEW_TAB, REPO, SITE_NAME } from '../site';
 import Components from '../style-guide/Components.astro';
 import Foundations from '../style-guide/Foundations.astro';
 import Guidelines from '../style-guide/Guidelines.astro';
@@ -58,7 +58,9 @@ const address = new URL(Astro.url.pathname, Astro.site).href;
         </p>
         <p>
           <a href="/docs/astro/">Make yours</a>
-          <a href={`${REPO}/tree/main/docs-site/src/style-guide`}>See this page’s code</a>
+          <a href={`${REPO}/tree/main/docs-site/src/style-guide`} {...NEW_TAB}
+            >See this page’s code</a
+          >
         </p>
       </div>
 
@@ -68,7 +70,9 @@ const address = new URL(Astro.url.pathname, Astro.site).href;
       <Guidelines />
       <Status />
 
-      <p slot="footer">Made by <a href="https://jasonworden.com">Jason Worden</a>. MIT license.</p>
+      <p slot="footer">
+        Made by <a href="https://jasonworden.com" {...NEW_TAB}>Jason Worden</a>. MIT license.
+      </p>
     </StyleGuide>
     <script>
       import '../scripts/wide-blocks';

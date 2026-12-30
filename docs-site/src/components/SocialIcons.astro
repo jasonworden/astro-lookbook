@@ -1,7 +1,11 @@
 ---
-import { NPM, REPO } from '../site';
+import { NEW_TAB, NPM, REPO } from '../site';
 import Icon from './Icon.astro';
 ---
 
-<a class="icon-button" href={NPM} aria-label="npm"><Icon name="npm" /></a>
-<a class="icon-button" href={REPO} aria-label="GitHub"><Icon name="github" /></a>
+<a class="icon-button" href={NPM} {...NEW_TAB} aria-label="npm (opens in a new tab)"
+  ><Icon name="npm" /></a
+>
+<a class="icon-button" href={REPO} {...NEW_TAB} aria-label="GitHub (opens in a new tab)"
+  ><Icon name="github" /></a
+>

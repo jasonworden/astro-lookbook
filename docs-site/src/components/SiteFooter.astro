@@ -1,6 +1,6 @@
 ---
 import { docsFrom } from '../content-sync/manifest';
-import { ISSUES, NPM, REPO } from '../site';
+import { ISSUES, NEW_TAB, NPM, REPO } from '../site';
 import Eyes from './Eyes.astro';
 ---
 
@@ -12,13 +12,13 @@ import Eyes from './Eyes.astro';
       <li><a href="/agents/">Agents</a></li>
       <li><a href="/style-guide/">Style guide</a></li>
     </ul>
-    <p>Made by <a href="https://jasonworden.com">Jason Worden</a>. MIT license.</p>
+    <p>Made by <a href="https://jasonworden.com" {...NEW_TAB}>Jason Worden</a>. MIT license.</p>
   </div>
   <div class="site-footer-half">
     <ul>
-      <li><a href={REPO}>GitHub</a></li>
-      <li><a href={NPM}>npm</a></li>
-      <li><a href={ISSUES}>Report an issue</a></li>
+      <li><a href={REPO} {...NEW_TAB}>GitHub</a></li>
+      <li><a href={NPM} {...NEW_TAB}>npm</a></li>
+      <li><a href={ISSUES} {...NEW_TAB}>Report an issue</a></li>
     </ul>
     <p>For Astro, Starlight and VitePress sites.</p>
   </div>

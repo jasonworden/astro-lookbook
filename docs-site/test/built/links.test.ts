@@ -29,10 +29,12 @@ describe.each(htmlFiles)('%s', (file) => {
     expect(broken).toEqual([]);
   });
 
-  it('opens the links to other sites in its text in a new tab', () => {
+  it('opens the links to other sites in a new tab, and no others', () => {
     for (const link of links) {
       const url = new URL(link.getAttribute('href') ?? '', address);
-      if (!link.closest('.sl-markdown-content') || !url.protocol.startsWith('http')) continue;
+      if (!url.protocol.startsWith('http')) continue;
+      // The kit's own links open in a new tab on every site, and on this one they lead to it.
+      if (link.matches('.sg-about-link, .sg-credit-link')) continue;
       const isElsewhere = url.origin !== SITE;
       expect(link.getAttribute('target'), url.href).toBe(isElsewhere ? '_blank' : null);
       if (isElsewhere) expect(link.getAttribute('rel'), url.href).toMatch(/\bnoopener\b/);
@@ -48,7 +50,7 @@ const markdownFiles = [
   ...SITE_PAGES.map(({ markdown }) => markdown.slice(1)),
 ];
 
-it.each(['llms.txt', 'AGENTS.md', 'skill.md', 'recipes.md', ...markdownFiles])(
+it.each(['llms.txt', 'AGENTS.md', 'skill.md', 'recipes.md', 'fix-gaps.md', ...markdownFiles])(
   '%s has no link that leads nowhere on this site',
   (file) => {
     expect(siteLinks(readBuilt(file)).filter((href) => problem(new URL(href)))).toEqual([]);

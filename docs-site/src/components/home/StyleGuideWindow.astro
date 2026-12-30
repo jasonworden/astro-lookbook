@@ -5,6 +5,7 @@
 // its titles aren't headings of this page, and its buttons aren't buttons.
 import { colorOf, type ThemeName, themeStyle } from '../../lib/palette';
 import Icon from '../Icon.astro';
+import WindowLights from '../WindowLights.astro';
 import Logo from '../Logo.astro';
 import Choice from './Choice.astro';
 
@@ -24,7 +25,7 @@ const SWATCHES = [
   data-pagefind-ignore=""
 >
   <div class="guide-browser">
-    <span class="guide-lights" aria-hidden="true"><i></i><i></i><i></i></span>
+    <WindowLights />
     <p class="guide-address">
       <Icon name="lock" />
       <span>yoursite.com<b>/style-guide</b></span>

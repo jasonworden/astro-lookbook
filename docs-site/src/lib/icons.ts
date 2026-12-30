@@ -14,6 +14,8 @@ export const STROKED = {
   right: '<path d="M5 12h14M13 6l6 6-6 6"/>',
   up: '<path d="M12 19V5M6 11l6-6 6 6"/>',
   down: '<path d="M12 5v14M6 13l6 6 6-6"/>',
+  spark:
+    '<path d="M11 4l1.7 5.3L18 11l-5.3 1.7L11 18l-1.7-5.3L4 11l5.3-1.7zM19 3v4M17 5h4M19 17v4M17 19h4"/>',
   enter: '<path d="M19 6v7H5M10 8l-5 5 5 5"/>',
 };
 /** Marks of other projects, in one color. */

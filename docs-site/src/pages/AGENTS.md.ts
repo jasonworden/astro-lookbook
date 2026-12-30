@@ -18,7 +18,8 @@ ${INIT_COMMAND}
 \`\`\`
 
 To write the whole style guide of a site that's designed already, follow [skill.md](${SITE}/skill.md).
-[recipes.md](${SITE}/recipes.md) is part of it.
+[recipes.md](${SITE}/recipes.md) is part of it. To fix what that style guide lists under "Known gaps", follow
+[fix-gaps.md](${SITE}/fix-gaps.md).
 
 ## Read the docs
 

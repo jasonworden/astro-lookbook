@@ -1,0 +1,33 @@
+---
+// Commands in the window that they're for. A terminal's is dark, with a `$` before each command. An
+// agent's is white, with a `>`. The signs are drawn, so nobody copies them.
+import '../styles/command-window.css';
+import { themeStyle } from '../lib/palette';
+import CopyCommand from './CopyCommand.astro';
+import Icon from './Icon.astro';
+import WindowLights from './WindowLights.astro';
+
+interface Props {
+  runsIn: 'terminal' | 'agent';
+  /** What its bar says. There's no bar without it, for where the words above say where to run it. */
+  title?: string;
+  commands?: string[];
+}
+
+const { runsIn, title, commands = [] } = Astro.props;
+---
+
+<div
+  class:list={['command-window', `in-${runsIn}`, 'not-content']}
+  style={runsIn === 'agent' ? themeStyle('light') : undefined}
+>
+  {
+    title && (
+      <div class="command-bar">
+        {runsIn === 'terminal' ? <WindowLights /> : <Icon name="spark" />}
+        {title}
+      </div>
+    )
+  }
+  <slot>{commands.map((command) => <CopyCommand {command} />)}</slot>
+</div>
