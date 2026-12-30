@@ -165,7 +165,8 @@ _Settings → Build_ has:
 
 Workers Builds takes Node's version from `.nvmrc` and pnpm's from `packageManager` in `package.json`. To
 check the configuration without deploying, as CI does, build the site, then run `pnpm site:deploy:check`.
-`pnpm exec wrangler dev` serves the build with its headers and redirects.
+`pnpm exec wrangler dev` serves the build with its headers and redirects. wrangler needs Node 22.19 or
+later, and so does `pnpm verify`.
 
 After a merge to `main`, check that the deploy went through:
 
