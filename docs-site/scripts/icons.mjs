@@ -19,8 +19,6 @@ const MONO = dataUrl(
 
 const HEADLINE = 'A style guide<br>for your Astro or<br>VitePress site.';
 const CREAM = '#f5f1e8';
-const YELLOW = '#ffd02e';
-const INK = '#1c1a17';
 
 const browser = await chromium.launch();
 
@@ -36,7 +34,10 @@ async function draw(width, height, css, body) {
   return png;
 }
 
-/** The icon, whose ground has round corners with nothing around them. */
+/**
+ * The icon, whose ground has round corners with nothing around them. A PNG can't follow the theme as
+ * favicon.svg does, so it has the light one.
+ */
 const icon = (size, file = 'icon') =>
   draw(size, size, `svg{width:${size}px;height:${size}px}`, logo(file));
 
@@ -48,8 +49,8 @@ const tile = (size, share) =>
   draw(
     size,
     size,
-    `body{display:grid;place-items:center;height:${size}px;background:${YELLOW};color:${INK}}svg{width:${size * share}px}`,
-    logo('mark-mono'),
+    `body{display:grid;place-items:center;height:${size}px;background:${CREAM}}svg{width:${size * share}px}`,
+    logo('mark'),
   );
 
 /** Packs PNG images into one .ico file, as they are, which every current browser reads. */
