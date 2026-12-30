@@ -82,8 +82,6 @@ it('runs only the site’s checks for the site, its deploy and the logo', () => 
     'wrangler.jsonc',
     'logo/lockup.svg',
     'logo/mark-16.svg',
-    // docs-site/test/home-copy.test.ts compares its commands with the site's.
-    'README.md',
   ]) {
     expect(pr(path), path).toEqual(ONLY_THE_SITE);
     expect(pr('LICENSE', path), `LICENSE and ${path}`).toEqual(ONLY_THE_SITE);
@@ -107,8 +105,11 @@ it('leaves the site out for what it doesn’t read', () => {
   expect(pr('.claude-plugin/plugin.json')).toEqual({ test: true, e2e: false, site: false });
 });
 
-it('runs the tests, but no browser, for a package’s README, guides and licenses', () => {
+it('runs the tests, but no browser, for a README, and a package’s guides and licenses', () => {
   for (const path of [
+    // The command's tests look for the heading that it links to, and docs-site/test/home-copy.test.ts
+    // compares its commands with the site's.
+    'README.md',
     // scripts/readme-page.test.ts and the command's tests read its sample page.
     'packages/vitepress/README.md',
     'packages/astro/README.md',
@@ -119,7 +120,7 @@ it('runs the tests, but no browser, for a package’s README, guides and license
     'packages/vitepress/THIRD-PARTY-LICENSES',
   ]) {
     expect(pr(path), path).toEqual(NO_BROWSER);
-    expect(pr('README.md', 'logo/mark.svg', path), `README.md and ${path}`).toEqual(NO_BROWSER);
+    expect(pr('LICENSE', 'logo/mark.svg', path), `the logo and ${path}`).toEqual(NO_BROWSER);
   }
 });
 
@@ -194,6 +195,7 @@ it('writes the lines that ci.yml reads', () => {
     execFileSync('node', [script, ...args], { input }).toString();
   expect(run('CONTRIBUTING.md\nLICENSE\n')).toBe('test=false\ne2e=false\nsite=false\n');
   expect(run('LICENSE\nlogo/mark.svg\n')).toBe('test=false\ne2e=false\nsite=true\n');
+  expect(run('README.md\n')).toBe('test=true\ne2e=false\nsite=true\n');
   expect(run('packages/vitepress/README.md\n')).toBe('test=true\ne2e=false\nsite=true\n');
   expect(run('LICENSE\n', '--main')).toBe('test=true\ne2e=true\nsite=true\n');
   expect(run('')).toBe('test=true\ne2e=true\nsite=true\n');

@@ -16,10 +16,11 @@ import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 /**
- * Text about the repository, and its logo. Of the tests, only the site's read them. The packages have
- * their own copies of the licenses, and their READMEs load the logo from GitHub.
+ * Text about the repository, and its logo. Of the tests, only the site's read the logo, and none reads
+ * the text. The packages have their own copies of the licenses, and their READMEs load the logo from
+ * GitHub. The root's README isn't here, because a test of the command reads it.
  */
-const ABOUT_THE_REPOSITORY = /^([^/]+\.md|LICENSE|THIRD-PARTY-LICENSES)$|^logo\//;
+const ABOUT_THE_REPOSITORY = /^((?!README\.md$)[^/]+\.md|LICENSE|THIRD-PARTY-LICENSES)$|^logo\//;
 
 /** The site, and how it's deployed. Its unit tests run in `test`, but also with the site's checks. */
 const THE_SITE = /^docs-site\/|^wrangler\.jsonc$/;
@@ -39,6 +40,7 @@ const NOT_ON_THE_SITE = [
 /**
  * What the browser tests never load, but `test` does.
  *
+ * - The root's README. The command's help sends people to a heading in it.
  * - A package's README, guides and licenses. They go into its tarball, which the packed install
  *   builds. The unit tests read the READMEs' "A complete page" samples, and the lines that
  *   packages/astro/docs/starlight.md tells people to add.
@@ -47,6 +49,7 @@ const NOT_ON_THE_SITE = [
  *   skill.
  */
 const NOT_IN_A_BROWSER = [
+  /^README\.md$/,
   /^packages\/[^/]+\/(README\.md|LICENSE|THIRD-PARTY-LICENSES)$/,
   /^packages\/[^/]+\/docs\/.+\.md$/,
   /^packages\/lookbooklet\//,

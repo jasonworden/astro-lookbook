@@ -101,6 +101,7 @@ it('checks the site last in `quality`, when `changes` says so', () => {
     ['Site: unit tests', 'pnpm site:test:unit'],
     ['Site: types', 'pnpm site:check'],
     ['Site: build', 'pnpm site:build'],
+    ['Site: deploy config', 'pnpm site:deploy:check'],
     ['Site: built pages', 'pnpm site:test'],
     ['Site: install Chromium', 'pnpm exec playwright install --with-deps --only-shell chromium'],
     ['Site: browser tests', 'pnpm site:test:e2e'],
@@ -120,6 +121,7 @@ it('checks the site last in `quality`, when `changes` says so', () => {
       match[2],
     ]);
   };
+  expect(needs('Site: deploy config')).toEqual([['Site: build', 'success']]);
   expect(needs('Site: built pages')).toEqual([['Site: build', 'success']]);
   expect(needs('Site: install Chromium')).toEqual([['Site: build', 'success']]);
   expect(needs('Site: browser tests')).toEqual([['Site: install Chromium', 'success']]);
@@ -135,7 +137,7 @@ it('passes when every job succeeded', () => {
 });
 
 it('passes when a job was skipped because `changes` said so', () => {
-  const noBrowser = run({ e2e: 'skipped', outputs: { test: 'true', e2e: 'false' } });
+  const noBrowser = run({ e2e: 'skipped', outputs: { test: 'true', e2e: 'false', site: 'true' } });
   expect(noBrowser.passed).toBe(true);
   expect(noBrowser.stdout).toContain('e2e: not needed');
   expect(noBrowser.stdout).toContain('test: success');
@@ -162,7 +164,7 @@ it.each<[string, Needs]>([
     'changes failed after it said to skip',
     {
       changes: 'failure',
-      outputs: { test: 'false', e2e: 'false' },
+      outputs: { test: 'false', e2e: 'false', site: 'true' },
       test: 'skipped',
       e2e: 'skipped',
     },
@@ -170,12 +172,19 @@ it.each<[string, Needs]>([
   ['e2e was skipped though it was needed', { e2e: 'skipped' }],
   [
     'test was skipped though it was needed',
-    { test: 'skipped', outputs: { test: 'true', e2e: 'false' }, e2e: 'skipped' },
+    { test: 'skipped', outputs: { test: 'true', e2e: 'false', site: 'true' }, e2e: 'skipped' },
   ],
   ['a job was skipped and `changes` said nothing', { e2e: 'skipped', outputs: {} }],
   [
     'a job was skipped on an answer that is not "false"',
-    { e2e: 'skipped', outputs: { test: 'true', e2e: '' } },
+    { e2e: 'skipped', outputs: { test: 'true', e2e: '', site: 'true' } },
+  ],
+  // `quality` succeeds without its steps for the site then.
+  ['`changes` said nothing about the site', { outputs: { test: 'true', e2e: 'true' } }],
+  ['the answer about the site is empty', { outputs: { test: 'true', e2e: 'true', site: '' } }],
+  [
+    'the answer about the site is neither "true" nor "false"',
+    { outputs: { test: 'true', e2e: 'true', site: 'True' } },
   ],
   ['quality was skipped', { quality: 'skipped' }],
   [
@@ -184,11 +193,11 @@ it.each<[string, Needs]>([
   ],
   [
     'quality was skipped, whatever `changes` said',
-    { quality: 'skipped', outputs: { test: 'true', e2e: 'true', quality: 'false' } },
+    { quality: 'skipped', outputs: { test: 'true', e2e: 'true', site: 'true', quality: 'false' } },
   ],
   [
     'one skip was allowed and another job failed',
-    { e2e: 'skipped', test: 'failure', outputs: { test: 'true', e2e: 'false' } },
+    { e2e: 'skipped', test: 'failure', outputs: { test: 'true', e2e: 'false', site: 'true' } },
   ],
   [
     'a skip was allowed and quality failed',
@@ -196,7 +205,7 @@ it.each<[string, Needs]>([
       quality: 'failure',
       test: 'skipped',
       e2e: 'skipped',
-      outputs: { test: 'false', e2e: 'false' },
+      outputs: { test: 'false', e2e: 'false', site: 'true' },
     },
   ],
 ])('fails when %s', (_name, needs) => {

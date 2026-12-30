@@ -19,6 +19,7 @@
     "lint:workflows": "actionlint && zizmor --offline .github",
     "site:build": "pnpm --filter lookbooklet-site build",
     "site:check": "pnpm --filter lookbooklet-site check",
+    "site:deploy:check": "WRANGLER_SEND_METRICS=false wrangler deploy --dry-run",
     "site:dev": "pnpm --filter lookbooklet-site dev",
     "site:test": "pnpm --filter lookbooklet-site test",
     "site:test:unit": "vitest run --project units docs-site/test/",
@@ -28,7 +29,7 @@
     "test:packed": "node scripts/packed-install.mjs",
     "test:fail": "node scripts/failing-builds.mjs",
     "vitepress:update": "node scripts/update-vitepress.mjs",
-    "verify": "pnpm format:check && pnpm lint && pnpm check && pnpm test && pnpm test:packed && pnpm test:fail && pnpm test:e2e && pnpm site:check && pnpm site:build && pnpm site:test && pnpm site:test:e2e"
+    "verify": "pnpm format:check && pnpm lint && pnpm check && pnpm test && pnpm test:packed && pnpm test:fail && pnpm test:e2e && pnpm site:check && pnpm site:build && pnpm site:deploy:check && pnpm site:test && pnpm site:test:e2e"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",

@@ -93,14 +93,14 @@ Pull request titles follow [Conventional Commits](https://www.conventionalcommit
 `ci.yml` has five jobs. A pull request skips `test`, `e2e` and the last steps of `quality`, which check
 the docs site, when it can't affect them:
 
-| A pull request that changes only                                                             | `quality`        | `test` | `e2e` |
-| -------------------------------------------------------------------------------------------- | ---------------- | ------ | ----- |
-| Markdown in the root but the README, or the root `LICENSE` and `THIRD-PARTY-LICENSES`        | Without the site | No     | No    |
-| Those, the root README, `docs-site/`, `wrangler.jsonc` or `logo/`                            | All              | No     | No    |
-| `.claude-plugin/`                                                                            | Without the site | Yes    | No    |
-| Those, a package's README, `docs/` or licenses, `packages/lookbooklet/` or `skills/`         | All              | Yes    | No    |
-| `e2e/`, `examples/vitepress-2/` or `examples/vitepress-one-theme/`                           | Without the site | Yes    | Yes   |
-| Anything else: `core/`, a kit's code, the other examples, `scripts/`, a config, the lockfile | All              | Yes    | Yes   |
+| A pull request that changes only                                                                      | `quality`        | `test` | `e2e` |
+| ----------------------------------------------------------------------------------------------------- | ---------------- | ------ | ----- |
+| Markdown in the root but the README, or the root `LICENSE` and `THIRD-PARTY-LICENSES`                 | Without the site | No     | No    |
+| Those, `docs-site/`, `wrangler.jsonc` or `logo/`                                                      | All              | No     | No    |
+| `.claude-plugin/`                                                                                     | Without the site | Yes    | No    |
+| Those, the root README, a package's README, `docs/` or licenses, `packages/lookbooklet/` or `skills/` | All              | Yes    | No    |
+| `e2e/`, `examples/vitepress-2/` or `examples/vitepress-one-theme/`                                    | Without the site | Yes    | Yes   |
+| Anything else: `core/`, a kit's code, the other examples, `scripts/`, a config, the lockfile          | All              | Yes    | Yes   |
 
 - `changes` reads the changed files and decides. The rules are in `scripts/ci-scope.mjs`, with the
   reason for each, and `scripts/ci-scope.test.ts` tests them. A path that the rules don't name runs
@@ -112,23 +112,24 @@ the docs site, when it can't affect them:
   succeeded and said to skip it. It's the one check to require on `main`.
   `scripts/ci-workflow.test.ts` runs its script on made-up results.
 
-Before you add a rule that skips a job, find what that job reads. A package's README isn't only
-prose: the unit tests and the packed install build its "A complete page" sample, so it runs `test`.
-`core/` is in both kits through a link, and `e2e/parity.spec.ts` compares the two kits, so a change
-to either kit runs all of the browser tests.
+Before you add a rule that skips a job, find what that job reads. A README isn't only prose, so each
+one runs `test`: a unit test looks for a heading in the root's, and the unit tests and the packed
+install build the "A complete page" sample in a package's. `core/` is in both kits through a link, and
+`e2e/parity.spec.ts` compares the two kits, so a change to either kit runs all of the browser tests.
 
 ## Docs site
 
 `docs-site/` is an Astro site with Starlight. Cloudflare serves it at https://lookbooklet.jasonworden.com.
 
-| Script                | What it does                                                                         |
-| --------------------- | ------------------------------------------------------------------------------------ |
-| `pnpm site:dev`       | Serves the site while you work on it. Search and the demos need a build.             |
-| `pnpm site:build`     | Builds the site into `docs-site/dist/`, with a demo of four of the examples.         |
-| `pnpm site:check`     | Types. `pnpm check` leaves the site out, because Astro makes types from its content. |
-| `pnpm site:test:unit` | Its unit tests, in `docs-site/test/`. `pnpm test` runs them too.                     |
-| `pnpm site:test`      | Reads the built pages: links, headings, the demos and the headers. Build first.      |
-| `pnpm site:test:e2e`  | Tests the built site in Chromium, on port 4491. Build first.                         |
+| Script                   | What it does                                                                         |
+| ------------------------ | ------------------------------------------------------------------------------------ |
+| `pnpm site:dev`          | Serves the site while you work on it. Search and the demos need a build.             |
+| `pnpm site:build`        | Builds the site into `docs-site/dist/`, with a demo of four of the examples.         |
+| `pnpm site:check`        | Types. `pnpm check` leaves the site out, because Astro makes types from its content. |
+| `pnpm site:test:unit`    | Its unit tests, in `docs-site/test/`. `pnpm test` runs them too.                     |
+| `pnpm site:deploy:check` | Checks what wrangler would deploy, without deploying it. Build first.                |
+| `pnpm site:test`         | Reads the built pages: links, headings, the demos and the headers. Build first.      |
+| `pnpm site:test:e2e`     | Tests the built site in Chromium, on port 4491. Build first.                         |
 
 ### Where its text comes from
 
@@ -163,9 +164,8 @@ _Settings → Build_ has:
 | Deploy command            | `pnpm exec wrangler deploy` |
 
 Workers Builds takes Node's version from `.nvmrc` and pnpm's from `packageManager` in `package.json`. To
-check the configuration without deploying, build the site, then run
-`pnpm exec wrangler deploy --dry-run`. `pnpm exec wrangler dev` serves the build with its headers and
-redirects.
+check the configuration without deploying, as CI does, build the site, then run `pnpm site:deploy:check`.
+`pnpm exec wrangler dev` serves the build with its headers and redirects.
 
 After a merge to `main`, check that the deploy went through:
 

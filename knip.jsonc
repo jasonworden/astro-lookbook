@@ -2,8 +2,6 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "workspaces": {
-    // Cloudflare runs it to deploy the site: "Docs site" in CONTRIBUTING.md.
-    ".": { "ignoreDependencies": ["wrangler"] },
     "packages/*": {},
     // Its tests read files from this one, and never import it.
     "packages/vitepress": { "ignoreDependencies": ["vitepress-2"] },

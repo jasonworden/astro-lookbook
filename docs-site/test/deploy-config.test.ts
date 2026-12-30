@@ -27,6 +27,15 @@ it('pins wrangler, which deploys', () => {
   expect(JSON.parse(read('package.json')).devDependencies.wrangler).toMatch(/^\d+\.\d+\.\d+$/);
 });
 
+it('is checked by the same command here and in CI, which sends Cloudflare nothing', () => {
+  const { scripts } = JSON.parse(read('package.json'));
+  // With `send_metrics: false` in wrangler.jsonc instead, wrangler still sends some of its usage data.
+  expect(scripts['site:deploy:check']).toBe(
+    'WRANGLER_SEND_METRICS=false wrangler deploy --dry-run',
+  );
+  expect(scripts.verify).toContain('pnpm site:build && pnpm site:deploy:check');
+});
+
 it('sends /docs to the first page', () => {
   const rules = read('docs-site/public/_redirects').trim().split('\n');
   expect(rules.filter((line) => !line.startsWith('#'))).toEqual([

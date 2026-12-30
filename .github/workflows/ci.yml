@@ -137,7 +137,12 @@ jobs:
           && needs.changes.outputs.site == 'true' }}
         run: pnpm site:build
 
-      # From here on, there's something to check only if it was built.
+      # From here on, there's something to check only if it was built. This one reads wrangler.jsonc
+      # and the built files, needs no login and deploys nothing.
+      - name: 'Site: deploy config'
+        if: ${{ !cancelled() && steps.site-build.outcome == 'success' }}
+        run: pnpm site:deploy:check
+
       - name: 'Site: built pages'
         if: ${{ !cancelled() && steps.site-build.outcome == 'success' }}
         run: pnpm site:test
@@ -249,4 +254,11 @@ jobs:
               failed=1
             fi
           done
+          # The site's checks are steps of `quality`, which succeeds without them if this answer is
+          # missing.
+          site=$(jq -r '.changes.outputs.site' <<<"$NEEDS")
+          if [ "$site" != true ] && [ "$site" != false ]; then
+            echo "::error::changes did not say whether to check the site ($site)"
+            failed=1
+          fi
           exit "$failed"
