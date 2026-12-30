@@ -5,7 +5,8 @@
 //
 //   test  Whether to run `test`: the unit tests, the packed install and the builds that should fail.
 //   e2e   Whether to run `e2e`, the browser tests of the kit.
-//   site  Whether to run the last steps of `quality`, which check docs-site/.
+//   site  Whether to run `site`, the browser tests of docs-site/, and the last steps of `quality`, which
+//         are its other checks.
 //
 // It only takes a check away for paths it recognizes. Any other path (core/, a package's code, an
 // example, a root config, a workflow, the lockfile, this script), or no path at all, runs them all. A

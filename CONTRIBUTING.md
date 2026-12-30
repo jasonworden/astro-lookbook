@@ -97,22 +97,26 @@ Pull request titles follow [Conventional Commits](https://www.conventionalcommit
 
 ## CI
 
-`ci.yml` has five jobs. A pull request skips `test`, `e2e` and the last steps of `quality`, which check
-the docs site, when it can't affect them:
+`ci.yml` has six jobs. A pull request skips `test`, `e2e`, and the checks of the docs site, which are
+`site` and the last steps of `quality`, when it can't affect them:
 
-| A pull request that changes only                                                                      | `quality`        | `test` | `e2e` |
-| ----------------------------------------------------------------------------------------------------- | ---------------- | ------ | ----- |
-| Markdown in the root but the README, or the root `LICENSE` and `THIRD-PARTY-LICENSES`                 | Without the site | No     | No    |
-| Those, `docs-site/`, `wrangler.jsonc` or `logo/`                                                      | All              | No     | No    |
-| `.claude-plugin/`                                                                                     | Without the site | Yes    | No    |
-| Those, the root README, a package's README, `docs/` or licenses, `packages/lookbooklet/` or `skills/` | All              | Yes    | No    |
-| `e2e/`, `examples/vitepress-2/` or `examples/vitepress-one-theme/`                                    | Without the site | Yes    | Yes   |
-| Anything else: `core/`, a kit's code, the other examples, `scripts/`, a config, the lockfile          | All              | Yes    | Yes   |
+| A pull request that changes only                                                                      | Docs site | `test` | `e2e` |
+| ----------------------------------------------------------------------------------------------------- | --------- | ------ | ----- |
+| Markdown in the root but the README, or the root `LICENSE` and `THIRD-PARTY-LICENSES`                 | No        | No     | No    |
+| Those, `docs-site/`, `wrangler.jsonc` or `logo/`                                                      | Yes       | No     | No    |
+| `.claude-plugin/`                                                                                     | No        | Yes    | No    |
+| Those, the root README, a package's README, `docs/` or licenses, `packages/lookbooklet/` or `skills/` | Yes       | Yes    | No    |
+| `e2e/`, `examples/vitepress-2/` or `examples/vitepress-one-theme/`                                    | No        | Yes    | Yes   |
+| Anything else: `core/`, a kit's code, the other examples, `scripts/`, a config, the lockfile          | Yes       | Yes    | Yes   |
 
 - `changes` reads the changed files and decides. The rules are in `scripts/ci-scope.mjs`, with the
   reason for each, and `scripts/ci-scope.test.ts` tests them. A path that the rules don't name runs
   everything, and so does a pull request that changes no file.
 - `quality` always runs. It formats and spell-checks the files that the other checks are skipped for.
+- `e2e` and `site` run the browser tests, each on two runners with half of them. They set how long a run
+  takes, and they're short of CPU, so more workers on one runner don't help. Before you add a job, count
+  what a few pull requests pushed together would start: the account runs 20 jobs at once, and the rest
+  wait. A full run has 10, of which 8 run together.
 - A push to `main` runs everything, whatever it changes, because a release waits for that run.
 - `main` takes a pull request only when it's up to date, so what CI checked is what gets merged.
 - `ci` always runs, and fails unless every other job succeeded, or was skipped because `changes`
