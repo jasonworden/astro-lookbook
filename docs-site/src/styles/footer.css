@@ -1,5 +1,5 @@
 /* The footer of a page with no sidebar (src/components/SiteFooter.astro): the logo's two halves, and
-   its eyes, which the bottom of the page cuts off. */
+   its eyes, which the bottom of the page cuts off. A docs page's is at the end of this file. */
 
 .site-footer {
   position: relative;
@@ -129,5 +129,69 @@ look-eyes {
 @media print {
   .site-footer look-eyes {
     display: none;
+  }
+}
+
+/* The footer of a docs page (src/components/DocsFooter.astro), in the text's column. */
+.docs-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  margin-block-start: 3rem;
+  padding-block: 2rem 3.5rem;
+  border-block-start: 1px solid var(--lb-line);
+  color: var(--lb-mute);
+  font-size: 0.9375rem;
+}
+.docs-footer a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+.docs-footer :is(.docs-footer-home, ul a) {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  text-decoration: none;
+}
+.docs-footer .docs-footer-home {
+  color: var(--lb-fg);
+}
+/* The drawing starts 3/64 into its box, as in the header. */
+.docs-footer .lockup-mark {
+  translate: -4.6875%;
+}
+.docs-footer :is(.docs-footer-links, ul) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+}
+.docs-footer ul {
+  padding: 0;
+  font-weight: 600;
+  list-style: none;
+}
+.docs-footer .icon {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+.docs-footer p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  width: 100%;
+  margin: 0;
+  line-height: 1.75;
+}
+@media (hover: hover) {
+  .docs-footer a:hover {
+    color: var(--lb-fg);
+  }
+  .docs-footer ul a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.3125rem;
   }
 }

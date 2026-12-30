@@ -1,0 +1,27 @@
+---
+// The site's footer on a docs page: a quiet one, in the text's column and the page's own colors. The
+// other pages have SiteFooter.astro. The header has the docs and the examples too, but a reader at the
+// end of a long page is far from it.
+import { NPM, REPO } from '../site';
+import Icon from './Icon.astro';
+import Logo from './Logo.astro';
+---
+
+<div class="docs-footer">
+  <a class="docs-footer-home" href="/" aria-label="lookbooklet, home"><Logo /></a>
+  <div class="docs-footer-links">
+    <ul>
+      <li><a href="/examples/">Examples</a></li>
+      <li><a href="/agents/">Agents</a></li>
+      <li><a href="/style-guide/">Style guide</a></li>
+    </ul>
+    <ul>
+      <li><a href={NPM}><Icon name="npm" />npm</a></li>
+      <li><a href={REPO}><Icon name="github" />GitHub</a></li>
+    </ul>
+  </div>
+  <p>
+    <span>Made by <a href="https://jasonworden.com">Jason Worden</a>. MIT license.</span>
+    <span>Site built with <a href="https://starlight.astro.build">Starlight</a>.</span>
+  </p>
+</div>

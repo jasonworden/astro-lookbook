@@ -1,9 +1,10 @@
 ---
-// A docs page ends with the pages before and after it, and the links about the page itself. The other
-// pages end with the site's footer.
+// A docs page ends with the pages before and after it, the links about the page itself, and a small
+// footer. The other pages end with the site's big one.
 import { pageOf } from '../content-sync/manifest';
 import { ISSUES } from '../site';
 import BackToTop from './BackToTop.astro';
+import DocsFooter from './DocsFooter.astro';
 import Icon from './Icon.astro';
 import SiteFooter from './SiteFooter.astro';
 
@@ -40,6 +41,7 @@ const { prev, next } = pagination;
         {editUrl && <a href={editUrl}>Edit this page</a>}
         <a href={ISSUES}>Report an issue</a>
       </p>
+      <DocsFooter />
       <BackToTop />
     </footer>
   ) : (

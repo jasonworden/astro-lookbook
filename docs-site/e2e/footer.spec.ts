@@ -88,7 +88,6 @@ test('the eyes stay still for someone who wants less motion', async ({ page }) =
 
 test('a docs page ends with the next page, and the links about this one', async ({ page }) => {
   await page.goto(DOCS);
-  await expect(footer(page)).toHaveCount(0);
   const main = page.getByRole('main');
   await expect(main.locator('a[rel="prev"]')).toHaveAttribute('href', '/docs/astro/starlight/');
   await expect(main.locator('a[rel="next"]')).toHaveAttribute('href', '/docs/astro/themes/');
@@ -98,3 +97,53 @@ test('a docs page ends with the next page, and the links about this one', async 
   );
   await expect(main.getByRole('link', { name: 'Report an issue' })).toBeVisible();
 });
+
+const docsFooter = (page: Page) => page.locator('.docs-footer');
+
+test('every docs page has a small footer, and no other page does', async ({ page }) => {
+  for (const path of [DOCS, '/docs/astro/', '/docs/vitepress/limits/', '/docs/vitepress/init/']) {
+    await page.goto(path);
+    await expect(docsFooter(page), path).toBeVisible();
+  }
+  for (const [name, href] of [
+    ['lookbooklet, home', '/'],
+    ['Examples', '/examples/'],
+    ['Agents', '/agents/'],
+    ['Style guide', '/style-guide/'],
+    ['npm', 'https://www.npmjs.com/package/lookbooklet'],
+    ['GitHub', 'https://github.com/jasonworden/lookbooklet'],
+    ['Jason Worden', 'https://jasonworden.com'],
+    ['Starlight', 'https://starlight.astro.build'],
+  ] as const) {
+    await expect(docsFooter(page).getByRole('link', { name, exact: true })).toHaveAttribute(
+      'href',
+      href,
+    );
+  }
+  await page.goto(HOME);
+  await expect(docsFooter(page)).toHaveCount(0);
+});
+
+for (const width of [320, 390, 768, 800, 1152, 1440]) {
+  test(`a docs page's footer is in the text's column, clear of what's around it, at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto(DOCS);
+    await page.evaluate(() => scrollTo({ top: 1e6, behavior: 'instant' }));
+    const back = page.getByRole('button', { name: 'Back to top' });
+    await expect(back).toBeVisible();
+    const box = await boxOf(docsFooter(page));
+    const text = await boxOf(page.locator('.page-turn'));
+    expect(box.x).toBe(text.x);
+    expect(box.right).toBe(text.right);
+    const links = await boxOf(page.locator('.page-links'));
+    expect(box.y - links.bottom).toBeGreaterThanOrEqual(40);
+    // At the end of the page, nothing to read or press is under the button.
+    const button = await boxOf(back);
+    for (const part of await docsFooter(page).locator('a, span:not(.lockup)').all()) {
+      const { right, bottom } = await boxOf(part);
+      expect(right <= button.x || bottom <= button.y).toBe(true);
+    }
+  });
+}

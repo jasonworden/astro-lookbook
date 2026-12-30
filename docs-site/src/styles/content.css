@@ -360,9 +360,7 @@ page-actions :is(a, button):focus-visible {
   display: flex;
   flex-wrap: wrap;
   gap: 0 1.5rem;
-  margin-block-start: 2.5rem;
-  padding-block-start: 0.5rem;
-  border-block-start: 1px solid var(--lb-line);
+  margin-block-start: 1rem;
   color: var(--lb-mute);
   font-size: 0.9375rem;
 }
@@ -405,7 +403,7 @@ page-actions :is(a, button):focus-visible {
   }
 }
 @media print {
-  .page :is(page-actions, .page-turn, .page-links, .back-to-top) {
+  .page :is(page-actions, .page-turn, .page-links, .docs-footer-links, .back-to-top) {
     display: none;
   }
 }

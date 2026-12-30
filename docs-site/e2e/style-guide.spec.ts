@@ -18,7 +18,7 @@ const STORIES = {
     'Code block',
     'Theme switch',
   ],
-  Patterns: ['Bands', 'Header', 'Docs text', 'Footer'],
+  Patterns: ['Bands', 'Header', 'Docs text', 'Footer', 'Docs footer'],
   Guidelines: ['Writing'],
   Status: ['Known gaps'],
 };
