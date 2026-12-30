@@ -472,6 +472,33 @@ for (const colorScheme of ['light', 'dark'] as const) {
   }
 }
 
+test('the drawn window has one of its two layouts at every width', async ({ page }) => {
+  await page.setViewportSize(DESKTOP);
+  await page.goto(HOME);
+  // Between 31.99rem and 32rem too, which a window has when the browser is zoomed.
+  for (const [width, columns, type] of [
+    [511.5, 2, 'none'],
+    [511.9, 2, 'none'],
+    [512, 4, 'grid'],
+  ] as const) {
+    await guide(page).evaluate((element, size) => {
+      element.style.width = `${size}px`;
+    }, width);
+    const found = await guide(page).evaluate((element) => {
+      const style = (selector: string) => {
+        const part = element.querySelector(selector);
+        if (!part) throw new Error(`There is no ${selector}`);
+        return getComputedStyle(part);
+      };
+      return [
+        style('.guide-swatches').gridTemplateColumns.split(' ').length,
+        style('.guide-type').display,
+      ];
+    });
+    expect(found, `${width}px`).toEqual([columns, type]);
+  }
+});
+
 test('the drawn window is a picture for search and for the outline', async ({ page }) => {
   await page.goto(HOME);
   await expect(guide(page).getByRole('heading')).toHaveCount(0);

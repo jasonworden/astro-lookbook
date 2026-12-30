@@ -75,8 +75,14 @@ function standIn(container: Element, template: HTMLTemplateElement): void {
     // Not the one that ends a composition, as in search-keys.ts.
     if (event.key === 'Enter' && !event.isComposing && event.keyCode !== 229) isEntered = true;
   });
-  own.addEventListener('input', () => {
+  const cancel = () => {
     isEntered = false;
+  };
+  own.addEventListener('input', cancel);
+  // Whoever has gone elsewhere isn't waiting to be taken to a result.
+  own.addEventListener('blur', cancel);
+  dialog?.addEventListener('close', () => {
+    if (!dialog.open) cancel();
   });
 
   new MutationObserver((_, observer) => {
@@ -85,6 +91,8 @@ function standIn(container: Element, template: HTMLTemplateElement): void {
     observer.disconnect();
     const { value, selectionStart, selectionEnd } = own;
     const hadFocus = document.activeElement === own;
+    // Before the field goes, which takes its focus away.
+    const isOpening = hadFocus && isEntered;
     // Pagefind's field isn't drawn as long as this one is, and couldn't take focus.
     stand.remove();
     if (hadFocus) field.focus();
@@ -93,7 +101,7 @@ function standIn(container: Element, template: HTMLTemplateElement): void {
     field.setSelectionRange(selectionStart, selectionEnd);
     // Pagefind searches when it hears this.
     field.dispatchEvent(new Event('input', { bubbles: true }));
-    if (hadFocus && isEntered) {
+    if (isOpening) {
       field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     }
   }).observe(container, { childList: true, subtree: true });

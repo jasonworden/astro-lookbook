@@ -315,7 +315,7 @@
   grid-column: 1 / -1;
 }
 /* A window this narrow shows what fits a phone: the first two parts, and no sidebar. */
-@container (max-width: 31.99rem) {
+@container (width < 32rem) {
   .guide-type {
     display: none;
   }

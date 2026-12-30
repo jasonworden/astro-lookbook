@@ -232,11 +232,13 @@ page-actions :is(a, button):focus-visible {
 
 /* Tables scroll by themselves where they don't fit, with a shade on a side that goes on. The shades
    stay at the edges, and the covers on top of them move with the text, so each cover is over its shade
-   when there is nothing more on that side. */
+   when there is nothing more on that side. What has a color of its own says so in `--lb-ground`. */
 .page .sl-markdown-content table {
   background:
-    linear-gradient(90deg, var(--lb-bg) 50%, transparent) 0 0 / 2.5rem 100% no-repeat local,
-    linear-gradient(270deg, var(--lb-bg) 50%, transparent) 100% 0 / 2.5rem 100% no-repeat local,
+    linear-gradient(90deg, var(--lb-ground, var(--lb-bg)) 50%, transparent) 0 0 / 2.5rem 100%
+      no-repeat local,
+    linear-gradient(270deg, var(--lb-ground, var(--lb-bg)) 50%, transparent) 100% 0 / 2.5rem 100%
+      no-repeat local,
     linear-gradient(90deg, var(--lb-shade), transparent) 0 0 / 1.25rem 100% no-repeat scroll,
     linear-gradient(270deg, var(--lb-shade), transparent) 100% 0 / 1.25rem 100% no-repeat scroll;
   font-size: 0.9375rem;
@@ -273,9 +275,10 @@ page-actions :is(a, button):focus-visible {
   padding: 1rem 1.25rem;
   border: 0;
   border-radius: var(--lb-radius-big);
-  background-color: var(--lb-mark);
+  background-color: var(--lb-ground);
   color: var(--lb-on-mark);
 
+  --lb-ground: var(--lb-mark);
   --sl-color-asides-text-accent: var(--lb-on-mark);
   --sl-color-asides-border: var(--lb-on-mark);
 }

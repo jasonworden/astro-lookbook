@@ -137,12 +137,15 @@ function searchKeys(dialog: HTMLDialogElement): void {
 
   /** Down and Up with no results, among the pages to start from. */
   function moveAtStart(event: KeyboardEvent, step: 1 | -1): void {
-    const input = field();
+    // Pagefind's, or the one in its place (search-open.ts).
+    const input = dialog.querySelector('input');
+    // Results are on their way, unless search didn't load.
+    const isSearching = !!input?.value && !dialog.querySelector('.search-failed');
     const links = [...dialog.querySelectorAll<HTMLElement>('.search-start a')].filter((link) =>
       link.checkVisibility(),
     );
     const at = links.indexOf(event.target as HTMLElement);
-    if (at < 0 && (event.target !== input || input?.value || step < 0)) return;
+    if (at < 0 && (event.target !== input || isSearching || step < 0)) return;
     const next = at + step;
     const to = next < 0 ? input : links[Math.min(next, links.length - 1)];
     if (!to) return;

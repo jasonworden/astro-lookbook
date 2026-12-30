@@ -66,6 +66,40 @@ for (const colorScheme of ['light', 'dark'] as const) {
   });
 }
 
+// No page has a table in one of these yet.
+for (const [what, path, selector] of [
+  ['a note', DOCS, '.starlight-aside'],
+  ['a band of color', '/agents/', '.band'],
+] as const) {
+  for (const colorScheme of ['light', 'dark'] as const) {
+    test(`the shade of a table in ${what} fits its ground, ${colorScheme} theme`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ colorScheme });
+      await page.setViewportSize(PHONE);
+      await page.goto(path);
+      if (what === 'a note') {
+        await page.locator('.sl-markdown-content').evaluate((content) => {
+          content.innerHTML = '<aside class="starlight-aside"></aside>';
+        });
+      }
+      const places = page.locator(`.sl-markdown-content ${selector}`);
+      expect(await places.count()).toBeGreaterThan(0);
+      for (const place of await places.all()) {
+        await place.evaluate((element) => {
+          const cells = '<td>A cell that is wide</td>'.repeat(9);
+          element.innerHTML = `<table style="display: block; overflow: auto">${`<tr>${cells}</tr>`.repeat(4)}</table>`;
+        });
+        const ground = await place.evaluate((each) => getComputedStyle(each).backgroundColor);
+        const table = place.locator('table');
+        expect(await isWide(table)).toBe(true);
+        expect(await edgeOf(page, table, 'left')).toBe(ground);
+        expect(await edgeOf(page, table, 'right')).not.toBe(ground);
+      }
+    });
+  }
+}
+
 test('a table that is wider than the page scrolls by itself, from the keyboard too', async ({
   page,
 }) => {

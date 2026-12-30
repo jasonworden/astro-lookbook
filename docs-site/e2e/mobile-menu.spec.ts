@@ -109,6 +109,25 @@ for (const [name, narrow, wide] of [
   });
 }
 
+test("closed with Escape before the window gets wider, its button isn't left quiet", async ({
+  page,
+}) => {
+  await openPage(page, DOCS);
+  await button(page).click();
+  await page.keyboard.press('Escape');
+  await expect(button(page)).toBeFocused();
+  // The page has heard that the menu closed.
+  await expect(page.locator('.main-frame')).not.toHaveAttribute('inert');
+  await expect(button(page)).toHaveAttribute('data-quiet-focus');
+  // Chrome sends `blur` for a button that gets hidden. The HTML standard doesn't ask for it.
+  await page.evaluate(() => {
+    window.addEventListener('blur', (event) => event.stopImmediatePropagation(), true);
+  });
+  await page.setViewportSize({ width: 1000, height: 844 });
+  await expect(button(page)).toBeHidden();
+  await expect(page.locator('[data-quiet-focus]')).toHaveCount(0);
+});
+
 test('the menu is closed when its page comes back', async ({ page }) => {
   await openPage(page, DOCS);
   await button(page).click();

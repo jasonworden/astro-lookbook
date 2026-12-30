@@ -4,9 +4,7 @@ import { Card, LinkButton } from '@astrojs/starlight/components';
 import { ContrastBadge, Group, HexValue, Story, StyleGuide } from 'astro-lookbooklet';
 import { StarlightHead } from 'astro-lookbooklet/starlight/components';
 import ThemeToggle from '../components/ThemeToggle.astro';
-
-// Where the site starts: `/`, or the `base` in the config, which has to end in a slash.
-const base = import.meta.env.BASE_URL;
+import { base } from '../site';
 ---
 
 <!doctype html>

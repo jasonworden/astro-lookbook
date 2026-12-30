@@ -79,6 +79,16 @@ describe('a page made from sections', () => {
     expect(body).not.toContain('[unused]');
   });
 
+  it('brings its footnotes along, with the definitions that they use', () => {
+    const rest =
+      '[^why]: See [themes][t].\n\n    More.\n\n[t]: docs/themes.md\n\n[^other]: Unused.';
+    const body = render(readme('Text.[^why]', rest), 'docs/astro');
+    // Apart from what's above it, or it would go on as part of that.
+    expect(body).toMatch(/\n\n\[\^why\]: See \[themes\]\[t\]\.\n\n {4}More\.\n\n/);
+    expect(body).toMatch(/\n\n\[t\]: \/docs\/astro\/themes\/\n/);
+    expect(body).not.toContain('Unused');
+  });
+
   it.each(['See [themes][gone].', 'See [the `themes`][gone].', 'See [gone][].'])(
     'stops the build at a link with no definition: %s',
     (text) => {
@@ -198,6 +208,25 @@ describe('a link', () => {
   it('in code is left alone', () => {
     const code = '```md\n[a](gone.md)\n```\n\n`[a](gone.md)`\n';
     expect(render(`# Title\n\n${code}`)).toBe(code);
+  });
+
+  it.each([
+    [
+      'a script',
+      "<script>\n  const src = 'gone.js';\n  const a = '<a href=\"gone.md\">';\n</script>\n",
+    ],
+    ['a style', "<style>\n  a[href='gone.md'] {\n  }\n</style>\n"],
+    ['the text of a <pre>', "<pre>\nsrc = 'gone.js'\n</pre>\n"],
+    ["another attribute's value", `<p title="href='gone.md'">Text</p>\n`],
+    ['an empty address', '<a href="">This page</a>\n'],
+  ])('is left alone in %s', (_name, text) => {
+    expect(render(`# Title\n\n${text}`)).toBe(text);
+  });
+
+  it('is changed in a tag that has other attributes, lines and quotes', () => {
+    const tag = (href: string) =>
+      `<div>\n<a title="a > b"\n  class='x' HREF = '${href}'>Themes</a>\n</div>\n`;
+    expect(render(`# Title\n\n${tag('themes.md')}`)).toBe(tag('/docs/astro/themes/'));
   });
 
   it('is changed in HTML, a definition and a picture too', () => {

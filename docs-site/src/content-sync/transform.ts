@@ -42,12 +42,30 @@ function partsOf(markdown: string, page: PageEntry): { start: number; end: numbe
   });
 }
 
-/** The definitions in the text (`[label]: address`), by label. The first of two with one label counts. */
+/** What starts the labels of each kind of node: a link and a footnote can have the same name. */
+const DEFINITIONS: Record<string, string> = { definition: '', footnoteDefinition: '^' };
+const REFERENCES: Record<string, string> = {
+  linkReference: '',
+  imageReference: '',
+  footnoteReference: '^',
+};
+
+/** The label of a node of one of those kinds. */
+function labelOf({ type, identifier }: MdNode, kinds: Record<string, string>): string | undefined {
+  const start = kinds[type];
+  return start === undefined || !identifier ? undefined : start + identifier;
+}
+
+/**
+ * The definitions in the text, of links (`[label]: address`) and footnotes (`[^label]: text`), by
+ * label. The first of two with one label counts.
+ */
 function definitionsIn(markdown: string): Map<string, string> {
   const found = new Map<string, string>();
   for (const node of walk(parse(markdown))) {
-    if (node.type !== 'definition' || !node.identifier || found.has(node.identifier)) continue;
-    found.set(node.identifier, markdown.slice(startOf(node), endOf(node)));
+    const label = labelOf(node, DEFINITIONS);
+    if (label === undefined || found.has(label)) continue;
+    found.set(label, markdown.slice(startOf(node), endOf(node)));
   }
   return found;
 }
@@ -67,7 +85,7 @@ function checkReferences(markdown: string, source: string): void {
   }
 }
 
-/** The page's parts, and the definitions that their links use from the rest of the file. */
+/** The page's parts, and the definitions that they use from the rest of the file. */
 function bodyOf(markdown: string, page: PageEntry): string {
   const parts = partsOf(markdown, page).map(({ start, end }) =>
     markdown.slice(start, end).trimEnd(),
@@ -77,15 +95,18 @@ function bodyOf(markdown: string, page: PageEntry): string {
   const own = definitionsIn(body);
   const others = [...definitionsIn(markdown)].filter(([label]) => !own.has(label));
   // Only with its definition does the parser take a reference for one.
-  const complete = `${body}\n${others.map(([, definition]) => definition).join('\n')}\n`;
+  const complete = withDefinitions(body, others);
   checkReferences(complete, page.source);
-  const used = new Set([...walk(parse(complete))].flatMap(referenceLabel));
-  const missing = others.filter(([label]) => used.has(label)).map(([, definition]) => definition);
-  return missing.length > 0 ? `${body}\n${missing.join('\n')}\n` : body;
+  const used = new Set([...walk(parse(complete))].map((node) => labelOf(node, REFERENCES)));
+  return withDefinitions(
+    body,
+    others.filter(([label]) => used.has(label)),
+  );
 }
 
-const referenceLabel = ({ type, identifier }: MdNode): string[] =>
-  identifier && ['linkReference', 'imageReference'].includes(type) ? [identifier] : [];
+/** Each in a block of its own, because a line right after a footnote goes on with it. */
+const withDefinitions = (body: string, definitions: [label: string, text: string][]) =>
+  [body, ...definitions.map(([, text]) => `${text}\n`)].join('\n');
 
 /**
  * The id that GitHub gives each heading of the file, and the one it has on the page, or nothing if it

@@ -14,7 +14,11 @@ export const DEMOS = [
   { name: 'one-theme', from: 'one-theme', tool: 'astro' },
 ];
 
-/** The examples' pages that are only for the browser tests, and the files with the same names. */
+/**
+ * The examples' pages that are only for the browser tests, and the files with the same names. An Astro
+ * demo is built with them, and its built pages are left behind. So a sitemap or a search index of its
+ * own would still name them, and the demos have neither.
+ */
 const LEFT_OUT = ['stress', 'minimal', 'props', 'nested', 'test'];
 
 /** @param {string} path A page or a file in an example, such as `stress/index.md` or `stress.css`. */

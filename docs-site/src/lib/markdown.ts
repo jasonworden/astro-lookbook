@@ -29,7 +29,29 @@ export function* walk(node: MdNode): Generator<MdNode> {
 export const HAS_SCHEME = /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i;
 
 const HTML_COMMENT = /<!--[\s\S]*?(?:-->|$)/g;
-const HTML_ADDRESS = /(?<![\w:-])(href|src)\s*=\s*(["'])(.*?)\2/gi;
+/** What a script or a style holds, which isn't HTML. */
+const HTML_RAW_TEXT = /(?<=<(script|style)\b[^>]*>)[\s\S]*?(?=<\/\1|$)/gi;
+const HTML_TAG = /<[a-z](?:"[^"]*"|'[^']*'|[^"'>])*>/gi;
+/** Each one of a tag in turn, so nothing in the quotes of one is taken for another. */
+const HTML_ATTRIBUTE = /([^\s"'<>/=]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
+
+/** Puts spaces in place of what matches, so that the rest stays where it is. */
+const blank = (html: string, pattern: RegExp) =>
+  html.replace(pattern, (found) => ' '.repeat(found.length));
+
+/** The addresses in a piece of HTML, each with its place there. An empty one is the page's own. */
+function* addressesIn(html: string): Generator<{ href: string; isImage: boolean; at: number }> {
+  const tags = blank(blank(html, HTML_COMMENT), HTML_RAW_TEXT).matchAll(HTML_TAG);
+  for (const { 0: tag, index } of tags) {
+    for (const found of tag.matchAll(HTML_ATTRIBUTE)) {
+      const name = found[1]?.toLowerCase();
+      const href = found[2] ?? found[3];
+      if (!href || (name !== 'href' && name !== 'src')) continue;
+      const end = index + found.index + found[0].length - 1;
+      yield { href, isImage: name === 'src', at: end - href.length };
+    }
+  }
+}
 
 /**
  * Puts what `replace` returns in place of each address in links, pictures, definitions and HTML. Code
@@ -55,10 +77,8 @@ export function replaceAddresses(
     const start = startOf(node);
     const written = markdown.slice(start, endOf(node));
     if (type === 'html') {
-      const tags = written.replace(HTML_COMMENT, (comment) => ' '.repeat(comment.length));
-      for (const { 0: all, 1: name, 3: href = '', index } of tags.matchAll(HTML_ADDRESS)) {
-        const at = start + index + all.length - 1 - href.length;
-        edit(href, name?.toLowerCase() === 'src', () => at);
+      for (const { href, isImage, at } of addressesIn(written)) {
+        edit(href, isImage, () => start + at);
       }
     } else if (url && ['link', 'image', 'definition'].includes(type)) {
       const marker = type === 'definition' ? ']:' : '](';

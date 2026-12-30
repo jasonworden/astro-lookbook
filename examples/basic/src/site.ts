@@ -1,5 +1,5 @@
-/** Where the site starts: `/`, or the `base` in the config, which has to end in a slash. */
-export const base = import.meta.env.BASE_URL;
+/** Where the site starts: `/`, or the `base` in the config, with a slash at its end. */
+export const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 
 /** The site's main links, in its header. */
 export const links = [

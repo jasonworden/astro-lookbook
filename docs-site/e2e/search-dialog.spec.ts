@@ -259,7 +259,14 @@ for (const [part, files] of [
     );
     await expect(dialog(page).getByRole('alert')).toBeVisible();
     await expect(page.locator('.pagefind-ui__message')).toBeHidden();
-    await expect(page.getByRole('navigation', { name: 'Start here' })).toBeVisible();
+    const links = page.getByRole('navigation', { name: 'Start here' }).getByRole('link');
+    await expect(links.first()).toBeVisible();
+    // With the text still there, the arrow keys go to the pages, and back to the field.
+    await page.keyboard.press('ArrowDown');
+    await expect(links.first()).toBeFocused();
+    await page.keyboard.press('ArrowUp');
+    await expect(dialog(page).locator('input')).toBeFocused();
+    await expect(dialog(page).locator('input')).toHaveValue(WORD);
   });
 }
 
@@ -289,6 +296,22 @@ test('Enter pressed before Pagefind is there opens the first result', async ({ p
   await expect(page).toHaveURL(DOCS);
   release();
   await expect(page).toHaveURL(first ?? 'no href');
+});
+
+test('Escape cancels an Enter pressed before Pagefind is there', async ({ page }) => {
+  const release = await hold(page, '**/_astro/ui-core*');
+  await openPage(page, DOCS);
+  await page.keyboard.press(SHORTCUT);
+  await page.keyboard.type('moving');
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Escape');
+  await expect(dialog(page)).toBeHidden();
+  await page.keyboard.press(SHORTCUT);
+  await expect(dialog(page).getByRole('textbox')).toBeFocused();
+  release();
+  await drawn(page, 'moving');
+  await expect(dialog(page)).toBeVisible();
+  await expect(page).toHaveURL(DOCS);
 });
 
 // How it looks.

@@ -33,6 +33,10 @@ function leaveMenu(): void {
   focus = undefined;
 }
 // Where the menu becomes the sidebar, in Starlight's PageFrame.astro.
-matchMedia('(min-width: 50em)').addEventListener('change', leaveMenu);
+matchMedia('(min-width: 50em)').addEventListener('change', () => {
+  leaveMenu();
+  // The button is hidden then, and not every browser says that it lost focus.
+  delete button?.dataset.quietFocus;
+});
 // Or it would be open still on the page that "Back" returns to.
 window.addEventListener('pagehide', leaveMenu);
