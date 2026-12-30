@@ -2,8 +2,10 @@
 // as if the keyboard had moved it, also to someone who opened it with a mouse or a finger. Here it
 // shows only where it did before.
 
-// Set while focus is back on something that shouldn't show it. Chrome has no `focusVisible` option,
-// and takes every focus after a key press, like Escape, as the keyboard's. theme.css hides the outline.
+// Set while focus is back on something that shouldn't show it. theme.css hides the outline. The option
+// `focusVisible` isn't enough: Chrome has it since 145 and Safari since 18.4, and without it every focus
+// after a key press, like Escape, counts as the keyboard's. A browser can also decide again when its
+// window or the page is back.
 const QUIET = 'quietFocus';
 
 export interface FocusReturn {
@@ -15,6 +17,14 @@ export interface FocusReturn {
 
 /** Takes the attribute away at the next key or once focus moves on. */
 let listeners: AbortController | undefined;
+
+/** Keys that start a switch to another window, and by themselves do nothing on the page. */
+const SWITCHING = ['Alt', 'Control', 'Meta'];
+
+/** For a button that is hidden from now on. Not every browser says that it lost focus. */
+export function showFocusAgain(element: HTMLElement): void {
+  delete element.dataset[QUIET];
+}
 
 /**
  * Call it before the dialog or menu opens. `opener` is the button that opens it, for a browser that
@@ -33,9 +43,7 @@ export function rememberFocus(opener?: HTMLElement): FocusReturn {
   // From now on, because the browser gives focus back before it says that it closed.
   if (isQuiet) from.dataset[QUIET] = '';
 
-  const drop = () => {
-    delete from.dataset[QUIET];
-  };
+  const drop = () => showFocusAgain(from);
   const giveBack = () => {
     const { activeElement } = document;
     // Focus went elsewhere: a click on another control closed it.
@@ -51,7 +59,10 @@ export function rememberFocus(opener?: HTMLElement): FocusReturn {
     for (const type of ['blur', 'keydown']) {
       from.addEventListener(
         type,
-        () => {
+        (event) => {
+          // The window lost focus, and this has it again once the window does.
+          if (type === 'blur' && document.activeElement === from) return;
+          if (event instanceof KeyboardEvent && SWITCHING.includes(event.key)) return;
           drop();
           waiting.abort();
         },

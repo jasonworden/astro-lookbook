@@ -1,6 +1,6 @@
 // The phone's menu, which is Starlight's sidebar in a popover. It closes by itself on Escape and on a
 // press outside, but gives focus back only after Escape.
-import { type FocusReturn, rememberFocus } from './focus-return';
+import { type FocusReturn, rememberFocus, showFocusAgain } from './focus-return';
 
 const menu = document.querySelector<HTMLElement>('#starlight__sidebar');
 const button = document.querySelector<HTMLButtonElement>('[popovertarget="starlight__sidebar"]');
@@ -14,7 +14,9 @@ button?.addEventListener(
   true,
 );
 menu?.addEventListener('toggle', (event) => {
-  if (event.newState === 'closed') focus?.giveBack();
+  if (event.newState !== 'closed') return;
+  focus?.giveBack();
+  focus = undefined;
 });
 
 /**
@@ -27,11 +29,16 @@ function leaveMenu(): void {
   for (const each of document.querySelectorAll('.main-frame, .sl-skip-link')) {
     each.removeAttribute('inert');
   }
-  // The button may be hidden from here on, and not every browser says that it lost focus.
-  focus?.drop();
-  focus = undefined;
 }
-// Where the menu becomes the sidebar, in Starlight's PageFrame.astro.
-matchMedia('(min-width: 50em)').addEventListener('change', leaveMenu);
-// Or it would be open still on the page that "Back" returns to.
-window.addEventListener('pagehide', leaveMenu);
+// Where the menu becomes the sidebar, in Starlight's PageFrame.astro, and its button is hidden.
+matchMedia('(min-width: 50em)').addEventListener('change', () => {
+  leaveMenu();
+  if (button) showFocusAgain(button);
+  focus = undefined;
+});
+// Or it would be open still on the page that "Back" returns to, where the button has focus.
+window.addEventListener('pagehide', () => {
+  leaveMenu();
+  focus?.giveBack();
+  focus = undefined;
+});

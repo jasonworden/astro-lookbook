@@ -51,7 +51,8 @@ dialog?.addEventListener(
   (event) => {
     // It says so a moment later, and may be open again by then.
     if (dialog.open) return event.stopImmediatePropagation();
-    if (isFollowed) focus?.drop();
+    // A link to another page leaves focus on the button, for when "Back" returns to this one.
+    if (isFollowed && document.activeElement === document.body) focus?.drop();
     else focus?.giveBack();
     focus = undefined;
   },

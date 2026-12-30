@@ -139,9 +139,8 @@ test('the menu is closed when its page comes back', async ({ page }) => {
     await page.evaluate(() => [
       document.querySelector('#starlight__sidebar')?.matches(':popover-open'),
       document.querySelector('.main-frame')?.hasAttribute('inert'),
-      document.querySelectorAll('[data-quiet-focus]').length,
     ]),
-  ).toEqual([false, false, 0]);
+  ).toEqual([false, false]);
 });
 
 test('a page with no sidebar has its links in the header, and no menu', async ({ page }) => {
