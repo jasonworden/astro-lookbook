@@ -2,7 +2,7 @@
 
 # lookbooklet
 
-One command that sets up a [lookbooklet](https://github.com/jasonworden/lookbooklet#readme) style guide
+One command that sets up a [lookbooklet](https://lookbooklet.jasonworden.com) style guide
 in an Astro, Starlight or VitePress site. A lookbooklet is a style guide page drawn from your site's
 real components, with each example in your light theme and your dark theme.
 

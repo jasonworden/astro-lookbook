@@ -195,8 +195,9 @@ its menu. Then revert the commit on `main`, or the next push deploys it again.
    file and `AGENTS.md`.
 3. As soon as that is deployed and the site's Worker has let go of the old address, give it to the
    redirect's Worker, so that old links keep working. An address can belong to only one Worker.
-4. Update the website field of the GitHub repository, `homepage` in each package's `package.json`, and the
-   READMEs.
+4. Update the website field of the GitHub repository, `homepage` in each package's `package.json` and in
+   `.claude-plugin/plugin.json`, and the READMEs. `docs-site/test/site-links.test.ts` fails until the files
+   have the new address.
 
 ## VitePress 1 and 2
 

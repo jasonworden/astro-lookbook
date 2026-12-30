@@ -13,6 +13,9 @@ once, and the kit draws it twice: in your light theme and in your dark theme.
 See one on [mermaidlint.com](https://mermaidlint.com/style-guide/), a Starlight site, and on
 [jasonworden.com](https://jasonworden.com/style-guide/).
 
+The docs, with a search and live demos, are at
+[lookbooklet.jasonworden.com](https://lookbooklet.jasonworden.com/docs/astro/).
+
 ## Install
 
 The quick way is one command, run in your site's folder. It installs the package and writes the page
