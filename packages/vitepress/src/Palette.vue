@@ -6,10 +6,10 @@
 //     <Palette :groups="[{ title: 'Brand', colors: [{ name: 'Pink', token: '--pink' }] }]" />
 //   </Story>
 //
-// It draws both themes itself, so it goes in a `plain` Story. Every look has the same elements, and
+// It draws the site's themes itself, so it goes in a `plain` Story. Every look has the same elements, and
 // kit.css does the rest.
 import { blockStyle, type PaletteGroup, type PaletteLook } from './core/palette';
-import type { Theme } from './core/themes';
+import type { PageTheme } from './core/themes';
 import { restartOnChange, usePage } from './page';
 
 const props = withDefaults(
@@ -22,27 +22,25 @@ const props = withDefaults(
   { look: 'chips', hex: true },
 );
 
-const THEMES: Theme[] = ['light', 'dark'];
-
 const page = usePage('A Palette');
 restartOnChange(() => JSON.stringify([props.groups, props.hex]), page);
 
 // The class goes after the kit's own, whose styles look for one at the start.
-const attributes = (theme: Theme) => ({ ...page.themes()[theme], class: undefined });
+const withoutClass = (attributes: PageTheme['attributes']) => ({ ...attributes, class: undefined });
 </script>
 
 <template>
   <div class="sg-palette-box">
     <div class="sg-palette-strips" :data-look="look">
       <div
-        v-for="theme in THEMES"
+        v-for="{ theme, attributes } in page.themes()"
         :key="theme"
         class="sg-panel sg-palette-strip sg-theme"
-        :class="page.themes()[theme].class"
+        :class="attributes.class"
         :data-sg-panel="theme"
-        v-bind="attributes(theme)"
+        v-bind="withoutClass(attributes)"
       >
-        <span class="sg-palette-strip-label">{{ theme }}</span>
+        <span v-if="page.themes().length > 1" class="sg-palette-strip-label">{{ theme }}</span>
         <div class="sg-palette-runs" :style="`--sg-rest:${groups.length - 1}`">
           <div v-for="(group, index) in groups" :key="index" class="sg-palette-group">
             <span v-if="group.title" class="sg-palette-group-title">{{ group.title }}</span>

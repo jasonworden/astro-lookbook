@@ -12,6 +12,7 @@
     "packages/lookbooklet/templates",
     "examples/vitepress",
     "examples/vitepress-2",
+    "examples/vitepress-one-theme",
     ".worktrees"
   ]
 }

@@ -6,7 +6,7 @@ description: Use when an existing Astro, Starlight or VitePress site needs a sty
 # Build a lookbooklet style guide for an existing site
 
 Find out what the site's design really is, then document it with lookbooklet: one page that draws the
-site's real components in both themes. The code that ships is the truth. Existing docs are claims to
+site's real components in each of its themes. The code that ships is the truth. Existing docs are claims to
 check against it.
 
 **Two rules hold all the way through:**
@@ -32,7 +32,7 @@ lookbooklet draws Astro 7, Starlight 0.43 and VitePress 1.6 sites, or later. Rea
   in WordPress or another CMS, and an Astro front end, is an Astro site.
 
 If the site uses Git, start from a clean tree, on a branch if the project works that way. Build the site
-before you change anything, and keep a screenshot of each kind of page, in both themes, at a phone's width
+before you change anything, and keep a screenshot of each kind of page, in each theme, at a phone's width
 and a desktop's. Keep a copy of the build too. Step 6 compares with both. Put them, and any scripts for
 checking, outside the repository.
 
@@ -166,13 +166,13 @@ before you write it down. For a color with no token, see recipes.md.
 Don't say that it's done until each of these is true:
 
 - [ ] The site's production build passes, and its own checks do too.
-- [ ] The site's other pages match their screenshots from step 1, in both themes. If you changed any shared
+- [ ] The site's other pages match their screenshots from step 1, in each theme. If you changed any shared
       CSS, compare computed styles with the build that you kept, because a changed selector can lose to a
       rule that it used to beat.
 - [ ] You looked at the whole guide in a browser, at a phone's width and a desktop's, in each theme that
       the site has. No words run together, nothing spills out of its box, and the console has no errors
       that the site didn't have before.
-- [ ] A component in the guide looks the same as on its real page, in both themes.
+- [ ] A component in the guide looks the same as on its real page, in each theme.
 - [ ] Every contrast badge shows a ratio, and each one that fails is in Known gaps.
 - [ ] Every item in the inventory is in a story or in Known gaps. Go down the list and check.
 - [ ] No sample story from `init` is left, and the old guide's address works.

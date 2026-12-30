@@ -7,7 +7,7 @@
 //     <ColorTable groups={[{ title: 'Brand', colors: [{ name: 'Pink', token: '--pink', on: '--white' }] }]} />
 //   </Story>
 //
-// It draws both themes itself, so it goes in a `plain` Story.
+// It draws the site's themes itself, so it goes in a `plain` Story.
 import { blockStyle, columnsOf, groupsOn, introOf, type PaletteGroup } from './core/palette';
 import type { Theme } from './core/themes';
 import { themesOf } from './page-themes';
@@ -25,17 +25,26 @@ interface Props {
 
 const { label = 'Color tokens', ground, theme: only } = Astro.props;
 const groups = groupsOn(Astro.props.groups, ground);
-const intro = introOf(groups, only);
 const themes = themesOf(Astro.locals);
-const cells = columnsOf(only).map(({ theme, heading }) => {
-  const { class: themeClass, ...attributes } = themes[theme];
-  return { theme, heading, themeClass, attributes };
-});
+const intro = introOf(groups, themes, only);
+const cells = columnsOf(themes, only).map(
+  ({ theme, heading, attributes: { class: themeClass, ...attributes } }) => ({
+    theme,
+    heading,
+    themeClass,
+    attributes,
+  }),
+);
 ---
 
 {intro && <p class="sg-palette-intro">{intro}</p>}
 <div class="sg-palette-box">
-  <div class="sg-palette" role="table" aria-label={label} data-one={only && ''}>
+  <div
+    class="sg-palette"
+    role="table"
+    aria-label={label}
+    data-one={cells.length === 1 ? '' : undefined}
+  >
     <div class="sg-palette-row" role="row">
       <span role="columnheader"><span class="sg-sr">Color</span></span>
       {

@@ -1,6 +1,6 @@
 // What a site says about each color in a Palette and a ColorTable, and the contrast checks that follow from it.
 
-import type { Theme } from './themes';
+import type { PageTheme, Theme } from './themes';
 
 /** How a color is used where it's drawn, which sets the contrast it needs there. */
 export type PaletteLevel = 'AA' | 'AA large' | 'Graphics' | 'Decorative';
@@ -95,23 +95,33 @@ export function swatchStyle(color: PaletteColor): string {
     .join('');
 }
 
-/** The columns of a ColorTable: both themes, or one for colors that are the same in both. */
-export function columnsOf(only: Theme | undefined): { theme: Theme; heading: string }[] {
-  if (only) return [{ theme: only, heading: 'light and dark' }];
-  return [
-    { theme: 'light', heading: 'light' },
-    { theme: 'dark', heading: 'dark' },
-  ];
+/** The columns of a ColorTable: the page's themes, or `only` one for colors that are the same in both. */
+export function columnsOf(
+  themes: PageTheme[],
+  only: Theme | undefined,
+): (PageTheme & { heading: string })[] {
+  // With one theme there's nothing to tell apart, so its name would say nothing.
+  if (themes.length === 1) return themes.map((each) => ({ ...each, heading: 'value' }));
+  if (!only) return themes.map((each) => ({ ...each, heading: each.theme }));
+  return themes
+    .filter(({ theme }) => theme === only)
+    .map((each) => ({ ...each, heading: 'light and dark' }));
 }
 
 /** What's said above a ColorTable: that its colors are the same in both themes, if they are, and what
- * was measured, if anything was. */
-export function introOf(groups: PaletteGroup[], only: Theme | undefined): string {
+ * was measured, if anything was. A page with one theme isn't told of two. */
+export function introOf(
+  groups: PaletteGroup[],
+  themes: PageTheme[],
+  only: Theme | undefined,
+): string {
   const measured = groups.some(({ colors }) => colors.some((color) => captionsOf(color).length));
   const how = 'Hover over a number, or select it, for what it was measured against.';
-  if (!only) {
+  const hasOne = themes.length === 1;
+  if (hasOne || !only) {
+    const where = hasOne ? '' : ', in light and in dark';
     return measured
-      ? `Every color is measured against the WCAG contrast that its job needs, in light and in dark. ${how}`
+      ? `Every color is measured against the WCAG contrast that its job needs${where}. ${how}`
       : '';
   }
   const same = 'These colors are the same in light and in dark.';

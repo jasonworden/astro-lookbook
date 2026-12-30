@@ -7,6 +7,7 @@ once, and the kit draws it twice: in your light theme and in your dark theme.
 
 - A sidebar and a search (⌘K or Ctrl+K), both made from the page.
 - A control to show the light examples, the dark ones or both.
+- One panel for each example, and no control, on a site with one theme.
 - Contrast ratios, measured in the browser from your colors, and color values to copy.
 
 See one on [mermaidlint.com](https://mermaidlint.com/style-guide/), a Starlight site, and on
@@ -121,6 +122,8 @@ On a real site, import your stylesheet instead of writing the `<style>` block.
 - `widths` adds Desktop and Mobile buttons, for an example that changes shape with its width.
 - By default your themes are `data-theme="light"` and `data-theme="dark"`. If your site uses classes,
   see [Themes](https://github.com/jasonworden/lookbooklet/blob/main/packages/astro/docs/themes.md).
+- If your site has only one theme, set `theme="light"` or `theme="dark"` on the `StyleGuide`. See
+  [A site with one theme](https://github.com/jasonworden/lookbooklet/blob/main/packages/astro/docs/themes.md#a-site-with-one-theme).
 
 ## Docs
 
@@ -136,6 +139,7 @@ On a real site, import your stylesheet instead of writing the `<style>` block.
 Two demo sites sell sunscreen to vampires, who care more than most about light and dark.
 [`examples/basic/`](https://github.com/jasonworden/lookbooklet/tree/main/examples/basic) is a small shop that uses all of the kit, and
 [`examples/starlight/`](https://github.com/jasonworden/lookbooklet/tree/main/examples/starlight) is its manual, on Starlight.
+[`examples/one-theme/`](https://github.com/jasonworden/lookbooklet/tree/main/examples/one-theme) is for a star party, and is only dark.
 
 ## Tell your agents
 

@@ -1,0 +1,9 @@
+---
+interface Props {
+  quiet?: boolean;
+}
+
+const { quiet = false } = Astro.props;
+---
+
+<button class:list={['button', quiet && 'button-quiet']} type="button"><slot /></button>

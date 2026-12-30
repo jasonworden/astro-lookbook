@@ -5,6 +5,8 @@ Part of the [vitepress-lookbooklet docs](../README.md#docs).
 ## Theme limits
 
 - A site that only uses `prefers-color-scheme` shows the same theme in both panels.
+- `theme` on a `StyleGuide` is for a site with no other theme. It doesn't turn that theme on, so on a site
+  with two, the page around the panels can show the other.
 - The plugin copies custom properties from `:root` and `html` only. Ones that change with the theme on
   `body` or on a wrapper show the page's theme in both panels. Move them to `:root` and `.dark`.
 - It doesn't see CSS in `public/`, or CSS that a script adds.
@@ -23,7 +25,7 @@ Part of the [vitepress-lookbooklet docs](../README.md#docs).
 ## Example limits
 
 - Examples share the page with the kit. One with `position: fixed` isn't kept inside its panel.
-- Each example is drawn twice, so give its ids the theme, as "Text field" does in [the README's page](../README.md#a-complete-page).
+- With two themes, each example is drawn twice, so give its ids the theme, as "Text field" does in [the README's page](../README.md#a-complete-page).
 
 ## Title and id limits
 

@@ -8,6 +8,7 @@ import {
   introOf,
   swatchStyle,
 } from './palette';
+import { DEFAULT_THEMES, pageThemes } from './themes';
 
 describe('checksOf', () => {
   it('measures the text on a fill against the fill, as text of any size', () => {
@@ -54,16 +55,27 @@ describe('swatchStyle', () => {
   });
 });
 
+const both = pageThemes(DEFAULT_THEMES);
+const one = pageThemes(DEFAULT_THEMES, 'light');
+
 describe('columnsOf', () => {
-  it('is both themes', () => {
-    expect(columnsOf(undefined)).toEqual([
-      { theme: 'light', heading: 'light' },
-      { theme: 'dark', heading: 'dark' },
+  const headings = (...columns: Parameters<typeof columnsOf>) =>
+    columnsOf(...columns).map(({ theme, heading }) => [theme, heading]);
+
+  it('is both themes, with what turns each on', () => {
+    expect(columnsOf(both, undefined)).toEqual([
+      { theme: 'light', heading: 'light', attributes: DEFAULT_THEMES.light },
+      { theme: 'dark', heading: 'dark', attributes: DEFAULT_THEMES.dark },
     ]);
   });
 
   it('is one column, for colors that are the same in both', () => {
-    expect(columnsOf('dark')).toEqual([{ theme: 'dark', heading: 'light and dark' }]);
+    expect(headings(both, 'dark')).toEqual([['dark', 'light and dark']]);
+  });
+
+  it("is the site's own theme if it has one, whatever the table asks for", () => {
+    expect(headings(one, undefined)).toEqual([['light', 'value']]);
+    expect(headings(one, 'dark')).toEqual([['light', 'value']]);
   });
 });
 
@@ -72,17 +84,24 @@ describe('introOf', () => {
   const shapes = [{ colors: [{ name: 'Pink', token: '--pink' }] }];
 
   it('says what was measured, and whether the colors are the same in both themes', () => {
-    expect(introOf(text, undefined)).toMatch(
+    expect(introOf(text, both, undefined)).toMatch(
       /^Every color is measured .* in light and in dark\. Hover/,
     );
-    expect(introOf(text, 'dark')).toMatch(
+    expect(introOf(text, both, 'dark')).toMatch(
       /^These colors are the same in light and in dark\. Each is/,
     );
   });
 
   it('says nothing of measuring when nothing was', () => {
-    expect(introOf(shapes, undefined)).toBe('');
-    expect(introOf(shapes, 'dark')).toBe('These colors are the same in light and in dark.');
+    expect(introOf(shapes, both, undefined)).toBe('');
+    expect(introOf(shapes, both, 'dark')).toBe('These colors are the same in light and in dark.');
+  });
+
+  it('says nothing of two themes on a site with one', () => {
+    const measured = introOf(text, one, undefined);
+    expect(measured).toMatch(/^Every color is measured .* that its job needs\. Hover/);
+    expect(introOf(text, one, 'dark')).toBe(measured);
+    expect(introOf(shapes, one, 'dark')).toBe('');
   });
 });
 

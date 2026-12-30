@@ -58,6 +58,8 @@ it('has one version of VitePress 1', () => {
   const version = manifest('examples/vitepress/package.json').dependencies['vitepress']!;
   expect(version).toMatch(/^1\.\d+\.\d+$/);
   expect(kit['vitepress']).toBe(version);
+  const oneTheme = manifest('examples/vitepress-one-theme/package.json');
+  expect(oneTheme.dependencies['vitepress']).toBe(version);
 });
 
 // Each alpha can change what the package depends on, so all of them move together.

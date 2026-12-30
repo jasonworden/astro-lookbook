@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_THEMES } from './core/themes';
+import { DEFAULT_THEMES, pageThemes } from './core/themes';
 import { provideThemes, themesOf } from './page-themes';
 
 describe('themesOf', () => {
   it('gives the themes provided for the page', () => {
     const locals = {};
-    provideThemes(locals, DEFAULT_THEMES);
+    const themes = pageThemes(DEFAULT_THEMES);
+    provideThemes(locals, themes);
 
-    expect(themesOf(locals)).toBe(DEFAULT_THEMES);
+    expect(themesOf(locals)).toBe(themes);
   });
 
   it('says a Story needs a StyleGuide around it', () => {

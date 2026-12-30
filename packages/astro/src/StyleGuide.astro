@@ -4,7 +4,7 @@
 import { homepage, name as packageName, version } from '../package.json';
 import './core/kit.css';
 import { INTRODUCTION, readContents, slug } from './core/contents';
-import { DEFAULT_THEMES, themeRules, type Themes } from './core/themes';
+import { DEFAULT_THEMES, pageThemes, themeRules, type Theme, type Themes } from './core/themes';
 import { drawSlot } from './draw-slot';
 import KeyIcon from './KeyIcon.astro';
 import { provideThemes } from './page-themes';
@@ -18,6 +18,8 @@ interface Props {
   logoHref?: string;
   /** The attributes that turn each theme on in the site. */
   themes?: Themes;
+  /** The only theme that the site has, for one without the other. `themes` isn't used then. */
+  theme?: Theme;
   /** Whether to say what made the style guide: a small menu by the title, and a line at the end. */
   credit?: boolean;
   /** Whether there's a "Back to top" button in the corner once the page's title is out of view. */
@@ -29,12 +31,14 @@ const {
   subtitle,
   logoHref,
   themes = DEFAULT_THEMES,
+  theme: only,
   credit = true,
   backToTop = true,
 } = Astro.props;
 
 // The stories need the themes, and the sidebar is made from the stories, so they're drawn first.
-provideThemes(Astro.locals, themes);
+const shown = pageThemes(themes, only);
+provideThemes(Astro.locals, shown);
 // With none yet, there's no slot to draw.
 const stories = (await Astro.slots.render('default')) ?? '';
 const groups = readContents(stories);
@@ -56,9 +60,10 @@ const top = `#${first?.id ?? ''}`;
 ---
 
 {/* The app's own color scheme, in the page so that it's right without JavaScript. */}
-<style is:inline set:html={themeRules(themes)}></style>
+<style is:inline set:html={themeRules(shown)}></style>
 
-<div class="sg-app sg-theme">
+{/* With one theme there's no Examples control, so what that would set is set here. */}
+<div class="sg-app sg-theme" data-sg-show={only}>
   <a class="sg-skip" href="#main">Skip to content</a>
 
   {
@@ -255,52 +260,58 @@ const top = `#${first?.id ?? ''}`;
         <SearchIcon />
         <span class="sg-sr">Search</span>
       </button>
-      <div class="sg-samples" data-sg-samples hidden>
-        <span class="sg-samples-name" id="sg-samples-name">Examples</span>
-        {
-          /* CSS shows one of these two: the buttons where both panels fit, and the switch elsewhere. */
-        }
-        <div class="sg-choices" role="group" aria-labelledby="sg-samples-name">
-          <button class="sg-choice" type="button" data-sg-choose="light" aria-pressed="false"
-            >Light</button
-          >
-          <button class="sg-choice" type="button" data-sg-choose="dark" aria-pressed="false"
-            >Dark</button
-          >
-          <button class="sg-choice" type="button" data-sg-choose="both" aria-pressed="false"
-            >Both</button
-          >
-        </div>
-        {/* On means dark, so its name is "Examples Dark". */}
-        <button
-          class="sg-switch"
-          type="button"
-          role="switch"
-          aria-checked="false"
-          aria-labelledby="sg-samples-name sg-switch-dark"
-          data-sg-switch
-        >
-          {
-            /* A sun (Iconoir) and a moon (Tabler Icons), which phones show in place of the words. */
-          }
-          <span class="sg-choice">
-            <svg class="sg-choice-icon" aria-hidden="true" viewBox="0 0 24 24">
-              <path
-                class="sg-choice-line"
-                d="M12 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12M22 12h1M12 2V1M12 23v-1M20 20l-1-1M20 4l-1 1M4 20l1-1M4 4l1 1M1 12h1"
-              ></path>
-            </svg>
-            <span class="sg-choice-name">Light</span>
-          </span>
-          <span class="sg-choice">
-            <svg class="sg-choice-icon" aria-hidden="true" viewBox="0 0 24 24">
-              <path class="sg-choice-line" d="M12 3h.4a7.5 7.5 0 0 0 7.9 12.4A9 9 0 1 1 12 3z"
-              ></path>
-            </svg>
-            <span class="sg-choice-name" id="sg-switch-dark">Dark</span>
-          </span>
-        </button>
-      </div>
+      {
+        !only && (
+          <div class="sg-samples" data-sg-samples hidden>
+            <span class="sg-samples-name" id="sg-samples-name">
+              Examples
+            </span>
+            {/* CSS shows one of these two: the buttons where both panels fit, and the switch elsewhere. */}
+            <div class="sg-choices" role="group" aria-labelledby="sg-samples-name">
+              <button class="sg-choice" type="button" data-sg-choose="light" aria-pressed="false">
+                Light
+              </button>
+              <button class="sg-choice" type="button" data-sg-choose="dark" aria-pressed="false">
+                Dark
+              </button>
+              <button class="sg-choice" type="button" data-sg-choose="both" aria-pressed="false">
+                Both
+              </button>
+            </div>
+            {/* On means dark, so its name is "Examples Dark". */}
+            <button
+              class="sg-switch"
+              type="button"
+              role="switch"
+              aria-checked="false"
+              aria-labelledby="sg-samples-name sg-switch-dark"
+              data-sg-switch
+            >
+              {/* A sun (Iconoir) and a moon (Tabler Icons), which phones show in place of the words. */}
+              <span class="sg-choice">
+                <svg class="sg-choice-icon" aria-hidden="true" viewBox="0 0 24 24">
+                  <path
+                    class="sg-choice-line"
+                    d="M12 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12M22 12h1M12 2V1M12 23v-1M20 20l-1-1M20 4l-1 1M4 20l1-1M4 4l1 1M1 12h1"
+                  />
+                </svg>
+                <span class="sg-choice-name">Light</span>
+              </span>
+              <span class="sg-choice">
+                <svg class="sg-choice-icon" aria-hidden="true" viewBox="0 0 24 24">
+                  <path
+                    class="sg-choice-line"
+                    d="M12 3h.4a7.5 7.5 0 0 0 7.9 12.4A9 9 0 1 1 12 3z"
+                  />
+                </svg>
+                <span class="sg-choice-name" id="sg-switch-dark">
+                  Dark
+                </span>
+              </span>
+            </button>
+          </div>
+        )
+      }
     </div>
   </div>
 

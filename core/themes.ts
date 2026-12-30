@@ -8,6 +8,22 @@ export const DEFAULT_THEMES: Themes = {
   dark: { 'data-theme': 'dark' },
 };
 
+/** A theme that a page shows, and the attributes that turn it on for a panel. */
+export interface PageTheme {
+  theme: Theme;
+  attributes: Record<string, string>;
+}
+
+/** The themes that a page shows, in the order of its panels: both, or `only` the one that its site has. */
+export function pageThemes(themes: Themes, only?: Theme): PageTheme[] {
+  // The whole page is in that one, so a panel needs nothing to turn it on.
+  if (only) return [{ theme: only, attributes: {} }];
+  return [
+    { theme: 'light', attributes: themes.light },
+    { theme: 'dark', attributes: themes.dark },
+  ];
+}
+
 // For a quoted CSS string inside a <style> element: `<` could otherwise close the element.
 const escapeString = (value: string) => value.replace(/["\\]/g, '\\$&').replace(/</g, '\\3C ');
 
@@ -28,10 +44,10 @@ function selector(attributes: Record<string, string>): string {
 }
 
 /** CSS that gives the style guide the color scheme of whichever theme `<html>` has. */
-export function themeRules(themes: Themes): string {
-  return Object.entries(themes)
+export function themeRules(themes: PageTheme[]): string {
+  return themes
     .map(
-      ([theme, attributes]) =>
+      ({ theme, attributes }) =>
         // The id matches nothing. It lifts the rule above a site's element and state rules.
         `html${selector(attributes)} .sg-app:not(#sg-raise){color-scheme:${theme}}`,
     )

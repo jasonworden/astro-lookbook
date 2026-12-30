@@ -1,5 +1,6 @@
 ---
-// One section of the style guide: its heading, a note, and its sample in a light and a dark panel.
+// One section of the style guide: its heading, a note, and its sample in a light and a dark panel, or
+// in one panel on a site with one theme.
 //
 // The sample is written once and drawn in each panel. When it has to know the theme, such as to
 // give each copy its own id, it's a function:
@@ -50,10 +51,8 @@ async function drawSample(theme: Theme): Promise<unknown> {
 }
 
 const themes = themesOf(Astro.locals);
-const order: Theme[] = plain ? [] : ['light', 'dark'];
 const panels = await Promise.all(
-  order.map(async (theme) => {
-    const { class: themeClass, ...attributes } = themes[theme];
+  (plain ? [] : themes).map(async ({ theme, attributes: { class: themeClass, ...attributes } }) => {
     return { theme, themeClass, attributes, html: await drawSample(theme) };
   }),
 );
@@ -95,7 +94,7 @@ const note = await drawSlot(Astro.slots, 'note');
       <div class="sg-panels">
         {panels.map(({ theme, themeClass, attributes, html }) => (
           <div class:list={['sg-panel sg-theme', themeClass]} data-sg-panel={theme} {...attributes}>
-            <p class="sg-panel-label">{theme}</p>
+            {themes.length > 1 && <p class="sg-panel-label">{theme}</p>}
             <div class="sg-sample">
               {widths ? (
                 <div class="sg-canvas">

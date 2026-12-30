@@ -17,6 +17,7 @@ import {
   type PaletteGroup,
   Story,
   StyleGuide,
+  type Theme,
 } from './index';
 
 const address = vi.hoisted(() => ({ default: '/kit.css' as string | undefined }));
@@ -154,6 +155,51 @@ describe('themes', () => {
       '<div class="sg-panel sg-theme" data-sg-panel="light" data-mode="day">',
       '<div class="sg-panel sg-theme night x" data-sg-panel="dark" data-mode="n">',
     ]);
+  });
+});
+
+describe('a site with one theme', () => {
+  const groups = [{ title: 'Brand', colors: [{ name: 'Pink', token: '--pink', on: '--white' }] }];
+  const page = (props = {}) =>
+    guide(
+      () =>
+        h(Group, { title: 'Stories' }, () => [
+          h(
+            Story,
+            { title: 'Slot' },
+            {
+              default: ({ theme }: { theme: Theme }) => h('p', { id: `sample-${theme}` }, theme),
+            },
+          ),
+          h(Story, { title: 'Palette', plain: true }, () => h(Palette, { groups })),
+          h(Story, { title: 'Color tokens', plain: true }, () => h(ColorTable, { groups })),
+        ]),
+      props,
+    );
+
+  it.each([
+    ['light', 'dark'],
+    ['dark', 'light'],
+  ] as const)('that is %s draws everything once, and offers no other', async (theme, other) => {
+    const html = await draw(page({ theme }));
+
+    expect(html.match(/data-sg-panel="[^"]*"/g)).toEqual(Array(5).fill(`data-sg-panel="${theme}"`));
+    // The page is in it already.
+    expect(html).not.toMatch(/class="sg-panel[^"]* dark/);
+    expect(html).toContain(`<p id="sample-${theme}">${theme}</p>`);
+    expect(html).toContain(`data-sg-show="${theme}"`);
+    expect(html).toContain(`html .sg-app:not(#sg-raise){color-scheme:${theme}}</style>`);
+    expect(html).not.toMatch(/data-sg-samples|sg-panel-label|sg-palette-strip-label/);
+    expect(html).not.toMatch(new RegExp(`\\b${other}\\b`, 'i'));
+  });
+
+  it('is not what a site with both gets', async () => {
+    const html = await draw(page());
+
+    expect(html.match(/data-sg-panel="light"/g)).toHaveLength(5);
+    expect(html.match(/data-sg-panel="dark"/g)).toHaveLength(5);
+    expect(html).toContain('data-sg-samples');
+    expect(html).not.toContain('data-sg-show');
   });
 });
 
