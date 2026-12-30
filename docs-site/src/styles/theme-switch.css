@@ -72,3 +72,46 @@ theme-toggle {
     }
   }
 }
+
+/* Where the header scrolls away, its switch waits in the window's top corner until the header is back:
+   src/scripts/header-gone.ts. It's the same button, moved, so there's never a second one. It's in the
+   page's margin, clear of the text, and a phone has no margin wide enough. The colors under it change
+   from band to band, so it has a ground of its own. */
+@media (min-width: 50rem) {
+  .bar[data-gone] .bar-tools theme-toggle {
+    --width: min(2.75rem, var(--lb-edge) - 0.25rem);
+
+    position: fixed;
+    z-index: 3;
+    inset-block-start: 1.25rem;
+    inset-inline-end: min(1.25rem, (var(--lb-edge) - var(--width)) / 2);
+    width: var(--width);
+    height: 2.75rem;
+    border-radius: var(--lb-radius);
+    background-color: var(--lb-bg);
+    box-shadow: 0 0 0 1px var(--lb-line);
+    color: var(--lb-fg);
+
+    &::before {
+      content: none;
+    }
+    & .icon-button {
+      width: 100%;
+      border-radius: inherit;
+    }
+    & [data-preview] > .theme-icon {
+      color: var(--lb-accent);
+    }
+  }
+}
+@media (min-width: 50rem) and (prefers-reduced-motion: no-preference) {
+  .bar[data-gone] .bar-tools theme-toggle {
+    animation: theme-switch-in 0.3s;
+  }
+}
+@keyframes theme-switch-in {
+  from {
+    opacity: 0;
+    translate: 0 -4rem;
+  }
+}
