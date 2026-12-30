@@ -250,20 +250,36 @@
   }
 }
 
-/* The demos. */
+/* The demos. Each is one card, so that it's plain which picture its text and links belong to. */
 .demo-cards {
+  --demo-line: color-mix(in srgb, currentcolor 24%, transparent);
+
   display: grid;
-  gap: 2.75rem;
+  gap: 1.75rem;
   margin-block-start: 2.5rem;
 }
 .demo-cards > li {
   position: relative;
+  padding-block-end: 0.75rem;
+  border: 1px solid var(--demo-line);
+  border-radius: var(--lb-radius-big);
+  background-color: color-mix(in srgb, currentcolor 9%, transparent);
+}
+.demo-cards > li > :not(picture) {
+  margin-inline: 1.5rem;
+}
+.demo-cards .shot {
+  border-block-end: 1px solid var(--demo-line);
+  /* Not under that line, which lets it through. */
+  background-clip: padding-box;
+  border-radius: calc(var(--lb-radius-big) - 1px) calc(var(--lb-radius-big) - 1px) 0 0;
+  box-shadow: none;
 }
 .demo-cards h3 {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  margin: 1.25rem 0 0;
+  margin-block: 1.25rem 0;
   font-size: 1.5rem;
   line-height: 1.2;
 }
@@ -347,6 +363,6 @@
   }
   .demo-cards {
     grid-template-columns: 1fr 1fr;
-    gap: 3rem 2rem;
+    gap: 2rem;
   }
 }

@@ -87,26 +87,32 @@
 /* Pictures of style guides (src/components/SiteCards.astro). */
 .site-cards {
   display: grid;
-  gap: 2.25rem;
+  gap: 1.75rem;
   margin-block-start: 2.5rem;
 }
+/* One card, so that it's plain which picture a name belongs to. */
 .live-site {
   display: grid;
+  overflow: hidden;
+  border: 1px solid var(--lb-raised-line);
+  border-radius: var(--lb-radius-big);
+  background-color: var(--lb-raised);
   color: inherit;
-  border-radius: 0.25rem;
   text-decoration: none;
 }
 .live-site picture {
   order: -1;
-  margin-block-end: 1.125rem;
+  margin-block-end: 1rem;
+  border-block-end: 1px solid var(--lb-raised-line);
 }
 .live-site img {
   display: block;
   width: 100%;
   height: auto;
-  border-radius: 0.75rem;
   background-color: var(--lb-line);
-  box-shadow: 0 0 0 4px var(--lb-fg);
+}
+.live-site > span {
+  padding-inline: 1.25rem;
 }
 .live-name {
   font: 700 1.4375rem/1.2 var(--lb-display);
@@ -115,7 +121,7 @@
   display: flex;
   align-items: center;
   gap: 0.4375rem;
-  margin-block-start: 0.3125rem;
+  margin-block: 0.3125rem 1.125rem;
   color: var(--lb-mute);
   font-weight: 500;
 }
@@ -124,7 +130,7 @@
   height: 1.125rem;
 }
 .live-site:focus-visible {
-  outline-offset: 0.625rem;
+  outline-offset: 0.25rem;
 }
 @media (hover: hover) {
   .live-site:hover .live-name {
