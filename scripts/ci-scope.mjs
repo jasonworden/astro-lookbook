@@ -16,14 +16,16 @@ import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 /**
- * Text about the repository, and its logo. Of the tests, only the site's read the logo, and none reads
- * the text. The packages have their own copies of the licenses, and their READMEs load the logo from
- * GitHub. The root's README isn't here, because a test of the command reads it.
+ * Text about the repository, which no test reads. The packages have their own copies of the licenses.
+ * The root's README isn't here, because a test of the command reads it.
  */
-const ABOUT_THE_REPOSITORY = /^((?!README\.md$)[^/]+\.md|LICENSE|THIRD-PARTY-LICENSES)$|^logo\//;
+const ABOUT_THE_REPOSITORY = /^((?!README\.md$)[^/]+\.md|LICENSE|THIRD-PARTY-LICENSES)$/;
 
-/** The site, and how it's deployed. Its unit tests run in `test`, but also with the site's checks. */
-const THE_SITE = /^docs-site\/|^wrangler\.jsonc$/;
+/**
+ * The site, how it's deployed, and the logo. The site's unit tests run in `test`, but also with the
+ * site's checks, and no other test reads the logo: the packages' READMEs load it from GitHub.
+ */
+const THE_SITE = /^(docs-site|logo)\/|^wrangler\.jsonc$/;
 
 /**
  * What the site neither shows nor tests. It does read the rest: the guides and READMEs of the packages,
@@ -31,8 +33,7 @@ const THE_SITE = /^docs-site\/|^wrangler\.jsonc$/;
  * README, which has the same commands.
  */
 const NOT_ON_THE_SITE = [
-  /^(?!README\.md$)[^/]+\.md$/,
-  /^(LICENSE|THIRD-PARTY-LICENSES)$/,
+  ABOUT_THE_REPOSITORY,
   /^(\.claude-plugin|e2e)\//,
   /^examples\/(vitepress-2|vitepress-one-theme)\//,
 ];
