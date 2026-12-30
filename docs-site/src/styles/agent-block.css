@@ -12,11 +12,12 @@
   color: var(--lb-ink);
 }
 .agent-block copy-command {
+  --command-ground: #ffffff;
+  --command-text: var(--lb-ink);
+
   min-height: 4rem;
   border: 0;
   border-radius: 0;
-  background: none;
-  color: inherit;
 }
 .agent-block copy-command + copy-command {
   border-block-start: 1px solid #e5e0d6;

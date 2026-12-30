@@ -238,6 +238,10 @@ theme-toggle {
 }
 
 copy-command {
+  /* Where these are other colors, set these two. */
+  --command-ground: var(--lb-code);
+  --command-text: var(--lb-cream);
+
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -246,8 +250,8 @@ copy-command {
   padding: 0.5rem 0.5rem 0.5rem 1.25rem;
   border: 1px solid var(--lb-code-line);
   border-radius: var(--lb-radius-big);
-  background-color: var(--lb-code);
-  color: var(--lb-cream);
+  background-color: var(--command-ground);
+  color: var(--command-text);
 }
 copy-command code {
   min-width: 0;
@@ -260,22 +264,34 @@ copy-command code {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+/* The button selects the text when it can't copy it, and a phone's own colors for that are too dark. */
+/* eslint-disable-next-line css/use-baseline -- Where it's missing, the browser's own colors show. */
+copy-command code::selection {
+  background-color: var(--lb-yellow);
+  color: var(--lb-ink);
+}
 copy-command button {
   display: flex;
   flex: none;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  /* The width of "Copied", so nothing moves. */
-  min-width: 6.5rem;
+  /* Wide enough for each message, so nothing moves. */
+  width: 6.5rem;
   min-height: 2.75rem;
-  padding: 0 0.75rem;
+  padding: 0;
   border: 0;
   border-radius: 0.5rem;
   background: none;
   color: inherit;
   font: 600 0.9375rem/1.2 var(--lb-body);
   cursor: pointer;
+}
+copy-command [data-label] {
+  white-space: nowrap;
+}
+copy-command[data-message] .when-ready {
+  display: none;
 }
 copy-command button:focus-visible {
   outline-color: var(--lb-yellow);
@@ -295,13 +311,25 @@ copy-command button:focus-visible {
     font-size: 0.9375rem;
   }
 }
-/* Room for the command on one line, so the button is its icon only. */
+/* Room for the command on one line, so the button is its icon only. A message lies over the end of the
+   command for as long as it shows. */
 @media (max-width: 23.99rem) {
   copy-command button {
-    min-width: 2.75rem;
-    padding: 0;
+    position: relative;
+    width: 2.75rem;
   }
   copy-command [data-label] {
     display: none;
+  }
+  copy-command[data-message] [data-label] {
+    position: absolute;
+    inset-block: 0.25rem;
+    inset-inline-end: 0;
+    display: grid;
+    place-items: center;
+    padding-inline: 0.625rem;
+    border-radius: 0.375rem;
+    background-color: var(--command-text);
+    color: var(--command-ground);
   }
 }

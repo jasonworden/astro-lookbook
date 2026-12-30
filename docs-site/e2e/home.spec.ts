@@ -12,7 +12,7 @@ import {
   styleOf,
 } from './helpers';
 
-const WIDTHS = [320, 390, 768, 1024, 1280, 1440];
+const WIDTHS = [320, 390, 480, 700, 768, 1024, 1280, 1440];
 
 const guide = (page: Page) => page.locator('.guide');
 const examples = (page: Page) => page.getByRole('radiogroup', { name: 'Examples' });
@@ -232,6 +232,87 @@ for (const [why, block] of [
   });
 }
 
+const refuse = () => {
+  navigator.clipboard.writeText = () => Promise.reject(new DOMException('', 'NotAllowedError'));
+};
+const allow = () => {
+  navigator.clipboard.writeText = () => Promise.resolve();
+};
+/** On both sides of where the buttons and the text change size. */
+const COPY_WIDTHS = [320, 360, 390, 480, 768, 1280];
+for (const [what, clipboard, userAgent, message] of [
+  ['Copied', allow, 'Macintosh', 'Copied'],
+  ['the keys on a Mac', refuse, 'Macintosh', 'Press ⌘C'],
+  ['the keys elsewhere', refuse, 'Windows NT 10.0', 'Press Ctrl C'],
+] as const) {
+  test.describe(`Copy says ${what}`, () => {
+    test.use({ userAgent });
+
+    for (const width of COPY_WIDTHS) {
+      test(`on the screen, and nothing moves, at ${width}px`, async ({ page }) => {
+        await page.addInitScript(clipboard);
+        await page.setViewportSize({ width, height: 800 });
+        await openPage(page, HOME);
+        await page.evaluate(() => document.fonts.ready);
+        await expect(page.locator('copy-command')).toHaveCount(3);
+        for (const own of await page.locator('copy-command').all()) {
+          const parts = [own, own.locator('code'), own.getByRole('button')];
+          // From the box's own corner, because the page scrolls to the button for the click.
+          const sizes = async () => {
+            const { x, y } = await boxOf(own);
+            const boxes = await Promise.all(parts.map(boxOf));
+            return boxes.map((box) => [box.x - x, box.y - y, box.width, box.height]);
+          };
+          await own.scrollIntoViewIfNeeded();
+          const before = await sizes();
+          await own.getByRole('button').click();
+          const said = own.locator('[data-label]');
+          await expect(said).toHaveText(message);
+          await expect(said).toBeVisible();
+          expect(await sizes()).toEqual(before);
+          // All of it, in one line and inside the box.
+          const [box, words] = [await boxOf(own), await boxOf(said)];
+          expect(words.x).toBeGreaterThan(box.x);
+          expect(words.right).toBeLessThan(box.right);
+          expect(
+            await said.evaluate((element) => {
+              const range = document.createRange();
+              range.selectNodeContents(element);
+              return [range.getClientRects().length, element.scrollWidth - element.clientWidth];
+            }),
+          ).toEqual([1, 0]);
+        }
+      });
+    }
+  });
+}
+
+test.describe('on a phone', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: PHONE });
+
+  test('a refused copy says that the command is selected, and names no keys', async ({ page }) => {
+    await page.addInitScript(refuse);
+    await openPage(page, HOME);
+    for (const own of await page.locator('copy-command').all()) {
+      const { height } = await boxOf(own);
+      await own.getByRole('button').tap();
+      await expect(own.locator('[data-label]')).toHaveText('Selected');
+      await expect(own.locator('[data-label]')).toBeVisible();
+      await expect(own.getByRole('status')).toHaveText('Selected');
+      expect((await boxOf(own)).height).toBe(height);
+      expect(await page.evaluate(() => getSelection()?.toString())).toBe(
+        await own.locator('code').textContent(),
+      );
+      // A phone's own colors for a selection are black on dark blue here.
+      const colors = await own.locator('code').evaluate((code) => {
+        const { color, backgroundColor } = getComputedStyle(code, '::selection');
+        return [color, backgroundColor];
+      });
+      expect(colors).toEqual(['rgb(28, 26, 23)', 'rgb(255, 208, 46)']);
+    }
+  });
+});
+
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
@@ -396,4 +477,8 @@ test('the drawn window is a picture for search and for the outline', async ({ pa
   await expect(guide(page).getByRole('heading')).toHaveCount(0);
   await expect(guide(page).getByRole('link')).toHaveCount(0);
   await expect(guide(page)).toHaveAttribute('data-pagefind-ignore', '');
+  // Its search can't be used, so a screen reader hears nothing of it.
+  const heard = await guide(page).ariaSnapshot();
+  expect(heard).toContain('Palette');
+  expect(heard).not.toMatch(/Search|K$/m);
 });

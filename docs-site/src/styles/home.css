@@ -107,10 +107,11 @@
   line-height: 1.42;
 }
 .hero copy-command {
+  --command-ground: var(--lb-ink);
+  --command-text: #ffffff;
+
   min-height: 4.5rem;
   border-color: transparent;
-  background-color: var(--lb-ink);
-  color: #ffffff;
 }
 .works-with {
   display: flex;
@@ -379,7 +380,7 @@
   grid-column: 1 / -1;
 }
 /* A window this narrow shows what fits a phone: the first two parts, and no sidebar. */
-@container (max-width: 26rem) {
+@container (max-width: 31.99rem) {
   .guide-type {
     display: none;
   }
@@ -387,7 +388,7 @@
     padding-block-end: 1.125rem;
   }
 }
-@container (min-width: 26rem) {
+@container (min-width: 32rem) {
   .guide-top,
   .guide-part {
     padding-inline: 1.125rem;

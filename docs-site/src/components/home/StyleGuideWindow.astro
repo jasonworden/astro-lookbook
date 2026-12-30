@@ -27,7 +27,9 @@ const SWATCHES = [
   <div class="guide-page">
     <div class="guide-side">
       <p class="guide-name"><Logo />Style guide</p>
-      <p class="guide-search"><Icon name="search" />Search<kbd data-search-keys>⌘K</kbd></p>
+      <p class="guide-search" aria-hidden="true">
+        <Icon name="search" />Search<kbd data-search-keys>⌘K</kbd>
+      </p>
       <div role="radiogroup" aria-label="Parts of the style guide">
         <p>Foundations</p>
         <Choice name="part" value="palette" checked>Palette</Choice>

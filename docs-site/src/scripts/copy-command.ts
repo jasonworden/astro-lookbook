@@ -2,6 +2,12 @@
 import { isApple } from './apple';
 import { messageIn } from './button-message';
 
+/** What's left to do once the text is selected. A phone has no keys for it, but a menu of its own. */
+const nextStep = () => {
+  if (matchMedia('(pointer: coarse)').matches) return 'Selected';
+  return isApple ? 'Press ⌘C' : 'Press Ctrl C';
+};
+
 class CopyCommand extends HTMLElement {
   #say = messageIn(this);
 
@@ -16,9 +22,9 @@ class CopyCommand extends HTMLElement {
       await navigator.clipboard.writeText(code.textContent);
       this.#say('Copied', true);
     } catch {
-      // The browser doesn't allow it, so the reader's own shortcut is one step away.
+      // The browser doesn't allow it, so the reader's own way to copy is one step away.
       getSelection()?.selectAllChildren(code);
-      this.#say(isApple ? 'Press ⌘C' : 'Press Ctrl C');
+      this.#say(nextStep());
     }
   }
 }

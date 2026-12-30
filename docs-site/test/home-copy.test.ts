@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { plan } from '../../packages/lookbooklet/src/plan.js';
+import { KINDS } from '../../packages/lookbooklet/src/site.js';
 import { INIT_COMMAND, SKILL_COMMANDS } from '../src/lib/commands';
 import { FILE_LISTS, treeOf } from '../src/lib/file-lists';
 
@@ -66,7 +67,7 @@ describe.each(FILE_LISTS)(
 );
 
 it('covers every kind of site that the command knows', () => {
-  expect(FILE_LISTS.map(({ kind }) => kind)).toEqual(['astro', 'starlight', 'vitepress']);
+  expect(FILE_LISTS.map(({ kind }) => kind).sort()).toEqual(Object.keys(KINDS).sort());
 });
 
 it('has the commands that the READMEs have', () => {
