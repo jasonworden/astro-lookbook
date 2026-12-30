@@ -173,7 +173,10 @@ test('/stress/ has the same stylesheet in all', async () => {
 const TEXT =
   /^(?:-webkit-(?:font-smoothing|tap-highlight-color)|font|line-height|overflow-wrap|tab-size|text-(?:autospace|rendering|size-adjust))/;
 
-/** Each computed style of each of the kit's elements and pseudo-elements that shows. */
+/**
+ * Each of the kit's elements and pseudo-elements that shows: its place and class, then a line for each
+ * computed style. One text for each and not for each style, of which a page has 300,000.
+ */
 async function look(
   page: Page,
   name: Name,
@@ -238,8 +241,9 @@ async function look(
             : element.matches('input') ||
               [...element.childNodes].some((node) => node instanceof Text && node.data.trim());
           const hasImage = style.backgroundImage !== 'none';
-          return (
-            [...style]
+          return [
+            `${index} .${element.classList[0]}${pseudo}`,
+            ...[...style]
               .filter((property) => !property.startsWith('--'))
               .filter((property) => hasText || !ofText.test(property))
               // A reset gives everything a solid border with no width, and so nothing to see.
@@ -251,14 +255,34 @@ async function look(
               .filter((property) => hasImage || !property.startsWith('background-position'))
               .map((property) => {
                 const value = style.getPropertyValue(property).replaceAll(location.origin, '');
-                return `${index} .${element.classList[0]}${pseudo} { ${property}: ${value} }`;
-              })
-          );
+                return `${property}: ${value}`;
+              }),
+          ].join('\n');
         }),
       );
     },
     { words: ALLOWED.words, side: sideOf(name), text: TEXT },
   );
+}
+
+/** The styles in `drawn` that the same part in `expected` doesn't have. */
+function differences(drawn: string[], expected: string[]): string[] {
+  const same = new Set(expected);
+  const parts = new Map(expected.map((part) => [part.split('\n', 1)[0], part.split('\n')]));
+  return drawn
+    .filter((part) => !same.has(part))
+    .flatMap((part) => {
+      const [name, ...styles] = part.split('\n');
+      const others = new Set(parts.get(name));
+      return styles.filter((style) => !others.has(style)).map((style) => `${name} { ${style} }`);
+    });
+}
+
+function expectSameLook(drawn: string[], expected: string[], name: string): void {
+  expect(expected.length).toBeGreaterThan(100);
+  expect(differences(drawn, expected), name).toEqual([]);
+  expect(differences(expected, drawn), `missing in ${name}`).toEqual([]);
+  expect(drawn, name).toHaveLength(expected.length);
 }
 
 for (const path of ['/style-guide/', '/minimal/', '/props/']) {
@@ -272,16 +296,8 @@ for (const path of ['/style-guide/', '/minimal/', '/props/']) {
       }) => {
         await page.setViewportSize(viewport);
         const basic = await look(page, 'basic', path, theme);
-        expect(basic.length).toBeGreaterThan(10_000);
-        const expected = new Set(basic);
-        for (const other of OTHERS) {
-          const styles = await look(page, other, path, theme);
-          expect(
-            styles.filter((style) => !expected.has(style)),
-            other,
-          ).toEqual([]);
-          expect(styles, other).toHaveLength(basic.length);
-        }
+        for (const other of OTHERS)
+          expectSameLook(await look(page, other, path, theme), basic, other);
       });
     }
   }
@@ -300,7 +316,6 @@ for (const [name, viewport] of Object.entries({
       await look(page, ONE_THEME[0], '/style-guide/', 'light'),
       await look(page, ONE_THEME[1], '/style-guide/', 'light'),
     ];
-    expect(astro.length).toBeGreaterThan(10_000);
-    expect(vitepress).toEqual(astro);
+    expectSameLook(vitepress, astro, ONE_THEME[1]);
   });
 }

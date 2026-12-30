@@ -44,6 +44,9 @@ export default defineConfig({
     // Start every test in the light theme, whatever the machine's setting.
     colorScheme: 'light',
     trace: 'on-first-retry',
+    // `vitepress preview` compresses each file again for each request, which took 5 times as long as
+    // the rest of a page's load.
+    extraHTTPHeaders: { 'accept-encoding': 'identity' },
   },
   webServer: examples.map(({ name, port, url }) => ({
     // Astro 7 moves `astro preview` to the background when it detects a coding agent, which makes the
