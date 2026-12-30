@@ -181,6 +181,13 @@ describe('a link', () => {
     expect(link(href)).toBe(address);
   });
 
+  it("to the README's part about agents leads to the page about them", () => {
+    const init = page('docs/init');
+    const body = renderPage(readFileSync(join(root, init.source), 'utf8'), init, root);
+    expect(body).toContain('[the skill](/agents/)');
+    expect(link(`${GITHUB}#let-an-agent-build-it`)).toBe('/agents/');
+  });
+
   it.each([
     [
       '../../../examples/basic/src/pages/style-guide.astro',
@@ -278,5 +285,16 @@ describe('a link', () => {
     expect(body).toContain('<a href="/docs/astro/themes/">');
     expect(body).toContain(`![Logo](${GITHUB}/raw/main/logo/mark.svg)`);
     expect(body).toContain('[t]: /docs/astro/themes/');
+  });
+
+  it('is changed for each picture in a srcset', () => {
+    const tag = (one: string, other: string) =>
+      `<source srcset="${one} 1x, https://example.com/a,b.svg 2x,${other}">\n`;
+    expect(render(`# Title\n\n${tag('../../../logo/mark.svg', '../../../logo/lockup.svg')}`)).toBe(
+      tag(`${GITHUB}/raw/main/logo/mark.svg`, `${GITHUB}/raw/main/logo/lockup.svg`),
+    );
+    expect(() => render('# Title\n\n<source srcset="gone.png, ../README.md 2x">\n')).toThrow(
+      'packages/astro/docs/components.md: the link gone.png leads to no file',
+    );
   });
 });

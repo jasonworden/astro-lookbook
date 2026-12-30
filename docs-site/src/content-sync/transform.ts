@@ -155,6 +155,9 @@ function isInRepository(repoRoot: string, path: string): boolean {
 /** `https://github.com/…/blob/main/<file>`, which a README uses because npm shows it too. */
 const ON_GITHUB = new RegExp(`^${REPO}/(?:blob|tree)/main/(?=[^#])`);
 
+/** Parts of the repository's own page on GitHub that have a page of the site's own. */
+const ON_SITE: Record<string, string> = { [`${REPO}#let-an-agent-build-it`]: '/agents/' };
+
 /**
  * Where `href`, in the file of `page`, leads from the site. `markdown` is that file's text, and
  * `isImage` is for a picture, which GitHub serves from another address than its page about the file.
@@ -166,6 +169,8 @@ function resolveLink(
   repoRoot: string,
   isImage: boolean,
 ): string {
+  const own = ON_SITE[href];
+  if (own) return own;
   const fromRoot = ON_GITHUB.test(href);
   if (!fromRoot && HAS_SCHEME.test(href)) return href;
 

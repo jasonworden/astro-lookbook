@@ -53,6 +53,9 @@ const HTML_TAG = /<[a-z](?:"[^"]*"|'[^']*'|[^"'>])*>/gi;
 /** Each one of a tag in turn, so nothing in the quotes of one is taken for another. */
 const HTML_ATTRIBUTE = /([^\s"'<>/=]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
 
+/** Each picture of a `srcset`: its address, which can have commas in it, then its size. */
+const SRCSET_PICTURE = /([^\s,](?:\S*[^\s,])?)(?:,|\s[^,]*)?/g;
+
 /** Puts spaces in place of what matches, so that the rest stays where it is. */
 const blank = (html: string, pattern: RegExp) =>
   html.replace(pattern, (found) => ' '.repeat(found.length));
@@ -64,9 +67,14 @@ function* addressesIn(html: string): Generator<{ href: string; isImage: boolean;
     for (const found of tag.matchAll(HTML_ATTRIBUTE)) {
       const name = found[1]?.toLowerCase();
       const href = found[2] ?? found[3];
-      if (!href || (name !== 'href' && name !== 'src')) continue;
-      const end = index + found.index + found[0].length - 1;
-      yield { href, isImage: name === 'src', at: end - href.length };
+      if (!href || !name || !['href', 'src', 'srcset'].includes(name)) continue;
+      const at = index + found.index + found[0].length - 1 - href.length;
+      if (name !== 'srcset') yield { href, isImage: name === 'src', at };
+      else {
+        for (const picture of href.matchAll(SRCSET_PICTURE)) {
+          yield { href: picture[1] ?? '', isImage: true, at: at + picture.index };
+        }
+      }
     }
   }
 }
