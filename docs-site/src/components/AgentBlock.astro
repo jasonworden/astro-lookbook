@@ -1,15 +1,18 @@
 ---
-// The commands that install the skill in Claude Code, on a white card. It goes on a ground of any
-// color, and takes that ground's text color for its caption.
+// How to install the skills in Claude Code and run them, step by step. It goes on a ground of any color,
+// and takes that ground's text color for its words.
 import '../styles/agent-block.css';
-import { SKILL_COMMANDS } from '../lib/commands';
-import { themeStyle } from '../lib/palette';
-import CopyCommand from './CopyCommand.astro';
+import { SKILL_STEPS } from '../lib/commands';
+import CommandCard from './CommandCard.astro';
 ---
 
-<div class="agent-block not-content">
-  <p>In Claude Code</p>
-  <div style={themeStyle('light')}>
-    {SKILL_COMMANDS.map((command) => <CopyCommand {command} />)}
-  </div>
-</div>
+<ol class="agent-block not-content">
+  {
+    SKILL_STEPS.map(({ label, commands }) => (
+      <li>
+        <p>{label}</p>
+        <CommandCard {commands} />
+      </li>
+    ))
+  }
+</ol>

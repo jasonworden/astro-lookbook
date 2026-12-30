@@ -111,7 +111,7 @@ export default defineConfig({
         starlightLlmsTxt({
           description: DESCRIPTION,
           details: [
-            `[skill.md](${SITE}/skill.md) tells an agent how to build the style guide of a site that's designed already.`,
+            `[skill.md](${SITE}/skill.md) tells an agent how to build the style guide of a site that's designed already, and [fix-gaps.md](${SITE}/fix-gaps.md) how to fix what that guide lists as known gaps.`,
             '## Docs',
             DOCS_LIST,
             '## The other pages',

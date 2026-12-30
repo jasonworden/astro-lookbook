@@ -1,11 +1,17 @@
 // @vitest-environment node
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { plan } from '../../packages/lookbooklet/src/plan.js';
 import { KINDS } from '../../packages/lookbooklet/src/site.js';
-import { INIT_COMMAND, NEEDS, SKILL_COMMANDS } from '../src/lib/commands';
+import {
+  FIX_GAPS_COMMAND,
+  INIT_COMMAND,
+  INSTALL_COMMANDS,
+  NEEDS,
+  STYLE_GUIDE_COMMAND,
+} from '../src/lib/commands';
 import { FILE_LISTS, treeOf } from '../src/lib/file-lists';
 
 // What the home page says about the command and the skill goes stale when they change.
@@ -72,7 +78,15 @@ it('covers every kind of site that the command knows', () => {
 
 it('has the commands that the READMEs have', () => {
   expect(read('packages/lookbooklet/README.md')).toContain(`\n${INIT_COMMAND}\n`);
-  expect(read('README.md')).toContain(`\n${SKILL_COMMANDS.join('\n')}\n`);
+  expect(read('README.md')).toContain(`\n${INSTALL_COMMANDS.join('\n')}\n`);
+  expect(read('README.md')).toContain(`\n${STYLE_GUIDE_COMMAND}\n`);
+  expect(read('README.md')).toContain(`\n${FIX_GAPS_COMMAND}\n`);
+});
+
+it('runs skills that the plugin has', () => {
+  const { name } = JSON.parse(read('.claude-plugin/plugin.json'));
+  const skills = readdirSync(join(root, 'skills')).map((skill) => `/${name}:${skill}`);
+  expect([STYLE_GUIDE_COMMAND, FIX_GAPS_COMMAND].sort()).toEqual(skills.sort());
 });
 
 it('names the oldest versions that the kits take', () => {

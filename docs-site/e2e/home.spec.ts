@@ -132,7 +132,7 @@ test('leads to the other pages and the real style guides', async ({ page }) => {
     [/^jasonworden\.com/, 'https://jasonworden.com/style-guide/'],
     [/^mermaidlint\.com/, 'https://mermaidlint.com/style-guide/'],
     [/^Mermaid Scenes/, 'https://merfolk-scenes.jasonworden.com/style-guide'],
-    ['Add one to your theme', '/theme-authors/'],
+    ['See how it works for themes', '/theme-authors/'],
   ] as const) {
     await expect(main.getByRole('link', { name })).toHaveAttribute('href', href);
   }
@@ -214,8 +214,11 @@ test.describe('Copy', () => {
       'npx lookbooklet init',
       '/plugin marketplace add jasonworden/lookbooklet',
       '/plugin install lookbooklet@lookbooklet',
+      '/lookbooklet:style-guide',
+      '/lookbooklet:fix-gaps',
     ]) {
-      const button = page.getByRole('button', { name: `Copy ${command}` });
+      // The one that writes a style guide is there again, for themes.
+      const button = page.getByRole('button', { name: `Copy ${command}` }).first();
       await button.click();
       await expect(button).toContainText('Copied');
       await expect(page.getByRole('status').filter({ hasText: 'Copied' })).not.toHaveCount(0);
@@ -277,7 +280,7 @@ for (const [what, clipboard, userAgent, message] of [
         await page.setViewportSize({ width, height: 800 });
         await openPage(page, HOME);
         await page.evaluate(() => document.fonts.ready);
-        await expect(page.locator('copy-command')).toHaveCount(3);
+        await expect(page.locator('copy-command')).toHaveCount(6);
         for (const own of await page.locator('copy-command').all()) {
           // From the box's own corner, because the page scrolls to the button for the click. And all at
           // one moment, because a scroll that has just ended still moves the page by part of a pixel.

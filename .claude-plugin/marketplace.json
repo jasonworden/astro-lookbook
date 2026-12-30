@@ -1,6 +1,6 @@
 {
   "name": "lookbooklet",
-  "description": "The lookbooklet style guide skill.",
+  "description": "The lookbooklet style guide skills.",
   "owner": {
     "name": "Jason Worden",
     "url": "https://github.com/jasonworden"
@@ -8,7 +8,7 @@
   "plugins": [
     {
       "name": "lookbooklet",
-      "description": "Assesses an existing site's design and builds its lookbooklet style guide.",
+      "description": "Writes the style guide of an existing site or theme, and fixes the problems it lists.",
       "source": "./"
     }
   ]

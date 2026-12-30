@@ -762,6 +762,9 @@
   background-color: var(--lb-violet);
   color: #ffffff;
 }
+.for-themes .command-card {
+  margin-block-start: 1.375rem;
+}
 @media (width < 68.75rem) {
   .for-themes {
     gap: 1.125rem;

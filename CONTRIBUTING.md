@@ -48,10 +48,12 @@ then takes the tenth port after it, such as 4441.
   JavaScript with no dependencies, because people run it through `npx` without pinning a version. It
   never changes a file that a site has already: it prints the lines for the user to add.
   `templates/` holds the files that it writes, one folder for each kind of site.
-- `skills/`: a skill for coding agents, which assesses an existing site and builds its style guide. It
+- `skills/`: two skills for coding agents. `style-guide` assesses an existing site or theme and builds its
+  style guide, and changes nothing about how the site looks. `fix-gaps` changes what that guide lists as
+  known gaps. Keep them apart, so that nobody's design changes while they document it. `style-guide`
   tells the agent to read the kit's guides at the installed version, so keep props and options in those,
-  and only what they don't say in the skill. `scripts/skill.test.ts` checks the names that it uses.
-  `.claude-plugin/` makes this repository a Claude Code plugin with the skill in it. The plugin has no
+  and only what they don't say in the skill. `scripts/skill.test.ts` checks the names that both use.
+  `.claude-plugin/` makes this repository a Claude Code plugin with the skills in it. The plugin has no
   version, so each commit on `main` counts as a new one, and a release isn't needed.
 - `examples/`: six sites that use the packages. Their `e2e/` folders hold their own browser tests.
   In `examples/basic` and `examples/vitepress`, `/stress/` styles bare elements as heavily as it can, to

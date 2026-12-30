@@ -1,0 +1,16 @@
+---
+// Commands for an agent on a white card, which goes on a ground of any color.
+import '../styles/agent-block.css';
+import { themeStyle } from '../lib/palette';
+import CopyCommand from './CopyCommand.astro';
+
+interface Props {
+  commands: string[];
+}
+
+const { commands } = Astro.props;
+---
+
+<div class="command-card not-content" style={themeStyle('light')}>
+  {commands.map((command) => <CopyCommand {command} />)}
+</div>

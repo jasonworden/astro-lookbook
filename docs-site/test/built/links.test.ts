@@ -48,7 +48,7 @@ const markdownFiles = [
   ...SITE_PAGES.map(({ markdown }) => markdown.slice(1)),
 ];
 
-it.each(['llms.txt', 'AGENTS.md', 'skill.md', 'recipes.md', ...markdownFiles])(
+it.each(['llms.txt', 'AGENTS.md', 'skill.md', 'recipes.md', 'fix-gaps.md', ...markdownFiles])(
   '%s has no link that leads nowhere on this site',
   (file) => {
     expect(siteLinks(readBuilt(file)).filter((href) => problem(new URL(href)))).toEqual([]);

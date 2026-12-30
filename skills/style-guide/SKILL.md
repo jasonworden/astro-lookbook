@@ -1,9 +1,9 @@
 ---
-name: lookbooklet-style-guide
-description: Use when an existing Astro, Starlight or VitePress site needs a style guide, design system page or design docs, or has a missing, stale or thin one. Also for "document our components", "audit our design", "set up lookbooklet", or a design doc that disagrees with the code.
+name: style-guide
+description: Use when an existing Astro, Starlight or VitePress site or theme needs a style guide, design system page or design docs, or has a missing, stale or thin one. Also for "document our components", "audit our design", "show every part of my theme", "set up lookbooklet", or a design doc that disagrees with the code.
 ---
 
-# Build a lookbooklet style guide for an existing site
+# Build a lookbooklet style guide for an existing site or theme
 
 Find out what the site's design really is, then document it with lookbooklet: one page that draws the
 site's real components in each of its themes. The code that ships is the truth. Existing docs are claims to
@@ -12,7 +12,8 @@ check against it.
 **Two rules hold all the way through:**
 
 - **The site looks the same afterward.** You're documenting a design, not changing it. A design problem
-  goes in the guide as a known gap. The owner decides whether to fix it.
+  goes in the guide as a known gap. The owner decides whether to fix it. The `fix-gaps` skill, beside this
+  one, is for that.
 - **The guide says only what the site shows.** Your own ideas go in it as questions for the owner.
 
 The finished work has five parts:
@@ -35,6 +36,23 @@ If the site uses Git, start from a clean tree, on a branch if the project works 
 before you change anything, and keep a screenshot of each kind of page, in each theme, at a phone's width
 and a desktop's. Keep a copy of the build too. Step 6 compares with both. Put them, and any scripts for
 checking, outside the repository.
+
+### If it's a theme
+
+A theme is a package that other people install, or a template that they copy. Its repository usually has a
+demo site too, in a folder such as `demo/`, `docs/` or `playground/`. If it has none, ask the owner where
+the guide should go. In the steps below:
+
+| Where it says      | For a theme, that's                                                                                                                                                                                                                                                                             |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The site's folder  | The demo's. The page, the kit and its config go there, and none of them in the package.                                                                                                                                                                                                         |
+| The site's design  | What the theme ships. A part that only the demo has, such as its header, is the demo's: say so in its note.                                                                                                                                                                                     |
+| Used, or unused    | Exported by name, or in the theme's docs. A part like that is Current, and has a story, even if the demo never uses it: its note says "Not on the demo yet". A part that only a wildcard such as `"./components/*"` lets people import is Unused, and its line says that someone may import it. |
+| What visitors meet | What people who use the theme meet too: a setting that does nothing, or a token that can't be changed the way the README says. Try each one that it lists, in a copy outside the repository.                                                                                                    |
+| Stays the same     | The files that people install, too. The guide needs nothing from them. See "A theme that's a package" in recipes.md.                                                                                                                                                                            |
+
+A template has no package, so its guide is in every copy that people make. Say so in your report, and that
+they can delete it.
 
 ## 2. Take an inventory
 
@@ -69,7 +87,8 @@ style:
 
 ## 3. Set up the kit
 
-Run `npx lookbooklet init` in the site's folder. It writes a sample page and installs the kit. It
+Run `npx lookbooklet init` in the site's folder: in a workspace, the one with the site's own
+`package.json`. It writes a sample page and installs the kit. It
 leaves your own files alone, and prints any config lines for you to add. The install changes `package.json`
 and the lockfile, and npm can reformat all of `package.json`. Look at that diff, and put the formatting back.
 
@@ -144,7 +163,8 @@ would otherwise only put in your final message. That message is gone tomorrow, a
 </Group>
 ```
 
-The `{" "}` matters: Astro drops a line break beside a tag, and the words run together. A story's title is an
+The `{" "}` matters: Astro drops a line break beside a tag, and the words run together. A `<code>` at the
+start of a line needs one before it too. A story's title is an
 `h3`, so headings inside one start at `h4`.
 
 Each line says what's wrong, where it is, and what to use instead or what the fix needs. Measure a contrast
@@ -154,6 +174,7 @@ before you write it down. For a color with no token, see recipes.md.
 
 - **Old design docs:** correct them, or cut them down to a link to the guide. Two sources drift apart again.
   Keep anything true that the guide has no room for, such as brand history.
+- **A README that npm shows:** correct it, and keep the rest. People read it there.
 - **An old style guide page:** put the new one at its address, and delete the page that `init` wrote. If you
   can't use that address, redirect it to the new one.
 - **`AGENTS.md`:** add the entry from "Tell your agents" in the kit's README, with this site's paths. If the
@@ -169,7 +190,9 @@ Don't say that it's done until each of these is true:
 - [ ] The site's other pages match their screenshots from step 1, in each theme. If you changed any shared
       CSS, compare computed styles with the build that you kept, because a changed selector can lose to a
       rule that it used to beat.
-- [ ] You looked at the whole guide in a browser, at a phone's width and a desktop's, in each theme that
+- [ ] For a theme that's a package: `git diff` shows no change in what it publishes, apart from its README.
+- [ ] You looked at the whole guide in a browser (it scrolls inside a box of its own, so take its
+      screenshots story by story), at a phone's width and a desktop's, in each theme that
       the site has. No words run together, nothing spills out of its box, and the console has no errors
       that the site didn't have before.
 - [ ] A component in the guide looks the same as on its real page, in each theme.

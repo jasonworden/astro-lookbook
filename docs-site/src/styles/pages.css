@@ -35,7 +35,8 @@
     text-decoration-thickness: 2px;
   }
 }
-.band :is(p, li) code {
+/* Not a command, which can be in a list of steps. */
+.band :is(p, li) code:not(pre *) {
   padding: 0.1em 0.35em;
   border-radius: 0.25rem;
   background-color: color-mix(in srgb, currentcolor 11%, transparent);
@@ -247,6 +248,14 @@
   text-wrap: balance;
 }
 
+.agent-prompt {
+  display: grid;
+  gap: 0.75rem;
+}
+/* It has a hyphen, where a line would break. */
+.agent-prompt code span {
+  white-space: nowrap;
+}
 /* A line of words with an address in it needs all the width of a phone. */
 @media (max-width: 30rem) {
   .agent-prompt copy-command {

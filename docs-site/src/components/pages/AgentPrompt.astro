@@ -1,15 +1,28 @@
 ---
-import { AGENT_PROMPT } from '../../lib/commands';
+import { AGENT_PROMPT, FIX_GAPS_PROMPT } from '../../lib/commands';
 import { SITE } from '../../site';
 import CopyCommand from '../CopyCommand.astro';
 
-// Where the address in it can go on to a second line: at each name inside its host, and at its path.
+// Where the address in a line can go on to a second one: at each name inside its host, and at its path,
+// which stays in one piece.
 const names = new URL(SITE).hostname.split('.').slice(1, -1);
-const parts = AGENT_PROMPT.split(new RegExp(`(?=${[...names, '/skill'].join('|')})`));
+const withBreaks = (line: string) =>
+  line
+    .replace(new RegExp(`(?=${names.join('|')})`, 'g'), '<wbr>')
+    .replace(/\/[\w-]+\.md/, '<wbr><span>$&</span>');
+
+const LINES = [
+  { line: AGENT_PROMPT, label: 'Copy the line to write the style guide' },
+  { line: FIX_GAPS_PROMPT, label: 'Copy the line to fix the known gaps' },
+].map((entry) => ({ ...entry, html: withBreaks(entry.line) }));
 ---
 
 <div class="agent-prompt">
-  <CopyCommand command={AGENT_PROMPT} label="Copy the line for your agent"
-    >{parts.map((part, index) => [index > 0 && <wbr />, part])}</CopyCommand
-  >
+  {
+    LINES.map(({ line, label, html }) => (
+      <CopyCommand command={line} {label}>
+        <Fragment set:html={html} />
+      </CopyCommand>
+    ))
+  }
 </div>
