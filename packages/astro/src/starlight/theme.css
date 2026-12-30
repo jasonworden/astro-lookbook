@@ -3,7 +3,8 @@
 :where(.sg-theme):not(sg-none) {
   --sg-page: var(--sl-color-bg);
   --sg-text: var(--sl-color-text);
-  --sg-muted: var(--sl-color-gray-3);
+  /* Not one of Starlight's grays: in some themes those are too pale to read. */
+  --sg-muted: color-mix(in srgb, var(--sl-color-text) 85%, var(--sl-color-bg));
   --sg-heading: var(--sl-color-white);
   --sg-accent: var(--sl-color-text-accent);
   --sg-on-accent: var(--sl-color-text-invert);

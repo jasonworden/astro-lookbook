@@ -35,7 +35,7 @@ const look = (page: Page, selector: string) =>
       return [...tokens, color, backgroundColor, fontFamily];
     });
 
-/** The look of a code block's parts and a note's, inside an element. */
+/** The look of a badge, a label, a code block's parts and a note's, inside an element. */
 const sampleLook = (page: Page, selector: string) =>
   page.evaluate((within) => {
     const look = (part: string, pseudo?: string) => {
@@ -48,6 +48,7 @@ const sampleLook = (page: Page, selector: string) =>
         style.backgroundColor,
         style.borderTopColor,
         style.borderInlineStartColor,
+        style.borderInlineStartStyle,
         style.fontFamily,
         style.fontSize,
         style.display,
@@ -55,6 +56,8 @@ const sampleLook = (page: Page, selector: string) =>
       ].map((value) => value.replace(/0\.\d+/g, (part) => Number(part).toFixed(2)));
     };
     return [
+      look('.sl-badge'),
+      look('.seal'),
       ...['', ' .header', ' .title', ' pre', ' code', ' .copy button'].map((part) =>
         look(`.expressive-code${part}`),
       ),
@@ -96,7 +99,7 @@ for (const theme of THEMES) {
     ).toEqual([]);
   });
 
-  test(`a code block and a note look in each panel as on a page of its theme, on a ${theme} page`, async ({
+  test(`Starlight's components and the site's own look in each panel as on a page of its theme, on a ${theme} page`, async ({
     page,
   }) => {
     await open(page, theme);

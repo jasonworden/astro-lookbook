@@ -8,15 +8,15 @@ import postcss from 'postcss';
 
 /** The kit's sample panels (Story.astro). */
 const PANEL = '.sg-panel';
-const PANEL_RULE = /^\.sg-panel$/;
-const THEME_RULE = /^\.sg-panel\[/;
+const PANEL_RULE = /^(?:\.sg-panel)+$/;
+const THEME_RULE = /^(?:\.sg-panel)+\[/;
 
 const THEMES = ['light', 'dark'];
 
 const HAS_THEME = String.raw`\[data-theme=(?:"[^"]*"|'[^']*'|[^\]"']*)\]`;
 /** `:root`, what it says of the page's theme, and what's in it. */
 const ROOT = new RegExp(
-  String.raw`^:root((?:${HAS_THEME}|:not\(${HAS_THEME}\))*)(?:\s+(.+))?$`,
+  String.raw`^((?:${HAS_THEME})*(?::root)+(?:${HAS_THEME}|:not\(${HAS_THEME}\))*)(?:\s+(.+))?$`,
   's',
 );
 
@@ -33,14 +33,17 @@ function readRoot(selector) {
   const themes = THEMES.filter((theme) =>
     conditions.every(([, not, name]) => (name === theme) !== Boolean(not)),
   );
-  return { themes, inner: found[2] };
+  // A theme can say `:root:root` for more weight.
+  const panel = PANEL.repeat(found[1].split(':root').length - 1);
+  return { themes, panel, inner: found[2] };
 }
 
 /** @param {string} selector */
 function panelSelector(selector) {
   const root = readRoot(selector);
   if (!root || root.inner || root.themes.length === 0) return undefined;
-  return root.themes.length === THEMES.length ? PANEL : `${PANEL}[data-theme="${root.themes[0]}"]`;
+  const { themes, panel } = root;
+  return themes.length === THEMES.length ? panel : `${panel}[data-theme="${themes[0]}"]`;
 }
 
 /**
@@ -127,12 +130,73 @@ function prune(container) {
   });
 }
 
+/**
+ * A rule that puts the cascade layers of these stylesheets in the order that they'd have on a page.
+ *
+ * @param {...string} stylesheets
+ */
+export function layerOrder(...stylesheets) {
+  /** @type {Set<string>} */
+  const names = new Set();
+  /** @param {import('postcss').Container} container @param {string} [parent] */
+  const read = (container, parent) => {
+    container.each((node) => {
+      if (node.type !== 'atrule') return;
+      const own = node.name === 'layer' ? node.params.split(',').map((it) => it.trim()) : [];
+      const layers = own.filter(Boolean).map((it) => (parent ? `${parent}.${it}` : it));
+      for (const layer of layers) names.add(layer);
+      // One with no name can't be put in order, and nor can what's in it.
+      if (node.nodes && !(node.name === 'layer' && layers.length === 0)) {
+        read(node, layers[0] ?? parent);
+      }
+    });
+  };
+  for (const stylesheet of stylesheets) read(postcss.parse(stylesheet));
+  return names.size > 0 ? `@layer ${[...names].join(', ')};\n` : '';
+}
+
+/**
+ * The styles in the source of one of Starlight's components, for panelTokens. A component can have tokens
+ * of its own on `:root`, as Badge does for its colors.
+ *
+ * @param {string} source
+ */
+export function componentStyles(source) {
+  return [...source.matchAll(/<style[^>]*>(.*?)<\/style>/gs)]
+    .map(([, css]) => css.replace(/:global\(((?:[^()]|\([^()]*\))*)\)/g, '$1'))
+    .join('\n');
+}
+
+/**
+ * Takes a theme that's nested in `:root`, as `&[data-theme='light']` is in Starlight's Tailwind package,
+ * out of it.
+ *
+ * @param {import('postcss').Root} root
+ */
+function unnestRoots(root) {
+  root.walkRules((outer) => {
+    if (!outer.selectors.every((selector) => panelSelector(selector))) return;
+    const nested = outer.nodes.filter((node) => node.type === 'rule');
+    const own = nested
+      .filter((rule) => rule.selectors.every((selector) => selector.startsWith('&')))
+      .map((rule) => {
+        const selectors = outer.selectors.flatMap((selector) =>
+          rule.selectors.map((it) => it.replace('&', selector)),
+        );
+        return rule.clone({ selectors });
+      });
+    for (const rule of nested) rule.remove();
+    if (own.length > 0) outer.after(own);
+  });
+}
+
 /** @param {string} stylesheet */
 function panelTokensOf(stylesheet) {
   const root = postcss.parse(stylesheet);
   root.walkComments((comment) => {
     comment.remove();
   });
+  unnestRoots(root);
   root.walkRules((rule) => {
     const selectors = rule.selectors
       .map(panelSelector)

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { panelCode, panelTokens } from './panel-tokens.js';
+import { componentStyles, layerOrder, panelCode, panelTokens } from './panel-tokens.js';
 
 const flat = (css: string) => css.replace(/\s+/g, ' ').trim();
 
@@ -55,6 +55,21 @@ describe('panelTokens', () => {
   it("takes 'not dark' for light", () => {
     expect(flat(panelTokens(`:root { --a: 1; } :root:not([data-theme='dark']) { --a: 2; }`))).toBe(
       '.sg-panel { --a: 1; } .sg-panel[data-theme="light"] { --a: 2; }',
+    );
+  });
+
+  it('reads the theme before `:root` too, and keeps the weight of `:root:root`', () => {
+    expect(flat(panelTokens(`:root:root { --a: 1; } [data-theme='light']:root { --a: 2; }`))).toBe(
+      '.sg-panel.sg-panel { --a: 1; } .sg-panel[data-theme="light"] { --a: 2; }',
+    );
+  });
+
+  it('finds a theme that is nested in `:root`', () => {
+    const css = `@layer utilities {
+      :root { --a: 1; &[data-theme='light'] { --a: 2; } &[data-theme='dark'] { --a: 3; } }
+    }`;
+    expect(flat(panelTokens(css))).toBe(
+      '@layer utilities { .sg-panel { --a: 1 } .sg-panel[data-theme="light"] { --a: 2; } .sg-panel[data-theme="dark"] { --a: 3; } }',
     );
   });
 
@@ -135,5 +150,40 @@ describe('panelCode', () => {
     expect(
       flat(panelCode(':root { --ec-a: var(--b); } .expressive-code .ec-line { color: var(--0); }')),
     ).toBe('.sg-panel { --ec-a: var(--b); }');
+  });
+});
+
+describe('componentStyles', () => {
+  it("has a component's tokens for the page, as Starlight writes them in Badge", () => {
+    const source = `---
+const { text } = Astro.props;
+---
+<span class="badge">{text}</span>
+<style>
+  @layer starlight.components {
+    :global(:root) { --badge: navy; }
+    :global([data-theme='light']:root) { --badge: skyblue; }
+    .badge { color: var(--badge); }
+  }
+</style>`;
+    expect(flat(panelTokens(componentStyles(source)))).toBe(
+      '@layer starlight.components { .sg-panel { --badge: navy; } .sg-panel[data-theme="light"] { --badge: skyblue; } }',
+    );
+  });
+});
+
+describe('layerOrder', () => {
+  it('has each layer where the stylesheets first name it, those inside another too', () => {
+    expect(
+      layerOrder(
+        '@layer base, starlight, nova;',
+        '@layer nova { .a { color: red; } @layer cards { .b { color: red; } } }',
+        '@media print { @layer starlight.base { .c { color: red; } } } @layer { .d { color: red; } }',
+      ),
+    ).toBe('@layer base, starlight, nova, nova.cards, starlight.base;\n');
+  });
+
+  it('is nothing with no layers', () => {
+    expect(layerOrder('.a { color: red; }')).toBe('');
   });
 });

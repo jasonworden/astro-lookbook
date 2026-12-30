@@ -1,6 +1,6 @@
 ---
 // A style guide on a Starlight site: a page of its own, with StarlightHead in its <head>.
-import { Aside, Card, Code, LinkButton } from '@astrojs/starlight/components';
+import { Aside, Badge, Card, Code, LinkButton } from '@astrojs/starlight/components';
 import { ContrastBadge, Group, HexValue, Story, StyleGuide } from 'astro-lookbooklet';
 import { StarlightHead } from 'astro-lookbooklet/starlight/components';
 import ThemeToggle from '../components/ThemeToggle.astro';
@@ -34,6 +34,10 @@ import { base } from '../site';
         </Story>
         <Story title="Card">
           <Card title="Tonight">Clear skies, a full moon and no garlic.</Card>
+        </Story>
+        <Story title="Badge">
+          <Badge text="Batch 1431" variant="tip" />
+          <span class="seal">Sealed</span>
         </Story>
         <Story title="Note">
           <Aside title="Before dawn">Reapply every two hours.</Aside>

@@ -1,18 +1,27 @@
-/* A Starlight site's own colors, set the way Starlight's docs say to: on :root, dark first. */
-:root {
-  --sl-color-accent: #a3122a;
-  --sl-color-accent-high: #ffb3be;
-  --blood: #ff7389;
-}
-
-:root[data-theme='light'] {
-  --sl-color-accent-high: #7a0d20;
-  --blood: #a3122a;
-  --only-light: #123456;
-}
+@import './tokens.css';
 
 .blood {
   color: var(--blood);
+}
+
+/* Rules for a theme, and not a color on :root: the first as in much CSS for Starlight, and the second as
+   Tailwind writes its `dark:` there. */
+.seal {
+  padding: 0.125rem 0.5rem;
+  border: 1px solid;
+  font-size: var(--sl-text-sm);
+}
+
+:root[data-theme='light'] .seal {
+  border-radius: 1rem;
+  background: #fbe9ec;
+  color: #7a0d20;
+}
+
+.seal:where([data-theme='dark'], [data-theme='dark'] *) {
+  border-style: dashed;
+  background: #2b0a10;
+  color: #ffb3be;
 }
 
 /* The style guide's theme toggle: a sun and a moon in a track, with a knob over the

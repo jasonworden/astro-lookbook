@@ -5,11 +5,19 @@
 import codeStyles from 'virtual:astro-lookbooklet/starlight-code';
 import 'virtual:astro-lookbooklet/starlight-styles';
 import tokens from 'virtual:astro-lookbooklet/starlight-tokens';
-import ThemeProvider from '@astrojs/starlight/components/ThemeProvider.astro';
+import ThemeProvider from 'virtual:astro-lookbooklet/starlight-theme';
 import { panelCode } from './panel-tokens.js';
 
-const styles = `${tokens}\n${panelCode(await codeStyles())}`;
+// The first block on a page brings what they all share. Astro can draw that one and throw it away, on a
+// site with MDX, so it's here as well.
+const code = await codeStyles();
+const styles = `${tokens}\n${panelCode(code.themes)}`;
 ---
 
 <ThemeProvider />
 <style is:inline set:html={styles}></style>
+{
+  code.shared.map(({ tagName: Tag, properties, children }) => (
+    <Tag {...properties} set:html={children.map(({ value }) => value).join('')} />
+  ))
+}
