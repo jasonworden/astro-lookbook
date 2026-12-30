@@ -1,7 +1,19 @@
 ---
 // One button that flips between the light and the dark theme, in place of Starlight's menu. Someone
 // who never presses it keeps following their system. ThemeProvider.astro sets the theme on load.
-import Icon from './Icon.astro';
+//
+// The icon is one drawing, as on jasonworden.com and mermaidlint.com. The moon is a disc with a second
+// circle, the shadow, over part of it. For the sun the shadow slides off, the disc shrinks and the rays
+// come out. Under a mouse it turns into the other theme's. Styled in src/styles/theme-switch.css.
+//
+// The rays are from Iconoir and the stars from Tabler Icons, both MIT, and so are the shapes that the
+// two circles redraw: see THIRD-PARTY-LICENSES in the repository's root.
+
+// Each copy on a page needs masks with ids of their own.
+const locals = Astro.locals as { themeSwitches?: number };
+const id = (locals.themeSwitches = (locals.themeSwitches ?? 0) + 1);
+/** Covers the drawing with the shadow slid off it. */
+const area = { x: -6, y: -6, width: 36, height: 36 };
 ---
 
 <theme-toggle>
@@ -12,8 +24,29 @@ import Icon from './Icon.astro';
     aria-checked="false"
     aria-label="Dark theme"
   >
-    <Icon name="sun" class="sun" />
-    <Icon name="moon" class="moon" />
+    <svg class="theme-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <defs>
+        {/* Each edge stops at the middle of the other's line, so the moon's tips are closed. */}
+        <mask id={`theme-disc-${id}`} maskUnits="userSpaceOnUse" {...area}>
+          <rect {...area} fill="white" stroke="none"></rect>
+          <circle class="shadow" cx="17.5" cy="8.5" r="6.75" fill="black" stroke="none"></circle>
+        </mask>
+        <mask id={`theme-shadow-${id}`} maskUnits="userSpaceOnUse" {...area}>
+          <circle class="disc-area" cx="12" cy="12" r="9.75" fill="white" stroke="none"></circle>
+        </mask>
+      </defs>
+      <g mask={`url(#theme-disc-${id})`}>
+        <circle class="disc" cx="12" cy="12" r="9"></circle>
+      </g>
+      <g mask={`url(#theme-shadow-${id})`}>
+        <circle class="shadow" cx="17.5" cy="8.5" r="7.5"></circle>
+      </g>
+      <path class="rays" d="M22 12h1M12 2V1M12 23v-1M20 20l-1-1M20 4l-1 1M4 20l1-1M4 4l1 1M1 12h1"
+      ></path>
+      <path class="star" d="M17 4a2 2 0 0 0 2 2a2 2 0 0 0 -2 2a2 2 0 0 0 -2 -2a2 2 0 0 0 2 -2"
+      ></path>
+      <path class="star" d="M19 11h2m-1 -1v2"></path>
+    </svg>
   </button>
 </theme-toggle>
 

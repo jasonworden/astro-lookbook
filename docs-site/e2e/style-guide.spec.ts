@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Locator, type Page, test } from '@playwright/test';
-import { boxOf, DESKTOP, expectNoSidewaysScroll, PHONE } from './helpers';
+import { boxOf, DESKTOP, DISC, expectNoSidewaysScroll, PHONE } from './helpers';
 
 // This site's own style guide, which the kit draws. The kit's own tests are in the root's e2e/. These
 // hold the page to what's in it.
@@ -83,10 +83,8 @@ test('draws each part in light and in dark, with that theme’s own colors', asy
     // Its icon goes by the panel, not by the page around it.
     const toggle = (theme: string) =>
       story(page, 'Theme switch').locator(`[data-sg-panel="${theme}"] theme-toggle`);
-    await expect(toggle('light').locator('.sun')).toBeVisible();
-    await expect(toggle('light').locator('.moon')).toBeHidden();
-    await expect(toggle('dark').locator('.moon')).toBeVisible();
-    await expect(toggle('dark').locator('.sun')).toBeHidden();
+    await expect(toggle('light').locator('.disc')).toHaveCSS('r', DISC.sun);
+    await expect(toggle('dark').locator('.disc')).toHaveCSS('r', DISC.moon);
   }
 });
 

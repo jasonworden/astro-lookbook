@@ -44,6 +44,7 @@ export default defineConfig({
         '@fontsource-variable/jetbrains-mono/wght.css',
         './src/styles/theme.css',
         './src/styles/content.css',
+        './src/styles/theme-switch.css',
         './src/styles/header.css',
         './src/styles/sidebar.css',
         './src/styles/search.css',

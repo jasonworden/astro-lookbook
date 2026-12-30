@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { DESKTOP, DOCS, HOME, PHONE, restPointer } from './helpers';
+import { boxOf, DESKTOP, DISC, DOCS, HOME, PHONE, restPointer } from './helpers';
 
 const toggle = (page: Page) => page.locator('header.header').getByRole('switch');
 const html = (page: Page) => page.locator('html');
@@ -101,13 +101,74 @@ test('works from the keyboard', async ({ page }) => {
   await expect(html(page)).toHaveAttribute('data-theme', 'light');
 });
 
-test('shows the sun in the light theme and the moon in the dark one', async ({ page }) => {
+for (const [theme, next, own, other] of [
+  ['light', 'dark', 'sun', 'moon'],
+  ['dark', 'light', 'moon', 'sun'],
+] as const) {
+  test(`shows the ${own} in the ${theme} theme, and the ${other} under a mouse`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme: theme });
+    await page.goto(DOCS);
+    const button = toggle(page);
+    const disc = button.locator('.disc');
+    await expect(disc).toHaveCSS('r', DISC[own]);
+    await button.hover();
+    await expect(disc).toHaveCSS('r', DISC[other]);
+    await expect(button.locator('svg')).toHaveCSS('color', 'rgb(255, 208, 46)');
+
+    // A click makes that icon the new theme's own, until the pointer has left and come back.
+    await button.click();
+    await expect(html(page)).toHaveAttribute('data-theme', next);
+    const box = await boxOf(button);
+    await page.mouse.move(box.x + box.width / 2 + 4, box.y + box.height / 2, { steps: 3 });
+    await expect(disc).toHaveCSS('r', DISC[other]);
+    await expect(button.locator('svg')).toHaveCSS('color', 'rgb(255, 255, 255)');
+    await restPointer(page);
+    await button.hover();
+    await expect(disc).toHaveCSS('r', DISC[own]);
+  });
+}
+
+/** The radius of the disc in each frame after a press. */
+const radiiAfterPress = (page: Page) =>
+  toggle(page).evaluate(async (button: HTMLElement) => {
+    const disc = button.querySelector('.disc')!;
+    const radii: number[] = [];
+    button.click();
+    const start = performance.now();
+    while (performance.now() - start < 700) {
+      await new Promise(requestAnimationFrame);
+      radii.push(parseFloat(getComputedStyle(disc).getPropertyValue('r')));
+    }
+    return radii;
+  });
+
+test('the sun turns into the moon, and does it at once for less motion', async ({ page }) => {
   await page.goto(DOCS);
-  await expect(toggle(page).locator('.sun')).toBeVisible();
-  await expect(toggle(page).locator('.moon')).toBeHidden();
-  await toggle(page).click();
-  await expect(toggle(page).locator('.sun')).toBeHidden();
-  await expect(toggle(page).locator('.moon')).toBeVisible();
+  const moving = await radiiAfterPress(page);
+  expect(moving.some((radius) => radius > 6 && radius < 9)).toBe(true);
+  expect(moving.at(-1)).toBe(9);
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  expect(new Set(await radiiAfterPress(page))).toEqual(new Set([6]));
+});
+
+test.describe('on a touch screen', () => {
+  test.use({ hasTouch: true });
+
+  test("a tap doesn't show the other icon first", async ({ page }) => {
+    await page.goto(DOCS);
+    await toggle(page).evaluate((button) => {
+      new MutationObserver(() => button.setAttribute('data-previewed', '')).observe(button, {
+        attributeFilter: ['data-preview'],
+      });
+    });
+    await toggle(page).tap();
+    await expect(html(page)).toHaveAttribute('data-theme', 'dark');
+    await expect(toggle(page).locator('.disc')).toHaveCSS('r', DISC.moon);
+    await expect(toggle(page)).not.toHaveAttribute('data-previewed');
+  });
 });
 
 test("the phone menu's switch and the header's agree", async ({ page }) => {

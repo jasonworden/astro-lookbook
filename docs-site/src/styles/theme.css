@@ -31,9 +31,8 @@
   /* Code is on a dark ground in both themes. */
   --lb-code: #0c0911;
   --lb-code-line: #362d45;
-  /* The theme button's icon: the theme that shows. */
-  --lb-sun: none;
-  --lb-moon: block;
+  /* 1 in the dark theme and 0 in the light one, for the theme switch's icon. */
+  --lb-dark: 1;
 
   --lb-display: 'Gabarito Variable', system-ui, sans-serif;
   --lb-body: 'Figtree Variable', system-ui, sans-serif;
@@ -101,8 +100,7 @@
   --lb-shade: #d9d1c1;
   --lb-code: #1c1a17;
   --lb-code-line: #1c1a17;
-  --lb-sun: block;
-  --lb-moon: none;
+  --lb-dark: 0;
 }
 
 @media (min-width: 40rem) {
@@ -213,16 +211,6 @@ copy-command code {
   .bar button[data-open-modal]:hover {
     background-color: color-mix(in srgb, currentcolor 14%, transparent);
   }
-}
-
-theme-toggle {
-  display: contents;
-}
-theme-toggle .sun {
-  display: var(--lb-sun);
-}
-theme-toggle .moon {
-  display: var(--lb-moon);
 }
 
 /* A button that shows a tick once it has copied. */
