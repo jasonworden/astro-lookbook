@@ -7,6 +7,8 @@ export const HOME = '/';
 
 export const DESKTOP = { width: 1280, height: 800 };
 export const PHONE = { width: 390, height: 844 };
+/** For `expectFits`. */
+export const WIDTHS = [320, 390, 480, 700, 768, 1024, 1280, 1440];
 
 export async function boxOf(locator: Locator) {
   const box = await locator.boundingBox();
@@ -46,4 +48,74 @@ export async function expectNoSidewaysScroll(page: Page) {
     client: document.documentElement.clientWidth,
   }));
   expect(scroll).toBeLessThanOrEqual(client);
+}
+
+/** Nothing on the page is wider than what it's in, and no heading ends in a lone word. */
+export async function expectFits(page: Page) {
+  await page.evaluate(() => document.fonts.ready);
+  await expectNoSidewaysScroll(page);
+  const main = page.getByRole('main');
+  const cut = await main.evaluate((element) =>
+    [...element.querySelectorAll<HTMLElement>('*')]
+      .filter(
+        (part) =>
+          part.clientWidth > 1 &&
+          // A long line of code scrolls.
+          !part.closest('.expressive-code') &&
+          getComputedStyle(part).display !== 'inline' &&
+          part.scrollWidth > part.clientWidth + 1,
+      )
+      .map((part) => `${part.tagName}.${part.className}`),
+  );
+  expect(cut).toEqual([]);
+  const alone = await main.evaluate((element) =>
+    [...element.querySelectorAll('h1, h2, h3')]
+      .filter((heading) => {
+        const text = heading.firstChild;
+        const words = text?.textContent?.trim() ?? '';
+        if (!text || !words.includes(' ')) return false;
+        const range = document.createRange();
+        const start = text.textContent?.trimEnd().lastIndexOf(' ') ?? 0;
+        range.setStart(text, start - 1);
+        range.setEnd(text, start);
+        const before = range.getBoundingClientRect().top;
+        range.setStart(text, start + 1);
+        range.setEnd(text, start + 2);
+        return Math.abs(range.getBoundingClientRect().top - before) > 4;
+      })
+      .map(({ textContent }) => textContent),
+  );
+  expect(alone).toEqual([]);
+}
+
+/** Each of the controls looks as it did once the pointer has left it. */
+export async function expectNoStuckHover(page: Page, controls: Locator[]) {
+  for (const control of controls) {
+    await control.scrollIntoViewIfNeeded();
+    await restPointer(page);
+    const before = await styleOf(control);
+    await control.hover();
+    await restPointer(page);
+    // The button of a code block fades out.
+    await expect.poll(() => styleOf(control)).toEqual(before);
+  }
+}
+
+/** Each picture is a small file of a new type, and nothing moves as it loads. */
+export async function expectSmallPictures(page: Page, pictures: Locator[]) {
+  for (const picture of pictures) {
+    await expect(picture).toHaveAttribute('width', /^\d+$/);
+    await expect(picture).toHaveAttribute('height', /^\d+$/);
+    const before = await boxOf(picture);
+    await picture.scrollIntoViewIfNeeded();
+    await expect
+      .poll(() => picture.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth))
+      .toBeTruthy();
+    const { width, height } = await boxOf(picture);
+    expect([width, height]).toEqual([before.width, before.height]);
+    const source = await picture.evaluate((img: HTMLImageElement) => img.currentSrc);
+    const response = await page.request.get(source);
+    expect(response.headers()['content-type']).toMatch(/^image\/(avif|webp)$/);
+    expect((await response.body()).length).toBeLessThan(80_000);
+  }
 }

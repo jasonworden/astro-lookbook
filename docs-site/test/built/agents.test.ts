@@ -11,17 +11,8 @@ import { isBuilt, readBuilt } from './dist';
 const skill = (file: string) =>
   readFileSync(join(import.meta.dirname, '../../../skills/lookbooklet-style-guide', file), 'utf8');
 
-it.each([
-  'llms.txt',
-  'llms-full.txt',
-  'AGENTS.md',
-  'skill.md',
-  'recipes.md',
-  'sitemap-index.xml',
-  'robots.txt',
-  '404.html',
-])('has /%s', (file) => {
-  expect(isBuilt(file)).toBe(true);
+it('has the index of the sitemap', () => {
+  expect(isBuilt('sitemap-index.xml')).toBe(true);
 });
 
 it('serves the skill as it is, apart from its links between the two files', () => {

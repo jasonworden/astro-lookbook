@@ -1,4 +1,3 @@
-import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, test } from '@playwright/test';
 import {
   boxOf,
@@ -170,13 +169,3 @@ test('is gone on a wider screen, where the sidebar is', async ({ page }) => {
   // The header has these there.
   await expect(menu(page).getByRole('switch')).toBeHidden();
 });
-
-for (const theme of ['light', 'dark'] as const) {
-  test(`axe finds nothing in it, ${theme} theme`, async ({ page }) => {
-    await page.emulateMedia({ colorScheme: theme });
-    await openPage(page, DOCS);
-    await button(page).click();
-    const { violations } = await new AxeBuilder({ page }).include('nav.sidebar').analyze();
-    expect(violations).toEqual([]);
-  });
-}

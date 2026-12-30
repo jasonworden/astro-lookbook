@@ -3,16 +3,16 @@ import { expect, type Locator, type Page, test } from '@playwright/test';
 import {
   boxOf,
   DESKTOP,
-  expectNoSidewaysScroll,
+  expectFits,
+  expectNoStuckHover,
+  expectSmallPictures,
   HOME,
   openPage,
   PHONE,
   restPointer,
   showsFocus,
-  styleOf,
+  WIDTHS,
 } from './helpers';
-
-const WIDTHS = [320, 390, 480, 700, 768, 1024, 1280, 1440];
 
 const guide = (page: Page) => page.locator('.guide');
 const examples = (page: Page) => page.getByRole('radiogroup', { name: 'Examples' });
@@ -208,13 +208,11 @@ test.describe('Copy', () => {
   });
 });
 
+const refuse = () => {
+  navigator.clipboard.writeText = () => Promise.reject(new DOMException('', 'NotAllowedError'));
+};
 for (const [why, block] of [
-  [
-    'refused',
-    () => {
-      navigator.clipboard.writeText = () => Promise.reject(new DOMException('', 'NotAllowedError'));
-    },
-  ],
+  ['refused', refuse],
   ['missing', () => Reflect.deleteProperty(Navigator.prototype, 'clipboard')],
 ] as const) {
   test(`Copy with the clipboard ${why} selects the command and says which keys to press`, async ({
@@ -232,9 +230,6 @@ for (const [why, block] of [
   });
 }
 
-const refuse = () => {
-  navigator.clipboard.writeText = () => Promise.reject(new DOMException('', 'NotAllowedError'));
-};
 const allow = () => {
   navigator.clipboard.writeText = () => Promise.resolve();
 };
@@ -379,60 +374,16 @@ test('the pictures of real style guides load late, small and with room kept for 
   await expect(pictures).toHaveCount(3);
   for (const picture of await pictures.all()) {
     await expect(picture).toHaveAttribute('loading', 'lazy');
-    await expect(picture).toHaveAttribute('width', /^\d+$/);
-    await expect(picture).toHaveAttribute('height', /^\d+$/);
     await expect(picture).toHaveAttribute('alt', /^The style guide (of|on) /);
-    const before = await boxOf(picture);
-    await picture.scrollIntoViewIfNeeded();
-    await expect
-      .poll(() => picture.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth))
-      .toBeTruthy();
-    const { width, height } = await boxOf(picture);
-    expect([width, height]).toEqual([before.width, before.height]);
-    const source = await picture.evaluate((img: HTMLImageElement) => img.currentSrc);
-    const response = await page.request.get(source);
-    expect(response.headers()['content-type']).toMatch(/^image\/(avif|webp)$/);
-    expect((await response.body()).length).toBeLessThan(80_000);
   }
+  await expectSmallPictures(page, await pictures.all());
 });
 
 for (const width of WIDTHS) {
   test(`fits, with no heading that ends in a lone word, at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     await openPage(page, HOME);
-    await page.evaluate(() => document.fonts.ready);
-    await expectNoSidewaysScroll(page);
-    // Nothing is wider than what it's in, apart from the drawn page, which its window cuts off.
-    const cut = await page
-      .getByRole('main')
-      .evaluate((main) =>
-        [...main.querySelectorAll<HTMLElement>('*')]
-          .filter(
-            (element) =>
-              element.clientWidth > 1 &&
-              getComputedStyle(element).display !== 'inline' &&
-              element.scrollWidth > element.clientWidth + 1,
-          )
-          .map((element) => `${element.tagName}.${element.className}`),
-      );
-    expect(cut).toEqual([]);
-    const alone = await page.getByRole('main').evaluate((main) =>
-      [...main.querySelectorAll('h1, h2')]
-        .filter((heading) => {
-          const text = heading.firstChild;
-          if (!text?.textContent) return false;
-          const range = document.createRange();
-          const start = text.textContent.trimEnd().lastIndexOf(' ');
-          range.setStart(text, start - 1);
-          range.setEnd(text, start);
-          const before = range.getBoundingClientRect().top;
-          range.setStart(text, start + 1);
-          range.setEnd(text, start + 2);
-          return Math.abs(range.getBoundingClientRect().top - before) > 4;
-        })
-        .map(({ textContent }) => textContent),
-    );
-    expect(alone).toEqual([]);
+    await expectFits(page);
   });
 }
 
@@ -441,14 +392,7 @@ test('nothing keeps a hover style once the pointer has left', async ({ page }) =
   await openPage(page, HOME);
   const controls = page.getByRole('main').locator('a, button, label').filter({ visible: true });
   expect(await controls.count()).toBeGreaterThan(14);
-  for (const control of await controls.all()) {
-    await control.scrollIntoViewIfNeeded();
-    await restPointer(page);
-    const before = await styleOf(control);
-    await control.hover();
-    await restPointer(page);
-    expect(await styleOf(control)).toEqual(before);
-  }
+  await expectNoStuckHover(page, await controls.all());
 });
 
 for (const colorScheme of ['light', 'dark'] as const) {

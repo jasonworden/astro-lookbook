@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
-import { DOCS, expectNoSidewaysScroll, PHONE } from './helpers';
+import { boxOf, DOCS, expectNoSidewaysScroll, PHONE } from './helpers';
 
 const tables = (page: Page) => page.locator('.sl-markdown-content table');
 const isWide = (table: Locator) => table.evaluate((each) => each.scrollWidth > each.clientWidth);
@@ -7,17 +7,16 @@ const isWide = (table: Locator) => table.evaluate((each) => each.scrollWidth > e
 /** The colors down a table's edge, one pixel in, the most frequent first. */
 async function edgeOf(page: Page, table: Locator, side: 'left' | 'right') {
   await table.scrollIntoViewIfNeeded();
-  const box = await table.boundingBox();
-  if (!box) throw new Error("The table isn't drawn");
+  const box = await boxOf(table);
   const { height: inView = 0 } = page.viewportSize() ?? {};
   // Clear of the header, and of "Back to top".
   const top = Math.max(box.y, 120);
   const png = await page.screenshot({
     clip: {
-      x: side === 'left' ? box.x + 1 : box.x + box.width - 2,
+      x: side === 'left' ? box.x + 1 : box.right - 2,
       y: top,
       width: 1,
-      height: Math.min(box.y + box.height, inView - 80) - top,
+      height: Math.min(box.bottom, inView - 80) - top,
     },
   });
   return page.evaluate(

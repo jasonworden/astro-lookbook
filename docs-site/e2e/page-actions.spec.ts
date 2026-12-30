@@ -64,29 +64,6 @@ for (const viewport of [DESKTOP, PHONE, { width: 320, height: 700 }]) {
   });
 }
 
-test('the copy command copies, and says so', async ({ page }) => {
-  await page.goto(HOME);
-  const command = page.locator('copy-command').first();
-  const button = command.getByRole('button', { name: 'Copy npx lookbooklet init' });
-  const { width } = await boxOf(button);
-  await button.click();
-  await expect(button).toContainText('Copied');
-  await expect(command.getByRole('status')).toHaveText('Copied');
-  expect((await boxOf(button)).width).toBe(width);
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('npx lookbooklet init');
-});
-
-test('a copy command that fails selects its text', async ({ page }) => {
-  await page.addInitScript(() => {
-    navigator.clipboard.writeText = () => Promise.reject(new Error('Blocked'));
-  });
-  await page.goto(HOME);
-  const command = page.locator('copy-command').first();
-  await command.getByRole('button').click();
-  await expect(command.getByRole('status')).toHaveText(/^Press (⌘C|Ctrl C)$/);
-  expect(await page.evaluate(() => getSelection()?.toString())).toBe('npx lookbooklet init');
-});
-
 test('Back to top shows once the title is out of view', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(DOCS);

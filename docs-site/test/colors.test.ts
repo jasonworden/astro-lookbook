@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { contrastRatio, parseRgb } from '../../core/contrast';
 import { CODE } from '../src/lib/code-theme';
 
 const css = readFileSync(join(import.meta.dirname, '../src/styles/theme.css'), 'utf8');
@@ -17,16 +18,10 @@ const colors = (selector: string) => {
 const dark = colors(':root');
 const light = { ...dark, ...colors(":root[data-theme='light']") };
 
-const luminance = (color: string) => {
-  const [red = 0, green = 0, blue = 0] = [1, 3, 5].map((at) => {
-    const part = parseInt(color.slice(at, at + 2), 16) / 255;
-    return part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4;
-  });
-  return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
-};
-const contrast = (one: string, other: string) => {
-  const [dim = 0, bright = 0] = [luminance(one), luminance(other)].sort((a, b) => a - b);
-  return (bright + 0.05) / (dim + 0.05);
+const contrast = (...pair: [text: string, ground: string]) => {
+  const [one, other] = pair.map(parseRgb);
+  if (!one || !other) throw new Error(`${pair.join(' on ')}: not two colors`);
+  return contrastRatio(one, other);
 };
 
 /** `top` over `ground`, where `top` lets through all but `share` of it. */

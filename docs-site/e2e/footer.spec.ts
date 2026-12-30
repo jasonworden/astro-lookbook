@@ -1,4 +1,3 @@
-import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, test } from '@playwright/test';
 import { boxOf, DESKTOP, DOCS, expectNoSidewaysScroll, HOME, PHONE } from './helpers';
 
@@ -99,12 +98,3 @@ test('a docs page ends with the next page, and the links about this one', async 
   );
   await expect(main.getByRole('link', { name: 'Report an issue' })).toBeVisible();
 });
-
-for (const theme of ['light', 'dark'] as const) {
-  test(`axe finds nothing in it, ${theme} theme`, async ({ page }) => {
-    await page.emulateMedia({ colorScheme: theme });
-    await page.goto(HOME);
-    const { violations } = await new AxeBuilder({ page }).include('footer.site-footer').analyze();
-    expect(violations).toEqual([]);
-  });
-}

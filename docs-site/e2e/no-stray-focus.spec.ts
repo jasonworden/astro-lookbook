@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { DESKTOP, DOCS, HOME, openPage, PHONE, restPointer, showsFocus, styleOf } from './helpers';
+import { DESKTOP, DOCS, expectNoStuckHover, HOME, openPage, PHONE, showsFocus } from './helpers';
 
 // What frames each page: the header, the sidebar, the page's own buttons and the footer.
 // search-dialog.spec.ts and mobile-menu.spec.ts have what opens and closes, and home.spec.ts and
@@ -24,14 +24,7 @@ for (const { path, viewport } of [
       await openPage(page, path);
       const controls = await controlsIn(page, FRAME);
       expect(controls.length).toBeGreaterThan(5);
-      for (const control of controls) {
-        await control.scrollIntoViewIfNeeded();
-        await restPointer(page);
-        const before = await styleOf(control);
-        await control.hover();
-        await restPointer(page);
-        await expect.poll(() => styleOf(control)).toEqual(before);
-      }
+      await expectNoStuckHover(page, controls);
     });
 
     test('a button pressed with the pointer shows no focus', async ({ page }) => {
