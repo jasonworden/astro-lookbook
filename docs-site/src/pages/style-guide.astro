@@ -1,0 +1,24 @@
+---
+import { Group, Story, StyleGuide } from 'astro-lookbooklet';
+import { StarlightHead } from 'astro-lookbooklet/starlight/components';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Style guide | lookbooklet</title>
+    <StarlightHead />
+  </head>
+  <body>
+    <StyleGuide title="lookbooklet" subtitle="Style guide">
+      <a slot="links" href="/">Home</a>
+      <Group title="Type">
+        <Story title="Link">
+          <p>This page shows the <a href="/docs/">docs</a>' own colors and type.</p>
+        </Story>
+      </Group>
+    </StyleGuide>
+  </body>
+</html>

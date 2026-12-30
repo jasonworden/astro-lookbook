@@ -3,10 +3,12 @@
   "include": [".astro/types.d.ts", "**/*"],
   // Each `src/core` is a link to core/, which is already included.
   // What has .vue files is checked by the two in packages/vitepress/.
+  // docs-site/ has types of its own, which Astro makes from its content: `pnpm site:check`.
   // The templates import the kits, which their package doesn't depend on. `test:packed` builds them.
   "exclude": [
     "**/node_modules",
     "**/dist",
+    "docs-site",
     "packages/*/src/core",
     "packages/vitepress",
     "packages/lookbooklet/templates",
