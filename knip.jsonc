@@ -11,6 +11,9 @@
     "examples/*": {},
     // Its Markdown pages, which knip doesn't read, import these.
     "examples/vitepress": { "entry": [".vitepress/theme/**/*Page.vue"] },
+    "examples/vitepress-one-theme": {
+      "entry": [".vitepress/theme/StyleGuidePage.vue", ".vitepress/theme/components/Party.vue"],
+    },
   },
   // Installed with Homebrew (Brewfile) and in CI, not from npm.
   "ignoreBinaries": ["typos", "actionlint", "zizmor"],

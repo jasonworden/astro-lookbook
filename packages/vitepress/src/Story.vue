@@ -1,5 +1,6 @@
 <script setup lang="ts">
-// One section of the style guide: its heading, a note, and its sample in a light and a dark panel.
+// One section of the style guide: its heading, a note, and its sample in a light and a dark panel, or
+// in one panel on a site with one theme.
 //
 // The sample is written once and drawn in each panel. When it has to know the theme, such as to
 // give each copy its own id, it takes it from the slot:
@@ -16,7 +17,7 @@
 // With `plain`, it's drawn once, on the page's own background, with no panels.
 import { computed } from 'vue';
 import { slug } from './core/contents';
-import type { Theme } from './core/themes';
+import type { PageTheme, Theme } from './core/themes';
 import { reportStory, restartOnChange, usePage } from './page';
 import { isFilled } from './slots';
 
@@ -33,7 +34,6 @@ defineSlots<{
   note?(): unknown;
 }>();
 
-const THEMES: Theme[] = ['light', 'dark'];
 const NO_THEME = {} as { theme: Theme };
 
 const page = usePage(`The story "${props.title}"`);
@@ -43,7 +43,7 @@ reportStory(page, () => ({ id: id.value, title: props.title }));
 restartOnChange(() => [props.title, id.value, props.plain, props.widths].join(), page);
 
 // The class goes after the kit's own, whose styles look for one at the start.
-const attributes = (theme: Theme) => ({ ...page.themes()[theme], class: undefined });
+const withoutClass = (attributes: PageTheme['attributes']) => ({ ...attributes, class: undefined });
 </script>
 
 <template>
@@ -78,14 +78,14 @@ const attributes = (theme: Theme) => ({ ...page.themes()[theme], class: undefine
     <slot v-if="plain" v-bind="NO_THEME" />
     <div v-else class="sg-panels">
       <div
-        v-for="theme in THEMES"
+        v-for="{ theme, attributes } in page.themes()"
         :key="theme"
         class="sg-panel sg-theme"
-        :class="page.themes()[theme].class"
+        :class="attributes.class"
         :data-sg-panel="theme"
-        v-bind="attributes(theme)"
+        v-bind="withoutClass(attributes)"
       >
-        <p class="sg-panel-label">{{ theme }}</p>
+        <p v-if="page.themes().length > 1" class="sg-panel-label">{{ theme }}</p>
         <div class="sg-sample">
           <div v-if="widths" class="sg-canvas">
             <slot :theme="theme" />

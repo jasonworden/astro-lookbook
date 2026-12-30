@@ -13,7 +13,7 @@ import {
 } from 'vue';
 import { homepage, name as packageName, version } from '../package.json';
 import { contentsOf, INTRODUCTION, slug } from './core/contents';
-import { type Themes, themeRules } from './core/themes';
+import { pageThemes, type Theme, themeRules, type Themes } from './core/themes';
 import { providePage, stopBuildOnError } from './page';
 import { runCore } from './run';
 import KeyIcon from './KeyIcon.vue';
@@ -32,6 +32,8 @@ const props = withDefaults(
     logoHref?: string | undefined;
     /** The attributes that turn each theme on in the site. */
     themes?: Themes;
+    /** The only theme that the site has, for one without the other. `themes` isn't used then. */
+    theme?: Theme | undefined;
     /** Whether to say what made the style guide: a small menu by the title, and a line at the end. */
     credit?: boolean;
     /** Whether there's a "Back to top" button in the corner once the page's title is out of view. */
@@ -67,8 +69,9 @@ const about = [
 // So that readers keep their place in the style guide.
 const newTab = { target: '_blank', rel: 'noreferrer noopener' };
 
-const page = providePage(() => props.themes);
-const rules = computed(() => themeRules(props.themes));
+const shown = computed(() => pageThemes(props.themes, props.theme));
+const page = providePage(() => shown.value);
+const rules = computed(() => themeRules(shown.value));
 // The badges measure the colors of the theme's panels.
 watch(rules, () => page.changing());
 
@@ -108,7 +111,8 @@ runCore(app, page, styled);
   <!-- The kit's stylesheet, which leaves with the page. -->
   <link rel="stylesheet" :href="stylesheet" @load="show" @error="show" />
 
-  <div ref="app" class="sg-app sg-theme" :hidden="isHidden">
+  <!-- With one theme there's no Examples control, so what that would set is set here. -->
+  <div ref="app" class="sg-app sg-theme" :data-sg-show="theme" :hidden="isHidden">
     <a class="sg-skip vp-raw" href="#main">Skip to content</a>
 
     <!-- Beside the content on a wide window. On a narrow one it's a drawer: a native popover, so
@@ -285,7 +289,7 @@ runCore(app, page, styled);
           <SearchIcon />
           <span class="sg-sr">Search</span>
         </button>
-        <div class="sg-samples" data-sg-samples hidden>
+        <div v-if="!theme" class="sg-samples" data-sg-samples hidden>
           <span id="sg-samples-name" class="sg-samples-name">Examples</span>
           <!-- CSS shows one of these two: the buttons where both panels fit, and the switch elsewhere. -->
           <div class="sg-choices" role="group" aria-labelledby="sg-samples-name">

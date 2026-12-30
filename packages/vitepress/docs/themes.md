@@ -17,6 +17,34 @@ have nothing to set. If your site does it differently, say so:
 
 The sidebar and the toolbar follow the same attributes on `<html>`.
 
+## A site with one theme
+
+If your site is only light, or only dark, say which:
+
+```vue
+<StyleGuide title="Style guide" theme="dark" />
+```
+
+- Each example is drawn once, in a panel as wide as the page.
+- The toolbar has no [Examples control](components.md#the-examples-control).
+- `Palette` and `ColorTable` show the one theme, and don't mention another.
+- An example that takes `theme` from its slot gets that theme. An example is on the page once, so its ids don't need the theme in them.
+- The sidebar and the toolbar are in that theme too, whatever the reader's device is set to.
+
+Your CSS needs no selector for the theme. Colors on `:root` are enough, and `themes` isn't used.
+
+VitePress has a theme toggle and follows the reader's device, unless your config says otherwise. So set its
+`appearance` as well, or its own colors can be in the other theme:
+
+```ts
+// .vitepress/config.ts
+export default defineConfig({
+  appearance: "force-dark", // Or `false`, for a site that's only light.
+});
+```
+
+[`examples/vitepress-one-theme/`](../../../examples/vitepress-one-theme) is a site that's only dark.
+
 ## What the plugin does to your CSS
 
 A site's CSS is mostly written for a whole page: light colors on `:root`, and dark ones under `.dark` on

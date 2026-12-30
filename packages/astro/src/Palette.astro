@@ -6,10 +6,9 @@
 //     <Palette groups={[{ title: 'Brand', colors: [{ name: 'Pink', token: '--pink' }] }]} />
 //   </Story>
 //
-// It draws both themes itself, so it goes in a `plain` Story. Every look has the same elements, and
+// It draws the site's themes itself, so it goes in a `plain` Story. Every look has the same elements, and
 // kit.css does the rest.
 import { blockStyle, type PaletteGroup, type PaletteLook } from './core/palette';
-import type { Theme } from './core/themes';
 import { themesOf } from './page-themes';
 
 interface Props {
@@ -20,11 +19,13 @@ interface Props {
 }
 
 const { groups, look = 'chips', hex = true } = Astro.props;
-const themes = themesOf(Astro.locals);
-const panels = (['light', 'dark'] satisfies Theme[]).map((theme) => {
-  const { class: themeClass, ...attributes } = themes[theme];
-  return { theme, themeClass, attributes };
-});
+const panels = themesOf(Astro.locals).map(
+  ({ theme, attributes: { class: themeClass, ...attributes } }) => ({
+    theme,
+    themeClass,
+    attributes,
+  }),
+);
 ---
 
 <div class="sg-palette-box">
@@ -36,7 +37,7 @@ const panels = (['light', 'dark'] satisfies Theme[]).map((theme) => {
           data-sg-panel={theme}
           {...attributes}
         >
-          <span class="sg-palette-strip-label">{theme}</span>
+          {panels.length > 1 && <span class="sg-palette-strip-label">{theme}</span>}
           <div class="sg-palette-runs" style={`--sg-rest:${groups.length - 1}`}>
             {groups.map(({ title, colors }) => (
               <div class="sg-palette-group">

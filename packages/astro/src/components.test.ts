@@ -7,6 +7,7 @@ import Colors from './fixtures/Colors.astro';
 import Empty from './fixtures/Empty.astro';
 import Filled from './fixtures/Filled.astro';
 import Layout from './fixtures/Layout.astro';
+import OneTheme from './fixtures/OneTheme.astro';
 import Samples from './fixtures/Samples.astro';
 import Scripts from './fixtures/Scripts.astro';
 import type { Theme } from './core/themes';
@@ -75,6 +76,33 @@ describe('a sample', () => {
     expect(page.match(/<script[^>]*Scripted\.astro/g)).toHaveLength(1);
     expect(page.match(/<link[^>]*scripted\.css/g)).toHaveLength(1);
     expect(page.match(/class="scripted"/g)?.length).toBeGreaterThanOrEqual(2);
+  });
+});
+
+describe('a site with one theme', () => {
+  it.each([
+    ['light', 'dark'],
+    ['dark', 'light'],
+  ] as const)('that is %s draws everything once, and offers no other', async (theme, other) => {
+    const html = await draw(OneTheme, { theme });
+
+    expect(html.match(/data-sg-panel="[^"]*"/g)).toEqual(Array(5).fill(`data-sg-panel="${theme}"`));
+    // The page is in it already.
+    expect(html).not.toContain('data-theme');
+    expect(html).toContain(`<p id="sample-${theme}">${theme}</p>`);
+    expect(html).toContain(`data-sg-show="${theme}"`);
+    expect(html).toContain(`html .sg-app:not(#sg-raise){color-scheme:${theme}}</style>`);
+    expect(html).not.toMatch(/data-sg-samples|sg-panel-label|sg-palette-strip-label/);
+    expect(html).not.toMatch(new RegExp(`\\b${other}\\b`, 'i'));
+  });
+
+  it('is not what a site with both gets', async () => {
+    const html = await draw(OneTheme);
+
+    expect(html.match(/data-sg-panel="light"/g)).toHaveLength(5);
+    expect(html.match(/data-sg-panel="dark"/g)).toHaveLength(5);
+    expect(html).toContain('data-sg-samples');
+    expect(html).not.toContain('data-sg-show');
   });
 });
 

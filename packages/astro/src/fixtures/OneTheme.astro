@@ -1,0 +1,19 @@
+---
+// A site with one theme, or with both if `theme` is left out.
+import { ColorTable, Group, Palette, Story, StyleGuide, type Theme } from '../index';
+
+interface Props {
+  theme?: Theme;
+}
+
+const { theme } = Astro.props;
+const groups = [{ title: 'Brand', colors: [{ name: 'Pink', token: '--pink', on: '--white' }] }];
+---
+
+<StyleGuide title="One theme" {...theme && { theme }}>
+  <Group title="Stories">
+    <Story title="Function">{(own: Theme) => <p id={`sample-${own}`}>{own}</p>}</Story>
+    <Story title="Palette" plain><Palette groups={groups} /></Story>
+    <Story title="Color tokens" plain><ColorTable groups={groups} /></Story>
+  </Group>
+</StyleGuide>

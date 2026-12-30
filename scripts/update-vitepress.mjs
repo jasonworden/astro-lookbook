@@ -14,6 +14,7 @@ const EXAMPLES = { 1: 'examples/vitepress', 2: 'examples/vitepress-2' };
 /** Every file that names one of the two versions. */
 const FILES = [
   ...Object.values(EXAMPLES).map((folder) => `${folder}/package.json`),
+  'examples/vitepress-one-theme/package.json',
   'packages/vitepress/package.json',
   'packages/vitepress/README.md',
   'packages/vitepress/docs/limits.md',

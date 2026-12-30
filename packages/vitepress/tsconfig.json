@@ -8,7 +8,9 @@
     "src/**/*",
     "e2e/**/*",
     "../../examples/vitepress/**/*",
-    "../../examples/vitepress/.vitepress/**/*"
+    "../../examples/vitepress/.vitepress/**/*",
+    "../../examples/vitepress-one-theme/**/*",
+    "../../examples/vitepress-one-theme/.vitepress/**/*"
   ],
   // `src/core` is a link to core/, which `astro check` reads.
   "exclude": ["src/core", "**/node_modules", "**/dist", "**/cache"]

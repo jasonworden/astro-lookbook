@@ -58,20 +58,27 @@ Then tell the kit: `themes={{ light: { class: "light" }, dark: { class: "dark" }
 
 ## The site has one theme
 
-Don't invent a dark theme. Make every story `plain`, which draws it once with no panels, and give
-`ColorTable` `theme="light"`. Leave out `Palette`, because it always draws both themes.
+Don't invent a dark theme. Tell the kit which one the site has, and everything is drawn once, in that theme:
 
-The toolbar's Examples control then does nothing, and the kit has no prop to remove it. Hide it:
+```astro
+<StyleGuide title="Style guide" theme="light" />
+```
+
+The site's CSS needs no theme selectors for this. On VitePress, set `appearance` in the config too, if the site
+doesn't: `false` for light, `"force-dark"` for dark.
+
+Say in the intro that the site has one theme, and put "Should there be a dark theme?" under "To decide".
+
+**The installed kit is 0.12.0 or older:** it has no `theme` on `StyleGuide`, and ignores it. Install a newer
+version if npm has one. If not, make every story `plain`, leave out `Palette`, and give `ColorTable`
+`theme="light"`, which then heads its column "light and dark". Hide the control that has nothing to do:
 
 ```css
-/* The site has one theme. Delete this if it gets another. */
+/* The site has one theme. With lookbooklet after 0.12.0, use `theme` on StyleGuide in place of this. */
 .sg-samples {
   display: none !important;
 }
 ```
-
-`ColorTable` heads its column "light and dark", for colors that are the same in both. Say in the intro that the
-site has one theme, and put "Should there be a dark theme?" under "To decide".
 
 ## The kit's page in the site's look
 
@@ -165,7 +172,7 @@ It would cover the guide. Contain it, and give it room:
 ```
 
 `inert` is for a part whose script expects one copy of itself, such as `getElementById("theme-toggle")`.
-Every example is drawn twice. Say in the note that it's a picture.
+Every example is drawn twice on a site with two themes. Say in the note that it's a picture.
 
 ## A page layout
 
@@ -179,7 +186,7 @@ It follows the site's own theme, not the panel's.
 
 ## Repeated ids
 
-Each example is in the page twice, so a field's `id` has to have its theme in it:
+With two themes, each example is in the page twice, so a field's `id` has to have its theme in it:
 
 ```astro
 {

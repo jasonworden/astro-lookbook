@@ -5,6 +5,8 @@ Part of the [astro-lookbooklet docs](../README.md#docs).
 ## Theme limits
 
 - A site that only uses `prefers-color-scheme` shows the same theme in both panels.
+- `theme` on a `StyleGuide` is for a site with no other theme. It doesn't turn that theme on, so on a site
+  with two, the panel can show the other.
 - With Tailwind's `dark` class on `<html>`, `dark:` styles also apply inside the light panel.
 
 ## Example limits

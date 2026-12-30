@@ -7,10 +7,10 @@
 //     <ColorTable :groups="[{ title: 'Brand', colors: [{ name: 'Pink', token: '--pink', on: '--white' }] }]" />
 //   </Story>
 //
-// It draws both themes itself, so it goes in a `plain` Story.
+// It draws the site's themes itself, so it goes in a `plain` Story.
 import { computed } from 'vue';
 import { blockStyle, columnsOf, groupsOn, introOf, type PaletteGroup } from './core/palette';
-import type { Theme } from './core/themes';
+import type { PageTheme, Theme } from './core/themes';
 import { restartOnChange, usePage } from './page';
 import Swatch from './Swatch.vue';
 
@@ -29,28 +29,33 @@ const props = withDefaults(
 
 const page = usePage('A ColorTable');
 const groups = computed(() => groupsOn(props.groups, props.ground));
-const columns = computed(() => columnsOf(props.theme));
-const intro = computed(() => introOf(groups.value, props.theme));
+const columns = computed(() => columnsOf(page.themes(), props.theme));
+const intro = computed(() => introOf(groups.value, page.themes(), props.theme));
 restartOnChange(() => JSON.stringify([props.groups, props.label, props.ground, props.theme]), page);
 
 // The class goes after the kit's own, whose styles look for one at the start.
-const attributes = (theme: Theme) => ({ ...page.themes()[theme], class: undefined });
+const withoutClass = (attributes: PageTheme['attributes']) => ({ ...attributes, class: undefined });
 </script>
 
 <template>
   <p v-if="intro" class="sg-palette-intro">{{ intro }}</p>
   <div class="sg-palette-box">
-    <div class="sg-palette" role="table" :aria-label="label" :data-one="theme && ''">
+    <div
+      class="sg-palette"
+      role="table"
+      :aria-label="label"
+      :data-one="columns.length === 1 ? '' : undefined"
+    >
       <div class="sg-palette-row" role="row">
         <span role="columnheader"><span class="sg-sr">Color</span></span>
         <span
           v-for="column in columns"
           :key="column.theme"
           class="sg-panel sg-palette-cell sg-palette-label sg-theme"
-          :class="page.themes()[column.theme].class"
+          :class="column.attributes.class"
           role="columnheader"
           :data-sg-panel="column.theme"
-          v-bind="attributes(column.theme)"
+          v-bind="withoutClass(column.attributes)"
         >
           {{ column.heading }}
         </span>
@@ -62,10 +67,10 @@ const attributes = (theme: Theme) => ({ ...page.themes()[theme], class: undefine
             v-for="column in columns"
             :key="column.theme"
             class="sg-panel sg-palette-cell sg-theme"
-            :class="page.themes()[column.theme].class"
+            :class="column.attributes.class"
             role="cell"
             :data-sg-panel="column.theme"
-            v-bind="attributes(column.theme)"
+            v-bind="withoutClass(column.attributes)"
           >
             <span class="sg-palette-theme" aria-hidden="true">{{ column.theme }}</span>
             <span class="sg-palette-set" aria-hidden="true">
@@ -92,10 +97,10 @@ const attributes = (theme: Theme) => ({ ...page.themes()[theme], class: undefine
             v-for="column in columns"
             :key="column.theme"
             class="sg-panel sg-palette-cell sg-theme"
-            :class="page.themes()[column.theme].class"
+            :class="column.attributes.class"
             role="cell"
             :data-sg-panel="column.theme"
-            v-bind="attributes(column.theme)"
+            v-bind="withoutClass(column.attributes)"
           >
             <span class="sg-palette-theme" aria-hidden="true">{{ column.theme }}</span>
             <Swatch :color="color" />

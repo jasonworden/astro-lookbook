@@ -8,14 +8,15 @@ Import them from `astro-lookbooklet`, with the types `Theme` and `Themes`.
 
 The whole app. It fills the window, so give it a page of its own, with one `StyleGuide` in it.
 
-| Prop        | Type      | What it does                                                                       |
-| ----------- | --------- | ---------------------------------------------------------------------------------- |
-| `title`     | `string`  | The name at the top of the sidebar.                                                |
-| `subtitle`  | `string`  | Optional. A small line under the title, such as your site's address.               |
-| `logoHref`  | `string`  | Optional. Where the logo links, such as `/`. Without it, the logo goes to the top. |
-| `themes`    | `Themes`  | Optional. How your site turns each theme on. See [Themes](themes.md).              |
-| `credit`    | `boolean` | Optional. `false` takes out the credit. See [The credit](#the-credit).             |
-| `backToTop` | `boolean` | Optional. `false` takes out the [Back to top](#back-to-top) button.                |
+| Prop        | Type      | What it does                                                                                                              |
+| ----------- | --------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `title`     | `string`  | The name at the top of the sidebar.                                                                                       |
+| `subtitle`  | `string`  | Optional. A small line under the title, such as your site's address.                                                      |
+| `logoHref`  | `string`  | Optional. Where the logo links, such as `/`. Without it, the logo goes to the top.                                        |
+| `themes`    | `Themes`  | Optional. How your site turns each theme on. See [Themes](themes.md).                                                     |
+| `theme`     | `Theme`   | Optional. `light` or `dark`, for a site with only that one. See [A site with one theme](themes.md#a-site-with-one-theme). |
+| `credit`    | `boolean` | Optional. `false` takes out the credit. See [The credit](#the-credit).                                                    |
+| `backToTop` | `boolean` | Optional. `false` takes out the [Back to top](#back-to-top) button.                                                       |
 
 | Slot      | What goes in it                                                                                 |
 | --------- | ----------------------------------------------------------------------------------------------- |
@@ -39,6 +40,7 @@ the page alone.
   on it changes the theme. It starts on the page's own theme.
 
 It needs JavaScript. Without it, the control stays hidden and every example shows in both themes.
+On a [site with one theme](themes.md#a-site-with-one-theme) there's no control.
 
 ### The sidebar
 
@@ -123,7 +125,8 @@ The default slot is the example. The `note` slot is for text between the heading
 
 ## Examples
 
-An example is what you put inside a `Story`. Write it once, and it's drawn in both themes.
+An example is what you put inside a `Story`. Write it once, and it's drawn in both themes, or once on a
+[site with one theme](themes.md#a-site-with-one-theme).
 
 Most examples are plain markup or components. When an example needs to know its theme, write a function.
 In [the README's page](../README.md#a-complete-page), "Text field" uses one so that its two copies don't share an id.
@@ -197,7 +200,7 @@ import { colors } from "../colors";
 </Story>
 ```
 
-It draws both themes itself, so put it in a `plain` story. At widths where one panel fits, it shows the
+It draws your site's themes itself, so put it in a `plain` story. At widths where one panel fits, it shows the
 theme that the reader picked. It works only inside a `StyleGuide`.
 
 | Prop     | Type             | What it does                                                                             |
@@ -264,7 +267,7 @@ const colors: PaletteGroup[] = [
 </Story>
 ```
 
-It draws both themes itself, so put it in a `plain` story. At widths where one panel fits, it shows the
+It draws your site's themes itself, so put it in a `plain` story. At widths where one panel fits, it shows the
 theme that the reader picked. It lays itself out by its own width: where a name doesn't fit beside its
 values, it goes over them.
 
@@ -272,12 +275,12 @@ Some parts look the same in both themes, such as a footer that's always dark. Gi
 so that it lists each value once and not in two matching columns. It stays in view whichever theme the
 reader picked.
 
-| Prop     | Type             | What it does                                                                                                                                |
-| -------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `groups` | `PaletteGroup[]` | The colors, in groups. A group has `colors` and an optional `title`.                                                                        |
-| `label`  | `string`         | Optional. The table's name for a screen reader. It's "Color tokens" if you leave it out.                                                    |
-| `ground` | `string`         | Optional. The custom property of what every color here is drawn on, when that isn't the page.                                               |
-| `theme`  | `string`         | Optional. For colors that are the same in both themes: `light` or `dark`, whichever they should be drawn in. The table then has one column. |
+| Prop     | Type             | What it does                                                                                                                                                                         |
+| -------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `groups` | `PaletteGroup[]` | The colors, in groups. A group has `colors` and an optional `title`.                                                                                                                 |
+| `label`  | `string`         | Optional. The table's name for a screen reader. It's "Color tokens" if you leave it out.                                                                                             |
+| `ground` | `string`         | Optional. The custom property of what every color here is drawn on, when that isn't the page.                                                                                        |
+| `theme`  | `string`         | Optional. For colors that are the same in both themes: `light` or `dark`, whichever they should be drawn in. The table then has one column. A site with one theme has no use for it. |
 
 Each color has these:
 

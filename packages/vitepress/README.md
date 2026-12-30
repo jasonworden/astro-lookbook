@@ -7,6 +7,7 @@ example once, and the kit draws it twice: in your light theme and in your dark t
 
 - A sidebar and a search (⌘K or Ctrl+K), both made from the page.
 - A control to show the light examples, the dark ones or both.
+- One panel for each example, and no control, on a site with one theme.
 - Contrast ratios, measured in the browser from your colors, and color values to copy.
 
 It has the same features and the same look as
@@ -157,6 +158,8 @@ VitePress loads a `<style>` block's rules on every page.
 - `widths` adds Desktop and Mobile buttons, for an example that changes shape with its width.
 - By default the dark theme is the class `dark`, as on any VitePress site. If your site does it
   differently, see [Themes](https://github.com/jasonworden/lookbooklet/blob/main/packages/vitepress/docs/themes.md).
+- If your site has only one theme, set `theme="light"` or `theme="dark"` on the `StyleGuide`. See
+  [A site with one theme](https://github.com/jasonworden/lookbooklet/blob/main/packages/vitepress/docs/themes.md#a-site-with-one-theme).
 
 ## Docs
 
@@ -169,6 +172,7 @@ VitePress loads a `<style>` block's rules on every page.
 
 [`examples/vitepress/`](https://github.com/jasonworden/lookbooklet/tree/main/examples/vitepress) is a demo site that sells sunscreen to
 vampires, who care more than most about light and dark.
+[`examples/vitepress-one-theme/`](https://github.com/jasonworden/lookbooklet/tree/main/examples/vitepress-one-theme) is for a star party, and is only dark.
 
 ## Tell your agents
 

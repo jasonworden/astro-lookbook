@@ -6,10 +6,12 @@ import { expect, type Page, test } from '@playwright/test';
 
 /** The examples that are held to the first one, `basic`, which is Astro's. */
 const OTHERS = ['vitepress', 'vitepress-2'] as const;
-type Name = 'basic' | (typeof OTHERS)[number];
-const kitOf = (name: Name) => (name === 'basic' ? 'astro' : 'vitepress');
+/** The site with one theme, in each kit. */
+const ONE_THEME = ['one-theme', 'vitepress-one-theme'] as const;
+type Name = 'basic' | (typeof OTHERS)[number] | (typeof ONE_THEME)[number];
+const kitOf = (name: Name) => (name.startsWith('vitepress') ? 'vitepress' : 'astro');
 /** Where a kit's words are in `ALLOWED.words`. */
-const sideOf = (name: Name) => (name === 'basic' ? 0 : 1);
+const sideOf = (name: Name) => (kitOf(name) === 'astro' ? 0 : 1);
 
 const urlOf = (name: Name, path: string) =>
   `${(test.info().project.metadata as Record<Name, string>)[name]}${path}`;
@@ -40,7 +42,7 @@ const ALLOWED = {
   elements: 'link[rel="stylesheet"][href*="lookbooklet"]',
   /**
    * What turns a theme on by default. It's on the panels, and in the <style> for the app's own colors.
-   * /stress/ sets its own, the same in both.
+   * /stress/ sets its own, the same in both, and a site with one theme needs none.
    */
   themes: {
     panel: {
@@ -130,7 +132,7 @@ async function read(page: Page, name: Name, path: string): Promise<Drawn> {
       name,
       kit: kitOf(name),
       side: sideOf(name),
-      hasOwnThemes: path === '/stress/',
+      hasOwnThemes: path === '/stress/' || name.endsWith('one-theme'),
     } as const,
   );
 }
@@ -146,6 +148,17 @@ for (const path of ['/style-guide/', '/stress/', '/minimal/', '/props/']) {
     });
   }
 }
+
+test('the style guide of a site with one theme has the same HTML in both kits', async ({
+  page,
+}) => {
+  const [astro, vitepress] = [
+    await read(page, ONE_THEME[0], '/style-guide/'),
+    await read(page, ONE_THEME[1], '/style-guide/'),
+  ];
+  expect(astro.app.length).toBeGreaterThan(80);
+  expect(vitepress).toEqual(astro);
+});
 
 test('/stress/ has the same stylesheet in all', async () => {
   const [basic, copy] = await Promise.all(
@@ -272,4 +285,22 @@ for (const path of ['/style-guide/', '/minimal/', '/props/']) {
       });
     }
   }
+}
+
+for (const [name, viewport] of Object.entries({
+  'wide window': { width: 1280, height: 800 },
+  phone: { width: 375, height: 800 },
+})) {
+  test(`with one theme, the kit's parts look the same in both kits, on a ${name}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    // The site is dark whatever the machine asks for.
+    const [astro, vitepress] = [
+      await look(page, ONE_THEME[0], '/style-guide/', 'light'),
+      await look(page, ONE_THEME[1], '/style-guide/', 'light'),
+    ];
+    expect(astro.length).toBeGreaterThan(10_000);
+    expect(vitepress).toEqual(astro);
+  });
 }

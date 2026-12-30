@@ -16,10 +16,11 @@ import {
   type WatchSource,
 } from 'vue';
 import { Contents, type Section, type SectionGroup } from './core/contents';
-import type { Themes } from './core/themes';
+import type { PageTheme } from './core/themes';
 
 export interface Page {
-  readonly themes: () => Themes;
+  /** The themes that its panels show. */
+  readonly themes: () => PageTheme[];
   /** The groups and stories that the sidebar lists. */
   readonly groups: ShallowRef<SectionGroup[]>;
   /** What the stories report to while the site is built. In a browser, they're read from the page. */
@@ -87,7 +88,7 @@ class Report {
 }
 
 /** Called by a StyleGuide, for what's inside it. */
-export function providePage(themes: () => Themes): Page {
+export function providePage(themes: () => PageTheme[]): Page {
   const groups = shallowRef<SectionGroup[]>([]);
   const report = isServer() ? new Report(groups) : undefined;
   const page: Page = { themes, groups, report, changing: () => {} };

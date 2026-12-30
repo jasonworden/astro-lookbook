@@ -1,0 +1,22 @@
+---
+import Button from './Button.astro';
+
+interface Props {
+  date: string;
+  name: string;
+  place: string;
+}
+
+const { date, name, place } = Astro.props;
+---
+
+<article class="party">
+  <div class="party-body">
+    <p class="party-date">{date}</p>
+    <div>
+      <p class="party-name">{name}</p>
+      <p class="party-place">{place}</p>
+    </div>
+    <div><Button quiet>Save a spot</Button></div>
+  </div>
+</article>

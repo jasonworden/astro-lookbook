@@ -25,8 +25,7 @@ and a new site of each VitePress, 1 and 2, and builds each. The files that `init
 complete page" samples of the two READMEs, and a unit test fails when they differ. So change a sample in
 both places: the README, and `packages/lookbooklet/templates/`.
 
-To see a change, run `pnpm dev` in `examples/basic`, `examples/starlight`, `examples/vitepress` or
-`examples/vitepress-2`.
+To see a change, run `pnpm dev` in one of the folders in `examples/`.
 
 The browser tests serve the examples on ports 4331 and up. If something else is using one, give the
 first port in `E2E_PORT`, such as `E2E_PORT=4431 pnpm verify`.
@@ -51,13 +50,14 @@ first port in `E2E_PORT`, such as `E2E_PORT=4431 pnpm verify`.
   and only what they don't say in the skill. `scripts/skill.test.ts` checks the names that it uses.
   `.claude-plugin/` makes this repository a Claude Code plugin with the skill in it. The plugin has no
   version, so each commit on `main` counts as a new one, and a release isn't needed.
-- `examples/`: four sites that use the packages. Their `e2e/` folders hold their own browser tests.
+- `examples/`: six sites that use the packages. Their `e2e/` folders hold their own browser tests.
   In `examples/basic` and `examples/vitepress`, `/stress/` styles bare elements as heavily as it can, to
   check that the kit ignores it, `/minimal/` has the least a style guide can have, plus a theme toggle,
   `/props/` has the combinations of props that no other page uses, and `/nested/` has a style guide in a
   sample of another. They aren't for show, and nothing links to them. `examples/vitepress/test/` holds
   more pages for its browser tests. `examples/vitepress-2` is the same site on VitePress 2: see
-  [VitePress 1 and 2](#vitepress-1-and-2).
+  [VitePress 1 and 2](#vitepress-1-and-2). `examples/one-theme` and `examples/vitepress-one-theme` are one
+  site, in each kit, that has only a dark theme. `e2e/one-theme.spec.ts` has the tests of both.
 - `e2e/`: browser tests of the kit itself. `playwright.config.ts` lists the examples they run against.
 - `scripts/`: what packing and the tests above need.
 - `packages/*/docs/`: each package's guides. Its README is the short version that npm shows: what it
@@ -124,7 +124,7 @@ config are copies, because VitePress 2 takes a page's address from where the fil
 
 The checks run on both: `pnpm check`, `test:packed`, `test:fail`, and `test:e2e`, where the second example
 has the first one's tests. `e2e/parity.spec.ts` holds both to the Astro example's look. The plugin's unit
-tests run on the Vite of each.
+tests run on the Vite of each. `examples/vitepress-one-theme` runs on VitePress 1 only.
 
 Both versions are pinned, VitePress 2 to one alpha, because the next one can change anything. To move to
 the newest of each, in the `package.json` files and in the docs that name one:
