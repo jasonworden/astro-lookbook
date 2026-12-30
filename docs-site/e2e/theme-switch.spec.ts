@@ -184,3 +184,58 @@ test("the phone menu's switch and the header's agree", async ({ page }) => {
   await restPointer(page);
   await expect(toggle(page)).toHaveAttribute('aria-checked', 'true');
 });
+
+const SITE_PAGES = [HOME, '/examples/', '/agents/', '/theme-authors/', '/no-such-page/'];
+const scrollTo = (page: Page, top: number) =>
+  page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), top);
+
+for (const width of [800, 1024, 1280, 1440, 1920]) {
+  test(`waits in the corner while the header is out of view at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 400 });
+    // So that each box is where it stays.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    for (const path of SITE_PAGES) {
+      await page.goto(path);
+      const inHeader = await boxOf(toggle(page));
+      await scrollTo(page, 300);
+      await expect(toggle(page), path).toBeInViewport({ ratio: 1 });
+      const box = await boxOf(toggle(page));
+      expect(box.width, path).toBeGreaterThanOrEqual(36);
+      expect(box.height, path).toBeGreaterThanOrEqual(36);
+      expect(box.y, path).toBeLessThan(40);
+      // In the page's margin, so it's never over the text.
+      const margin = await page.evaluate(() => {
+        const title = document.querySelector('h1')!;
+        return title.getBoundingClientRect().left + parseFloat(getComputedStyle(title).paddingLeft);
+      });
+      expect(box.x, path).toBeGreaterThanOrEqual(width - margin);
+      expect(box.right, path).toBeLessThanOrEqual(width);
+
+      await scrollTo(page, 0);
+      await expect.poll(() => boxOf(toggle(page)), path).toEqual(inHeader);
+    }
+  });
+}
+
+test('switches the theme from the corner, and stays there', async ({ page }) => {
+  await page.goto(HOME);
+  await scrollTo(page, 1000);
+  await expect(toggle(page)).toBeInViewport({ ratio: 1 });
+  await toggle(page).click();
+  await expect(html(page)).toHaveAttribute('data-theme', 'dark');
+  await expect(toggle(page)).toBeInViewport({ ratio: 1 });
+  expect(await page.evaluate(() => scrollY)).toBe(1000);
+});
+
+test('stays in the header over the docs, and on a phone', async ({ page }) => {
+  await page.goto(DOCS);
+  const before = await boxOf(toggle(page));
+  await scrollTo(page, 1000);
+  expect(await boxOf(toggle(page))).toEqual(before);
+
+  await page.setViewportSize(PHONE);
+  await page.goto(HOME);
+  await scrollTo(page, 1000);
+  await expect(page.locator('.bar')).toHaveAttribute('data-gone');
+  await expect(toggle(page)).not.toBeInViewport();
+});
