@@ -27,9 +27,9 @@ const vitepress = await packageOf('vitepress');
  * `data-astro-cid-*`), white space between elements and the order of attributes don't count either.
  */
 const ALLOWED = {
-  /** Names, tagline, links and version. The longest first, because one can hold another. */
+  /** Names, links and version. The longest first, because one can hold another. */
   words: [
-    ['Style guides for Astro sites', 'Style guides for VitePress sites', '{tagline}'],
+    ['astro-lookbooklet', 'vitepress-lookbooklet', '{package}'],
     ['Astro Lookbooklet', 'VitePress Lookbooklet', '{name}'],
     [astro.homepage, vitepress.homepage, '{homepage}'],
     [astro.version, vitepress.version, '{version}'],
