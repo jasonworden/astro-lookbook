@@ -269,7 +269,6 @@ small.needs {
 
 /* It's in a window, which sets its colors (command-window.css). */
 copy-command {
-  container-type: inline-size;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -297,15 +296,15 @@ copy-command code::selection {
   background-color: var(--lb-yellow);
   color: var(--lb-ink);
 }
+/* Its icon only, at every size of screen, and big enough for a thumb. */
 copy-command button {
+  position: relative;
   display: flex;
   flex: none;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
-  /* Wide enough for each message, so nothing moves. */
-  width: 6.5rem;
-  min-height: 2.75rem;
+  width: 2.75rem;
+  height: 2.75rem;
   padding: 0;
   border: 0;
   border-radius: 0.5rem;
@@ -315,10 +314,20 @@ copy-command button {
   cursor: pointer;
 }
 copy-command [data-label] {
-  white-space: nowrap;
-}
-copy-command[data-message] .when-ready {
   display: none;
+}
+/* Beside the button, over the end of a long command, so nothing moves. */
+copy-command[data-message] [data-label] {
+  position: absolute;
+  inset-block: 0.375rem;
+  inset-inline-end: calc(100% + 0.25rem);
+  display: grid;
+  place-items: center;
+  padding-inline: 0.625rem;
+  border-radius: 0.375rem;
+  background-color: var(--command-text);
+  color: var(--command-ground);
+  white-space: nowrap;
 }
 copy-command button:focus-visible {
   outline-color: var(--lb-yellow);
@@ -336,27 +345,5 @@ copy-command button:focus-visible {
   }
   copy-command code {
     font-size: 0.9375rem;
-  }
-}
-/* Room for the command on one line, so the button is its icon only. A message lies over the end of the
-   command for as long as it shows. */
-@container (width <= 19.6rem) {
-  copy-command button {
-    position: relative;
-    width: 2.75rem;
-  }
-  copy-command [data-label] {
-    display: none;
-  }
-  copy-command[data-message] [data-label] {
-    position: absolute;
-    inset-block: 0.25rem;
-    inset-inline-end: 0;
-    display: grid;
-    place-items: center;
-    padding-inline: 0.625rem;
-    border-radius: 0.375rem;
-    background-color: var(--command-text);
-    color: var(--command-ground);
   }
 }
