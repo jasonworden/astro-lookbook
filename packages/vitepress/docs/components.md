@@ -101,10 +101,10 @@ Then the page has two theme controls. Put a word such as "Page" beside yours, to
 
 ### The credit
 
-The title and the subtitle open a small menu with lookbooklet's logo, the package's name and version, its
-docs and what's new. The footer ends with "Made with VitePress Lookbooklet" and a small logo in the color of its
-text. Both take your colors and fonts, except for the yellow and purple of the menu's logo. To leave them
-out:
+The title and the subtitle open a small menu with lookbooklet's logo, and the package's name and version.
+Its links are to how to add the kit to a site, more style guides made with it, and what's new. The footer
+ends with "Made with VitePress Lookbooklet" and a small logo in the color of its text. Both take your colors and
+fonts, except for the yellow and purple of the menu's logo. To leave them out:
 
 ```vue
 <StyleGuide title="Style guide" :credit="false" />

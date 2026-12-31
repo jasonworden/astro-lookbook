@@ -50,7 +50,9 @@ const intro = await drawSlot(Astro.slots, 'intro');
 const footer = await drawSlot(Astro.slots, 'footer');
 
 const about = [
-  ['Docs', homepage],
+  // The first page of the docs, which starts with the install.
+  ['Add it to your site', homepage],
+  ['See more style guides', new URL('/examples/', homepage).href],
   ["What's new", 'https://github.com/jasonworden/lookbooklet/releases'],
 ];
 // So that readers keep their place in the style guide.
