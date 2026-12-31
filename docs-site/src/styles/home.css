@@ -47,19 +47,6 @@
   --command-ground: var(--lb-ink);
   --command-text: #ffffff;
 }
-.works-with {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 1.375rem;
-  /* The links are taller than their text, and this takes that back. */
-  margin-block: 0.5625rem -0.5625rem;
-  font-size: 1.125rem;
-  line-height: 1.4;
-}
-.works-with .icon {
-  width: 1.375rem;
-  height: 1.375rem;
-}
 .hero a {
   display: inline-flex;
   align-items: center;
@@ -70,15 +57,9 @@
   text-decoration-thickness: 1px;
   text-underline-offset: 0.25rem;
 }
-.hero .works-with a {
-  font-weight: 700;
-}
 .hero a:focus-visible {
   outline-color: currentcolor;
   outline-offset: 0;
-}
-.hero-text > a {
-  margin-block-start: 0.75rem;
 }
 .hero-window {
   padding: 0 var(--lb-edge) 1rem;
@@ -464,6 +445,10 @@
   background-color: var(--lb-code);
 }
 .not-another-app > div > p {
+  color: #ddd6c9;
+}
+.not-another-app .needs {
+  margin-block-start: 1.25rem;
   color: #ddd6c9;
 }
 .file-switch {

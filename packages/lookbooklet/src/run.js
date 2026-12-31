@@ -11,8 +11,8 @@ import { KINDS, Stop } from './site.js';
 const ownVersion = () =>
   JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf-8')).version;
 
-/** The part of the README that says how to get the skill for coding agents. */
-const SKILL = 'https://github.com/jasonworden/lookbooklet#let-an-agent-build-it';
+/** The page that says how to get the skill for coding agents. */
+const SKILL = 'https://lookbooklet.jasonworden.com/agents/';
 
 const HELP = `Usage: lookbooklet init [options]
 
@@ -210,7 +210,9 @@ async function init(io, { kind, root, install, dryRun }) {
   say(`${c.dim('Then start the site and open')} ${c.underline(todo.address)}`);
   if (!failed) {
     say();
-    say(c.dim('Site designed already? A coding agent can write the guide from it:'));
+    say(
+      `${c.bold('Next')}, have your coding agent fill it with your site’s own colors, type and parts:`,
+    );
     say(c.underline(SKILL));
   }
   return failed ? 1 : 0;

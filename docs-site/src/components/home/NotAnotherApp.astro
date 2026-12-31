@@ -1,5 +1,6 @@
 ---
 // What the command adds to a site, for each kind of site.
+import { NEEDS } from '../../lib/commands';
 import { FILE_LISTS, treeOf } from '../../lib/file-lists';
 import Icon from '../Icon.astro';
 import Choice from './Choice.astro';
@@ -13,6 +14,7 @@ import Choice from './Choice.astro';
       the rest of your site.
     </p>
     <p>Your other pages don’t change.</p>
+    <small class="needs">{NEEDS}</small>
   </div>
   <div class="file-switch">
     <div class="file-tabs" role="radiogroup" aria-label="Your site is made with">
