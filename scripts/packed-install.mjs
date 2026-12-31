@@ -21,6 +21,25 @@ const examples = {
   'vitepress-2': { uses: 'vitepress-lookbooklet', page: '.vitepress/dist/style-guide/index.html' },
 };
 
+/** The first version of a package that the Astro kit's `peerDependencies` allow. */
+async function oldest(name) {
+  const { peerDependencies } = JSON.parse(
+    await readFile(join(root, 'packages/astro/package.json'), 'utf-8'),
+  );
+  const [version] = /\d+\.\d+\.\d+/.exec(peerDependencies[name]);
+  return version;
+}
+
+/** The Astro examples again, on the oldest Astro and Starlight that the package allows. */
+const oldestExamples = {
+  'basic, oldest Astro': { ...examples.basic, folder: 'basic', oldest: ['astro'] },
+  'starlight, oldest Astro and Starlight': {
+    ...examples.starlight,
+    folder: 'starlight',
+    oldest: ['astro', '@astrojs/starlight'],
+  },
+};
+
 /** Each package's folder. */
 const packages = {
   'astro-lookbooklet': 'packages/astro',
@@ -47,9 +66,9 @@ async function build(name, site, page) {
   console.log(`${name}: installs from the tarball and builds`);
 }
 
-async function example(tarballs, [name, { uses, page }]) {
-  const site = join(dir, name);
-  await cp(join(root, 'examples', name), site, {
+async function example(tarballs, [name, { uses, page, folder = name, oldest: older = [] }]) {
+  const site = join(dir, name.replaceAll(/[ ,]+/g, '-'));
+  await cp(join(root, 'examples', folder), site, {
     recursive: true,
     // The example for VitePress 2 has links to parts of the other one's theme.
     dereference: true,
@@ -58,6 +77,7 @@ async function example(tarballs, [name, { uses, page }]) {
   const manifest = JSON.parse(await readFile(join(site, 'package.json'), 'utf-8'));
   const field = manifest.devDependencies?.[uses] ? 'devDependencies' : 'dependencies';
   manifest[field] = { ...manifest[field], [uses]: `file:${tarballs[uses]}` };
+  for (const each of older) manifest.dependencies[each] = await oldest(each);
   await writeFile(join(site, 'package.json'), JSON.stringify(manifest));
   const isVitePress = uses === 'vitepress-lookbooklet';
   if (isVitePress) await addThemeCss(site);
@@ -204,7 +224,7 @@ try {
     ),
   );
   const results = await Promise.allSettled([
-    ...Object.entries(examples).map((entry) => example(tarballs, entry)),
+    ...Object.entries({ ...examples, ...oldestExamples }).map((entry) => example(tarballs, entry)),
     ...Object.entries(newSites).map((entry) => init(tarballs, entry)),
   ]);
   for (const { reason } of results) {

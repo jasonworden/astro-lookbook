@@ -16,6 +16,8 @@ const astroVite = getViteConfig(
     configFile: false,
     // Spaces and comments stay in the HTML, because some tests are about them.
     compressHTML: false,
+    // Without this, Astro 6 adds where each element is in its source file.
+    devToolbar: { enabled: false },
     logLevel: 'error',
   },
 );

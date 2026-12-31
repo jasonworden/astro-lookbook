@@ -31,7 +31,7 @@ See [what it does](https://github.com/jasonworden/lookbooklet/blob/main/packages
 npm install astro-lookbooklet
 ```
 
-It needs Astro 7, and nothing else. There's no integration to add and no settings file. A
+It needs Astro 6 or 7, and nothing else. There's no integration to add and no settings file. A
 [Starlight](https://starlight.astro.build) site adds [one plugin](https://github.com/jasonworden/lookbooklet/blob/main/packages/astro/docs/starlight.md).
 
 ## A complete page

@@ -85,7 +85,7 @@ for (const { width } of [DESKTOP, PHONE]) {
     const main = page.getByRole('main');
     const names = main.getByRole('list', { name: 'Works with' });
     await expect(names.getByRole('listitem')).toHaveText(['Astro', 'Starlight', 'VitePress']);
-    const versions = main.getByText('Needs Astro 7, Starlight 0.43 or VitePress 1.6.');
+    const versions = main.getByText('Needs Astro 6, Starlight 0.38 or VitePress 1.6.');
     for (const part of [
       main.getByRole('heading', { level: 1 }),
       main.locator('copy-command').first(),

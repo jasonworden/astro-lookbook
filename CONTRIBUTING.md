@@ -22,7 +22,8 @@ brew bundle # typos, actionlint and zizmor, which aren't on npm
 
 The scripts for the docs site start with `site:`. See [Docs site](#docs-site).
 
-`test:packed` also runs `lookbooklet init` from its tarball in a new Astro site, a new Starlight site
+`test:packed` also builds the Astro examples on the [oldest Astro and Starlight](#astro-versions) that the
+package allows. And it runs `lookbooklet init` from its tarball in a new Astro site, a new Starlight site
 and a new site of each VitePress, 1 and 2, and builds each. The files that `init` writes are the "A
 complete page" samples of the two READMEs, and a unit test fails when they differ. So change a sample in
 both places: the README, and `packages/lookbooklet/templates/`.
@@ -221,6 +222,34 @@ its menu. Then revert the commit on `main`, or the next push deploys it again.
 4. Update the website field of the GitHub repository, `homepage` in each package's `package.json` and in
    `.claude-plugin/plugin.json`, and the READMEs. `docs-site/test/site-links.test.ts` fails until the files
    have the new address.
+
+## Astro versions
+
+`astro-lookbooklet` works on the current major of Astro and the one before it, as Astro itself gives
+security fixes to those two only. Its oldest Starlight is the first one for the older Astro. Neither needs
+code of its own: the kit uses slots, `Astro.locals` and a script, which are the same in both. Astro 6 keeps
+some white space that Astro 7 drops, so a few words have a space more beside them there.
+
+The examples, the docs site and the checks of a pull request are on the newest. For the older ones:
+
+- `pnpm test:packed` builds the examples on the oldest Astro and Starlight in `peerDependencies`.
+- Each Monday the `astro` workflow runs the types, and the Astro kit's unit and browser tests, on that pair
+  and on two more. It leaves out `e2e/parity.spec.ts`, because of that white space. If it fails, a change here broke the kit on one of them. You can also start it by hand:
+
+```bash
+gh workflow run astro.yml
+```
+
+To see a failure here, move the examples to those versions, and undo that with Git when you're done:
+
+```bash
+node scripts/use-astro.mjs 6.0.0 0.38.0
+pnpm install --no-frozen-lockfile
+pnpm test:e2e --project=basic --project=basic-shared --project=starlight --project=one-theme
+```
+
+When a new major of Astro comes out, move the ranges in `packages/astro/package.json`, the versions in
+`astro.yml`, and the docs that name the oldest. `scripts/astro-versions.test.ts` fails until they agree.
 
 ## VitePress 1 and 2
 
