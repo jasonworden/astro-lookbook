@@ -1456,7 +1456,7 @@ test.describe('the menu by the title', () => {
     const [above, below] = [(await button(page).boundingBox())!, (await menu(page).boundingBox())!];
     expect(below.y).toBeGreaterThanOrEqual(above.y + above.height);
     expect(below.y - (above.y + above.height)).toBeLessThan(16);
-    for (const name of ['Docs', "What's new"]) {
+    for (const name of ['Add it to your site', 'See more style guides', "What's new"]) {
       await page.keyboard.press('Tab');
       await expect(menu(page).getByRole('link', { name })).toBeFocused();
     }
@@ -1508,7 +1508,7 @@ test.describe('the menu by the title', () => {
         await open(page, path);
         await setTheme(page, theme);
         await button(page).click();
-        await menu(page).getByRole('link', { name: 'Docs' }).hover();
+        await menu(page).getByRole('link', { name: 'Add it to your site' }).hover();
         const { violations } = await new AxeBuilder({ page })
           .include('.sg-about')
           .include('.sg-brand-text')

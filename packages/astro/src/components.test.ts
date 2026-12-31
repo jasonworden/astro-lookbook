@@ -192,13 +192,14 @@ describe('the "Back to top" button', () => {
 });
 
 describe('the credit', () => {
-  it("has this version, the docs and what's new", async () => {
+  it("has this version, how to add it, more style guides and what's new", async () => {
     const html = await draw(Filled);
 
     expect(html).toContain('<span class="sg-about-name">astro-lookbooklet</span>');
     expect(html).toContain(`<span class="sg-about-version">v${version}</span>`);
     expect(html.match(/class="sg-about-link" href="[^"]*"/g)).toEqual([
       'class="sg-about-link" href="https://lookbooklet.jasonworden.com/docs/astro/"',
+      'class="sg-about-link" href="https://lookbooklet.jasonworden.com/examples/"',
       'class="sg-about-link" href="https://github.com/jasonworden/lookbooklet/releases"',
     ]);
     expect(html).toContain('class="sg-credit"');
@@ -208,7 +209,7 @@ describe('the credit', () => {
     const html = await draw(Filled);
     const links = html.match(/<a class="sg-(about|credit)-link".*?<\/a>/gs) ?? [];
 
-    expect(links).toHaveLength(3);
+    expect(links).toHaveLength(4);
     for (const link of links) {
       expect(link).toContain('target="_blank" rel="noreferrer noopener"');
       expect(link).toContain('(opens in a new tab)');
