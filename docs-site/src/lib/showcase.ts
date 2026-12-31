@@ -76,7 +76,7 @@ export const DEMO_SITES: DemoSite[] = [
 
 /** What each framework is for, in a few words. */
 export const ABOUT_KIND: Record<RealSite['kind'], string> = {
-  astro: 'Any kind of website',
+  astro: 'Blogs, portfolios, marketing sites',
   starlight: 'Docs sites, built on Astro',
   vitepress: 'Docs sites, built on Vue',
 };

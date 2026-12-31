@@ -42,6 +42,8 @@ const WRAPPERS = ['Band', 'Opening', 'Fragment'];
 const CODE_BLOCK = /^(`{3,}|~{3,})[^\n]*\n[\s\S]*?^\1[ \t]*$/gm;
 const COMMENT = /\{\/\*[\s\S]*?\*\/\}/g;
 const IMPORT = /^import .*;$/gm;
+/** Around words in a paragraph, only for how they look. */
+const SPAN = /<\/?span\b[^>]*>/g;
 const TAG = /^[ \t]*<(\/?)([A-Z]\w*)[^>]*>[ \t]*$/gm;
 
 const FILE = 'src/lib/component-markdown.ts';
@@ -50,6 +52,7 @@ function plain(mdx: string, source: string): string {
   return mdx
     .replace(COMMENT, '')
     .replace(IMPORT, '')
+    .replace(SPAN, '')
     .replace(TAG, (_tag, closing: string, name: string) => {
       if (WRAPPERS.includes(name)) return '';
       const text = COMPONENTS[name];

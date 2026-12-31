@@ -137,6 +137,13 @@
   }
 }
 
+/* A sentence that starts a line of its own, where the text is beside the rest. */
+@media (min-width: 68.75rem) {
+  .own-line {
+    display: block;
+  }
+}
+
 /* The pictures are 1280 pixels wide, so past 40rem they'd blur on a screen with two pixels to each of
    CSS's. From 42.5rem, where they'd get there, they're beside their text or two in a row. */
 .shot {

@@ -127,7 +127,7 @@ test('/theme-authors/ has both ways to start, and a demo for each kind of theme'
     await expect(main(page).locator(`a[href="/examples/${name}/style-guide/"]`)).not.toHaveCount(0);
   }
   for (const name of [
-    'Astro Any kind of website',
+    'Astro Blogs, portfolios, marketing sites',
     'Starlight Docs sites, built on Astro',
     'VitePress Docs sites, built on Vue',
   ]) {

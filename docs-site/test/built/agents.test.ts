@@ -76,6 +76,13 @@ it.each(['llms-full.txt', 'theme-authors.md'])('has each command by itself in %s
   }
 });
 
+it.each(['llms-full.txt', 'theme-authors.md'])(
+  "has a sentence without the page's markup in %s",
+  (file) => {
+    expect(readBuilt(file)).toContain('click around. Your theme gets the same page');
+  },
+);
+
 it('names each page once in llms-full.txt', () => {
   const lines = readBuilt('llms-full.txt').split('\n');
   for (const { title } of SITE_PAGES) {
