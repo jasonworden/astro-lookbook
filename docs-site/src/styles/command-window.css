@@ -9,6 +9,8 @@
   --command-hover: rgb(255 255 255 / 0.14);
   --command-line: rgb(255 255 255 / 0.14);
   --command-bar: rgb(255 255 255 / 0.09);
+  /* Of a command and its sign, which line up only at the same size. */
+  --command-size: 1.0625rem;
 
   overflow: hidden;
   border-radius: var(--lb-radius-big);
@@ -23,6 +25,7 @@
   --command-hover: rgb(28 26 23 / 0.08);
   --command-line: var(--lb-line);
   --command-bar: #f1eafc;
+  --command-size: 0.96875rem;
 }
 .command-bar {
   display: flex;
@@ -55,14 +58,18 @@
 .command-window pre::before {
   flex: none;
   color: var(--command-sign);
-  font: 700 1.0625rem/1.7 var(--lb-mono);
+  font: 700 var(--command-size) / 1.7 var(--lb-mono);
   content: '$';
+  /* It's drawn like an icon, so it's centered on the command and not on the capitals, where the font
+     has it. */
+  translate: 0 0.07em;
+}
+.command-window copy-command code {
+  font-size: var(--command-size);
 }
 .in-agent pre::before {
   content: '>';
-}
-.in-agent :is(copy-command code, pre::before) {
-  font-size: 0.96875rem;
+  translate: none;
 }
 .in-agent copy-command code {
   font-weight: 500;
@@ -93,16 +100,16 @@
 }
 /* Two columns, and not much room in the second. */
 @media (68.75rem <= width < 78rem) {
-  .in-agent :is(copy-command code, pre::before) {
-    font-size: 0.875rem;
+  .command-window.in-agent {
+    --command-size: 0.875rem;
   }
 }
 @media (max-width: 30rem) {
-  .in-agent :is(copy-command code, pre::before) {
-    font-size: 0.84375rem;
+  .command-window {
+    --command-size: 0.9375rem;
   }
-  .in-terminal :is(copy-command code, pre::before) {
-    font-size: 0.9375rem;
+  .command-window.in-agent {
+    --command-size: 0.84375rem;
   }
 }
 
