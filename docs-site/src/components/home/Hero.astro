@@ -1,12 +1,9 @@
 ---
 // The first screen: what it is, the command, and a style guide to look at.
-import { FIRST_PAGE } from '../../content-sync/manifest';
-import { FILE_LISTS } from '../../lib/file-lists';
+import { INIT_COMMAND } from '../../lib/commands';
+import CommandWindow from '../CommandWindow.astro';
 import Icon from '../Icon.astro';
-import InitCommand from '../pages/InitCommand.astro';
 import StyleGuideWindow from './StyleGuideWindow.astro';
-
-const DOCS = { ...FIRST_PAGE, starlight: '/docs/astro/starlight/' };
 ---
 
 <section class="band hero not-content">
@@ -16,21 +13,7 @@ const DOCS = { ...FIRST_PAGE, starlight: '/docs/astro/starlight/' };
       One command adds the page. Put in your colors, type and buttons, and see them in light and
       dark.
     </p>
-    <InitCommand />
-    {/* The role: Safari takes it from a list with no bullets. */}
-    <ul class="works-with" role="list" aria-label="Works with">
-      {
-        FILE_LISTS.map(({ kind, label }) => (
-          <li>
-            <a href={DOCS[kind]}>
-              <Icon name={kind} />
-              {label}
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-    <a href="/agents/">Or have your agent write it</a>
+    <CommandWindow runsIn="terminal" title="Terminal" commands={[INIT_COMMAND]} />
   </div>
   <div class="hero-window">
     <StyleGuideWindow />

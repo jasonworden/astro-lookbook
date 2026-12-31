@@ -11,7 +11,7 @@ const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf
 const { version } = JSON.parse(read('../package.json')) as { version: string };
 
 /** The part of the README that says how to get the skill. */
-const SKILL = 'https://github.com/jasonworden/lookbooklet#let-an-agent-build-it';
+const SKILL = 'https://lookbooklet.jasonworden.com/agents/';
 
 const sites: string[] = [];
 afterEach(() => {
@@ -81,7 +81,7 @@ describe('an Astro site', () => {
         '',
         'Then start the site and open /style-guide/',
         '',
-        'Site designed already? A coding agent can write the guide from it:',
+        'Next, have your coding agent fill it with your site’s own colors, type and parts:',
         SKILL,
         '',
       ].join('\n'),
