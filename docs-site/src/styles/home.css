@@ -92,8 +92,8 @@
   }
 }
 @media (min-width: 24rem) {
-  .hero :is(copy-command code, .command-window pre::before) {
-    font-size: 1.0625rem;
+  .hero .command-window {
+    --command-size: 1.0625rem;
   }
 }
 @media (min-width: 47.5rem) {
@@ -107,8 +107,8 @@
   .hero copy-command {
     padding-inline-start: 1.25rem;
   }
-  .hero :is(copy-command code, .command-window pre::before) {
-    font-size: 1.1875rem;
+  .hero .command-window {
+    --command-size: 1.1875rem;
   }
 }
 @media (min-width: 68.75rem) {

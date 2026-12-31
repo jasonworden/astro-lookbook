@@ -38,6 +38,24 @@ test('a terminal command has a $ and an agent command a >, each in a window that
   await expect(page.locator('.in-terminal code')).toHaveText(INIT_COMMAND, { useInnerText: false });
 });
 
+// A pseudo-element inside `:is()` is left out without an error, which once kept the signs at one size.
+for (const path of ['/', '/theme-authors/'])
+  for (const width of [340, 390, 1100, 1280])
+    test(`each command's sign on ${path} is as big as the command at ${width}px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(path);
+      const sizes = await page.locator('.command-window pre').evaluateAll((all) =>
+        all.map((pre) => ({
+          sign: getComputedStyle(pre, '::before').fontSize,
+          command: getComputedStyle(pre.querySelector('code')!).fontSize,
+        })),
+      );
+      expect(sizes).not.toEqual([]);
+      expect(sizes.map(({ sign }) => sign)).toEqual(sizes.map(({ command }) => command));
+    });
+
 test('a terminal command in the docs has a $ too', async ({ page }) => {
   await page.goto('/docs/astro/');
   const line = page.locator("pre[data-language='bash'] .code").first();
