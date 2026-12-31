@@ -2,6 +2,8 @@
 
 Part of the [astro-lookbooklet docs](../README.md#docs).
 
+It needs Starlight 0.38 or later.
+
 Starlight sets its colors on `:root` for the page's one theme, and loads its styles on its own pages
 only. Add the plugin, last in Starlight's list:
 
@@ -52,7 +54,7 @@ Put the kit after the theme in `plugins`, so that it sees the theme's styles:
 plugins: [starlightThemeRapide(), starlightLookbooklet()],
 ```
 
-These are tested, and so is Starlight's Tailwind package: Black, Catppuccin, Celestia, Flexoki, Galaxy,
+These are tested on Starlight 0.43, and so is Starlight's Tailwind package: Black, Catppuccin, Celestia, Flexoki, Galaxy,
 Lucode, Next.js, Nord, Nova, Rapide, Rosé Pine and Vintage.
 
 What a theme does outside your examples isn't there:

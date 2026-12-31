@@ -26,7 +26,7 @@ The finished work has five parts:
 
 ## 1. Check that it fits
 
-lookbooklet draws Astro 7, Starlight 0.43 and VitePress 1.6 sites, or later. Read `package.json`.
+lookbooklet draws Astro 6, Starlight 0.38 and VitePress 1.6 sites, or later. Read `package.json`.
 
 - **An older version:** stop, and say which upgrade it needs. Don't upgrade a site as a side effect.
 - **Any other framework, such as a WordPress theme or Next.js:** stop, and say so. A site with its content

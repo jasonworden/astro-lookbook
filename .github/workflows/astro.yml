@@ -1,0 +1,83 @@
+name: astro
+
+# Runs the type checks and the Astro kit's tests on older versions of Astro and Starlight that it allows,
+# each week. ci.yml tests the ones that this repository pins, and only builds on the oldest. See "Astro
+# versions" in CONTRIBUTING.md.
+on:
+  schedule:
+    - cron: '53 14 * * 1'
+  workflow_dispatch:
+
+# It only checks out the repository and runs builds and tests.
+permissions:
+  contents: read
+
+concurrency:
+  group: astro
+  cancel-in-progress: true
+
+# Actions are pinned to commit SHAs, with the version in a comment.
+
+jobs:
+  older:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The oldest that the package allows. scripts/astro-versions.test.ts checks that.
+          - astro: '6.0.0'
+            starlight: '0.38.0'
+          # The newest Astro 6, and the last Starlight for it.
+          - astro: '6'
+            starlight: '0.40'
+          # The first Starlight for Astro 7.
+          - astro: '7.0.2'
+            starlight: '0.41.0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup
+
+      - name: Move to the older versions
+        id: move
+        env:
+          ASTRO: ${{ matrix.astro }}
+          STARLIGHT: ${{ matrix.starlight }}
+        run: |
+          node scripts/use-astro.mjs "$ASTRO" "$STARLIGHT"
+          pnpm install --no-frozen-lockfile
+          git diff --stat
+
+      # One step per check, each run even if an earlier one failed, so one run reports every failure.
+      - name: Types
+        if: ${{ !cancelled() && steps.move.outcome == 'success' }}
+        run: pnpm exec astro check
+
+      - name: Unit tests
+        if: ${{ !cancelled() && steps.move.outcome == 'success' }}
+        run: pnpm test packages/astro
+
+      - name: Install Chromium
+        id: chromium
+        if: ${{ !cancelled() && steps.move.outcome == 'success' }}
+        run: pnpm exec playwright install --with-deps --only-shell chromium
+
+      # Not the VitePress ones, which this doesn't change, or `parity`: Astro 7 drops some white space
+      # that Astro 6 keeps, so only the newest has VitePress's HTML to the letter.
+      - name: Browser tests
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
+        run: >-
+          pnpm test:e2e --project=basic --project=basic-shared --project=starlight --project=one-theme
+
+      - name: Upload traces
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-traces-${{ strategy.job-index }}
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7

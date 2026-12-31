@@ -49,7 +49,7 @@ off, and `FORCE_COLOR` turns it on.
 ## What it doesn't do
 
 - It doesn't create a site. Make one with Astro's or VitePress's own command first.
-- It doesn't check your site's versions. The kits need Astro 7, Starlight 0.43 or VitePress 1.6, and
+- It doesn't check your site's versions. The kits need Astro 6, Starlight 0.38 or VitePress 1.6, and
   your package manager says so if yours is older. The alpha of VitePress 2 works too.
 - It doesn't read your config. On VitePress, if yours sets `srcDir`, move `style-guide.md` there, as the
   last lines of its output say.

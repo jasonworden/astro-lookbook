@@ -4,7 +4,7 @@ import { SITE } from '../site';
 export const INIT_COMMAND = 'npx lookbooklet init';
 
 /** What a site needs for it. test/home-copy.test.ts compares it with the packages. */
-export const NEEDS = 'Needs Astro 7, Starlight 0.43 or VitePress 1.6.';
+export const NEEDS = 'Needs Astro 6, Starlight 0.38 or VitePress 1.6.';
 
 /** The commands for Claude Code that install the skills. It takes one at a time. */
 export const INSTALL_COMMANDS = [
