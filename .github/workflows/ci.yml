@@ -20,7 +20,7 @@ concurrency:
 jobs:
   # Which of `test`, `e2e`, `site` and the site's steps in `quality` this change needs: scripts/ci-scope.mjs has
   # the rules and the reasons. A pull request skips the ones it cannot affect, and a push to main runs
-  # them all. Not a `paths:` filter on the workflow, because the `ci` job below would then never report.
+  # them all, unless it's a release, which changes only the version. Not a `paths:` filter on the workflow, because the `ci` job below would then never report.
   changes:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -30,7 +30,7 @@ jobs:
       site: ${{ steps.scope.outputs.site }}
     steps:
       # A pull request is checked out as its merge into the base branch, so the first parent is
-      # what to compare with. On main the answer doesn't depend on the files.
+      # what to compare with. On main the answer depends only on whether it's a release.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false

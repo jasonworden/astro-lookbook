@@ -1,9 +1,19 @@
 // @vitest-environment node
 import { execFileSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { expect, it } from 'vitest';
-import { outputs, scope } from './ci-scope.mjs';
+import { describe, expect, it } from 'vitest';
+import { isRelease, outputs, scope } from './ci-scope.mjs';
 
 const root = new URL('..', import.meta.url);
 const pr = (...paths: string[]) => scope(paths);
@@ -12,6 +22,7 @@ const EVERYTHING = { test: true, e2e: true, site: true };
 const NOT_THE_SITE = { test: true, e2e: true, site: false };
 const NO_BROWSER = { test: true, e2e: false, site: true };
 const ONLY_THE_SITE = { test: false, e2e: false, site: true };
+const RELEASE = { test: true, e2e: false, site: false };
 const QUALITY_ONLY = { test: false, e2e: false, site: false };
 
 it('runs everything for a path that it does not recognize', () => {
@@ -142,10 +153,112 @@ it('runs the tests, but no browser, for the skills', () => {
   );
 });
 
-it('runs everything on main, whatever changed', () => {
+it('runs everything on main, whatever changed, but for a release', () => {
   for (const paths of [['LICENSE'], ['packages/astro/docs/themes.md'], ['core/kit.css'], []]) {
     expect(scope(paths, { main: true }), paths.join()).toEqual(EVERYTHING);
   }
+});
+
+describe('a release', () => {
+  const MANIFESTS = ['astro', 'lookbooklet', 'vitepress'].map(
+    (dir) => `packages/${dir}/package.json`,
+  );
+  const read = (path: string) => readFileSync(new URL(path, root), 'utf-8');
+  const bumped = (text: string) => text.replace(/^( {2}"version": ").*(",)$/m, '$1987.6.5$2');
+  /** The packages as they are, and after `change`. */
+  const release = (change: (text: string, path: string) => string, paths = MANIFESTS) =>
+    isRelease(paths, (path) => ({ before: read(path), after: change(read(path), path) }));
+
+  it('is a new version in the packages, and nothing else', () => {
+    expect(release(bumped)).toBe(true);
+    expect(release(bumped, ['', ...MANIFESTS, ' '])).toBe(true);
+  });
+
+  it('is nothing with another change in a package.json', () => {
+    for (const [from, to] of [
+      ['"license": "', '"license": "x'],
+      ['"name": "', '"name": "x'],
+      ['  "type"', '   "type"'],
+    ] as const) {
+      const also = (text: string) => text.replace(from, to);
+      expect(also(read(MANIFESTS[0]!)), from).not.toBe(read(MANIFESTS[0]!));
+      expect(
+        release((text) => also(bumped(text))),
+        from,
+      ).toBe(false);
+      const inOne = (text: string, path: string) =>
+        path === MANIFESTS[0] ? also(bumped(text)) : bumped(text);
+      expect(release(inOne), `${from} in one`).toBe(false);
+    }
+  });
+
+  it('is nothing with the version as it was, a package that is new or gone, or a prerelease', () => {
+    expect(release((text) => text)).toBe(false);
+    expect(release((text, path) => (path === MANIFESTS[0] ? text : bumped(text)))).toBe(false);
+    expect(release(() => '')).toBe(false);
+    expect(isRelease(MANIFESTS, (path) => ({ before: '', after: read(path) }))).toBe(false);
+    expect(release((text) => bumped(text).replace('987.6.5', '987.6.5-beta.1'))).toBe(false);
+  });
+
+  it('is nothing with any other file, or none', () => {
+    for (const path of ['README.md', 'package.json', 'docs-site/package.json', 'core/kit.css']) {
+      expect(
+        isRelease([...MANIFESTS, path], () => ({ before: 'a', after: 'b' })),
+        path,
+      ).toBe(false);
+    }
+    expect(release(bumped, [])).toBe(false);
+  });
+
+  it('runs the tests, but no browser, on a pull request and on main', () => {
+    expect(scope(MANIFESTS, { release: true })).toEqual(RELEASE);
+    expect(scope(MANIFESTS, { main: true, release: true })).toEqual(RELEASE);
+    expect(pr(...MANIFESTS)).toEqual(EVERYTHING);
+  });
+
+  it('is told from the last commit', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'lookbooklet-scope-'));
+    // Not the repository or the settings of whoever runs this, such as a Git hook.
+    const env = {
+      PATH: process.env['PATH'],
+      GIT_CONFIG_GLOBAL: '/dev/null',
+      GIT_CONFIG_SYSTEM: '/dev/null',
+    };
+    const git = (...args: string[]) =>
+      execFileSync('git', ['-c', 'user.name=x', '-c', 'user.email=x@example.com', ...args], {
+        cwd: dir,
+        env,
+        encoding: 'utf-8',
+      });
+    const commit = (change: (text: string) => string) => {
+      for (const path of MANIFESTS) {
+        mkdirSync(join(dir, path, '..'), { recursive: true });
+        writeFileSync(join(dir, path), change(read(path)));
+      }
+      git('add', '.');
+      git('commit', '-qm', 'x');
+    };
+    const script = fileURLToPath(new URL('./ci-scope.mjs', import.meta.url));
+    const run = (...args: string[]) =>
+      execFileSync('node', [script, ...args], {
+        cwd: dir,
+        env,
+        input: git('diff', '--name-only', 'HEAD^1', 'HEAD'),
+        encoding: 'utf-8',
+      }).trim();
+    try {
+      git('init', '-q');
+      commit((text) => text);
+      commit(bumped);
+      expect(run()).toBe(outputs(RELEASE));
+      expect(run('--main')).toBe(outputs(RELEASE));
+      commit((text) => bumped(text).replace('"license": "', '"license": "x'));
+      expect(run()).toBe(outputs(EVERYTHING));
+      expect(run('--main')).toBe(outputs(EVERYTHING));
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
 });
 
 it('takes a moved file under both its paths', () => {

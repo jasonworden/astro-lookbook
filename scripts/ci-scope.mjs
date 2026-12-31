@@ -12,7 +12,11 @@
 // example, a root config, a workflow, the lockfile, this script), or no path at all, runs them all. A
 // push to main (`--main`) runs them all whatever it changes, because a release waits for that run.
 //
+// A release is the exception, as a pull request and on main. It changes only the version, on top of a
+// commit whose pull request passed what it needed, so it runs `test` alone, which has the packed install.
+//
 // `quality` always runs. It formats and spell-checks the files that this skips tests for.
+import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
@@ -58,11 +62,60 @@ const NOT_IN_A_BROWSER = [
   /^(skills|\.claude-plugin)\//,
 ];
 
+const MANIFEST = /^packages\/[^/]+\/package\.json$/;
+/** The package's own version, which is the only key of that name with this indent. */
+const VERSION = /^ {2}"version": "\d+\.\d+\.\d+",$/m;
+
+/**
+ * Whether a change is only a release: a new version in packages' package.json, and not one other
+ * character. The browser tests leave the version out of what they compare, and a unit test checks that
+ * the packages have the same one.
+ *
+ * @param {string[]} paths Changed files, as `scope` takes them.
+ * @param {(path: string) => { before: string, after: string }} read A file on both sides of the change.
+ */
+export function isRelease(paths, read) {
+  const files = paths.map((path) => path.trim()).filter(Boolean);
+  if (files.length === 0 || !files.every((path) => MANIFEST.test(path))) return false;
+  return files.every((path) => {
+    const { before, after } = read(path);
+    return (
+      VERSION.test(before) &&
+      VERSION.test(after) &&
+      before !== after &&
+      before.replace(VERSION, '') === after.replace(VERSION, '')
+    );
+  });
+}
+
+/**
+ * A file before and after the last commit, which for a pull request is its merge into the base branch.
+ * Empty where there's no such file.
+ *
+ * @param {string} path
+ */
+function readFromGit(path) {
+  const at = (/** @type {string} */ commit) => {
+    try {
+      return execFileSync('git', ['show', `${commit}:${path}`], {
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'ignore'],
+      });
+    } catch {
+      return '';
+    }
+  };
+  return { before: at('HEAD^1'), after: at('HEAD') };
+}
+
 /**
  * @param {string[]} paths Changed files, relative to the repository, with forward slashes.
- * @param {{ main?: boolean }} [options] `main` is for a push to main.
+ * @param {{ main?: boolean, release?: boolean }} [options] `main` is for a push to main, and `release`
+ *   is what `isRelease` says.
  */
-export function scope(paths, { main = false } = {}) {
+export function scope(paths, { main = false, release = false } = {}) {
+  if (release) return { test: true, e2e: false, site: false };
+
   const files = paths.map((path) => path.trim()).filter(Boolean);
   /** @param {(path: string) => boolean} test */
   const only = (test) => !main && files.length > 0 && files.every(test);
@@ -86,5 +139,6 @@ export function outputs(result) {
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const paths = readFileSync(0, 'utf8').split('\n');
-  console.log(outputs(scope(paths, { main: process.argv[2] === '--main' })));
+  const main = process.argv[2] === '--main';
+  console.log(outputs(scope(paths, { main, release: isRelease(paths, readFromGit) })));
 }
