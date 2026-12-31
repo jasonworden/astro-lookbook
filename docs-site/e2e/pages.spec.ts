@@ -140,6 +140,13 @@ test('/theme-authors/ has both ways to start, and a demo for each kind of theme'
   for (const { name } of DEMOS) {
     await expect(main(page).locator(`a[href="/examples/${name}/style-guide/"]`)).not.toHaveCount(0);
   }
+  for (const name of [
+    'Astro Blogs, portfolios, marketing sites',
+    'Starlight Docs sites, built on Astro (like this one!)',
+    'VitePress Docs sites, built on Vue',
+  ]) {
+    await expect(main(page).getByRole('link', { name, exact: true })).toBeVisible();
+  }
   await expect(
     main(page).locator('a[href="/docs/astro/themes/#a-site-with-one-theme"]'),
   ).toHaveCount(1);

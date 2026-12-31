@@ -7,7 +7,7 @@ import {
   SKILL_STEPS,
   STYLE_GUIDE_COMMAND,
 } from './commands';
-import { DEMO_SITES, demoLinks, KIT_DEMOS, REAL_SITES } from './showcase';
+import { ABOUT_KIND, DEMO_SITES, demoLinks, KIT_DEMOS, REAL_SITES } from './showcase';
 
 /** A command in a block of its own, or two in a row would read as one. */
 const block = (command: string, language: string) => `\`\`\`${language}\n${command}\n\`\`\``;
@@ -30,7 +30,9 @@ const COMPONENTS: Record<string, () => string> = {
       return `### ${demo.label}\n\n${demo.line}\n\n- [Open](${open})\n- [Style guide](${guide})\n- [Code](${code})`;
     }).join('\n\n'),
   DemoLinks: () =>
-    KIT_DEMOS.map((demo) => `- [${demo.label}](${demoLinks(demo).guide})`).join('\n'),
+    KIT_DEMOS.map(
+      (demo) => `- [${demo.label}](${demoLinks(demo).guide}): ${ABOUT_KIND[demo.kind]}`,
+    ).join('\n'),
   // A picture says nothing that the text doesn't.
   DemoPicture: () => '',
 };
@@ -40,6 +42,8 @@ const WRAPPERS = ['Band', 'Opening', 'Fragment'];
 const CODE_BLOCK = /^(`{3,}|~{3,})[^\n]*\n[\s\S]*?^\1[ \t]*$/gm;
 const COMMENT = /\{\/\*[\s\S]*?\*\/\}/g;
 const IMPORT = /^import .*;$/gm;
+/** Around words in a paragraph, only for how they look. */
+const SPAN = /<\/?span\b[^>]*>/g;
 const TAG = /^[ \t]*<(\/?)([A-Z]\w*)[^>]*>[ \t]*$/gm;
 
 const FILE = 'src/lib/component-markdown.ts';
@@ -48,6 +52,7 @@ function plain(mdx: string, source: string): string {
   return mdx
     .replace(COMMENT, '')
     .replace(IMPORT, '')
+    .replace(SPAN, '')
     .replace(TAG, (_tag, closing: string, name: string) => {
       if (WRAPPERS.includes(name)) return '';
       const text = COMPONENTS[name];
