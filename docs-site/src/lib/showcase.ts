@@ -74,6 +74,13 @@ export const DEMO_SITES: DemoSite[] = [
   },
 ];
 
+/** What each framework is for, in a few words. */
+export const ABOUT_KIND: Record<RealSite['kind'], string> = {
+  astro: 'Any kind of website',
+  starlight: 'Docs sites, built on Astro',
+  vitepress: 'Docs sites, built on Vue',
+};
+
 /** One demo for each kind of site. */
 export const KIT_DEMOS = DEMO_SITES.filter(({ name, kind }) => name === kind);
 

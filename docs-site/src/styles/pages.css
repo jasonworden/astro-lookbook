@@ -351,9 +351,18 @@
   align-items: center;
   gap: 1rem;
   min-height: 4.75rem;
+  padding-block: 0.875rem;
   color: inherit;
   font: 700 1.75rem/1.2 var(--lb-display);
   text-decoration: none;
+}
+.demo-row-name,
+.demo-row-about {
+  display: block;
+}
+.demo-row-about {
+  margin-block-start: 0.1875rem;
+  font: 400 1.0625rem/1.4 var(--lb-body);
 }
 .demo-row .icon {
   width: 1.75rem;
@@ -363,7 +372,7 @@
   margin-inline-start: auto;
 }
 @media (hover: hover) {
-  .demo-row:hover {
+  .demo-row:hover .demo-row-name {
     text-decoration: underline;
     text-decoration-thickness: 2px;
     text-underline-offset: 0.3125rem;
