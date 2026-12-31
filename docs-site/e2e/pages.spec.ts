@@ -128,7 +128,7 @@ test('/theme-authors/ has both ways to start, and a demo for each kind of theme'
   }
   for (const name of [
     'Astro Blogs, portfolios, marketing sites',
-    'Starlight Docs sites, built on Astro',
+    'Starlight Docs sites, built on Astro (like this one!)',
     'VitePress Docs sites, built on Vue',
   ]) {
     await expect(main(page).getByRole('link', { name, exact: true })).toBeVisible();

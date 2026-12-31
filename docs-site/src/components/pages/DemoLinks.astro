@@ -2,6 +2,10 @@
 // The style guide of the demo for each kind of site, with what that kind is for.
 import { ABOUT_KIND, demoLinks, KIT_DEMOS } from '../../lib/showcase';
 import Icon from '../Icon.astro';
+
+/** Keeps what's in parentheses on one line. */
+const together = (text: string) =>
+  text.replace(/\(.*\)/, (aside) => aside.replaceAll(' ', '\u00a0'));
 ---
 
 <ul class="demo-rows" role="list">
@@ -12,7 +16,7 @@ import Icon from '../Icon.astro';
           <Icon name={demo.kind} />
           <span>
             <span class="demo-row-name">{demo.label}</span>
-            <span class="demo-row-about">{ABOUT_KIND[demo.kind]}</span>
+            <span class="demo-row-about">{together(ABOUT_KIND[demo.kind])}</span>
           </span>
           <Icon name="right" />
         </a>
