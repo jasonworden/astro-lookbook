@@ -266,20 +266,6 @@
 .agent-prompt code span {
   white-space: nowrap;
 }
-/* A line of words with an address in it needs all the width of a phone. */
-@media (max-width: 30rem) {
-  .agent-prompt copy-command {
-    flex-direction: column;
-    align-items: stretch;
-    padding: 1rem 1rem 0.5rem;
-  }
-  .agent-prompt code {
-    font-size: 0.875rem;
-  }
-  .agent-prompt button {
-    align-self: end;
-  }
-}
 
 /* The demos. Each is one card, so that it's plain which picture its text and links belong to. */
 .demo-cards {

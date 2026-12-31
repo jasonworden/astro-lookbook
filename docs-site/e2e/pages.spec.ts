@@ -84,15 +84,29 @@ test('the first screen of /agents/ has the commands to install, on a desktop and
   }
 });
 
-test('the buttons on /agents/ say Copy on a phone', async ({ page }) => {
-  await page.setViewportSize(PHONE);
-  await page.goto('/agents/');
-  const buttons = main(page).locator('copy-command button');
-  await expect(buttons).toHaveCount(6);
-  for (const button of await buttons.all()) {
-    expect((await boxOf(button.getByText('Copy', { exact: true }))).width).toBeGreaterThan(20);
-  }
-});
+for (const width of [320, 390, 768, 1280, 1920]) {
+  test(`each command's button is an icon that's easy to see and press at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    for (const [path, count] of [
+      ['/', 6],
+      ['/agents/', 6],
+      ['/theme-authors/', 2],
+    ] as const) {
+      await page.goto(path);
+      const buttons = main(page).locator('copy-command button');
+      await expect(buttons).toHaveCount(count);
+      for (const button of await buttons.all()) {
+        await expect(button).toHaveText('');
+        await expect(button).toHaveAccessibleName(/^Copy ./);
+        const { width: across, height } = await boxOf(button);
+        expect([across, height]).toEqual([44, 44]);
+        expect((await boxOf(button.locator('svg:visible'))).width).toBe(20);
+      }
+    }
+  });
+}
 
 test.describe('Copy', () => {
   test.use({ permissions: ['clipboard-read', 'clipboard-write'] });
