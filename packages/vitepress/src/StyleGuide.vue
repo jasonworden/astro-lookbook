@@ -63,7 +63,9 @@ if (!stylesheet) {
 
 const NAME = 'VitePress Lookbooklet';
 const about = [
-  { name: 'Docs', href: homepage },
+  // The first page of the docs, which starts with the install.
+  { name: 'Add it to your site', href: homepage },
+  { name: 'See more style guides', href: new URL('/examples/', homepage).href },
   { name: "What's new", href: 'https://github.com/jasonworden/lookbooklet/releases' },
 ];
 // So that readers keep their place in the style guide.
