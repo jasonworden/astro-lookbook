@@ -109,6 +109,7 @@ Pull request titles follow [Conventional Commits](https://www.conventionalcommit
 | Those, `docs-site/`, `wrangler.jsonc` or `logo/`                                                      | Yes       | No     | No    |
 | `.claude-plugin/`                                                                                     | No        | Yes    | No    |
 | Those, the root README, a package's README, `docs/` or licenses, `packages/lookbooklet/` or `skills/` | Yes       | Yes    | No    |
+| `version` in `packages/*/package.json`, which is a release                                            | No        | Yes    | No    |
 | `e2e/`, `examples/vitepress-2/` or `examples/vitepress-one-theme/`                                    | No        | Yes    | Yes   |
 | Anything else: `core/`, a kit's code, the other examples, `scripts/`, a config, the lockfile          | Yes       | Yes    | Yes   |
 
@@ -120,7 +121,10 @@ Pull request titles follow [Conventional Commits](https://www.conventionalcommit
   takes, and they're short of CPU, so more workers on one runner don't help. Before you add a job, count
   what a few pull requests pushed together would start: the account runs 20 jobs at once, and the rest
   wait. A full run has 10, of which 8 run together.
-- A push to `main` runs everything, whatever it changes, because a release waits for that run.
+- A push to `main` runs everything, whatever it changes, because a release waits for that run. The
+  release itself is the exception: it's on top of a commit whose pull request passed what it needed, so it
+  runs only `quality` and `test`, there and on its pull request. With any other change in it, even in the
+  same files, it runs everything.
 - `main` takes a pull request only when it's up to date, so what CI checked is what gets merged.
 - `ci` always runs, and fails unless every other job succeeded, or was skipped because `changes`
   succeeded and said to skip it. It's the one check to require on `main`.
@@ -320,8 +324,8 @@ root's back by hand, change the override to match `packages/vitepress`, and run 
 
 ## Releases
 
-To release, change `version` in every `packages/*/package.json` in a pull request and merge it. The
-packages always have the same version. When CI passes on `main`, `release.yml` publishes each package
+To release, change `version` in every `packages/*/package.json` in a pull request and merge it. With
+nothing else in it, [CI is short](#ci). The packages always have the same version. When CI passes on `main`, `release.yml` publishes each package
 whose version isn't on npm yet, leaving out any marked `private`. It then tags the version, and creates a
 GitHub Release that lists the merged pull requests. A merge that doesn't change the version publishes
 nothing.
